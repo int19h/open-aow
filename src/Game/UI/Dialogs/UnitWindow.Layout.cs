@@ -1,5 +1,6 @@
 // Layout translated from recovered Delphi forms.
 using Aow.Game.Layout;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Graphics;
@@ -3213,7 +3214,7 @@ public sealed partial class UnitWindow : ILayoutModule
         GroundPreviousButton.WinTop = 170;
         GroundPreviousButton.LayoutToolTipText =
         [
-            "Displays help on this window"
+            PortText.PreviousGroundItems
         ];
         GroundPreviousButton.CaptureInput = true;
         GroundPreviousButton.Alignment.AlignWidth = AlignWidth.Left;
@@ -3248,7 +3249,7 @@ public sealed partial class UnitWindow : ILayoutModule
         GroundNextButton.WinTop = 170;
         GroundNextButton.LayoutToolTipText =
         [
-            "Displays help on this window"
+            PortText.NextGroundItems
         ];
         GroundNextButton.CaptureInput = true;
         GroundNextButton.Alignment.AlignWidth = AlignWidth.Right;

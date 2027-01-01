@@ -6,11 +6,14 @@ namespace Aow.Game.Tests;
 [EngineState]
 public sealed class VerdictTests
 {
-    // A refusal without a text still shows a warning, an empty one, as the original does. An allowed order shows
-    // nothing, also when it carries a note.
-    [Fact]
-    public void OnlyARefusalShowsAWarning()
+    // A refusal without a text opens no window (issue 733). The mode that reproduces the original shows the empty warning
+    // that the original shows. An allowed order shows nothing, also when it carries a note.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OnlyARefusalShowsAWarning(bool emulatesOriginalBugs)
     {
+        using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
         using IDisposable previousScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         StrategicMap map = new(null, holder: EngineFixture.Engine);
         EngineFixture.SetMap(map);
@@ -23,6 +26,6 @@ public sealed class VerdictTests
 
         Assert.False(map.WarnUnlessAllowed(new Verdict.Refused("Not enough gold")));
         Assert.False(map.WarnUnlessAllowed(new Verdict.Refused()));
-        Assert.Equal(["Not enough gold", ""], shown);
+        Assert.Equal(emulatesOriginalBugs ? ["Not enough gold", ""] : ["Not enough gold"], shown);
     }
 }

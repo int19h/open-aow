@@ -5,6 +5,7 @@ using Aow.Game.Draw.Images;
 using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
+using Aow.Rtl.Host;
 
 namespace Aow.Game.Draw;
 
@@ -25,6 +26,12 @@ public sealed class CityOverlayHexSprite(CustomNode? owner) : SingleHexSprite(ow
             }
         }
     }
+
+    // The original sets the mode when a looting starts and keeps it after a cancel, and no save has it. The port
+    // asks the city (deviations.md section 360).
+    internal bool ShowsLooting => GateSwitches.EmulateOriginalBugs
+        ? Mode == OverlayMode.Looting
+        : City.ActiveAction == CityAction.Loot && City.Production.Status == ProductionControlStatus.Producing;
 
     private ShellAnimationPhase _shellAnimation;
     private int _shellEndFrame;
@@ -136,7 +143,7 @@ public sealed class CityOverlayHexSprite(CustomNode? owner) : SingleHexSprite(ow
                 }
             }
 
-            if (Mode == OverlayMode.Looting)
+            if (ShowsLooting)
             {
                 City.Resource.ShowComplexImage(pixelXSurface, pixelYSurface, lockedSurface, index: 22, offset: (uint)(City.Owner.HexX + (City.Owner.HexY * 16)));
             }

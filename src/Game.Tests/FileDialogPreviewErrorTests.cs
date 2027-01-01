@@ -152,7 +152,7 @@ public sealed class FileDialogPreviewErrorTests
         WarningLogger logs = new();
         using IDisposable scope = logs.Isolate();
         run.Dialog.FileLBChange(run.Dialog.FileList);
-        string inline = run.Dialog.InlineText(scenario: false);
+        string inline = run.Dialog.InlineText(isScenario: false);
         Assert.Contains("logged.asg", inline, comparisonType: StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("E_", inline, comparisonType: StringComparison.Ordinal);
         string logged = Assert.Single(logs.Texts, text => text.Contains("E_FORMAT", comparisonType: StringComparison.Ordinal));
@@ -1030,13 +1030,28 @@ public sealed class FileDialogPreviewErrorTests
         MultiWindow multi = run.InstallPendingHost();
         int shownBefore = run.Shown.Count;
         Exception? error = Record.Exception(multi.SingleBtnClick);
+        // This run has no scenario setup to open, so the panel with the buttons comes back.
+        Assert.NotNull(error);
+        Assert.True(multi.MultiPanel.Visible);
         Assert.True(run.Shown.Count > shownBefore);
         Assert.DoesNotContain("E_", run.Shown[^1], comparisonType: StringComparison.Ordinal);
         Assert.Contains("missing.hsm", run.Shown[^1], comparisonType: StringComparison.OrdinalIgnoreCase);
-        if (error is not null)
-        {
-            Assert.DoesNotContain("PickMap", error.ToString(), comparisonType: StringComparison.Ordinal);
-        }
+        Assert.DoesNotContain("PickMap", error.ToString(), comparisonType: StringComparison.Ordinal);
+    }
+
+    // The leader window takes the place of the setup screen. When it does not open, the setup screen comes back.
+    [Fact]
+    public void ALeaderWindowThatFailsBringsTheSetupScreenBack()
+    {
+        using DialogRun run = new();
+        ScenarioSetup setup = run.Ui.Add(new ScenarioSetup(run.Ui));
+        SetMember(setup, nameof(ScenarioSetup.ScenarioSetupPanel), new Panel(run.Owner) { Visible = true });
+        _ = run.Ui.Add(new LeaderSetupWindow(run.Ui));
+        SetupEvents events = new(run.Ui);
+
+        _ = Assert.Throws<NullReferenceException>(() => events.CustomizeLeader(null!));
+
+        Assert.True(setup.ScenarioSetupPanel.Visible);
     }
 
     [Fact]
@@ -1215,8 +1230,8 @@ public sealed class FileDialogPreviewErrorTests
             run.Write("bad.asg", contents: "{ \"x\": 1 }\n");
             run.List("bad.asg");
             run.Dialog.FileLBChange(run.Dialog.FileList);
-            AssertReadableRows(font, rows: run.Dialog.InlineRows(scenario: false), fileName: "bad.asg");
-            WriteInlineFrame(font, rows: run.Dialog.InlineRows(scenario: false), fileName: "inline-error-save.png", top: 294 + 14);
+            AssertReadableRows(font, rows: run.Dialog.InlineRows(isScenario: false), fileName: "bad.asg");
+            WriteInlineFrame(font, rows: run.Dialog.InlineRows(isScenario: false), fileName: "inline-error-save.png", top: 294 + 14);
 
             Panel scenarioStrip = new(run.Owner) { WinWidth = 310, WinHeight = 60 };
             Label[] scenarioLabels =
@@ -1236,8 +1251,8 @@ public sealed class FileDialogPreviewErrorTests
             run.List("bad.oacg");
             run.Dialog.Mode = FileDialogMode.SelectMap;
             run.Dialog.FileLBChange(run.Dialog.FileList);
-            AssertReadableRows(font, rows: run.Dialog.InlineRows(scenario: true), fileName: "bad.oacg");
-            WriteInlineFrame(font, rows: run.Dialog.InlineRows(scenario: true), fileName: "inline-error-new.png", top: 294 + 14);
+            AssertReadableRows(font, rows: run.Dialog.InlineRows(isScenario: true), fileName: "bad.oacg");
+            WriteInlineFrame(font, rows: run.Dialog.InlineRows(isScenario: true), fileName: "inline-error-new.png", top: 294 + 14);
             MethodInfo wrap = typeof(FileDialogWindow).GetMethod("WrapInline", bindingAttr: BindingFlags.NonPublic | BindingFlags.Static)
                 ?? throw new InvalidOperationException("WrapInline is missing.");
             string longName = new string('p', count: 120) + ".oasg";
@@ -1297,7 +1312,7 @@ public sealed class FileDialogPreviewErrorTests
         Assert.False(scenario ? run.Dialog.ScenarioPlayersLabel.Visible : run.Dialog.SavedPlayersLabel.Visible);
     }
 
-    private static string Inline(DialogRun run) => run.Dialog.InlineText(scenario: run.Dialog.Mode == FileDialogMode.SelectMap);
+    private static string Inline(DialogRun run) => run.Dialog.InlineText(isScenario: run.Dialog.Mode == FileDialogMode.SelectMap);
 
     [Fact]
     public void ANullRetrieveThroughLoadCampaignKeepsTheInstalledCampaign()

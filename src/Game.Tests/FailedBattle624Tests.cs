@@ -1,6 +1,7 @@
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
+using Aow.Game.Draw;
 using Aow.Game.Invariants;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
@@ -33,20 +34,21 @@ public sealed class FailedBattle624Tests
         using NetworkWorld world = new(PlayMode.Turn, seatedPlayer: PlayerId.Player1, currentPlayer: PlayerId.Player1);
         StrategicMap map = world.Map;
         FailingUnit unit = SetupArmies(world, stage: stage, isAttackerFailing: isAttackerFailing);
-        Army attacker = world.Field(2, 2).FindArmyHexSprite()!.Army;
-        Army defender = world.Field(3, 2).FindArmyHexSprite()!.Army;
-        // The armies cannot harm each other, so both are there after each battle.
+        // The armies cannot harm each other, so the units of both are there after each battle. An army whose units
+        // all go into a battle leaves the map, and the units come back in a new one.
+        Troop[] attackers = [.. world.Field(2, 2).FindArmyHexSprite()!.Army.Units];
+        Troop[] defenders = [.. world.Field(3, 2).FindArmyHexSprite()!.Army.Units];
         int logCount = map.Players[PlayerId.Player1].EventLogbook.Count;
 
         Attack(world);
 
         Assert.True(unit.HasFailed);
-        AssertArmiesStand(world, attacker, defender);
+        AssertArmiesStand(world, attackers, defenders);
 
         Attack(world);
 
         Assert.Equal(logCount + 1, map.Players[PlayerId.Player1].EventLogbook.Count);
-        AssertArmiesStand(world, attacker, defender);
+        AssertArmiesStand(world, attackers, defenders);
     }
 
     // The stop of the attacker fails too. The log names the failure of the battle, and the next battle starts.
@@ -87,11 +89,14 @@ public sealed class FailedBattle624Tests
         return unit;
     }
 
-    private static void AssertArmiesStand(NetworkWorld world, Army attacker, Army defender)
+    private static void AssertArmiesStand(NetworkWorld world, Troop[] attackers, Troop[] defenders)
     {
         Assert.Null(world.Map.Combat);
-        Assert.Same(attacker, world.Field(2, 2).FindArmyHexSprite()?.Army);
-        Assert.Same(defender, world.Field(3, 2).FindArmyHexSprite()?.Army);
+        Army attacker = Assert.Single(world.Field(2, 2).HexSpriteList.OfType<ArmyHexSprite>(), army => army.Owner == world.Field(2, 2)).Army;
+        Army defender = Assert.Single(world.Field(3, 2).HexSpriteList.OfType<ArmyHexSprite>(), army => army.Owner == world.Field(3, 2)).Army;
+        Assert.Equal((PlayerId.Player1, PlayerId.Player2), (attacker.Player, defender.Player));
+        Assert.Equal(attackers.OrderBy(static troop => troop.UnitId), attacker.Units.OrderBy(static troop => troop.UnitId));
+        Assert.Equal(defenders.OrderBy(static troop => troop.UnitId), defender.Units.OrderBy(static troop => troop.UnitId));
         Assert.False(attacker.Mode.Contains(ArmyModes.Moving));
         Assert.Null(world.Field(2, 2).FindArmyHexSprite()!.GetMoveStatus());
         Assert.Empty(InvariantChecks.Check(world.Invariants));

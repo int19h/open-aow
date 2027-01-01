@@ -6,6 +6,20 @@ public static class LocalizationRuntime
 {
     public const string LanguageKey = "\\Software\\Triumph Studios\\Age of Wonders\\General\\Language";
     private static readonly Dictionary<string, MldDictionary> s_dictionaries = [with(HostNameComparer.OrdinalIgnoreCase)];
+    private static readonly Dictionary<int, Lazy<TextCatalog>> s_catalogs = [];
+    private static readonly TextCatalog s_empty = new([]);
+
+    internal static void Install(string tag, Func<IEnumerable<TextEntry>> load)
+    {
+        int column = LocalizationLanguage.Column(LocalizationLanguage.FromTag(tag));
+        s_catalogs[column] = new(() => new TextCatalog(load(), english: column == 1 ? null : Catalog(1)));
+    }
+
+    internal static TextCatalog Catalog(int column)
+        => s_catalogs.GetValueOrDefault(column == 0 ? 1 : column)?.Value ?? s_empty;
+
+    public static string TranslatePortText(string text)
+        => Catalog(ReadLanguage(RtlHost.Settings)).Translate(text, place: new("OpenAoW"));
 
     public static string StartupDirectory { get; set; } = "";
 

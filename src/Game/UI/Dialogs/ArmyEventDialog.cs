@@ -39,6 +39,9 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
     /// <summary>The staggered frame that plays the hit sound. Later frames show the damage.</summary>
     private const int HitSoundFrame = 5;
 
+    // The units stand side by side, and the row has its middle at the place that DrawUnits gets.
+    private const int UnitColumnWidth = 32;
+
     private int _frame;
     // ArmyEventDialogCreate sets it.
     private List<byte> _units = null!;
@@ -47,10 +50,10 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
     public void DrawUnits(int x, int y, in LockedSurface lockedSurface)
     {
         List<byte> units = _units;
-        int offset = x - (units.Count * 16);
+        int offset = x - (units.Count * (UnitColumnWidth / 2));
         for (int unitIndex = 0, last = units.Count - 1; unitIndex <= last; unitIndex++)
         {
-            DrawUnit(unitIndex, (unitIndex * 32) + offset, y, lockedSurface);
+            DrawUnit(unitIndex, (unitIndex * UnitColumnWidth) + offset, y, lockedSurface);
         }
     }
 
@@ -58,30 +61,30 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
     public void DrawUnit(int index, int x, int y, LockedSurface lockedSurface)
     {
         UnitShowInfo info;
-        ArmyEventLog eventValue = Event;
+        ArmyEventLog eventLog = Event;
         byte unit = _units[index];
         // A log with fewer damage values than units (the tornado log stores none) reads the stored default, as TByteList.Get does.
-        if (eventValue.DamageValues.ItemOrDefault(unit, defaultValue: eventValue.DamageValuesDefault) != 0)
+        if (eventLog.DamageValues.ItemOrDefault(unit, defaultValue: eventLog.DamageValuesDefault) != 0)
         {
             // { The original staggers animation by bits of the unit object's address. }
-            Troop? fArmyViewUnit = eventValue.ArmyView.Units.GetUnitOrNull(unit);
-            int frame = _frame - FrameFixtureInputs.ArmyStagger(fArmyViewUnit);
+            Troop? troop = eventLog.ArmyView.Units.GetUnitOrNull(unit);
+            int frame = _frame - FrameFixtureInputs.ArmyStagger(troop);
             info = default;
             info.Frame = (frame >>> 1) - 1;
             info.Direction = UnitHexSprite.DefaultDirection;
             info.Animation = UnitAnimation.Hit;
-            _ = eventValue.ArmyView.Units[unit].Show(x, y, lockedSurface, info);
+            _ = eventLog.ArmyView.Units[unit].Show(x, y, lockedSurface, info);
             if (frame == HitSoundFrame)
             {
-                if (eventValue.ArmyView.Units[unit].GetHitPoints() != 0)
+                if (eventLog.ArmyView.Units[unit].GetHitPoints() != 0)
                 {
-                    int unitGraphicsResourceIndex = eventValue.ArmyView.Units[unit].UnitGraphicsResourceIndex;
+                    int unitGraphicsResourceIndex = eventLog.ArmyView.Units[unit].UnitGraphicsResourceIndex;
                     UnitGraphicsResource? unitGraphicsResource = UI.Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex];
                     _ = unitGraphicsResource.SfxLibraries[3].Play(0);
                 }
                 else
                 {
-                    int unitGraphicsResourceIndex = eventValue.ArmyView.Units[unit].UnitGraphicsResourceIndex;
+                    int unitGraphicsResourceIndex = eventLog.ArmyView.Units[unit].UnitGraphicsResourceIndex;
                     UnitGraphicsResource? unitGraphicsResource = UI.Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex];
                     _ = unitGraphicsResource.SfxLibraries[4].Play(0);
                 }
@@ -90,22 +93,22 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
             if (frame > HitSoundFrame)
             {
                 // A log with fewer damage values than units (the tornado log stores none) reads the stored default, as TByteList.Get does.
-                int damageValue = eventValue.DamageValues.ItemOrDefault(unit, defaultValue: eventValue.DamageValuesDefault);
+                int damageValue = eventLog.DamageValues.ItemOrDefault(unit, defaultValue: eventLog.DamageValuesDefault);
                 // A log with fewer damage types than units (the tornado log stores none) reads the stored default, as TByteList.Get does.
-                int damageType = eventValue.DamageTypes.ItemOrDefault(unit, defaultValue: eventValue.DamageTypesDefault);
+                int damageType = eventLog.DamageTypes.ItemOrDefault(unit, defaultValue: eventLog.DamageTypesDefault);
                 AbilityRules.ShowDamageIcon(UI.Engine, x, y + 8, surface: lockedSurface, damage: damageValue, damageType: (DamageType)damageType);
-                int hitPoints = eventValue.ArmyView.Units[unit].GetHitPoints();
-                HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent((hitPoints - damageValue).TruncateToSByte(), hits: eventValue.ArmyView.Units[unit].Hits), x: x, y: y, surface: lockedSurface, engine: UI.Engine);
+                int hitPoints = eventLog.ArmyView.Units[unit].GetHitPoints();
+                HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent((hitPoints - damageValue).TruncateToSByte(), hits: eventLog.ArmyView.Units[unit].Hits), x: x, y: y, surface: lockedSurface, engine: UI.Engine);
             }
             else
             {
-                int hits = eventValue.ArmyView.Units[unit].Hits;
-                HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(eventValue.ArmyView.Units[unit].GetHitPoints(), hits), x: x, y: y, surface: lockedSurface, engine: UI.Engine);
+                int hits = eventLog.ArmyView.Units[unit].Hits;
+                HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(eventLog.ArmyView.Units[unit].GetHitPoints(), hits), x: x, y: y, surface: lockedSurface, engine: UI.Engine);
             }
         }
         else
         {
-            eventValue.ArmyView.Units[unit].Show(x, y, lockedSurface);
+            eventLog.ArmyView.Units[unit].Show(x, y, lockedSurface);
         }
     }
 
@@ -114,11 +117,11 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
     {
         UI.General.Manager.OverlayPriority = 0;
         ExecuteDoneEvent? notify = _close;
-        ArmyEventLog? eventValue = EventOrNull;
+        ArmyEventLog? eventLog = EventOrNull;
         _close = null;
         Event = null;
         // The Show method sets the callback and the log together.
-        notify?.Invoke(eventValue!);
+        notify?.Invoke(eventLog!);
     }
 
     // AoWArmyEventDlg.pas:171
@@ -161,12 +164,12 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static void ShowArmyEvent(ArmyEventDialog dialog, ArmyEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowArmyEvent(ArmyEventDialog dialog, ArmyEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.ArmyEventWindow, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.ClearEvent);
         Assert(dialog.EventOrNull is null, message: "", file: "AoWArmyEventDlg.pas", line: 92);
         dialog._close = done;
-        dialog.Event = eventValue;
+        dialog.Event = eventLog;
         ArmyEventLog log = dialog.Event;
         dialog.DamagePicture.CurrentImage = log.ArmyIcon;
         string text = log.ArmyMessages.Text;

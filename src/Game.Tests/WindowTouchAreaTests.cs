@@ -268,7 +268,7 @@ public sealed class WindowTouchAreaTests
         ItemsFoundDialog dialog = form.UI.ItemsFoundDialog;
         ItemExplorationSiteEventLog log = new(null, holder: form.UI.Engine.StrategicMap) { Title = "Items", Location = new MapCoordinate(1, 1, 0) };
         log.ItemIds.AddRange(items.Select(static item => item.ItemId));
-        ItemsFoundDialog.ShowItemsFound(dialog, eventValue: log, done: null);
+        ItemsFoundDialog.ShowItemsFound(dialog, eventLog: log, done: null);
         TitleSceneSizeTests.Step(form);
         CheckArrow(form, host, arrow: dialog.RightButton, x: dialog.RightButton.WinWidth + 10, y: 5, read: Offset);
         CheckArrow(form, host, arrow: dialog.LeftButton, x: -10, y: 5, read: Offset);
@@ -329,7 +329,7 @@ public sealed class WindowTouchAreaTests
         SmallWindowTests.Click(form, x, y);
     }
 
-    private static void PressWithFinger(MainForm form, HeadlessDisplayHost host, int x, int y)
+    internal static void PressWithFinger(MainForm form, HeadlessDisplayHost host, int x, int y)
     {
         host.CursorShown = false;
         SmallWindowTests.Click(form, x, y);

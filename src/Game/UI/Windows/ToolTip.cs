@@ -31,7 +31,7 @@ public sealed class ToolTip : GenericWindow
             OnChange = OnChangeText
         };
         ShowDuration = 100;
-        ItemHeight = 10;
+        ItemHeight = DefaultLineHeight;
     }
 
     // AOWToolTip.pas:79
@@ -90,8 +90,8 @@ public sealed class ToolTip : GenericWindow
         int last = Items.Count - 1;
         for (; lineIndex <= last; lineIndex += 1)
         {
-            string item = Items[lineIndex];
-            _ = _lines.Add(item);
+            string itemText = Items[lineIndex];
+            _ = _lines.Add(itemText);
         }
 
         if (_lines.Count > 0)
@@ -123,23 +123,23 @@ public sealed class ToolTip : GenericWindow
                     {
                         if (moved)
                         {
-                            string lineLength = _lines[lineIndex];
+                            string lineForLength = _lines[lineIndex];
                             string line = _lines[lineIndex];
                             string nextLine = _lines[lineIndex + 1];
-                            _lines[lineIndex + 1] = Copy(line, index: lineLength.Length, count: 1) + nextLine;
+                            _lines[lineIndex + 1] = Copy(line, index: lineForLength.Length, count: 1) + nextLine;
                         }
                         else
                         {
-                            string lineLength = _lines[lineIndex];
+                            string lineForLength = _lines[lineIndex];
                             string line = _lines[lineIndex];
-                            _lines.Insert(lineIndex + 1, value: Copy(line, index: lineLength.Length, count: 1));
+                            _lines.Insert(lineIndex + 1, value: Copy(line, index: lineForLength.Length, count: 1));
                         }
                     }
                     else
                     {
-                        string lineLength = _lines[lineIndex];
+                        string lineForLength = _lines[lineIndex];
                         string line = _lines[lineIndex];
-                        _ = _lines.Add(Copy(line, index: lineLength.Length, count: 1));
+                        _ = _lines.Add(Copy(line, index: lineForLength.Length, count: 1));
                     }
 
                     string lineToTrim = _lines[lineIndex];
@@ -211,11 +211,11 @@ public sealed class ToolTip : GenericWindow
     }
 
     // AOWToolTip.pas:186
-    public override void SetVisible(bool value)
+    public override void SetVisible(bool isVisible)
     {
-        if (value != Visible)
+        if (isVisible != Visible)
         {
-            SetVisibleWithoutUpdate(value);
+            SetVisibleWithoutUpdate(isVisible);
             if (!Visible)
             {
                 IsHidden = true;
@@ -257,9 +257,9 @@ public sealed class ToolTip : GenericWindow
         {
             if (Valid && Visible)
             {
-                SizedRectangle rectangle = new(WinLeft, WinTop, WinWidth, WinHeight);
+                SizedRectangle frameRectangle = new(WinLeft, WinTop, WinWidth, WinHeight);
                 // Validate accepts the control, and picks its style, by the libraries that it has.
-                ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: rectangle, ref lockedSurface);
+                ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: frameRectangle, ref lockedSurface);
                 LibraryImage topEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
                 LibraryImage bottomEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
                 LibraryImage leftEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
@@ -304,18 +304,18 @@ public sealed class ToolTip : GenericWindow
     }
 
     // AOWToolTip.pas:266
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y) => SetVisible(false);
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y) => SetVisible(false);
 
     // AOWToolTip.pas:172
-    public void SetFStrings(DelphiStringList value)
+    public void SetItems(DelphiStringList items)
     {
         _lines.Clear();
         Items.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
+        for (int i = 0, last = items.Count - 1; i <= last; i++)
         {
-            string valueValue = value[i];
-            _ = _lines.Add(valueValue);
-            string itemText = value[i];
+            string lineText = items[i];
+            _ = _lines.Add(lineText);
+            string itemText = items[i];
             _ = Items.Add(itemText);
         }
 

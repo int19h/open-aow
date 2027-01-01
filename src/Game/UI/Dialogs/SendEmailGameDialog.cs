@@ -35,33 +35,33 @@ public sealed partial class SendEmailGameDialog(UIContext ui) : UIModule(ui)
     {
         Window.Visible = false;
         ExecuteDoneEvent? done = _done;
-        EventLog? eventValue = SendEventOrNull;
+        EventLog? eventLog = SendEventOrNull;
         _done = null;
         SendEvent = null;
         // The dialog stores the callback and its event together.
-        done?.Invoke(eventValue!);
+        done?.Invoke(eventLog!);
     }
 
     // AoWSendEmailGameDlg.pas:77
-    public void ShowSendDialog(SendEmailGameEventLog eventValue, ExecuteDoneEvent? done)
+    public void ShowSendDialog(SendEmailGameEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(Window, holdsLog: () => SendEventOrNull is not null, finish: FinishDialog);
         _done = done;
-        SendEvent = eventValue;
+        SendEvent = eventLog;
         SendEmailGameEventLog sendEmailGameEventLog = SendEvent;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         Player? player = strategicMap.Players[SendEvent.SendPlayer];
         EmailAddressEdit.Text = player.PbemSettings.EmailGame.EmailAddress;
         // { Original reuses the resource-string temporary for the formatted text. }
-        string nameEx = strategicMap.Players[SendEvent.SendPlayer].GetNameWithRace();
-        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_nextPlayerFormat), arguments: [nameEx]);
-        RecipientNameLabel.Text = format;
+        string playerName = strategicMap.Players[SendEvent.SendPlayer].GetNameWithRace();
+        string recipientText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_nextPlayerFormat), arguments: [playerName]);
+        RecipientNameLabel.Text = recipientText;
         if (sendEmailGameEventLog.Mode == SendEmailGameMode.None)
         {
             string smtpServer = UI.Engine.Registry.ReadSmtpServer();
             AutomatedCheckBox.Checked = !IsEmpty(smtpServer);
-            string fRegistrySmtpServer = UI.Engine.Registry.ReadSmtpServer();
-            ManualCheckBox.Checked = IsEmpty(fRegistrySmtpServer);
+            string manualSmtpServer = UI.Engine.Registry.ReadSmtpServer();
+            ManualCheckBox.Checked = IsEmpty(manualSmtpServer);
         }
         else
         {

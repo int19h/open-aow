@@ -978,19 +978,17 @@ place names move without their actions.
 
 **Original.** `TTranslateTextStream.TranslateStrings` (`Army.PAS` 5614 to 5644) splits a translation on `<eol>` or a line feed. After it copies the line in front of a line feed it runs `if (Length(S) < LineFeed + 1) and (S[LineFeed + 1] = #13) then Inc(LineFeed)`. `Pos` never returns a line feed past `Length(S)`, so the comparison is true only when the line feed is the last character. A Delphi string is 1-based and null-terminated. With range checks off, `S[Length(S) + 1]` reads the terminating zero. That byte is not a carriage return, so the increment never runs. A carriage return before the line feed stays inside the copied line. A carriage return after the line feed is not consumed, because the comparison is false whenever another character follows and the `and` then skips the index.
 
-`IvCustomTranslator.Split` splits a form list on `<eol>` or a line feed. The copy stops at the character before the line feed, so a carriage return before it stays in the line. The next copy starts at the character after the line feed, so a carriage return there stays at the start of the next line. The `<eol>` copy does not drop a carriage return.
-
-**Port.** Both splitters use one rule. A line feed together with every carriage return directly before it and directly after it is one break. A lone carriage return that touches no line feed stays in the text. The `<eol>` branch is unchanged. The read stays inside the string.
+**Port.** The stream splitter uses one rule. A line feed together with every carriage return directly before it and directly after it is one break. A lone carriage return that touches no line feed stays in the text. The `<eol>` branch is unchanged. The read stays inside the string. A form list is a separate lookup. Each line is its own entry, with the form and the component as the context, and the line count stays.
 
 The German language-frames host loads `Release.mld` entry 313. That fixture sets registry `Language` to 2 and starts a new game, and `InitializeHexSpriteSet` loads `Release.hss`. Entry 313 in the German column holds four carriage-return line-feed pairs in the middle of the help text. No fixture opens the Help window. The map save does not hold those lines. No compared result reads the loaded text.
 
 Italian entry 778 of `Release.mld` ends with a carriage return and a line feed. On main the indexer throws there. `TreeReader.ReadObject` goes on when the load has no error handler, so `LoadHss` returns. The line in front of that line feed is already in the list, with the carriage return still on it, and the visit stops on that item.
 
-The installed dictionaries that reach the line-feed branch are `Release.mld` entry 313 (German and Spanish, carriage return in the middle), entry 763 (Spanish, carriage return in the middle) and entry 778 (Italian, carriage return at the end). `ResStr.mld` entry 239 in French is the single string `Caverne` followed by a carriage return and a line feed. Resource strings go through `TranslateString`, which does not split. No list translation in the English or French columns of the game dictionaries contains a line feed. `AoW.mld`, `Campaign.mld`, `CampMaps.mld`, `CustMaps.mld` and `AoWSetup.mld` have no carriage return or line feed in any column. `AoWEd.mld` entries 597 and 598 carry carriage-return line-feed pairs in the native memo text and empty translations, so `Split` does not run. The game does not load that dictionary.
+The installed dictionaries that reach the line-feed branch are `Release.mld` entry 313 (German and Spanish, carriage return in the middle), entry 763 (Spanish, carriage return in the middle) and entry 778 (Italian, carriage return at the end). `ResStr.mld` entry 239 in French is the single string `Caverne` followed by a carriage return and a line feed. Resource strings go through `TranslateString`, which does not split. No list translation in the English or French columns of the game dictionaries contains a line feed. `AoW.mld`, `Campaign.mld`, `CampMaps.mld`, `CustMaps.mld` and `AoWSetup.mld` have no carriage return or line feed in any column. `AoWEd.mld` entries 597 and 598 carry carriage-return line-feed pairs in the native memo text and empty translations. The game does not load that dictionary.
 
 | layer | handling |
 |---|---|
-| product tests | `TranslateTextStreamTests` pins the break on both splitters, including every carriage return directly beside a line feed, a lone carriage return, and an unchanged `<eol>` branch. `InstalledDictionaryLineFeedsDropTheAdjacentCarriageReturn` pins each installed column's line count and the absence of carriage returns. `ItalianGamePackLoadSplitsEntry778WithoutATrailingCarriageReturn` loads the installed scenario set in Italian, reads entry 778, and checks that a `TextControl` item after that entry is translated. `AFailedPackLoadRestoresTheHostGlobals` checks that a thrown load restores the globals the fixture changed |
+| product tests | `TranslateTextStreamTests` pins the stream break, including every carriage return directly beside a line feed, a lone carriage return, and an unchanged `<eol>` branch. `FormListLanguage780Tests` pins that a form list, a menu included, is looked up one line at a time and that a line feed or `<eol>` inside one translation stays in that line. `InstalledDictionaryLineFeedsDropTheAdjacentCarriageReturn` pins each installed column's line count and the absence of carriage returns. `ItalianGamePackLoadSplitsEntry778WithoutATrailingCarriageReturn` loads the installed scenario set in Italian, reads entry 778, and checks that a `TextControl` item after that entry is translated. `AFailedPackLoadRestoresTheHostGlobals` checks that a thrown load restores the globals the fixture changed |
 | language-frames | unaffected. The German host loads entry 313 and no compared result reads those lines |
 | frames, oracle, scenarios | unaffected. Those fixtures leave the language at English, and no English list translation contains a line feed |
 | persistence | unaffected. The help lines are filled in at load and are not a field of the map save |
@@ -2932,11 +2930,13 @@ These steps run for the battle on the map only. The window of a quick battle sho
 
 **Port.** `Army.Update` and the start of a turn (`Army.GuardWalk`) give the lock back when they fail. So does the new army of units that desert (`Army.MakeIndependent`). When it fails after it got its hex, it stays there and gets its orders. When the units fail before the new armies exist, they go back to their army. The event of a battle for the logbook gives its synchronized section back.
 
+The step that takes an army without units off the map comes after the update. When the update fails at the moment the last unit leaves, the army leaves the map all the same, because no later update comes (issue 760). The army notes its new view and its new upkeep before the map and the player tell them. In the original a failure at that moment made the next update count the change twice.
+
 The lock is not in a save, in the port and by the source of the original. A game of an older version with such an army is repaired when it is saved and loaded.
 
 | layer | handling |
 |---|---|
-| product tests | `ArmyLock685Tests` lets a unit fail in an update, at the start of a turn and at each question while it deserts, and saves and loads an army with a lock |
+| product tests | `ArmyLock685Tests` lets a unit fail in an update, at the start of a turn and at each question while it deserts, and saves and loads an army with a lock. `EmptyArmy760Tests` takes the last unit out of an army in seven ways, with an update that works and with one that fails at the view, at the upkeep or at the report of the map |
 | oracle, scenarios, frames | unaffected. No compared run has an update that fails, so there is no emulation |
 
 ## 230. The dice of a battle do not follow the pictures (issue 683)
@@ -3128,11 +3128,11 @@ These places keep the original form, because the next use sets the value again o
 
 The counter of the enchantments of the world (`TGlobalMagicControl`, `Spells.PAS` 2677) starts at 1 in a new control, and a load without a stored counter sets it to 0. 38 stock maps store none. The first enchantment of the world or of a city on such a map gets the id 0. `ValidateEnchantmentID` (`Spells.PAS` 2706) takes 0 for "no id" and numbers that enchantment again at each load.
 
-**Port.** The counter of the units steps past each id that it gives, and past the id of each unit that is registered with one, as a load does. So the id of a dead unit is not given again. A window, a hunting group or a spell that waits for its target holds the unit or the enchantment itself and not the id. So it never takes the new one for the dead one, also when `GateSwitches.EmulateOriginalBugs` gives an id again. A load without a counter of enchantments starts at 1. An own document stores the counters with this meaning (`own-formats.md` 2.2, version 15). An event of an original save can name a dead unit with an id at or above the stored counter, and a load does not look for one. An export for the original keeps the numbers, and the original accepts them.
+**Port.** The counter of the units steps past each id that it gives, and past the id of each unit that is registered with one, as a load does. So the id of a dead unit is not given again. A window, a hunting group or a spell that waits for its target holds the unit or the enchantment itself and not the id. So it never takes the new one for the dead one, also when `GateSwitches.EmulateOriginalBugs` gives an id again. A load without a counter of enchantments starts at 1. An own document stores the counters with this meaning (`own-formats.md` 2.2, version 15). An event, a group or an order of an original save can name a dead unit with an id at or above the stored counter. So the load of an original file also steps past the highest id that any member of the file names (`UnitIdVisitor`, issue 711). The members come from the schema, and a test compares the list with it. A document that `aowconv` made from an original save keeps the stored counter of that save, and its load does not look for such an id. An export for the original keeps the numbers, and the original accepts them.
 
 | layer | handling |
 |---|---|
-| product tests | `IdCounter674Tests` covers a unit that takes the place of a dead one, a stored counter below the id of a loaded unit, and a map without a counter of enchantments, each with the switch on and off. |
+| product tests | `IdCounter674Tests` covers a unit that takes the place of a dead one, a stored counter below the id of a loaded unit, and a map without a counter of enchantments, each with the switch on and off. `NamedUnitIdTests` puts the id of a dead unit into each member that holds one, and loads a save with such an id |
 | oracle, scenarios, frames | the old rule stays behind `GateSwitches.EmulateOriginalBugs`, so every run against the original keeps its ids |
 | persistence | an original without the counter keeps that fact in `$original.$absent`. Its export is unchanged |
 
@@ -3226,6 +3226,9 @@ A second `Handled` of a player does nothing.
 | the campaign map after a load of a campaign | the message, then the title. The save is unchanged |
 | `Handled`, or another step of the end | the title in a game that is over or that did not take the player out. Every other step still runs |
 | closing the map on the way to the title (Continue, Exit, Quit) | the message, then the title |
+| the window of the leader or the start of the next mission, from the campaign map | the message, then the title |
+
+The scenario setup and the leader window of a single game each take the place of the screen before. When one does not open, the screen before comes back after the message, also with the switch below. The relations window sets its overlay last, so a show that fails closes no other window to the mouse.
 
 The title is the end of the chain. When its own pictures do not load, the game has no screen left to show.
 
@@ -3573,6 +3576,38 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected |
 
+## 342. A refusal without a text opens no window, and the refusals a player can learn from have a text (issue 733)
+
+**Original.** A refusal of an order carries a text or none. Where it carries none, the window calls `ShowWarning` or `ShowMessage` with an empty string. That plays no sound and clears the line of the task bar, so an earlier message vanishes and the click looks dead. The census of the item counts 23 places where a player reaches this: 20 empty lines and 3 empty labels under a waiting order. Examples are Select in the arena window with a unit that left the game, Buy at a tower that holds no spell, Disband of a transporter that carries units, Accept of an offer that has its answer, Produce Merchandise at a shipyard, Warp Party where no hex takes the party, a prepared Concealment in the spell book of a battle, and an order while the player is busy.
+
+**Port.** A refusal without a text is silent: `GameMap.ShowRefusalWarning` and `ShowRefusalMessage` show nothing for it and leave the line as it is. `WarnUnlessAllowed` and the ten other places that showed `Text ?? ""` use them. A label under a queue order still shows an empty text, because an empty label is no window. Eleven refusals that a player can reach and learn from have a text, through `AbilityRules.TranslatePortText`, which translates like every other text and gives no text while the original is emulated:
+
+| window | text |
+|---|---|
+| arena, Select, a checked unit left the game or reached the highest rank | A selected unit can no longer be trained. |
+| wizard's tower, Buy, no spell | This tower has no spell for sale. |
+| unit window, Disband of a transporter with units | Unload the transporter first. |
+| relation window, a notice chosen again | This message has been sent already. |
+| relation window, Accept, Reject or Send of an offer that has its answer or ran out | This offer is no longer open. |
+| city queue, a Migrate order to the race of the city | The city has this race already. |
+| city queue, a Migrate order to a race that no own or allied city has | No own or allied city has this race. |
+| spell book of a battle, a global spell or a unit spell of the map only (Concealment, Cosmagic Surgery) prepared before the battle | Cannot cast spell in combat |
+| city queue, Fortify of a finished wall | Max. fortify level reached. |
+| production screen, Produce Merchandise at a shipyard, and at a production place that is razed or in construction | This place produces no merchandise. |
+| spell book, Cast of a prepared Warp Party where no hex takes the party | There is no place to warp the party to. |
+
+The two texts of the game (`Cannot cast spell in combat` and `Max. fortify level reached.`) are texts that a neighbor already used. Warp Party answers through its own verdict (`Spell.ActivateWithVerdict`). Its refusal changes nothing: no mana is taken, no order goes out, and the army stays selected. The mode that reproduces the original unselects the army, as the original does before it finds that no hex takes the party. The answer of every verdict stays as it was. Only `IsAllowed` decides, and a computer player and the rules never read a text. The refusals that stay silent are the order of a busy player (an order runs, it is not the turn, the game is over, the turn timer ran out) and the guards that no click reaches. `RefusalRegister733Tests` lists each of them with its reason, fails when a new refusal without a text is not on the list, fails when a window reads the text of a verdict in a place that is not on its list of readers, and fails when a new member hands on the answer of a silent member. The English text of issue 666 for a Disjunction that lost its enchantment now passes the translation too.
+
+Each text fits the line that shows it. `RefusalTextWidth733Tests` loads the task bar with the real fonts, sets the screen to 640 and to 734 pixels and eight playing players, which leave 259 and 353 pixels of the line after the insets of the edit, and measures every text of the item in the font of the control. The widest text is 234 pixels. The three labels under a waiting order in the city screen and the production screen have room for every text. The two labels of the info window sit in a panel of 114 pixels at the left of a window of 200 pixels. Its centred text runs over the left edge of the window by 16 pixels for the city that has the race already, by 29 pixels for the missing race and by 6 pixels for the finished wall, which is the original text. The layout stays as it is, and the test names these three overflows.
+
+With `GateSwitches.EmulateOriginalBugs` the eleven texts are null and a silent refusal shows the empty line of the original, so that a compared run reads what the original gives.
+
+| layer | handling |
+|---|---|
+| product tests | `RefusalText733Tests` clicks the window or reads the label for each text and reads the line of the task bar, with and without the switch. It checks that a busy order opens no window, that a Warp Party without a hex takes no mana and sends no order, and that the spell book of a battle shows the text for both kinds of prepared spell. `RefusalTextWidth733Tests` measures the widths. `ADisbandOfATransporterWithUnitsOnBoardTellsThePlayerWhy` in `FiveSiteTroopDisposalTests` clicks the unit window. `Issue666WindowTests` reads the text of the disjunction. `RefusalRegister733Tests` reads the sources for every refusal without a text, for every read of a verdict text and for every member that hands on a silent answer |
+| oracle, scenarios, frames | emulated. The texts are null and the empty line stays. No compared run clicks a refused order that has no text |
+| persistence | unaffected. A verdict is not stored |
+
 ## 343. A missing typographic glyph draws its plain form (issue 773)
 
 **Original.** `TImageLibraryFont` measures and draws the glyph of `Cp1252.Byte` of each character. A character with no image is a gap of 5 pixels, and the font warns once. A space stays quiet. The shipped fonts have no glyph for byte 146, so the curly apostrophe in the map name Oracle's Eye draws that gap and warns. They also have no glyph for byte 0. The title stores zeros in the published-by line, the North America line and the Europe line, and those zeros draw the gap and warn.
@@ -3601,7 +3636,7 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 
 **Original.** The third item of the Help menu, on the world map and in a battle, reads "www.ageofwonders.com" and opens `http://www.ageofwonders.com` (`AoWPWindows.pas` 115). That address leads to the page of a newer game now.
 
-**Port.** The item reads "Website" and opens `https://github.com/int19h/open-aow`. The address is `PopupWindows.ProjectWebsiteUrl`. The text is English in every language until issue 536 decides where the port keeps translations of its own texts. No rule of the game reads the item, so there is no emulation switch.
+**Port.** The item reads "Website" and opens `https://github.com/int19h/open-aow`. The address is `PopupWindows.ProjectWebsiteUrl`. Both menus use the translation of the port (section 361). No rule of the game reads the item, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
@@ -3618,13 +3653,14 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 
 | window | on an image lower than 480 rows |
 |---|---|
-| Game type (`MultiWindow`) | the page has the height of the image, and the pane with "Back to Title" lies directly below the upper pane |
-| Hero info, a hero joins | the window keeps its 376 rows, and its 34 empty rows hang off the image |
-| Open file, turn start, combat selection | the window covers the bottom bar, so it keeps its height. Open file loses 3 rows on an image of 360 |
+| Game type (`MultiWindow`) | the page has the height of the image, and the pane with "Back to Title" lies directly below the upper pane. On an image lower than 340 rows it lies over the free rows of that pane, so the button stays on the image (issue 788) |
+| Hero info, a hero joins | the window keeps its 376 rows, and its 34 empty rows hang off the image. An image lower than 342 rows shortens it |
+| Open file, turn start, combat selection | the window covers the bottom bar, so it keeps its height. On an image that is lower than the window, the list of files gives the missing rows of Open file, so the field with the name of the file stays whole (issue 791), and the map gives the ones of the combat selection. The turn start hangs its 34 empty rows off such an image (issue 788) |
+| E-mail settings of a game | the window covers the bottom bar, so it keeps its height. On an image that is lower than the window, the name of the game goes up by half of the missing rows, and the heading of the addresses stays clear of it (issue 791) |
 
 | layer | handling |
 |---|---|
-| product tests | `SmallLayoutTests` checks the rules with real windows at four sizes. `WindowLayoutCheck` checks a window at one size: each control is inside the image and gets its own press. It also compares the controls before and after a small image: place, size, alignment, limits, text, pictures and whether they take a press. `SmallImageStateTests` opens the relations, the battle, the unit window, a city, event texts and the results with the longest names of the loaded data, with English and with German texts. `SmallWindowTests` checks the windows of the table and the lists. `SmallWindowSurveyTests` lays out every window and keeps the list of the controls that a small image still cuts off or covers |
+| product tests | `SmallLayoutTests` checks the rules with real windows at five sizes. Four of them are small, and 640 by 320 is the lowest image of the Android host. `WindowLayoutCheck` checks a window at one size: each control is inside the image and gets its own press. It also compares the controls before and after a small image: place, size, alignment, limits, text, pictures and whether they take a press. `SmallImageStateTests` opens the relations, the battle, the unit window, a city, event texts and the results with the longest names of the loaded data, with English and with German texts. `SmallWindowTests` checks the windows of the table and the lists. `SmallWindowSurveyTests` lays out every window and keeps the list of the controls that a small image still cuts off or covers. It also puts a text with the highest and the lowest letters into every input field and every combo box, at 640 by 480 too, and no neighbor covers a row of it |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
 
@@ -3632,13 +3668,13 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 
 **Original.** The book of `TAoWBookWindow` is 599 columns wide and 465 rows high: 400 rows for the book and 65 rows for the bookmarks that hang down from it. A spell page shows four spells (`TSpellBook.UpdateSpellPages`), and the book remembers the page of each player (`FPlayerPages`). The gold and the mana slider of the transfer screen have 9 rows, and the arrows beside its slots have 13 columns.
 
-**Port.** On a small image (section 347) the window keeps the 400 rows of the book, or as many as the image has. It takes the first 11 rows from the top, where the pages do not start yet, and the rest from the lower edge. The page corners stay on the image. The bookmarks are at the sides, attached to the pages: `BookmarkPictures` turns the pictures of the game by a quarter. The check mark and the man stay upright on the turned ribbon. The bookmarks of the pages are on the left, the red X and the blue check mark on the right. The casting points move with the bookmark of the title page. A page of the spell book and of the research book shows three spells. The book remembers the first spell of the page and not its number, so the same spell is on the open page at every size. Nothing of this is in a save. A page turn copies 368 rows of the page without a color key. The squeezed book of a small image was shorter than that, so the turn put the mask color and remains of the old page on the image below the book, and they stayed there. Now the page ends above the lower edge of the book. An image of 360 rows moves the text of a campaign page up by 12 rows, so its 16 lines stay.
+**Port.** On a small image (section 347) the window keeps the 400 rows of the book, or as many as the image has. It takes the first 11 rows from the top, where the pages do not start yet, and the rest from the lower edge. The page corners stay on the image. The bookmarks are at the sides, attached to the pages: `BookmarkPictures` turns the pictures of the game by a quarter. The check mark and the man stay upright on the turned ribbon. The bookmarks of the pages are on the left, the red X and the blue check mark on the right. The casting points move with the bookmark of the title page. A page of the spell book and of the research book shows three spells. They stand closer together on an image lower than 330 rows (issue 788). The book remembers the first spell of the page and not its number, so the same spell is on the open page at every size. Nothing of this is in a save. A page turn copies 368 rows of the page without a color key. The squeezed book of a small image was shorter than that, so the turn put the mask color and remains of the old page on the image below the book, and they stayed there. Now the page ends above the lower edge of the book. An image of 360 rows moves the text of a campaign page up by 12 rows, so its 16 lines stay. An image of 320 rows has room for 13 of them, and the scroll bar shows the others. The transfer screen leaves out the line below the title there, and everything above its buttons moves closer together (issue 788).
 
 For a finger, on an image of any size, the two sliders and the arrows of the transfer screen have a larger area (`TouchAreas`, 24 pixels on each side). The nearest control gets the press, and a control under the finger keeps its own. The look does not change, and the mouse has no such area. From 480 rows on nothing else changes, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
-| product tests | `BookSmallLayoutTests` opens the four books at four sizes and at 640 by 350: the places, the bookmarks, the remembered page, the page turn in both directions and with a change of the size, the image after a turn against the same page opened directly, the way back to the full layout, and the areas for a finger. `BookPageTurnTests` turns the pages at the size of each device |
+| product tests | `BookSmallLayoutTests` opens the four books at five sizes and at 640 by 350: the places, the bookmarks, the remembered page, the page turn in both directions and with a change of the size, the image after a turn against the same page opened directly, the way back to the full layout, and the areas for a finger. `BookPageTurnTests` turns the pages at the size of each device |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and they have no finger |
 | persistence | unaffected |
 
@@ -3648,14 +3684,14 @@ For a finger, on an image of any size, the two sliders and the arrows of the tra
 
 **Port.** On an image lower than 480 rows (section 347) both windows have a second layout.
 
-- The battle has 372 rows, or the height of a lower image. It leaves out the dragons with the circle at the top, which repeats the two units that fight. The curls around the two shields stay. The parties, the walls, the texts and the buttons move up as one block.
-- The relations have 370 rows. The row of icons between the leaders and the races goes away. The same icon is a small badge on the portrait of each leader, and its text is the second line of the tool tip of the portrait. A gold frame marks the selected leader, which stays in its row. A selected race moves up by 10 rows as before. On an image lower than 370 rows the row of icons above the races gives the missing rows.
+- The battle has 372 rows, or the height of a lower image. It leaves out the dragons with the circle at the top, which repeats the two units that fight. The curls around the two shields stay. The parties, the walls, the texts and the buttons move up as one block. On an image lower than 355 rows the shields, and then the middle party at the top, stay at the upper edge and do not go above it. The text with the round and the result has no row above that party on an image lower than 345 rows, so the window draws it over the upper rows of the party (issue 788).
+- The relations have 370 rows. The row of icons between the leaders and the races goes away. The same icon is a small badge on the portrait of each leader, and its text is the second line of the tool tip of the portrait. A gold frame marks the selected leader, which stays in its row. A selected race moves up by 10 rows as before. On an image lower than 370 rows the row of icons above the races gives the missing rows. On one lower than 358 rows that row goes away too. Its icons are badges in the corner of the portraits of the races, and a gold frame marks a selected race, which then stays in its row (issue 788).
 
 From 480 rows on nothing changes, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
-| product tests | `SmallBattleWindowTests` watches battles of two, five and seven parties, with and without walls. `SmallRelationWindowTests` opens the relations of two, seven and twelve leaders and goes through an offer. Both press the buttons at four sizes and compare the full layout before and after |
+| product tests | `SmallBattleWindowTests` watches battles of two, five and seven parties, with and without walls. `SmallRelationWindowTests` opens the relations of two, seven and twelve leaders and goes through an offer. Both press the buttons at five sizes and compare the full layout before and after |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
 
@@ -3665,16 +3701,18 @@ From 480 rows on nothing changes, so there is no emulation switch.
 
 **Port.** These changes apply on an image lower than 480 rows (section 347):
 
-- Title: the scene still stands in the middle of the image. The spheres go up until their names are on the image, and a press there counts where they stand. The title starts at row 2. The intro stands between the title and the spheres.
-- Player setup: the page has the height of the image. The pane with the network players and the chat is hidden. The options end above the three buttons. The options that only a network game has (tactical combat, its "always view" and the preferred side) stand in one row below the sides, with white labels. A player who is not the host sees the first two in grey and cannot change them.
-- Leader setup: the page has the height of the image. The race of a campaign leader stands beside the name. Step 2 has three columns: the values, the abilities of the leader and the available abilities. It takes the room of the pane with the portrait. Step 3 has the spheres in two rows, with each opposing pair one above the other. The pairs come from `MagicSphere.Opposite`, which `Leader.CanAddSphere` uses too.
-- Level-up: the window covers the bottom bar, and its two lists are shorter.
+- Title: the scene still stands in the middle of the image. The spheres go up until their names are on the image, and a press there counts where they stand. On a narrow image the last name stands above the version and not beside it (issue 788). The title starts at row 2. The intro stands between the title and the spheres.
+- Player setup: the page has the height of the image. The pane with the network players and the chat is hidden. The options end above the three buttons. The options that only a network game has (tactical combat, its "always view" and the preferred side) stand in one row below the sides, with white labels. A player who is not the host sees the first two in grey and cannot change them. On an image lower than 358 rows the sides and the options stand closer together, so that row stays on the image (issue 788).
+- Leader setup: the page has the height of the image. The race of a campaign leader stands beside the name. Step 2 has three columns: the values, the abilities of the leader and the available abilities. It takes the room of the pane with the portrait. Step 3 has the spheres in two rows, with each opposing pair one above the other. The pairs come from `MagicSphere.Opposite`, which `Leader.CanAddSphere` uses too. On an image lower than 358 rows the names of the spheres stand beside them, and everything in the steps 1 and 3 and in the pane with the portrait stands closer together (issue 788).
+- Level-up: the window covers the bottom bar, and its two lists are shorter. On an image lower than 358 rows the lists keep two entries, and the portrait ends higher (issue 788).
 
-On an image of any size a finger works in another way than a mouse in step 2 of the leader setup and in the level-up window (`General.IsTouch`, `PointSelection`). The arrows are gone. A tap on a value selects it with the colors of a list. The two buttons below the lists then say "Decrease" and "Increase" and press the arrows, so the rules for the points and the limits are the same. One thing is selected at a time over the values and both lists. A button is grey when it changes nothing. With a mouse nothing changes, also when the finger and the mouse change places in the open window. The two texts are English in every language.
+On an image of any size a finger works in another way than a mouse in step 2 of the leader setup and in the level-up window (`General.IsTouch`, `PointSelection`). The arrows are gone. A completed tap on a value selects it with the colors of a list. A hold or the start of a drag leaves the value selection alone. The two buttons below the lists then say "Decrease" and "Increase" and press the arrows, so the rules for the points and the limits are the same. One thing is selected at a time over the values and both lists. A button is grey when it changes nothing. With a mouse nothing changes, also when the finger and the mouse change places in the open window. The two buttons use the translations of the port (section 361).
+
+For values and lists, as elsewhere, two nearby taps within 500 ms form a pair. The second tap goes to the first tap's place. A third tap starts a new pair at its own place. A hold, a drag or a contact cancelled by the system ends the wait for a second tap.
 
 | layer | handling |
 |---|---|
-| product tests | `SmallSetupWindowTests` checks the places at four sizes, the return to the full layout, the presses, and each value from its lowest to its highest number with a finger. `SmallImageStateTests` opens the player setup of a network game as host and as guest and of an e-mail game, and the level-up window for a hero with no ability and with every ability |
+| product tests | `SmallSetupWindowTests` checks the places at five sizes, the return to the full layout, the presses, and each value from its lowest to its highest number with a finger. `SmallImageStateTests` opens the player setup of a network game as host and as guest and of an e-mail game, and the level-up window for a hero with no ability and with every ability |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more and their presses come from a mouse |
 | persistence | unaffected |
 
@@ -3689,13 +3727,15 @@ On an image of any size a finger works in another way than a mouse in step 2 of 
 | City (`CityScreen`), shipyard, builders guild and node (`ProductionScreen`) | the picture of the place loses the rows that the image does not have, and the panels below it move up. The two pillars are hidden. The picture of a city shows a part 66 rows lower than its new middle, so the town and its wall stay in it. Only the drawing adds these rows, and it leaves the scroll position alone. A picture that the player scrolls to its upper or lower edge is at that edge on an image of any size. The other places have no such rows |
 | Unit (`UnitWindow`) | the window is 680 columns wide, or as wide as the image, and as high as the image. The player cannot drag it |
 | Unit, tabs | a fourth tab before Items shows the description of a unit ("Description") or the spheres of a hero ("Spheres"). Info keeps the three facts side by side. The open tab stays open when the unit or the image changes. A tab that the new case does not have gives way to Info (the fourth tab) or to Abilities (Items) |
-| Unit, items | the backpack is a block of three columns at the left of the body, and the ground a block of nine slots at the right. The items on the ground fill the columns from top to bottom. One press of an arrow moves the block by one column of three items, and the last page keeps a free slot. The slots 6 to 9 (`Gnd6` to `Gnd9`) and the page of the fourth tab exist only in the port. The window gets them on the first small image, so the loaded window equals the original form |
+| Unit, items | the backpack is a block of three columns at the left of the body, and the ground a block of nine slots at the right. The items on the ground fill the columns from top to bottom. One press of an arrow moves the block by one column of three items, and the last page keeps a free slot. An image lower than 342 rows has no room for three rows of slots. The backpack has two rows of four there, the ground shows six items in two rows, and an arrow moves it by two items. The body and its picture stand higher, with the rings closer to the torso (issue 788). The slots 6 to 9 (`Gnd6` to `Gnd9`) and the page of the fourth tab exist only in the port. The window gets them on the first small image, so the loaded window equals the original form |
 
-The two new texts are English in every language until issue 536 decides where the port keeps translations of its own texts. A new size of the image closes the unit window, as in the original (`ResetLayout`). The end of a target selection opens it again without `ShowUnit`, and an item in the hand of the player is still there then.
+The places and the unit window keep this layout down to 320 rows, the lowest image of the Android host. The picture of a place gives these rows too. The ornament in front of the picture of a city ends behind the panel then.
+
+The two new tabs use the translations of the port (section 361). A new size of the image closes the unit window, as in the original (`ResetLayout`). The end of a target selection opens it again without `ShowUnit`, and an item in the hand of the player is still there then.
 
 | layer | handling |
 |---|---|
-| product tests | `SmallPlaceScreenTests` checks every page of a city and of each kind of place at four sizes, the scroll position, and both edges of the picture from a small image to a full one and back. `SmallUnitWindowTests` checks every tab for a unit, a hero and a leader at four sizes, the open tab, the moves of an item between body, backpack and ground, and an item in the hand while the image changes |
+| product tests | `SmallPlaceScreenTests` checks every page of a city and of each kind of place at five sizes, the scroll position, and both edges of the picture from a small image to a full one and back. `SmallUnitWindowTests` checks every tab for a unit, a hero and a leader at five sizes, the open tab, the moves of an item between body, backpack and ground, and an item in the hand while the image changes |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
 
@@ -3707,17 +3747,17 @@ The two new texts are English in every language until issue 536 decides where th
 
 | page | on an image lower than 480 rows |
 |---|---|
-| Choice of the faction | the name, the text and the buttons move up. The two halves go up to 36 columns to the outside, as far as the image has room beside the picture |
+| Choice of the faction | the name, the text and the buttons move up. The two halves go up to 36 columns to the outside, as far as the image has room beside the picture. When the name has no room between the frame in the picture and the text, the picture goes up with the name, but its two spheres stay on the image. That is 32 rows on an image of 320 (issue 788) |
 | Campaign intro | the picture stays bound to the lower edge, so the text scrolls over the same part of it |
-| Campaign map | the upper rows of the map are above the image, 56 at most. The map, the places and the pawns follow one number (`WorldMap.ImageCut`). The buttons stand in one row, the portraits are smaller, and the description takes the place of "Select a Destination" |
-| Defeat, victory | the picture goes up together with the text. The victory goes up only as far as its text needs, so that the portrait stays above the rider |
+| Campaign map | the upper rows of the map are above the image, 56 at most. The map, the places and the pawns follow one number (`WorldMap.ImageCut`). The buttons stand in one row, the portraits are smaller, and the description takes the place of "Select a Destination". The portraits of Show Info have at least 30 rows. On a very low image they stand higher on the map for that, and the three lowest names of places move up until they end above the buttons (issue 788) |
+| Defeat, victory | the picture goes up together with the text. The victory goes up only as far as its text needs, so that the portrait stays above the rider. On an image lower than 360 rows the text comes first, and the portrait covers a part of the rider (issue 788) |
 | Results | the portraits and the button stay at the lower edge |
 
-When the presses come from a finger (`General.IsTouch`), the campaign map works in two steps on an image of any size. The first tap on a place shows its description and puts a red ring on it, and the second tap goes there. A tap on another place marks that one, and a tap beside the places removes the mark. A tap on the pawn of the other faction shows its description where no place lies under it. A place that lies partly under that pawn gets the tap. A place that lies partly under the pawn of the player gets the tap. The description stands at the top, where the hand does not cover it. The mouse works as in the original on every image. Nothing else changes from 480 rows on, so there is no emulation switch.
+When the presses come from a finger (`General.IsTouch`), the campaign map works in two steps on an image of any size. A tap counts when the finger lifts (section 362). A hold or a drag on a place, either pawn or the background leaves the choice and the description alone. The first tap on a place shows its description and puts a red ring on it, and the second tap goes there. A tap on another place marks that one, and a tap beside the places removes the mark. A tap on the pawn of the other faction shows its description where no place lies under it. A place that lies partly under that pawn gets the tap. A place that lies partly under the pawn of the player gets the tap. The description stands at the top, where the hand does not cover it. The mouse works as in the original on every image. Nothing else changes from 480 rows on, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
-| product tests | `SmallCampaignPagesTests` checks each page at three low sizes and at 640 by 480, a tap on all 84 places of both campaigns, a place under the pawn of the other faction, and the two steps of a finger at five sizes |
+| product tests | `SmallCampaignPagesTests` checks each page at four low sizes and at 640 by 480, a tap on all 84 places of both campaigns, the names of Show Info against the buttons and the portraits in five languages, a place under the pawn of the other faction, and the two steps of a finger at five sizes |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their presses come from a mouse |
 | persistence | unaffected |
 
@@ -3739,11 +3779,11 @@ When the presses come from a finger (`General.IsTouch`), the campaign map works 
 | the selected party, structure or unit changes, or a new day starts | no change |
 | the map comes back after a battle or a story | no change. The start of a battle ends the selection |
 
-The buttons to minimize and close a panel are gone, and the help and center buttons stay. The buttons of the bottom bar that only show and hide a panel are gone too, and the others move together. A closed panel is a window with `Window.CutRows`: only its title bar is there, and its controls keep the places of the open panel. The two small maps keep the proportions that they have on an image of 480 rows (`ScannerField`). They are in the middle of their panel, and paper fills the rows above and below. A place, a size and a minimized or closed state from a full image comes back with the next full image. While the image is small the registry keeps the places of the full image and never one of the stack. From 480 rows on nothing changes, so there is no emulation switch.
+The buttons to minimize and close a panel are gone, and the help and center buttons stay. The buttons of the bottom bar that only show and hide a panel are gone too, and the others move together. A closed panel is a window with `Window.CutRows`: only its title bar is there, and its controls keep the places of the open panel. A window that lost rows in this way is as high as the one that cut them wants, so its smallest height (`MinHeight`) counts only for a whole window. An open panel has no smallest height in the stack either, because the stack shares out the rows of the image (issue 788). The two small maps keep the proportions that they have on an image of 480 rows (`ScannerField`). They are in the middle of their panel, and paper fills the rows above and below. The list of events shows its newest entry whatever height the panel gets, and a list that the player scrolled back keeps its place (`ListBox.KeepsEnd`, issue 784). A place, a size and a minimized or closed state from a full image comes back with the next full image. One change of the display resets the layout more than once before the next frame. Each of these resets ends with the places of the player, so the way to full screen, the video dialog and a larger window keep them (issue 786). A reset that the player asks for forgets them. While the image is small the registry keeps the places of the full image and never one of the stack. It keeps only the places that the player chose. The other panels have zeros there, which are the first layout, because its places fit one size of the image only. A place that the registry gives back after a start on a small image counts as chosen by the player. From 480 rows on nothing changes, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
-| product tests | `SidePanelStackTests` checks the places, the presses on each title bar and in each open panel, the rules of the table, the way to a full image and back during a selection, an aiming and a battle, the registry, and the presses on the small maps, on full images and at three small sizes. `SidePanelWidth776Tests` looks for each panel in the row of its title bar |
+| product tests | `SidePanelStackTests` checks the places, the presses on each title bar and in each open panel, the rules of the table, the way to a full image and back during a selection, an aiming and a battle, the newest event in the list, the registry, and the presses on the small maps, on full images and at four small sizes. `SidePanelStackTests.Places.cs` changes the image in the real ways: a resized window, Alt+Enter, the video dialog and a restart. The battle panels have tests at 326 and 327 rows too, where the height of a closed panel is between its title bar and its smallest height. `SidePanelWidth776Tests` looks for each panel in the row of its title bar |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
 
@@ -3755,8 +3795,8 @@ The buttons to minimize and close a panel are gone, and the help and center butt
 
 | window | on an image lower than 480 rows |
 |---|---|
-| Disjunction (`DisjunctionDialog`) | the window is as high as the image. The missing rows go from the map, which still centers the place, and then from the list. The list shows 7 enchantments at 393 rows and 6 at 372 and 360 |
-| Sound settings (`SoundDialog`) | the window is as high as the image. The two lists of songs lose the missing rows, and the free rows below the sound options go |
+| Disjunction (`DisjunctionDialog`) | the window is as high as the image. The missing rows go from the map, which still centers the place, and then from the list. The list shows 7 enchantments at 393 rows and 6 at 372 and 360. At 320 rows it shows 6 too, and the map gives the rest |
+| Sound settings (`SoundDialog`) | the window is as high as the image. The two lists of songs lose the missing rows, and the free rows below the sound options go. On an image lower than 360 rows the ornament below the title goes away and the rest moves up, so the options and the lists keep their rows (issue 788) |
 
 For a finger, on an image of any size, the small sliders and arrows of these windows have the larger area of section 348. The mouse has no such area. The nearest control gets the press, and a control under the finger keeps its own.
 
@@ -3771,6 +3811,139 @@ A scroll bar has no such area, because a finger that moves over the list or the 
 
 | layer | handling |
 |---|---|
-| product tests | `SmallDisjunctionWindowTests` and `SmallSoundWindowTests` check the places, the presses and the scroll position at four sizes. `WindowTouchAreaTests` presses beside each slider and arrow with the mouse and with a finger, on a full and on a small image |
+| product tests | `SmallDisjunctionWindowTests` and `SmallSoundWindowTests` check the places, the presses and the scroll position at five sizes. `WindowTouchAreaTests` presses beside each slider and arrow with the mouse and with a finger, on a full and on a small image |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their pointer is a mouse |
 | persistence | unaffected |
+
+## 356. A map that lost a middle level opens (issue 687)
+
+**Original.** `TMapContainer.RemoveLevel` takes the level out of the list, and the other levels keep the numbers that they stored. A map with the levels 0, 1 and 2 that loses level 1 has the levels 0 and 2 in its file. A place names its level by the number, and the game uses that number as an index into the list. The port refused such a file, because its own document needs the numbers 0 and 1.
+
+**Port.** The import of an original file gives the levels the numbers 0, 1, 2 and so on in the order of the file (`LevelRenumbering`). Every member that names a level follows: the coordinates, the paths, the passages between levels, the storms, the enchantments of cities, the groups of the computer players, the event logs and the orders. The schema says which members hold a place, so the import has no list of its own. It does the same for the map inside a campaign.
+
+A place on a level that the map does not have becomes no place, and a path with such a step becomes empty. The same holds for a number that two levels have. The import reports each one with its member and does not guess. `aowconv` prints the report, and the game writes it to `openaow.log`. A map with the numbers 0 to n in order does not change. A place that names no level in such a map stays as it is.
+
+The view of the map and the views of the players are no numbers of levels. They are positions in the list (`THSMap.GetMapLevel(FViewL)`, `HSMAP.PAS` 677), and a file without the level has the position in its own shorter list. So the import leaves them, and they show the same level as in the original. A view past the last level is lost: the map shows the first level, and the player gets no view.
+
+`MapContainer.RemoveLevel` of the port does the same to a map in memory (`LevelMove`). A view there is a position in the list from before the removal, so it moves with its level. It is a step of editing and not a move in a running game. An own document does not change its format.
+
+| layer | handling |
+|---|---|
+| product tests | `LevelRenumberingTests` takes a level out of a real save with the code of the port, because no file of the original editor with this fault is at hand. It opens the file, moves each member with a place, reads the report for a number of two levels, and plays on after `RemoveLevel` |
+| oracle, scenarios, frames | unaffected. The maps of the game have no gap |
+| persistence | unaffected for a map without a gap. A map with one gets an own document with the new numbers, and its export has them too |
+
+## 357. The check of e-mail keeps the interval of the settings (issue 767)
+
+**Original.** The settings hold an interval in minutes. `TPOP3Dlg.DlgUpdate` (`AoWPOP3Dlg.pas` 135) computes the delay from it and writes 150 over it on the next line. So the game checks every 151 updates, which is 5 seconds, whatever the settings say.
+
+**Port.** The computed delay stays. One minute is 1,800 updates. An interval of 0 minutes checks once per second. There is no emulation, because no recording checks e-mail.
+
+| layer | handling |
+|---|---|
+| product tests | `PbemDialogTests.TheChecksKeepTheIntervalOfTheSettings` counts the updates to the next check for 0, 1 and 3 minutes |
+| oracle, scenarios, frames, persistence | unaffected |
+
+## 358. The box on the small map and the view of the map show the same place (issue 785)
+
+**Original.** A press or a drag on the small map moves the view to 33 pixels for each hex, and a hex has 32 (`TSWindow.ScannerChangeTileBox` in `AoWSWindow.pas` line 96, `TTCScanner.ScannerChangeTileBox` in `AoWTCScanner.pas` line 43). The view lands `(column + 6) / 32` hexes too far to the right and too far down, up to 4 on a large map. The small map of a battle leaves out 8 columns of the battlefield at each side (`Scanner.pas` line 190), and its box counts 6. `TScanner.Draw` draws the box with two rows more than the view has. The way back divides by 32 and leaves the rest of the pixels out. The view of a battle also moves the box of the world map. After a battle the small map of the world leaves out 8 columns at each side, because it gets its map back while the battle still ends (`TScanner.SetMap`). It lacks its last 4 columns until the player looks at another level. The title area of the small map of a battle reaches into the first two rows of the map, so a drag that begins there moves the window too (`TAOWWindow.CheckMouseDown`). The editor has the correct step: it centers the view on the hex in the middle of the box (`ScannerFlt.pas` line 196).
+
+**Port.** `Scanner.MoveView` centers the view on the hex below the middle of the box, and `Scanner.ShowView` puts the box around the middle of the view. Both windows, the map window and the scrolling use these two methods.
+
+| case | port |
+|---|---|
+| press or drag | the hex that the small map draws below the pointer stands in the middle of the view. A press moves the view also when the box stays at its place |
+| edge of the map | the view stops at the edge as before, and the box follows it. A part of the box can lie outside the small map there, because the view shows the border of the map |
+| view larger than the map | the map stands in the middle of the view, and the middle of the box is the middle of the map |
+| size of the box | the odd number of hexes that is nearest to the size of the view, so that one hex is in the middle. The box is drawn with this size |
+| battle | the box counts from the first column that the small map draws. The box of the world map stays where it is |
+| drag from the first rows in a battle | only the box moves. The window moves by its title |
+| after a battle | the small map of the world shows all its columns. A small map takes its border from its own map |
+| scrolling | the box follows the view with the next image. Its middle is at most half a hex from the middle of the view |
+
+`GateSwitches.EmulateOriginalBugs` keeps the numbers of the original for the press, the box, its drawing and the columns after a battle, because the frames show the small map.
+
+| layer | handling |
+|---|---|
+| product tests | `ScannerViewTests` presses and drags over 35 places of the small map of the world and of a battle at 640x480, 734x372 and 1920x1080, the corners included, moves the view in every way and compares the box, and checks the numbers of the original under the switch. `SidePanelStackTests` presses the box that is drawn |
+| frames | unaffected. The renderer runs with the switch |
+| oracle, scenarios, persistence | unaffected. No recorded run presses the small map |
+
+## 359. An item in the hand stays in the hand when the ground scrolls (issue 782)
+
+**Original.** The unit window remembers the slot of the item that the player holds and not the item. When the ground scrolls, the slot has another item, and the next press moves that one (`TUnitWindow.UpdateGround` and `Gnd1Change` in `AoWUnitWindow.pas`). The two arrows of the ground have the tooltip of the help button. For a hero on a field without items, `UpdateGround` leaves the arrows and the scroll position of the hero before him.
+
+**Port.** The window remembers the item (`UnitWindow._heldItem`). `HeldSlot` is the slot that shows it now, or none while the ground is scrolled away from it.
+
+| case | port |
+|---|---|
+| the ground scrolls | the cursor keeps the picture of the item, the slot that has another item now is not marked, and the next press moves the item in the hand. The item is marked again when it comes back into view |
+| right button | the item goes back to its place, also when that place is out of view |
+| the window shows another unit, or shows the unit again | the hand is empty, and the cursor loses the picture. The original kept the picture |
+| the window closes and opens again without `ShowUnit` | the item stays in the hand, and the cursor gets the picture back. The ground shows the field where the hero stands now |
+| the hero no longer reaches the item | the hand is empty, the cursor loses the picture, and the button that uses a scroll is hidden. Each opening and each update of the window asks whether the item is still on the body of the hero, in his backpack or on the ground of his field. The hero can walk away or die, the player can use the scroll, and another hero can take the item |
+| somebody took the item of a slot after the window listed it | a press on that slot changes nothing, and the item in the hand stays there. The original exchanges the two items at any distance |
+| tooltips | "Shows the previous items on the ground." and "Shows the next items on the ground." The embedded PO files give them in the five languages (section 361) |
+| a field without items | both arrows are hidden |
+
+No recorded run opens the ground of a hero, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallUnitWindowTests` takes an item from a ground with 13 items, scrolls and moves it, with the mouse and with a finger, on a full image and on a small one, and it shows a hero with items and then one without. It takes the item in the hand away from the hero in each of these ways and counts the items afterwards. `TextCatalogTests` reads the tooltips in five languages |
+| forms | the generator writes the two new tooltips, and every other text stays as in the forms of the original |
+| oracle, scenarios, frames, persistence | unaffected |
+
+## 360. A new owner ends the looting of a city (issue 677)
+
+**Original.** `TCity.SetPlayer` (`City.pas` 1092) ends a running migration when the owner of the city changes, and it lets a looting run on. A city that a player captures in the middle of a looting is razed for the new owner, who did not order it. The cancel of the migration comes after the change and pays the relation points back to the owner of the city. So the new owner gets points that the old owner paid.
+
+**Port.** Each change of the owner ends a looting as it ends a migration: a conquest, an offer to join, a spell, a rebellion, armies of two players in the city, and a player who leaves the game. The cancel pays the player who gave the order (`ProductionSettings.Player`), and the new owner gets nothing and loses nothing. He finds an empty queue. An order that waits in the queue has cost nothing, so it goes without a payment. The word "looting" over the city asks the city (`CityOverlayHexSprite.ShowsLooting`), so it goes with the order and comes back after a load.
+
+A finished looting costs 10 relation points: 30 at the start, and the razing gives 20 back. This is the original, and the port keeps it.
+
+`GateSwitches.EmulateOriginalBugs` restores the running looting, the payment to the new owner and the stored word.
+
+| layer | handling |
+|---|---|
+| product tests | `Issue677LootingTests` changes the owner on both days of a looting and of a migration, with a save and a load in between, with a player who leaves, and with an order that waits. It also reads the 10 points of a finished looting |
+| oracle, scenarios, frames | the original rule stays behind the switch |
+| persistence | unaffected |
+
+## 361. Exit to Desktop and the translations of the port (issues 535 and 536)
+
+**Original.** The third item of the End menu on the world map reads "Exit to Windows".
+The game translates that line from the form dictionary.
+
+**Port.** The item reads "Exit to Desktop" on every platform. Its position and action stay
+the same. The game looks up the line in its embedded PO file for the selected language.
+The same files translate "Website" on both Help menus (section 346), "Decrease" and
+"Increase" on the touch buttons (section 350), "Description" and "Spheres" on the
+unit tabs (section 351), and the tooltips of the two arrows of the ground (section 359).
+
+The game first tries the exact place, then any translation in the same dictionary
+domain. Next it tries the installed dictionary, the English file in the same order
+of place and domain, and finally the source text. The English
+file gives the resource string `Undead(plural)` its display text "Undead" even when the
+dictionary is closed. No rule reads these labels, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `TextCatalogTests` measures the three menu lines, the small unit tabs and the touch buttons in both windows in five languages, and it reads the two tooltips. `FormListLanguage780Tests` checks the exact places of the menu lines |
+| forms | the original form keeps its wording. The generator emits the constants of the port for the three changed lines and the two tooltips |
+| localization | the original dictionary rows and their lookups stay the same |
+| persistence | unaffected |
+
+## 362. A command on a finger press needs a completed tap (issue 789)
+
+A finger sends a left press when a tap ends or a drag starts, and a right press for a hold. The press carries its source (`ShiftStates.Finger`) and the completed tap carries `ShiftStates.Tap` too. A command on press accepts a mouse press or a completed tap (`AllowsCommand`). The second tap of a pair counts. The cursor on the screen does not decide where a press came from.
+
+This covers ending or cancelling a turn on either map, the items of a menu, automatic battle, Guard, repeating a production queue, inventory slots that move or swap items, and an ability on the unit banner. It also covers skipping a splash, the intro, the campaign introduction, the new turn message, the pyre and a page turn in a book.
+
+Ordinary selection, focus, scrolling and sliders still take the press. A hold still opens right-button help and popups. A button that clicks on release keeps that rule.
+
+| layer | handling |
+|---|---|
+| product tests | `TouchCommandTests` sends gestures and mouse clicks to both turn buttons, the End menu, automatic battle and the unit banner. `SmallSetupWindowTests` and `TouchGesturesTests` cover value selection and cancellation |
+| oracle, scenarios, frames | their mouse presses keep the original behavior |
+| persistence | the source travels only with the input event |

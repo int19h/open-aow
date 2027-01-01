@@ -7,7 +7,7 @@ using Aow.Rtl;
 namespace Aow.Game.UI.Controls;
 
 // Fields: _min, _max, _position, _imageLibraryFrame, _imageLibraryTextureNormal, _imageLibraryTextureSelected, Style,
-// _imageLibraryIndexFrame, _imageLibraryIndexTNormal, _imageLibraryIndexTSelected
+// _imageLibraryIndexFrame, _imageLibraryIndexTextureNormal, _imageLibraryIndexTextureSelected
 public sealed partial class Gauge(Component owner) : Control(owner)
 {
     private int _position;
@@ -15,20 +15,20 @@ public sealed partial class Gauge(Component owner) : Control(owner)
     private InterfaceImageLibrary? _imageLibraryTextureNormal;
     private InterfaceImageLibrary? _imageLibraryTextureSelected;
     private GaugeType _style;
-    private int _imageLibraryIndexTNormal;
-    private int _imageLibraryIndexTSelected;
+    private int _imageLibraryIndexTextureNormal;
+    private int _imageLibraryIndexTextureSelected;
 
     // AOWGauge.pas:75
     public override void Validate()
     {
         if (_imageLibraryTextureNormal is not null)
         {
-            _imageLibraryTextureNormal = _imageLibraryTextureNormal.CheckImageLibrary(_imageLibraryIndexTNormal, count: 1, sender: this);
+            _imageLibraryTextureNormal = _imageLibraryTextureNormal.CheckImageLibrary(_imageLibraryIndexTextureNormal, count: 1, sender: this);
         }
 
         if (_imageLibraryTextureSelected is not null)
         {
-            _imageLibraryTextureSelected = _imageLibraryTextureSelected.CheckImageLibrary(_imageLibraryIndexTSelected, count: 1, sender: this);
+            _imageLibraryTextureSelected = _imageLibraryTextureSelected.CheckImageLibrary(_imageLibraryIndexTextureSelected, count: 1, sender: this);
         }
 
         if (_imageLibraryTextureNormal is not null && _imageLibraryTextureSelected is not null)
@@ -110,9 +110,9 @@ public sealed partial class Gauge(Component owner) : Control(owner)
                         LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + 1);
                         LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + 6);
                         filledWidth = (WinWidth - leftEdge.Width - rightEdge.Width) * _position / (Max - Min);
-                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
+                        SizedRectangle frameRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
-                        _imageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: rectangle, ref lockedSurface);
+                        _imageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: frameRectangle, ref lockedSurface);
                         if (Window.AbsoluteLeft + filledWidth + WinLeft + leftEdge.Width > lockedSurface.ClipRectangle.Left)
                         {
                             Rect clipRectangle = lockedSurface.ClipRectangle;
@@ -121,10 +121,10 @@ public sealed partial class Gauge(Component owner) : Control(owner)
                         }
 
                         SizedRectangle normalTrackRectangle = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
-                        _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTNormal, area: normalTrackRectangle, ref lockedSurface);
+                        _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTextureNormal, area: normalTrackRectangle, ref lockedSurface);
                         lockedSurface.ClipRectangle = oldClip;
                         SizedRectangle normalFillRectangle = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, filledWidth, WinHeight - topEdge.Height - bottomEdge.Height);
-                        _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTSelected, area: normalFillRectangle, ref lockedSurface);
+                        _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTextureSelected, area: normalFillRectangle, ref lockedSurface);
                         break;
                     case GaugeType.Borderless:
                         filledWidth = _position * WinWidth / (Max - Min);
@@ -136,10 +136,10 @@ public sealed partial class Gauge(Component owner) : Control(owner)
                         }
 
                         SizedRectangle borderlessRemainderRectangle = new(Window.AbsoluteLeft + filledWidth + WinLeft, Window.AbsoluteTop + WinTop, WinWidth - filledWidth, WinHeight);
-                        _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTNormal, area: borderlessRemainderRectangle, ref lockedSurface);
+                        _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTextureNormal, area: borderlessRemainderRectangle, ref lockedSurface);
                         lockedSurface.ClipRectangle = oldClip;
                         SizedRectangle borderlessFillRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, filledWidth, WinHeight);
-                        _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTSelected, area: borderlessFillRectangle, ref lockedSurface);
+                        _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTextureSelected, area: borderlessFillRectangle, ref lockedSurface);
                         break;
                     default:
                         break;
@@ -158,14 +158,14 @@ public sealed partial class Gauge(Component owner) : Control(owner)
     }
 
     // AOWGauge.pas:237
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
-            RaiseMouseDown(button, shift, X, Y);
+            RaiseMouseDown(button, shift, x, y);
         }
     }
 
@@ -199,41 +199,41 @@ public sealed partial class Gauge(Component owner) : Control(owner)
     }
 
     // AOWGauge.pas:150
-    public void SetImageLibraryTileNorm(InterfaceImageLibrary? value)
+    public void SetImageLibraryTextureNormal(InterfaceImageLibrary? imageLibrary)
     {
-        if (value != _imageLibraryTextureNormal)
+        if (imageLibrary != _imageLibraryTextureNormal)
         {
             Valid = false;
-            _imageLibraryTextureNormal = value;
+            _imageLibraryTextureNormal = imageLibrary;
         }
     }
 
     // AOWGauge.pas:159
-    public void SetImageLibraryTileSelected(InterfaceImageLibrary? value)
+    public void SetImageLibraryTextureSelected(InterfaceImageLibrary? imageLibrary)
     {
-        if (value != _imageLibraryTextureSelected)
+        if (imageLibrary != _imageLibraryTextureSelected)
         {
             Valid = false;
-            _imageLibraryTextureSelected = value;
+            _imageLibraryTextureSelected = imageLibrary;
         }
     }
 
     // AOWGauge.pas:123
-    public void SetImageLibraryTnIndex(int value)
+    public void SetImageLibraryIndexTextureNormal(int imageIndex)
     {
-        if (value != _imageLibraryIndexTNormal)
+        if (imageIndex != _imageLibraryIndexTextureNormal)
         {
-            _imageLibraryIndexTNormal = value;
+            _imageLibraryIndexTextureNormal = imageIndex;
             Valid = false;
         }
     }
 
     // AOWGauge.pas:132
-    public void SetImageLibraryTsIndex(int value)
+    public void SetImageLibraryIndexTextureSelected(int imageIndex)
     {
-        if (value != _imageLibraryIndexTSelected)
+        if (imageIndex != _imageLibraryIndexTextureSelected)
         {
-            _imageLibraryIndexTSelected = value;
+            _imageLibraryIndexTextureSelected = imageIndex;
             Valid = false;
         }
     }
@@ -283,19 +283,19 @@ public sealed partial class Gauge(Component owner) : Control(owner)
     }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryTextureNormal { get => _imageLibraryTextureNormal; set => SetImageLibraryTileNorm(value); }
+    public InterfaceImageLibrary? ImageLibraryTextureNormal { get => _imageLibraryTextureNormal; set => SetImageLibraryTextureNormal(value); }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryTextureSelected { get => _imageLibraryTextureSelected; set => SetImageLibraryTileSelected(value); }
+    public InterfaceImageLibrary? ImageLibraryTextureSelected { get => _imageLibraryTextureSelected; set => SetImageLibraryTextureSelected(value); }
 
     [Published]
     public int ImageLibraryIndexFrame { get; set; }
 
     [Published]
-    public int ImageLibraryIndexTNormal { get => _imageLibraryIndexTNormal; set => SetImageLibraryTnIndex(value); }
+    public int ImageLibraryIndexTNormal { get => _imageLibraryIndexTextureNormal; set => SetImageLibraryIndexTextureNormal(value); }
 
     [Published]
-    public int ImageLibraryIndexTSelected { get => _imageLibraryIndexTSelected; set => SetImageLibraryTsIndex(value); }
+    public int ImageLibraryIndexTSelected { get => _imageLibraryIndexTextureSelected; set => SetImageLibraryIndexTextureSelected(value); }
 
     public enum GaugeType : byte
     {

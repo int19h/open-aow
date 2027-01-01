@@ -289,7 +289,7 @@ public sealed class GlobalMagicControl : EngineObject
                 StrategicMap strategicMap = Engine.StrategicMap;
                 if (player == strategicMap.SeatedPlayer)
                 {
-                    strategicMap.ShowWarning(verdict.Text ?? "");
+                    strategicMap.ShowRefusalWarning(verdict);
                 }
 
                 return false;

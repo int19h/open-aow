@@ -68,6 +68,24 @@ internal sealed class CoordinateCodec : PropertyCodec
         return node;
     }
 
+    /// <summary>The same coordinate on another level. A stored part stays stored, and its place in the order stays.</summary>
+    internal RecordNode WithLevel(RecordNode node, int level)
+    {
+        IntegerNode value = new(_width, signed: _integers.LogicalSigned, value: level, _integers.Mapping);
+        RecordNode moved = new();
+        foreach ((string name, TreeValue part) in node.Members)
+        {
+            moved.Add(name, name == "MapLevel" ? value : part);
+        }
+
+        if (node.Find("MapLevel") is null)
+        {
+            moved.Add("MapLevel", value);
+        }
+
+        return moved;
+    }
+
     /// <summary>The coordinate of three document numbers without its zero parts, or null when each part is zero.</summary>
     internal TreeValue? ReadParts(JsonInteger placeX, JsonInteger placeY, JsonInteger level, DocumentSite site)
     {

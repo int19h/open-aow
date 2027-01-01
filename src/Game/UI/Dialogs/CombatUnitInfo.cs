@@ -65,22 +65,22 @@ public sealed partial class CombatUnitInfo(UIContext ui) : UIModule(ui)
     {
         if (UI.General.CombatUnit is not null)
         {
-            bool condition = UI.General.CombatUnit.Unit.Player == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0 && drawItem < UI.General.CombatUnit.CombatAbilityCount;
-            if (condition)
+            bool canUseAbility = UI.General.CombatUnit.Unit.Player == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0 && drawItem < UI.General.CombatUnit.CombatAbilityCount;
+            if (canUseAbility)
             {
                 CombatAbilityRef ability = UI.General.CombatUnit.Abilities[drawItem];
                 CombatMode combatMode = UI.Engine.GamePack.AbilityControl[ability.Ability].GetCombatMode(UI.General.CombatUnit.Unit.Troop);
-                bool test = combatMode is not (>= CombatMode.ShortRange and <= CombatMode.LongRange) && UI.General.CombatUnit.Abilities[drawItem].Ability != AbilityId.SpellCasting;
-                if (!test)
+                bool isUsableNow = combatMode is not (>= CombatMode.ShortRange and <= CombatMode.LongRange) && UI.General.CombatUnit.Abilities[drawItem].Ability != AbilityId.SpellCasting;
+                if (!isUsableNow)
                 {
                     int moves = UI.General.CombatUnit.Unit.Troop.Moves;
-                    test = UI.General.CombatUnit.Unit.MovePoints == moves;
+                    isUsableNow = UI.General.CombatUnit.Unit.MovePoints == moves;
                 }
 
-                condition = test;
+                canUseAbility = isUsableNow;
             }
 
-            UnitAbilityList.TextColor = condition ? Color.White : Color.Silver;
+            UnitAbilityList.TextColor = canUseAbility ? Color.White : Color.Silver;
         }
     }
 
@@ -165,10 +165,10 @@ public sealed partial class CombatUnitInfo(UIContext ui) : UIModule(ui)
         int hexY = UI.General.CombatUnit.HexY;
         int hexX = UI.General.CombatUnit.HexX;
         UI.Engine.CombatMap.CenterViewTo(hexX, hexY, hexLevel);
-        int fCombatUnitHexLevel = UI.General.CombatUnit.HexLevel;
-        int fCombatUnitHexY = UI.General.CombatUnit.HexY;
-        int fCombatUnitHexX = UI.General.CombatUnit.HexX;
-        UI.Engine.CombatMap.PlayCenterAnimation(fCombatUnitHexX, fCombatUnitHexY, mapLevel: fCombatUnitHexLevel);
+        int animationHexLevel = UI.General.CombatUnit.HexLevel;
+        int animationHexY = UI.General.CombatUnit.HexY;
+        int animationHexX = UI.General.CombatUnit.HexX;
+        UI.Engine.CombatMap.PlayCenterAnimation(animationHexX, animationHexY, mapLevel: animationHexLevel);
     }
 
     // AoWTCUnit.pas:195

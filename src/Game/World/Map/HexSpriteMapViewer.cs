@@ -108,14 +108,31 @@ public sealed class HexSpriteMapViewer : Component
     {
         if (_hexSpriteMap is not null)
         {
-            (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
-            SceneX = pixelX + (HexGeometry.ColumnPixels / 2) - (_sceneWidth >>> 1);
-            SceneY = pixelY + (HexGeometry.RowPixels / 2) - (_sceneHeight >>> 1);
+            CenterSceneOn(hexX, hexY);
             SceneL = hexLevel;
             if (_hexSpriteMap.SetViewPort(_sceneX, _sceneY, mapLevel: _sceneL, _sceneWidth, _sceneHeight) && SceneChanged is not null)
             {
                 SceneChanged(this, EventArgs.Empty);
             }
+        }
+    }
+
+    /// <summary>Moves the scene so that the middle of this hex stands in its middle, as far as the edges of the map let it.</summary>
+    internal void CenterSceneOn(int hexX, int hexY)
+    {
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
+        SceneX = pixelX + (HexGeometry.ColumnPixels / 2) - (_sceneWidth >>> 1);
+        SceneY = pixelY + (HexGeometry.RowPixels / 2) - (_sceneHeight >>> 1);
+    }
+
+    /// <summary>The pixel of the map that stands in the middle of the shown scene.</summary>
+    internal PixelPoint MiddlePixel
+    {
+        get
+        {
+            // A map smaller than the scene stands in its middle, so the point is always on the map.
+            (int x, int y) = SceneToMapMouse(_sceneWidth >>> 1, _sceneHeight >>> 1)!.Value;
+            return new PixelPoint(x + _sceneX, y + _sceneY);
         }
     }
 

@@ -32,6 +32,19 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
     private MessageEventLog? _heldEvent;
     private bool _finishing;
 
+    // A message that waited opens when the close hides the one before it. A notice with no event stays.
+    internal override void ForgetWorld()
+    {
+        _heldEvent = null;
+        _heldDone = null;
+        if (_event is not null)
+        {
+            _event = null;
+            _done = null;
+            Window.Visible = false;
+        }
+    }
+
     // AoWMessageDlg.pas:68
     // Hiding the window raises this method again. The second call returns. After the current
     // event's done call, a message that arrived while a notice was up is shown
@@ -162,17 +175,17 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
         dialog.TitleLabel.Text = message;
     }
 
-    internal static void ShowMessageEvent(MessageDialog dialog, MessageEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowMessageEvent(MessageDialog dialog, MessageEventLog eventLog, ExecuteDoneEvent? done)
     {
         // A notice with no event, such as the dropped-object list, stays until the player dismisses it.
         if (dialog.Window.Visible && dialog._event is null && dialog._heldEvent is null && dialog.MessageMemo.Items.Count > 0)
         {
             dialog._heldDone = done;
-            dialog._heldEvent = eventValue;
+            dialog._heldEvent = eventLog;
             return;
         }
 
-        PresentMessageEvent(dialog, eventValue, done);
+        PresentMessageEvent(dialog, eventLog, done);
     }
 
     private void ShowHeldMessage()
@@ -182,15 +195,15 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
         ExecuteDoneEvent? heldDone = _heldDone;
         _heldEvent = null;
         _heldDone = null;
-        PresentMessageEvent(this, eventValue: held, done: heldDone);
+        PresentMessageEvent(this, eventLog: held, done: heldDone);
     }
 
-    private static void PresentMessageEvent(MessageDialog dialog, MessageEventLog eventValue, ExecuteDoneEvent? done)
+    private static void PresentMessageEvent(MessageDialog dialog, MessageEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog._event is not null, finish: dialog.FinishDialog);
         ResetMessageDialog(dialog);
         dialog._done = done;
-        dialog._event = eventValue;
+        dialog._event = eventLog;
         MessageEventLog log = dialog._event;
         dialog.TitleLabel.Text = log.Title;
         switch (log.Layout)
@@ -208,8 +221,8 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
                 dialog.MemoPanel.Visible = false;
                 dialog.HeaderMemoPanel.Visible = true;
                 dialog.HeaderLabel.Text = log.Header;
-                string fMessageText = log.Message.Text;
-                dialog.HeaderMemo.Items.Text = fMessageText;
+                string messageText = log.Message.Text;
+                dialog.HeaderMemo.Items.Text = messageText;
                 break;
             default:
                 break;

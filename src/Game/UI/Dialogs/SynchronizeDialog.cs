@@ -27,13 +27,17 @@ public sealed partial class SynchronizeDialog(UIContext ui) : UIModule(ui)
         return index != -1 ? UI.SetupEvents.SetupControl.Settings.ItemOrNull(index) : null;
     }
 
+    // The opening of the frame for the face, in the window.
+    private const int FaceLeft = 188;
+    private const int FaceTop = 40;
+
     // AoWSyncDlg.pas:54
     public void FaceFramePreDraw(LockedSurface surface)
     {
         PlayerSetupSettings? settings = FindPlayerSetup();
         if (settings is not null)
         {
-            Rect faceRectangle = new(Window.WinLeft + 188, Window.WinTop + 40, Window.WinLeft + 188 + 103, Window.WinTop + 40 + 128);
+            Rect faceRectangle = new(Window.WinLeft + FaceLeft, Window.WinTop + FaceTop, Window.WinLeft + FaceLeft + UIGraphics.FaceWidth, Window.WinTop + FaceTop + UIGraphics.FaceHeight);
             settings.Leader.ShowFace(faceRectangle, lockedSurface: surface);
         }
     }
@@ -64,14 +68,14 @@ public sealed partial class SynchronizeDialog(UIContext ui) : UIModule(ui)
 
             string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[settings.Race]);
             PlayerRaceLabel.Text = raceNamesPlural;
-            int dayNumber = UI.Engine.StrategicMap.Day;
-            if (dayNumber == 0)
+            int shownDay = UI.Engine.StrategicMap.Day;
+            if (shownDay == 0)
             {
-                dayNumber = 1;
+                shownDay = 1;
             }
 
             string day = UI.Engine.TranslateResourceString(GameText.DayText);
-            TurnLabel.Text = $"{day} {dayNumber.ToString(CultureInfo.InvariantCulture)}";
+            TurnLabel.Text = $"{day} {shownDay.ToString(CultureInfo.InvariantCulture)}";
             LeftShield.CurrentImage = settings.Race + UIGraphics.ShieldListRaceBase;
             RightShield.CurrentImage = settings.Race + UIGraphics.ShieldListRaceBase;
         }

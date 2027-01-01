@@ -60,6 +60,21 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     private const int ButtonPictureBase = 10;
     private const int PicturesPerButton = 3;
 
+    // The spheres stand this far apart, measured from left edge to left edge.
+    private const int ButtonSpacing = 120;
+
+    // The first line of a page of the credits is its title, with a small gap below it.
+    private const int CreditLineHeight = 25;
+    private const int CreditTitleGap = 5;
+
+    // A page of the intro with two pictures has them this far left and right of the middle.
+    private const int IntroColumnOffset = 75;
+
+    // On the page with North America and Europe the names go up by this much and the pictures go down by it. The
+    // column of Europe stands a little further out than the other one.
+    private const int PublisherRowOffset = 20;
+    private const int EuropeShift = 15;
+
     /// <summary>The buttons in the order of <see cref="TitleCaptions.TitleButtons"/>.</summary>
     public enum TitleButton
     {
@@ -102,7 +117,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         DelphiStringCollection lines = _credits[_creditPage];
         int x = surface.Width / 2;
         int count = lines.Count;
-        int y = (surface.Height / 2) - ((((count * 25) + _creditsFont.Height) / 2) + 35);
+        int y = (surface.Height / 2) - ((((count * CreditLineHeight) + _creditsFont.Height) / 2) + 35);
         int duration = (lines.Count * CreditLineDelay) + CreditFirstLineDelay + CreditHoldFrames;
         if (lines.Count > 0)
         {
@@ -134,12 +149,12 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
                     if (alpha < Percent.Whole)
                     {
                         string line = lines[lineIndex];
-                        _creditsFont.SetText(x, y + (lineIndex * 25) + 5, text: line, lockedSurface: surface, mode: SetTextModes.Center, showInfo: info);
+                        _creditsFont.SetText(x, y + (lineIndex * CreditLineHeight) + CreditTitleGap, text: line, lockedSurface: surface, mode: SetTextModes.Center, showInfo: info);
                     }
                     else
                     {
                         string line = lines[lineIndex];
-                        _creditsFont.SetTextCentered(x, y + (lineIndex * 25) + 5, text: line, lockedSurface: surface);
+                        _creditsFont.SetTextCentered(x, y + (lineIndex * CreditLineHeight) + CreditTitleGap, text: line, lockedSurface: surface);
                     }
                 }
             }
@@ -214,26 +229,26 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
                 case 0:
                     if (ImageDraw.OptionalSlot(TitleSceneImages, index: 4) is { } leftTitleImage)
                     {
-                        leftTitleImage.Show(x - 75 - (leftTitleImage.Width / 2), y - (leftTitleImage.Height / 2), lockedSurface: surface);
+                        leftTitleImage.Show(x - IntroColumnOffset - (leftTitleImage.Width / 2), y - (leftTitleImage.Height / 2), lockedSurface: surface);
                     }
 
                     if (ImageDraw.OptionalSlot(TitleSceneImages, index: 5) is { } rightTitleImage)
                     {
-                        rightTitleImage.Show(x + 75 - (rightTitleImage.Width / 2), y - (rightTitleImage.Height / 2), lockedSurface: surface);
+                        rightTitleImage.Show(x + IntroColumnOffset - (rightTitleImage.Width / 2), y - (rightTitleImage.Height / 2), lockedSurface: surface);
                     }
 
                     break;
                 case 1:
                     LibraryImage creditsImage = ImageDraw.Required(TitleSceneImages, index: 6);
                     string northAmerica = UI.Engine.TranslateResourceString(s_northAmericaText);
-                    _creditsFont.SetTextCentered(x - 75, y - (creditsImage.Height / 2) - 20, text: northAmerica, lockedSurface: surface);
+                    _creditsFont.SetTextCentered(x - IntroColumnOffset, y - (creditsImage.Height / 2) - PublisherRowOffset, text: northAmerica, lockedSurface: surface);
                     string europe = UI.Engine.TranslateResourceString(s_europeText);
-                    _creditsFont.SetTextCentered(x + 75 + 15, y - (creditsImage.Height / 2) - 20, text: europe, lockedSurface: surface);
-                    creditsImage.Show(x - 75 - (creditsImage.Width / 2), y - (creditsImage.Height / 2) + 20, lockedSurface: surface);
+                    _creditsFont.SetTextCentered(x + IntroColumnOffset + EuropeShift, y - (creditsImage.Height / 2) - PublisherRowOffset, text: europe, lockedSurface: surface);
+                    creditsImage.Show(x - IntroColumnOffset - (creditsImage.Width / 2), y - (creditsImage.Height / 2) + PublisherRowOffset, lockedSurface: surface);
 
                     if (ImageDraw.OptionalSlot(TitleSceneImages, index: 2) is { } creditsRightImage)
                     {
-                        creditsRightImage.Show(x + 75 + 15 - (creditsRightImage.Width / 2), y - (creditsRightImage.Height / 2) + 20, lockedSurface: surface);
+                        creditsRightImage.Show(x + IntroColumnOffset + EuropeShift - (creditsRightImage.Width / 2), y - (creditsRightImage.Height / 2) + PublisherRowOffset, lockedSurface: surface);
                     }
 
                     break;
@@ -274,8 +289,8 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         Rect fillRectangle;
         _sceneRectangle.Left = 0;
         _sceneRectangle.Right = surface.Width;
-        _sceneRectangle.Top = (surface.Height / 2) - 240;
-        _sceneRectangle.Bottom = _sceneRectangle.Top + 480;
+        _sceneRectangle.Top = (surface.Height / 2) - (WindowManager.FullImageHeight / 2);
+        _sceneRectangle.Bottom = _sceneRectangle.Top + WindowManager.FullImageHeight;
         if (_redrawBackground)
         {
             fillRectangle = _sceneRectangle;
@@ -318,11 +333,11 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
             }
         }
 
-        int spacing = 120;
-        LiftButtons(surface.Height);
-        int buttonTop = ButtonTop;
+        int spacing = ButtonSpacing;
         LibraryImage buttonFace = ImageDraw.Required(TitleSceneImages, index: ButtonPictureBase);
-        x = ((buttonFace.Width + _sceneRectangle.Left + _sceneRectangle.Right) / 2) - 320;
+        x = ((buttonFace.Width + _sceneRectangle.Left + _sceneRectangle.Right) / 2) - (WindowManager.FullImageWidth / 2);
+        LiftButtons(surface.Height, lastNameCenter: x + (spacing * (int)TitleButton.Exit) + (buttonFace.Width / 2));
+        int buttonTop = ButtonTop;
         for (TitleButton button = TitleButton.Scenario; button <= TitleButton.Exit; button++)
         {
             int buttonIndex = (int)button;
@@ -391,9 +406,9 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     {
         if (ButtonTop < _mouseY && _mouseY < ButtonTop + ButtonAreaHeight)
         {
-            int spacing = 120;
+            int spacing = ButtonSpacing;
             LibraryImage buttonFace = ImageDraw.Required(TitleSceneImages, index: ButtonPictureBase);
-            int x = ((buttonFace.Width + _sceneRectangle.Left + _sceneRectangle.Right) / 2) - 320;
+            int x = ((buttonFace.Width + _sceneRectangle.Left + _sceneRectangle.Right) / 2) - (WindowManager.FullImageWidth / 2);
             for (TitleButton button = TitleButton.Exit; button >= TitleButton.Scenario; button--)
             {
                 if ((spacing * (int)button) + x < _mouseX && buttonFace.Width + x + (spacing * (int)button) > _mouseX)
@@ -441,8 +456,8 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         string registeredTo = UI.Engine.RegisteredTo();
         NameLabel.Text = registeredTo;
         string versionString = UI.Engine.GetVersionString();
-        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_versionFormat), arguments: [versionString]);
-        VersionLabel.Text = format;
+        string versionText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_versionFormat), arguments: [versionString]);
+        VersionLabel.Text = versionText;
         _credits = [];
         DelphiStringList lines = [];
         _ = lines.Add(UI.Engine.TranslateResourceString(s_designerAndDirectorText));

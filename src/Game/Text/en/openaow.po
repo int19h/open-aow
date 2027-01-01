@@ -1,0 +1,10 @@
+# References identify the places that use each text. Keep them with the entry.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "Undead(plural)"
+msgstr "Undead"

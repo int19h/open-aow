@@ -149,8 +149,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         Oval.Visible = UI.Engine.AnimationDetail != 0;
         _queueIndex = -1;
         QueueList.Selected = -1;
-        string queue = UI.Engine.TranslateResourceString(GameText.QueueText);
-        QueueLabel.Text = queue;
+        string queueText = UI.Engine.TranslateResourceString(GameText.QueueText);
+        QueueLabel.Text = queueText;
         string repeat = UI.Engine.TranslateResourceString(GameText.RepeatText);
         RepeatLabel.Text = repeat;
         FreePreview();
@@ -191,10 +191,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 InfoPanel2.Visible = false;
                 ActivityPanel.Visible = true;
                 ActivityPanel2.Visible = true;
-                string info = UI.Engine.TranslateResourceString(GameText.InfoText);
-                MainButton1.Text = info;
-                string done = UI.Engine.TranslateResourceString(GameText.DoneText);
-                MainButton3.Text = done;
+                MainButton1.Text = UI.Engine.TranslateResourceString(GameText.InfoText);
+                MainButton3.Text = UI.Engine.TranslateResourceString(GameText.DoneText);
                 break;
             case PlacePage.Queue:
                 ResetChecks();
@@ -203,10 +201,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 InfoPanel2.Visible = false;
                 ActivityPanel.Visible = true;
                 ActivityPanel2.Visible = true;
-                string infoText = UI.Engine.TranslateResourceString(GameText.InfoText);
-                MainButton1.Text = infoText;
-                string doneText = UI.Engine.TranslateResourceString(GameText.DoneText);
-                MainButton3.Text = doneText;
+                MainButton1.Text = UI.Engine.TranslateResourceString(GameText.InfoText);
+                MainButton3.Text = UI.Engine.TranslateResourceString(GameText.DoneText);
                 break;
             default:
                 break;
@@ -222,10 +218,10 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     }
 
     // AoWProdScreen.pas:705
-    public void ProductionEvent(ProductionPlaceEventLog eventValue)
+    public void ProductionEvent(ProductionPlaceEventLog eventLog)
     {
         // The log opens the screen in the call that tested its place.
-        ShowPlace(eventValue.GetProductionPlace()!);
+        ShowPlace(eventLog.GetProductionPlace()!);
         SetMode(PlacePage.Activity);
         SelectDefaultAction();
     }
@@ -279,16 +275,16 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         {
             int power = Place.GetPower();
             string xPower = UI.Engine.TranslateResourceString(s_powerFormat);
-            string format = AbilityRules.Format(" " + xPower, arguments: [power.ToString(CultureInfo.InvariantCulture)]);
-            _ = IncomeHeader.Items.Add(format);
+            string powerText = AbilityRules.Format(" " + xPower, arguments: [power.ToString(CultureInfo.InvariantCulture)]);
+            _ = IncomeHeader.Items.Add(powerText);
         }
 
         if (Place.GetIncome() != 0)
         {
-            int fPlaceIncome = Place.GetIncome();
+            int placeIncome = Place.GetIncome();
             string xGold = UI.Engine.TranslateResourceString(GameText.GoldFormat);
-            string format = AbilityRules.Format(" " + xGold, arguments: [fPlaceIncome.ToString(CultureInfo.InvariantCulture)]);
-            _ = IncomeHeader.Items.Add(format);
+            string incomeText = AbilityRules.Format(" " + xGold, arguments: [placeIncome.ToString(CultureInfo.InvariantCulture)]);
+            _ = IncomeHeader.Items.Add(incomeText);
         }
 
         if (Place.MagicSphere != MagicSphere.None)
@@ -296,7 +292,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             IncomePictureFrame.ImageLibraryIndexTexture = 64;
             PlacePictureFrame.ImageLibraryTexture = null;
             int sphereImage = UIGraphics.SphereButton(Place.MagicSphere) ?? -1;
-            SphereButton.SetImageLibraryUIndex(sphereImage);
+            SphereButton.SetImageLibraryIndexUp(sphereImage);
             SphereButton.Visible = true;
         }
         else
@@ -323,8 +319,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         QueueList.Items.Clear();
         for (int i = 0, last = Place.ProductionControl.Queue.Count - 1; i <= last; i++)
         {
-            string name2 = Place.ProductionControl.Queue[i].GetName();
-            _ = QueueList.Items.Add($"{(i + 1).ToString(CultureInfo.InvariantCulture)}. {name2}");
+            string orderName = Place.ProductionControl.Queue[i].GetName();
+            _ = QueueList.Items.Add($"{(i + 1).ToString(CultureInfo.InvariantCulture)}. {orderName}");
         }
 
         for (int i = Place.ProductionControl.Queue.Count; i < UIGraphics.MinimumShownQueueLines; i++)
@@ -336,8 +332,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         int count = Place.ProductionControl.Queue.Count;
         if (QueueList.Selected >= count)
         {
-            int fQueueCount = Place.ProductionControl.Queue.Count;
-            QueueList.Selected = fQueueCount - 1;
+            int queueCount = Place.ProductionControl.Queue.Count;
+            QueueList.Selected = queueCount - 1;
             _queueIndex = QueueList.Selected;
         }
 
@@ -348,8 +344,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             ActiveActionLabel.Text = nameProgressive;
             if (Place.ProductionControl.Settings.TurnsLeft != -1)
             {
-                string formatTurnsLeftString = DurationText.FormatTurnsLeftString(UI.Engine, turns: Place.ProductionControl.Settings.TurnsLeft);
-                ActiveActionTurnsLabel.Text = formatTurnsLeftString;
+                string turnsLeftText = DurationText.FormatTurnsLeftString(UI.Engine, turns: Place.ProductionControl.Settings.TurnsLeft);
+                ActiveActionTurnsLabel.Text = turnsLeftText;
                 ActiveActionTurnsLabel.Visible = true;
                 ActiveActionTurnsLabel.TextColor = new Color(118, 131, 103);
                 ActiveActionTurnsBar.Min = 0;
@@ -396,8 +392,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 {
                     string nameProgressive = Place.ProductionControl.Queue[0].GetNameProgressive();
                     ActiveActionLabel.Text = nameProgressive;
-                    ProductionItem? queue = Place.ProductionControl.Queue[0];
-                    ActiveActionTurnsLabel.Text = Place.ProductionControl.CanExecuteProduction(queue).Text ?? "";
+                    ProductionItem? item = Place.ProductionControl.Queue[0];
+                    ActiveActionTurnsLabel.Text = Place.ProductionControl.CanExecuteProduction(item).Text ?? "";
                     ActiveActionTurnsLabel.TextColor = Color.Red;
                     ActiveActionTurnsLabel.Visible = true;
                     ActiveActionTurnsBar.Visible = false;
@@ -460,15 +456,15 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         HexSprite? center = _preview?.CenterViewLocation;
         if (center is not null)
         {
-            int fCenterViewLocationHexY = center.HexY;
-            (_viewX, _viewY) = HexGeometry.HexToPixel(center.HexX, fCenterViewLocationHexY);
-            _viewX = _viewX + 16 - (MapView.WinWidth / 2);
-            _viewY = _viewY + 16 - (FullPictureHeight / 2);
+            int centerHexY = center.HexY;
+            (_viewX, _viewY) = HexGeometry.HexToPixel(center.HexX, centerHexY);
+            _viewX = _viewX + (HexGeometry.ColumnPixels / 2) - (MapView.WinWidth / 2);
+            _viewY = _viewY + (HexGeometry.RowPixels / 2) - (FullPictureHeight / 2);
         }
         else
         {
-            _viewX = 800;
-            _viewY = 800;
+            _viewX = MapPicture.DefaultPosition;
+            _viewY = MapPicture.DefaultPosition;
         }
 
         UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
@@ -568,12 +564,12 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     // AoWProdScreen.pas:389
     public void UFaceDraw(UserDrawBox sender, LockedSurface lockedSurface)
     {
-        Unit? u = Place.ProductionControl.CreateUnitProduction(_productionIndex);
-        if (u is not null)
+        Unit? unit = Place.ProductionControl.CreateUnitProduction(_productionIndex);
+        if (unit is not null)
         {
-            Rect r = new(UnitPictureFramePanel.AbsoluteLeft + sender.WinLeft + 2, UnitPictureFramePanel.AbsoluteTop + sender.WinTop + 2, UnitPictureFramePanel.AbsoluteLeft + sender.WinLeft + sender.WinWidth - 4, UnitPictureFramePanel.AbsoluteTop + sender.WinTop + sender.WinHeight - 2);
-            u.ShowFace(r, lockedSurface);
-            u.Dispose();
+            Rect faceRectangle = new(UnitPictureFramePanel.AbsoluteLeft + sender.WinLeft + 2, UnitPictureFramePanel.AbsoluteTop + sender.WinTop + 2, UnitPictureFramePanel.AbsoluteLeft + sender.WinLeft + sender.WinWidth - 4, UnitPictureFramePanel.AbsoluteTop + sender.WinTop + sender.WinHeight - 2);
+            unit.ShowFace(faceRectangle, lockedSurface);
+            unit.Dispose();
         }
     }
 
@@ -640,20 +636,20 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         {
             if (Place.ProductionControl.Queue[0].Order.UnitProductionIndex is not null)
             {
-                Rect r = new(ActiveActionPanel.AbsoluteLeft + sender.WinLeft, ActiveActionPanel.AbsoluteTop + sender.WinTop, ActiveActionPanel.AbsoluteLeft + sender.WinLeft + sender.WinWidth, ActiveActionPanel.AbsoluteTop + sender.WinTop + sender.WinHeight);
+                Rect actionRectangle = new(ActiveActionPanel.AbsoluteLeft + sender.WinLeft, ActiveActionPanel.AbsoluteTop + sender.WinTop, ActiveActionPanel.AbsoluteLeft + sender.WinLeft + sender.WinWidth, ActiveActionPanel.AbsoluteTop + sender.WinTop + sender.WinHeight);
                 ProductionPlaceControl productionPlaceControl = Place.ProductionControl;
                 if (productionPlaceControl.UnitProductions.GetItemOrNull(productionPlaceControl.Settings.UnitProductionIndex) is not null)
                 {
-                    Unit? u = Place.ProductionControl.CreateUnitProduction(Place.ProductionControl.Settings.UnitProductionIndex);
-                    if (u is not null)
+                    Unit? unit = Place.ProductionControl.CreateUnitProduction(Place.ProductionControl.Settings.UnitProductionIndex);
+                    if (unit is not null)
                     {
                         info.Direction = 3;
                         info.Overlays = UnitOverlayModes.None;
                         info.Animation = 0;
                         info.Frame = 0;
                         info.Looped = false;
-                        _ = u.Show(r.Left - 12, r.Top - 5, lockedSurface, info);
-                        u.Dispose();
+                        _ = unit.Show(actionRectangle.Left - 12, actionRectangle.Top - 5, lockedSurface, info);
+                        unit.Dispose();
                     }
                 }
             }
@@ -665,36 +661,36 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     {
         if (_preview is not null)
         {
-            Rect r = new(Window.WinLeft + sender.WinLeft, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth, Window.WinTop + sender.WinTop + sender.WinHeight);
-            int width = r.Right - r.Left;
-            int w = width;
-            int h = r.Bottom - r.Top;
+            Rect viewRectangle = new(Window.WinLeft + sender.WinLeft, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth, Window.WinTop + sender.WinTop + sender.WinHeight);
+            int width = viewRectangle.Right - viewRectangle.Left;
+            int viewWidth = width;
+            int viewHeight = viewRectangle.Bottom - viewRectangle.Top;
             int maxPixelX = _preview.MaxPixelX;
-            if (_viewX + w + 16 > maxPixelX)
+            if (_viewX + viewWidth + MapPicture.HiddenEdge > maxPixelX)
             {
-                _viewX = _preview.MaxPixelX - w - 16;
+                _viewX = _preview.MaxPixelX - viewWidth - MapPicture.HiddenEdge;
             }
 
             int maxPixelY = _preview.MaxPixelY;
-            if (_viewY + h + 16 > maxPixelY)
+            if (_viewY + viewHeight + MapPicture.HiddenEdge > maxPixelY)
             {
-                _viewY = _preview.MaxPixelY - h - 16;
+                _viewY = _preview.MaxPixelY - viewHeight - MapPicture.HiddenEdge;
             }
 
-            if (_viewX < 16)
+            if (_viewX < MapPicture.HiddenEdge)
             {
-                _viewX = 16;
+                _viewX = MapPicture.HiddenEdge;
             }
 
-            if (_viewY < 16)
+            if (_viewY < MapPicture.HiddenEdge)
             {
-                _viewY = 16;
+                _viewY = MapPicture.HiddenEdge;
             }
 
-            LockedSurface viewSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: r);
+            LockedSurface viewSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: viewRectangle);
             _preview.SetExplorationEnabled(false);
             _preview.SetFogEnabled(false);
-            _ = _preview.SetViewPort(_viewX, _viewY, mapLevel: 0, width, r.Bottom - r.Top);
+            _ = _preview.SetViewPort(_viewX, _viewY, mapLevel: 0, width, viewRectangle.Bottom - viewRectangle.Top);
             _preview.UpdateStaticScene();
             _preview.UpdateDynamicScene();
             _preview.DrawStaticScene(in viewSurfaceDescription);
@@ -709,19 +705,19 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         switch (key)
         {
             case VirtualKey.Left:
-                _viewX -= 16;
+                _viewX -= MapPicture.KeyStep;
                 MapView.IsDrawn = false;
                 break;
             case VirtualKey.Right:
-                _viewX += 16;
+                _viewX += MapPicture.KeyStep;
                 MapView.IsDrawn = false;
                 break;
             case VirtualKey.Up:
-                _viewY -= 16;
+                _viewY -= MapPicture.KeyStep;
                 MapView.IsDrawn = false;
                 break;
             case VirtualKey.Down:
-                _viewY += 16;
+                _viewY += MapPicture.KeyStep;
                 MapView.IsDrawn = false;
                 break;
             case VirtualKey.Escape:
@@ -745,15 +741,15 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     public void DlgHide() => ClosePlace();
 
     // AoWProdScreen.pas:535
-    public void UAbilitiesLBMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void UAbilitiesLBMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (button == MouseButton.Right && UnitAbilitiesList.Selected > -1)
         {
             object? objectValue = UnitAbilitiesList.Items.Objects[UnitAbilitiesList.Selected];
-            Ability? a = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))];
-            if (a is not null)
+            Ability? ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))];
+            if (ability is not null)
             {
-                UI.InfoBanner.ShowInfo(a.GetName(null), description: a.Description);
+                UI.InfoBanner.ShowInfo(ability.GetName(null), description: ability.Description);
             }
         }
     }
@@ -803,8 +799,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         while (index != start)
         {
             StrategicMap getStructureStrategicMap = UI.Engine.StrategicMap;
-            PlayerStructure? s = getStructureStrategicMap.Players[getStructureStrategicMap.SeatedPlayer].Structures[index];
-            if (s is ProductionPlace place && place.MagicSphere == MagicSphere.None)
+            PlayerStructure? structure = getStructureStrategicMap.Players[getStructureStrategicMap.SeatedPlayer].Structures[index];
+            if (structure is ProductionPlace place && place.MagicSphere == MagicSphere.None)
             {
                 index = start + 1;
                 ShowPlace(place);
@@ -839,8 +835,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         while (index != start)
         {
             StrategicMap getStructureStrategicMap = UI.Engine.StrategicMap;
-            PlayerStructure? s = getStructureStrategicMap.Players[getStructureStrategicMap.SeatedPlayer].Structures[index];
-            if (s is ProductionPlace place && place.MagicSphere == MagicSphere.None)
+            PlayerStructure? structure = getStructureStrategicMap.Players[getStructureStrategicMap.SeatedPlayer].Structures[index];
+            if (structure is ProductionPlace place && place.MagicSphere == MagicSphere.None)
             {
                 index = start - 1;
                 ShowPlace(place);

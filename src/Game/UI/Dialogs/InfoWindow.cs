@@ -83,6 +83,9 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
     public Label PopulationLabel { get; private set; } = null!;
 
     public ItemHexSprite? ItemBag { get; set; }
+
+    internal override void ForgetWorld() => ItemBag = null;
+
     // Renderers of the structure views (Structure.Views.cs): the panel of each InfoPanel key and the
     // screen of each InfoButton key. ClassRegistry adds the original renderers.
     public static Catalog<StructureView, Action<InfoWindow, Structure>> StructurePanels { get; } = new("structure info panel");
@@ -131,24 +134,15 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         UI.General.PlayButtonSound(ButtonSound.Click);
         if (ItemBag is not null)
         {
-            ItemHexSprite itemHexSprite = ItemBag;
-            int hexY = ItemBag.HexY;
-            int hexX = itemHexSprite.HexX;
-            UI.Engine.StrategicMap.CenterViewTo(hexX, hexY, ItemBag.HexLevel);
-
-            int fItemBagHexY = ItemBag.HexY;
-            int fItemBagHexX = ItemBag.HexX;
-            UI.Engine.StrategicMap.PlayCenterAnimation(fItemBagHexX, fItemBagHexY, mapLevel: ItemBag.HexLevel);
+            UI.Engine.StrategicMap.CenterViewTo(ItemBag.HexX, ItemBag.HexY, ItemBag.HexLevel);
+            UI.Engine.StrategicMap.PlayCenterAnimation(ItemBag.HexX, ItemBag.HexY, mapLevel: ItemBag.HexLevel);
         }
         else
         {
             // A structure is selected when the window shows no items.
-            int hexY = UI.General.Structure!.HexY;
-            int hexX = UI.General.Structure.HexX;
-            UI.Engine.StrategicMap.CenterViewTo(hexX, hexY, UI.General.Structure.HexLevel);
-            int fStructureHexY = UI.General.Structure.HexY;
-            int fStructureHexX = UI.General.Structure.HexX;
-            UI.Engine.StrategicMap.PlayCenterAnimation(fStructureHexX, fStructureHexY, mapLevel: UI.General.Structure.HexLevel);
+            Structure structure = UI.General.Structure!;
+            UI.Engine.StrategicMap.CenterViewTo(structure.HexX, structure.HexY, structure.HexLevel);
+            UI.Engine.StrategicMap.PlayCenterAnimation(structure.HexX, structure.HexY, mapLevel: structure.HexLevel);
         }
     }
 
@@ -284,8 +278,8 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         DelphiStringCollection description = structure.Description;
         dialog.SingleButtonMemo.Items.Assign(description);
         _ = dialog.SingleButtonMemo.Items.Add("");
-        string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.IncomeFormat), arguments: [structure.Income.ToString(CultureInfo.InvariantCulture)]);
-        _ = dialog.SingleButtonMemo.Items.Add(format);
+        string incomeText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.IncomeFormat), arguments: [structure.Income.ToString(CultureInfo.InvariantCulture)]);
+        _ = dialog.SingleButtonMemo.Items.Add(incomeText);
         dialog.RazePanel.Visible = true;
     }
 
@@ -419,13 +413,11 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         }
 
         dialog.MainButton.Visible = true;
-        int rechargeDays = structure.RechargeDaysMax;
-        dialog.AltarChargeBar.Max = rechargeDays;
+        int rechargeDaysMax = structure.RechargeDaysMax;
+        dialog.AltarChargeBar.Max = rechargeDaysMax;
         dialog.AltarChargeBar.Position = structure.RechargeDays;
-        int structureRechargeDays = structure.RechargeDaysMax;
-        dialog.ChargePercentLabel.Text = $"{Round((double)(structure.RechargeDays * Percent.Whole) / structureRechargeDays).ToString(CultureInfo.InvariantCulture)}%";
-        int rechargeDays2 = structure.RechargeDaysMax;
-        dialog.DayLabel.Text = (rechargeDays2 - structure.RechargeDays).ToString(CultureInfo.InvariantCulture);
+        dialog.ChargePercentLabel.Text = $"{Round((double)(structure.RechargeDays * Percent.Whole) / rechargeDaysMax).ToString(CultureInfo.InvariantCulture)}%";
+        dialog.DayLabel.Text = (rechargeDaysMax - structure.RechargeDays).ToString(CultureInfo.InvariantCulture);
         int targetMana = structure.TargetMana();
         dialog.GemLabel.Text = targetMana.ToString(CultureInfo.InvariantCulture);
         dialog.RazePanel.Visible = true;
@@ -459,15 +451,15 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         dialog.ActiveCityActionMemo.Items.Clear();
         string name = dialog.UI.General.City.GetName();
         dialog.StructureNameLabel.Text = name;
-        string raceNames = dialog.UI.Engine.TranslateResourceString(GameTables.RaceNames[dialog.UI.General.City.Race]);
-        string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.RaceFormat), arguments: [raceNames]);
-        dialog.CityRaceLabel.Text = format;
+        string raceName = dialog.UI.Engine.TranslateResourceString(GameTables.RaceNames[dialog.UI.General.City.Race]);
+        string raceText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.RaceFormat), arguments: [raceName]);
+        dialog.CityRaceLabel.Text = raceText;
         dialog.CityLevelLabel.Text = structure.UpgradeLevel.ToString(CultureInfo.InvariantCulture);
         dialog.CityIncomeLabel.Text = structure.Income.ToString(CultureInfo.InvariantCulture);
         City.CivilStatus civilStatus = structure.GetCivilStatus();
         string civilStatusText = dialog.UI.Engine.TranslateResourceString(CityScreen.CivilStatusTexts[(int)civilStatus]);
-        string formattedText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.StatusFormat), arguments: [civilStatusText]);
-        dialog.CivilStatusLabel.Text = formattedText;
+        string statusText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.StatusFormat), arguments: [civilStatusText]);
+        dialog.CivilStatusLabel.Text = statusText;
         if (structure.Production.Queue.Count != 0)
         {
             structure.Production.Queue[0].Order.ActivityLines(structure.Production, lines: dialog.ActiveCityActionMemo.Items);
@@ -476,8 +468,8 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
             {
                 if (structure.Production.Settings.TurnsLeft != -1)
                 {
-                    string formatTurnsLeftString = DurationText.FormatTurnsLeftString(dialog.UI.Engine, turns: structure.Production.Settings.TurnsLeft);
-                    _ = dialog.ActiveCityActionMemo.Items.Add(formatTurnsLeftString);
+                    string turnsLeftText = DurationText.FormatTurnsLeftString(dialog.UI.Engine, turns: structure.Production.Settings.TurnsLeft);
+                    _ = dialog.ActiveCityActionMemo.Items.Add(turnsLeftText);
                 }
                 else
                 {
@@ -489,8 +481,8 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
             {
                 if (structure.Production.Status == ProductionControlStatus.Waiting)
                 {
-                    ProductionItem? queue = structure.Production.Queue[0];
-                    dialog.ProductionWarningLabel.Text = structure.Production.CanExecuteProduction(queue).Text ?? "";
+                    ProductionItem? item = structure.Production.Queue[0];
+                    dialog.ProductionWarningLabel.Text = structure.Production.CanExecuteProduction(item).Text ?? "";
                     dialog.ProductionWarningLabel.Visible = true;
                 }
             }
@@ -556,8 +548,8 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
             {
                 if (structure.ProductionControl.Settings.TurnsLeft != -1)
                 {
-                    string formatTurnsLeftString = DurationText.FormatTurnsLeftString(dialog.UI.Engine, turns: structure.ProductionControl.Settings.TurnsLeft);
-                    _ = dialog.ActiveActionMemo.Items.Add(formatTurnsLeftString);
+                    string turnsLeftText = DurationText.FormatTurnsLeftString(dialog.UI.Engine, turns: structure.ProductionControl.Settings.TurnsLeft);
+                    _ = dialog.ActiveActionMemo.Items.Add(turnsLeftText);
                 }
                 else
                 {
@@ -570,8 +562,8 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
             {
                 if (structure.ProductionControl.Status == ProductionControlStatus.Waiting)
                 {
-                    ProductionItem? queue = structure.ProductionControl.Queue[0];
-                    dialog.CurrentActivityWarningLabel.Text = structure.ProductionControl.CanExecuteProduction(queue).Text ?? "";
+                    ProductionItem? item = structure.ProductionControl.Queue[0];
+                    dialog.CurrentActivityWarningLabel.Text = structure.ProductionControl.CanExecuteProduction(item).Text ?? "";
                     dialog.CurrentActivityWarningLabel.Visible = true;
                 }
             }
@@ -607,8 +599,8 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         MapEvents.ResetStructureInfo(dialog);
         SetStructureHeader(dialog, structure);
         dialog.ConstructionPanel.Visible = true;
-        string formatDaysLeftString = DurationText.FormatDaysLeftString(dialog.UI.Engine, days: structure.BuildingDays);
-        dialog.ConstructionDaysLeftLabel.Text = formatDaysLeftString;
+        string daysLeftText = DurationText.FormatDaysLeftString(dialog.UI.Engine, days: structure.BuildingDays);
+        dialog.ConstructionDaysLeftLabel.Text = daysLeftText;
         DelphiStringCollection description = structure.Description;
         dialog.ConstructionMemo.Items.Assign(description);
     }
@@ -618,19 +610,19 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         MapEvents.ResetStructureInfo(dialog);
         SetStructureHeader(dialog, structure);
         dialog.SingleButtonPanel.Visible = true;
-        string text;
+        string ruinName;
         if (structure is City)
         {
             string name = structure.GetName();
-            text = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.CityFormat), arguments: [name]);
+            ruinName = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.CityFormat), arguments: [name]);
         }
         else
         {
-            text = structure.GetName();
+            ruinName = structure.GetName();
         }
 
-        string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.LiesInRuinsFormat), arguments: [text]);
-        dialog.SingleButtonMemo.Items.Text = format;
+        string ruinText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.LiesInRuinsFormat), arguments: [ruinName]);
+        dialog.SingleButtonMemo.Items.Text = ruinText;
         dialog.SingleButtonMemo.Items.Insert(0, value: "");
         dialog.SingleButtonMemo.Items.Insert(0, value: "");
     }
@@ -643,8 +635,8 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         if (structure is City city && city.Player == PlayerId.Independent)
         {
             dialog.PopulationRaceLabel.Visible = true;
-            string raceNamesPlural = dialog.UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[city.Race]);
-            dialog.PopulationRaceLabel.Text = raceNamesPlural;
+            string racePlural = dialog.UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[city.Race]);
+            dialog.PopulationRaceLabel.Text = racePlural;
             dialog.PopulationLabel.Visible = true;
             dialog.NotYoursMemo.Items.Clear();
         }
@@ -658,8 +650,8 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         {
             int raceIndex = dialog.UI.Engine.StrategicMap.Players[structure.Player].PlayerRace ?? RaceNumber.Independents;
 
-            string raceNamesPlural = dialog.UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[raceIndex]);
-            dialog.OwnerRaceLabel.Text = raceNamesPlural;
+            string racePlural = dialog.UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[raceIndex]);
+            dialog.OwnerRaceLabel.Text = racePlural;
             dialog.OwnerRaceLabel.Visible = true;
             dialog.OwnerShield.CurrentImage = raceIndex + UIGraphics.ShieldListRaceBase;
             dialog.OwnerShield.Visible = true;

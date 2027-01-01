@@ -14,15 +14,20 @@ public sealed partial class CheckBox(Component? owner) : BaseButton(owner)
     public event EventHandler? DoubleClicked;
 
     // AoWCheckBox.pas:51
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
         Lit = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight && Valid && Visible)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight && Valid && Visible)
         {
             Handled = true;
-            RaiseMouseDown(button, shift, X, Y);
+            if (button == MouseButton.Left && !shift.AllowsCommand && (RequiresTap || Window.RequiresTap))
+            {
+                return;
+            }
+
+            RaiseMouseDown(button, shift, x, y);
 
             if (button == MouseButton.Left)
             {
@@ -55,19 +60,19 @@ public sealed partial class CheckBox(Component? owner) : BaseButton(owner)
             {
                 if (button == MouseButton.Right && PopupMenu is not null)
                 {
-                    PopupMenu.WinLeft = X;
-                    PopupMenu.WinTop = Y;
+                    PopupMenu.WinLeft = x;
+                    PopupMenu.WinTop = y;
                     PopupMenu.SetPopupOwner(this);
                     if (PopupMenu.WindowManagerOrNull is not null)
                     {
                         if (PopupMenu.WinLeft + PopupMenu.WinWidth > PopupMenu.WindowManager.WinWidth)
                         {
-                            PopupMenu.SetWinLeftWithoutInvalidate(X - PopupMenu.WinWidth);
+                            PopupMenu.SetWinLeftWithoutInvalidate(x - PopupMenu.WinWidth);
                         }
 
                         if (PopupMenu.WinTop + PopupMenu.WinHeight > PopupMenu.WindowManager.WinHeight)
                         {
-                            PopupMenu.SetWinTopWithoutInvalidate(Y - PopupMenu.WinHeight);
+                            PopupMenu.SetWinTopWithoutInvalidate(y - PopupMenu.WinHeight);
                         }
                     }
 
@@ -94,7 +99,7 @@ public sealed partial class CheckBox(Component? owner) : BaseButton(owner)
     {
         base.CheckMouseMove(shift, x, y);
         Handled = false;
-        bool oldLit = Lit;
+        bool wasLit = Lit;
         if (x < Window.AbsoluteLeft + WinLeft || x > Window.AbsoluteLeft + WinLeft + WinWidth - 1 || y < Window.AbsoluteTop + WinTop || y > Window.AbsoluteTop + WinTop + WinHeight - 1)
         {
             Lit = false;
@@ -108,18 +113,18 @@ public sealed partial class CheckBox(Component? owner) : BaseButton(owner)
         }
 
         Redraw = Lit;
-        if (oldLit != Lit)
+        if (wasLit != Lit)
         {
             IsDrawn = false;
         }
     }
 
     // AoWCheckBox.pas:38
-    public void SetChecked(bool value)
+    public void SetChecked(bool isChecked)
     {
-        if (value != base.Checked)
+        if (isChecked != base.Checked)
         {
-            base.Checked = value;
+            base.Checked = isChecked;
             IsDrawn = false;
             if (RadioIndex > 0)
             {

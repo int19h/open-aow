@@ -17,6 +17,9 @@ public partial class Window : GenericWindow
     // AoWWindow.pas:54
     public Window(Component? owner) : base(owner) => UseManagerBorders = true;
 
+    // A press on the border this many border sizes from a corner changes the width and the height together.
+    private const int CornerBorders = 5;
+
     /// <summary>The rows at the lower edge that show nothing. A modal window hangs them off a small image.</summary>
     public int EmptyBottomRows { get; set; }
 
@@ -56,7 +59,7 @@ public partial class Window : GenericWindow
                     }
 
                     LibraryImage frameBottom = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 5);
-                    if (frameCorner.Height + frameBottom.Height > ContentHeight)
+                    if (frameCorner.Height + frameBottom.Height > WinHeight && !IsCutOff)
                     {
                         SetWinHeightWithoutInvalidate(frameCorner.Height + frameBottom.Height);
                     }
@@ -66,7 +69,7 @@ public partial class Window : GenericWindow
                         SetWinWidthWithoutInvalidate(MinWidth);
                     }
 
-                    if (MinHeight > 0 && MinHeight > ContentHeight)
+                    if (MinHeight > 0 && MinHeight > WinHeight && !IsCutOff)
                     {
                         SetWinHeightWithoutInvalidate(MinHeight);
                     }
@@ -178,7 +181,7 @@ public partial class Window : GenericWindow
                         SetWinWidthWithoutInvalidate(MinWidth);
                     }
 
-                    if (MinHeight > 0 && MinHeight > ContentHeight)
+                    if (MinHeight > 0 && MinHeight > WinHeight && !IsCutOff)
                     {
                         SetWinHeightWithoutInvalidate(MinHeight);
                     }
@@ -317,9 +320,9 @@ public partial class Window : GenericWindow
                 switch (WindowStyle)
                 {
                     case Style.Normal:
-                        SizedRectangle rectangle = new(WinLeft, WinTop, WinWidth, ContentHeight);
+                        SizedRectangle filledFrameRectangle = new(WinLeft, WinTop, WinWidth, ContentHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
-                        ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: rectangle, ref lockedSurface);
+                        ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: filledFrameRectangle, ref lockedSurface);
                         LibraryImage topEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
                         LibraryImage bottomEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
                         LibraryImage leftEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
@@ -357,15 +360,15 @@ public partial class Window : GenericWindow
     // AoWWindow.pas:253
     // { CheckMouseDown: a click brings the window to the front; the controls get it first; a left
     //   click in the title area starts dragging, one on a border (Resizable) starts resizing }
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
         Redraw = false;
         Dragging = 0;
         if (WindowManagerOrNull is not null && !WindowManager.Handled && Visible)
         {
-            (X, Y) = TouchAreas?.Press(this, X, Y) ?? (X, Y);
-            if (X > WinLeft - 1 && X < WinLeft + WinWidth && Y > WinTop - 1 && Y < WinTop + WinHeight)
+            (x, y) = TouchAreas?.Press(this, x, y) ?? (x, y);
+            if (x > WinLeft - 1 && x < WinLeft + WinWidth && y > WinTop - 1 && y < WinTop + WinHeight)
             {
                 SetPriority(Priority);
             }
@@ -377,7 +380,7 @@ public partial class Window : GenericWindow
                 child.Handled = false;
                 if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput && !IsCut(child))
                 {
-                    child.CheckMouseDown(button, shift, X, Y);
+                    child.CheckMouseDown(button, shift, x, y);
                 }
 
                 if (child.Handled)
@@ -388,90 +391,90 @@ public partial class Window : GenericWindow
                 }
             }
 
-            if (!Handled && X > WinLeft - 1 && X < WinLeft + WinWidth && Y > WinTop - 1 && Y < WinTop + WinHeight)
+            if (!Handled && x > WinLeft - 1 && x < WinLeft + WinWidth && y > WinTop - 1 && y < WinTop + WinHeight)
             {
                 DragX = 0;
                 DragY = 0;
-                if (button == MouseButton.Left && Draggable && Y < WinTop + BorderHeight + DragHeight - 1)
+                if (button == MouseButton.Left && Draggable && y < WinTop + BorderHeight + DragHeight - 1)
                 {
                     Dragging = 1;
-                    DragX = X - WinLeft;
-                    DragY = Y - WinTop;
+                    DragX = x - WinLeft;
+                    DragY = y - WinTop;
                 }
 
                 if (button == MouseButton.Left && Resizable)
                 {
                     ResizingX = 0;
                     ResizingY = 0;
-                    if (X < WinLeft + BorderWidth - 1)
+                    if (x < WinLeft + BorderWidth - 1)
                     {
                         Dragging = 2;
                         ResizingX = 1;
-                        DragX = X - WinLeft;
-                        if (Y < (BorderHeight * 5) + WinTop - 1)
+                        DragX = x - WinLeft;
+                        if (y < (BorderHeight * CornerBorders) + WinTop - 1)
                         {
                             ResizingY = 1;
-                            DragY = Y - WinTop;
+                            DragY = y - WinTop;
                         }
 
-                        if (Y > WinTop + WinHeight - (BorderHeight * 5))
+                        if (y > WinTop + WinHeight - (BorderHeight * CornerBorders))
                         {
                             ResizingY = 2;
-                            DragY = WinTop + WinHeight - Y;
+                            DragY = WinTop + WinHeight - y;
                         }
                     }
 
-                    if (X > WinLeft + WinWidth - BorderHeight)
+                    if (x > WinLeft + WinWidth - BorderHeight)
                     {
                         Dragging = 2;
                         ResizingX = 2;
-                        DragX = WinLeft + WinWidth - X;
-                        if (Y < (BorderHeight * 5) + WinTop - 1)
+                        DragX = WinLeft + WinWidth - x;
+                        if (y < (BorderHeight * CornerBorders) + WinTop - 1)
                         {
                             ResizingY = 1;
-                            DragY = Y - WinTop;
+                            DragY = y - WinTop;
                         }
 
-                        if (Y > WinTop + WinHeight - (BorderHeight * 5))
+                        if (y > WinTop + WinHeight - (BorderHeight * CornerBorders))
                         {
                             ResizingY = 2;
-                            DragY = WinTop + WinHeight - Y;
+                            DragY = WinTop + WinHeight - y;
                         }
                     }
 
-                    if (Y < WinTop + BorderHeight - 1)
+                    if (y < WinTop + BorderHeight - 1)
                     {
                         Dragging = 2;
                         ResizingY = 1;
-                        DragY = Y - WinTop;
-                        if (X < (BorderWidth * 5) + WinLeft - 1)
+                        DragY = y - WinTop;
+                        if (x < (BorderWidth * CornerBorders) + WinLeft - 1)
                         {
                             ResizingX = 1;
-                            DragX = X - WinLeft;
+                            DragX = x - WinLeft;
                         }
 
-                        if (X > WinLeft + WinWidth - (BorderWidth * 5))
+                        if (x > WinLeft + WinWidth - (BorderWidth * CornerBorders))
                         {
                             ResizingX = 2;
-                            DragX = WinLeft + WinWidth - X;
+                            DragX = WinLeft + WinWidth - x;
                         }
                     }
 
-                    if (Y > WinTop + WinHeight - BorderHeight)
+                    if (y > WinTop + WinHeight - BorderHeight)
                     {
                         Dragging = 2;
                         ResizingY = 2;
-                        DragY = WinTop + WinHeight - Y;
-                        if (X < (BorderWidth * 5) + WinLeft - 1)
+                        DragY = WinTop + WinHeight - y;
+                        if (x < (BorderWidth * CornerBorders) + WinLeft - 1)
                         {
                             ResizingX = 1;
-                            DragX = X - WinLeft;
+                            DragX = x - WinLeft;
                         }
 
-                        if (X > WinLeft + WinWidth - (BorderWidth * 5))
+                        if (x > WinLeft + WinWidth - (BorderWidth * CornerBorders))
                         {
                             ResizingX = 2;
-                            DragX = WinLeft + WinWidth - X;
+                            DragX = WinLeft + WinWidth - x;
                         }
                     }
                 }
@@ -486,12 +489,12 @@ public partial class Window : GenericWindow
                 {
                     if (!WindowManager.Handled)
                     {
-                        RaiseMouseDown(button, shift, X, Y);
+                        RaiseMouseDown(button, shift, x, y);
                     }
                 }
                 else
                 {
-                    RaiseMouseDown(button, shift, X, Y);
+                    RaiseMouseDown(button, shift, x, y);
                 }
             }
 
@@ -562,7 +565,6 @@ public partial class Window : GenericWindow
         (x, y) = TouchAreas?.Move(x, y) ?? (x, y);
         if (Visible)
         {
-            int i;
             switch (Dragging)
             {
                 case 1:
@@ -616,7 +618,7 @@ public partial class Window : GenericWindow
                                 }
                             }
 
-                            i = WinLeft + WinWidth;
+                            int right = WinLeft + WinWidth;
                             SetWinWidthWithoutInvalidate(WinWidth - x + WinLeft + DragX);
                             if (WinWidth < MinWidth)
                             {
@@ -628,7 +630,7 @@ public partial class Window : GenericWindow
                                 SetWinWidthWithoutInvalidate(MaxWidth);
                             }
 
-                            SetWinLeftWithoutInvalidate(i - WinWidth);
+                            SetWinLeftWithoutInvalidate(right - WinWidth);
                             resized = true;
                             break;
                         case 2:
@@ -671,7 +673,7 @@ public partial class Window : GenericWindow
                                 }
                             }
 
-                            i = WinTop + WinHeight;
+                            int bottom = WinTop + WinHeight;
                             SetWinHeightWithoutInvalidate(WinHeight - y + WinTop + DragY);
                             if (WinHeight < MinHeight)
                             {
@@ -683,7 +685,7 @@ public partial class Window : GenericWindow
                                 SetWinHeightWithoutInvalidate(MaxHeight);
                             }
 
-                            SetWinTopWithoutInvalidate(i - WinHeight);
+                            SetWinTopWithoutInvalidate(bottom - WinHeight);
                             resized = true;
                             break;
                         case 2:
@@ -724,8 +726,7 @@ public partial class Window : GenericWindow
                     break;
             }
 
-            i = Children.Count - 1;
-            for (; i >= 0; i -= 1)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
@@ -749,12 +750,12 @@ public partial class Window : GenericWindow
                     if (x < WinLeft + BorderWidth - 1)
                     {
                         Cursor = -9;
-                        if (y < (BorderHeight * 5) + WinTop - 1)
+                        if (y < (BorderHeight * CornerBorders) + WinTop - 1)
                         {
                             Cursor = -8;
                         }
 
-                        if (y > WinTop + WinHeight - (BorderHeight * 5))
+                        if (y > WinTop + WinHeight - (BorderHeight * CornerBorders))
                         {
                             Cursor = -6;
                         }
@@ -764,12 +765,12 @@ public partial class Window : GenericWindow
                         if (x > WinLeft + WinWidth - BorderWidth)
                         {
                             Cursor = -9;
-                            if (y < (BorderHeight * 5) + WinTop - 1)
+                            if (y < (BorderHeight * CornerBorders) + WinTop - 1)
                             {
                                 Cursor = -6;
                             }
 
-                            if (y > WinTop + WinHeight - (BorderHeight * 5))
+                            if (y > WinTop + WinHeight - (BorderHeight * CornerBorders))
                             {
                                 Cursor = -8;
                             }
@@ -779,12 +780,12 @@ public partial class Window : GenericWindow
                             if (y < WinTop + BorderHeight - 1)
                             {
                                 Cursor = -7;
-                                if (x < (BorderWidth * 5) + WinLeft - 1)
+                                if (x < (BorderWidth * CornerBorders) + WinLeft - 1)
                                 {
                                     Cursor = -8;
                                 }
 
-                                if (x > WinLeft + WinWidth - (BorderWidth * 5))
+                                if (x > WinLeft + WinWidth - (BorderWidth * CornerBorders))
                                 {
                                     Cursor = -6;
                                 }
@@ -794,12 +795,12 @@ public partial class Window : GenericWindow
                                 if (y > WinTop + WinHeight - BorderHeight)
                                 {
                                     Cursor = -7;
-                                    if (x < (BorderWidth * 5) + WinLeft - 1)
+                                    if (x < (BorderWidth * CornerBorders) + WinLeft - 1)
                                     {
                                         Cursor = -6;
                                     }
 
-                                    if (x > WinLeft + WinWidth - (BorderWidth * 5))
+                                    if (x > WinLeft + WinWidth - (BorderWidth * CornerBorders))
                                     {
                                         Cursor = -8;
                                     }

@@ -128,6 +128,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     public void DrawGraphs(in LockedSurface surface)
     {
         Rect bounds = default;
+        // The part of the picture of the axes that lies between them.
         bounds.Left = ResultsPanel.AbsoluteLeft + AxisImage.WinLeft + 5;
         bounds.Top = ResultsPanel.AbsoluteTop + AxisImage.WinTop + 4;
         bounds.Right = ResultsPanel.AbsoluteLeft + AxisImage.WinLeft + 338;
@@ -217,8 +218,8 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         TurnInfo info = strategicMap.Players[player].Statistics.TurnInfo;
         List<int> values = [.. info.Select(static turn => turn.Gold)];
 
-        Player? playerLocal = strategicMap.Players[player];
-        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxGold, graphRectangle, surface);
+        Player? shownPlayer = strategicMap.Players[player];
+        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(shownPlayer.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxGold, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxGold.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -229,8 +230,8 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         TurnInfo info = strategicMap.Players[player].Statistics.TurnInfo;
         List<int> values = [.. info.Select(static turn => turn.Mana)];
 
-        Player? playerLocal = strategicMap.Players[player];
-        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxMana, graphRectangle, surface);
+        Player? shownPlayer = strategicMap.Players[player];
+        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(shownPlayer.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxMana, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxMana.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -241,8 +242,8 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         TurnInfo info = strategicMap.Players[player].Statistics.TurnInfo;
         List<int> values = [.. info.Select(static turn => turn.Heroes)];
 
-        Player? playerLocal = strategicMap.Players[player];
-        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxHeroes, graphRectangle, surface);
+        Player? shownPlayer = strategicMap.Players[player];
+        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(shownPlayer.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxHeroes, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxHeroes.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -253,8 +254,8 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         TurnInfo info = strategicMap.Players[player].Statistics.TurnInfo;
         List<int> values = [.. info.Select(static turn => turn.ArmyStrength)];
 
-        Player? playerLocal = strategicMap.Players[player];
-        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxArmies, graphRectangle, surface);
+        Player? shownPlayer = strategicMap.Players[player];
+        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(shownPlayer.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxArmies, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxArmies.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -265,8 +266,8 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         TurnInfo info = strategicMap.Players[player].Statistics.TurnInfo;
         List<int> values = [.. info.Select(static turn => turn.Structures)];
 
-        Player? playerLocal = strategicMap.Players[player];
-        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxStructures, graphRectangle, surface);
+        Player? shownPlayer = strategicMap.Players[player];
+        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(shownPlayer.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxStructures, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxStructures.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -277,8 +278,8 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         TurnInfo info = strategicMap.Players[player].Statistics.TurnInfo;
         List<int> values = [.. info.Select(static turn => turn.Superiority)];
 
-        Player? playerLocal = strategicMap.Players[player];
-        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxStrength, graphRectangle, surface);
+        Player? shownPlayer = strategicMap.Players[player];
+        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(shownPlayer.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxStrength, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxStrength.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -460,15 +461,15 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         // The pyre screen is open only with its log.
         dialog.GameOverEvent!.Handled();
         dialog.UI.General.Manager.OverlayPriority = 0;
-        ExecuteDoneEvent? fDone = dialog.TakeDoneHandler();
-        GameOverEventLog fGameOverEvent = dialog.GameOverEvent;
+        ExecuteDoneEvent? done = dialog.TakeDoneHandler();
+        GameOverEventLog gameOverLog = dialog.GameOverEvent;
         dialog.GameOverEvent = null;
-        fDone?.Invoke(fGameOverEvent);
+        done?.Invoke(gameOverLog);
     }
 
     private static void DrawImageLine(LibraryImage image, int startX, int startY, int endX, int endY, int spacing, in LockedSurface lockedSurface)
     {
-        int number = 0;
+        int stepsToNextImage = 0;
         int currentX;
         int currentY;
         if (startX > endX)
@@ -501,14 +502,14 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
                 lineError = twiceDeltaX - deltaY;
                 for (; currentY != endY; currentY++)
                 {
-                    if (number == 0)
+                    if (stepsToNextImage == 0)
                     {
                         image.Show(currentX, currentY, in lockedSurface);
-                        number = spacing;
+                        stepsToNextImage = spacing;
                     }
                     else
                     {
-                        number--;
+                        stepsToNextImage--;
                     }
                     if (lineError >= 0)
                     {
@@ -520,7 +521,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
                         lineError += twiceDeltaX;
                     }
                 }
-                if (number == 0)
+                if (stepsToNextImage == 0)
                 {
                     image.Show(currentX, currentY, in lockedSurface);
                 }
@@ -531,14 +532,14 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
             lineError = twiceDeltaY - deltaX;
             for (; currentX != endX; currentX++)
             {
-                if (number == 0)
+                if (stepsToNextImage == 0)
                 {
                     image.Show(currentX, currentY, in lockedSurface);
-                    number = spacing;
+                    stepsToNextImage = spacing;
                 }
                 else
                 {
-                    number--;
+                    stepsToNextImage--;
                 }
                 if (lineError >= 0)
                 {
@@ -550,7 +551,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
                     lineError += twiceDeltaY;
                 }
             }
-            if (number == 0)
+            if (stepsToNextImage == 0)
             {
                 image.Show(currentX, currentY, in lockedSurface);
             }
@@ -565,14 +566,14 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
             lineError = twiceDeltaX - deltaY;
             while (currentY != endY)
             {
-                if (number == 0)
+                if (stepsToNextImage == 0)
                 {
                     image.Show(currentX, currentY, in lockedSurface);
-                    number = spacing;
+                    stepsToNextImage = spacing;
                 }
                 else
                 {
-                    number--;
+                    stepsToNextImage--;
                 }
                 if (lineError >= 0)
                 {
@@ -585,7 +586,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
                 }
                 currentY--;
             }
-            if (number == 0)
+            if (stepsToNextImage == 0)
             {
                 image.Show(currentX, currentY, in lockedSurface);
             }
@@ -596,14 +597,14 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         lineError = twiceDeltaY - deltaX;
         for (; currentX != endX; currentX++)
         {
-            if (number == 0)
+            if (stepsToNextImage == 0)
             {
                 image.Show(currentX, currentY, in lockedSurface);
-                number = spacing;
+                stepsToNextImage = spacing;
             }
             else
             {
-                number--;
+                stepsToNextImage--;
             }
             if (lineError >= 0)
             {
@@ -615,7 +616,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
                 lineError += twiceDeltaY;
             }
         }
-        if (number == 0)
+        if (stepsToNextImage == 0)
         {
             image.Show(currentX, currentY, in lockedSurface);
         }

@@ -824,7 +824,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 }
 
                 saveLog.DefaultName = !IsEmpty(fileName)
-                    ? FileDialogWindow.SaveBaseName(fileName, kind: DocumentKind.ForExtension(ExtractFileExt(fileName)), fromFile: true)
+                    ? FileDialogWindow.SaveBaseName(fileName, kind: DocumentKind.ForExtension(ExtractFileExt(fileName)), isFromFile: true)
                     : strategicMap.MapName;
                 saveLog.Directory = $"{Engine.StartupDirectory}Save\\";
                 strategicMap.TriggerTypedExecuteEventLog(saveLog, isImmediate: false, done: ExitSaveGameCallback);

@@ -328,19 +328,19 @@ public sealed partial class Panel : BaseWindow
     }
 
     // AoWPanel.pas:76
-    public override void SetOwner(UIComponent? value)
+    public override void SetOwner(UIComponent? newOwner)
     {
-        base.SetOwner(value);
+        base.SetOwner(newOwner);
         // The owner is a UIComponent. This panel sits in a window, and the cast stays.
         _window = (BaseWindow?)OwnerComponent;
     }
 
     // AoWPanel.pas:191
-    public override void SetVisible(bool value)
+    public override void SetVisible(bool isVisible)
     {
-        if (value != Visible)
+        if (isVisible != Visible)
         {
-            SetVisibleWithoutUpdate(value);
+            SetVisibleWithoutUpdate(isVisible);
             if (!Visible)
             {
                 IsHidden = true;
@@ -390,9 +390,9 @@ public sealed partial class Panel : BaseWindow
                 switch (WindowStyle)
                 {
                     case Style.Normal:
-                        SizedRectangle rectangle = new(absoluteLeft, absoluteTop, WinWidth, WinHeight);
+                        SizedRectangle filledFrameRectangle = new(absoluteLeft, absoluteTop, WinWidth, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
-                        ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: rectangle, ref lockedSurface);
+                        ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: filledFrameRectangle, ref lockedSurface);
                         LibraryImage topEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
                         LibraryImage bottomEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
                         LibraryImage leftEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
@@ -462,8 +462,8 @@ public sealed partial class Panel : BaseWindow
                         oldClip = lockedSurface.ClipRectangle;
                         // A panel can reach past a surface smaller than its layout (issue 663). Only the part
                         // on the surface is drawn.
-                        Rect rectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right + 1, entry.Rectangle.Bottom + 1);
-                        if (rectangle.Intersect(lockedSurface.Bounds) is { } drawnRectangle)
+                        Rect entryRectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right + 1, entry.Rectangle.Bottom + 1);
+                        if (entryRectangle.Intersect(lockedSurface.Bounds) is { } drawnRectangle)
                         {
                             lockedSurface.ClipRectangle = drawnRectangle;
                             DrawBack();
@@ -536,7 +536,7 @@ public sealed partial class Panel : BaseWindow
     // AoWPanel.pas:513
     // { CheckMouseDown: the controls first (from the top), with the panel's absolute origin read
     //   through AbsoluteLeft and AbsoluteTop. }
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
         if (Visible)
@@ -554,7 +554,7 @@ public sealed partial class Panel : BaseWindow
                 child.Handled = false;
                 if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
                 {
-                    child.CheckMouseDown(button, shift, X, Y);
+                    child.CheckMouseDown(button, shift, x, y);
                 }
 
                 if (child.Handled)
@@ -568,11 +568,11 @@ public sealed partial class Panel : BaseWindow
                 }
             }
 
-            if (X > absolute.Left - 1 && X < absolute.Left + WinWidth && Y > absolute.Top - 1 && Y < absolute.Top + WinHeight)
+            if (x > absolute.Left - 1 && x < absolute.Left + WinWidth && y > absolute.Top - 1 && y < absolute.Top + WinHeight)
             {
                 Handled = true;
                 Redraw = true;
-                RaiseMouseDown(button, shift, X, Y);
+                RaiseMouseDown(button, shift, x, y);
             }
         }
     }
@@ -655,9 +655,9 @@ public sealed partial class Panel : BaseWindow
     // AoWPanel.pas:145
     // { SetTabPanel moves the panel from the panel list of its old tab panel to the list of the new
     //   one, in priority order }
-    public void SetTabPanel(TabPanel? value)
+    public void SetTabPanel(TabPanel? tabPanel)
     {
-        if (value != _tabPanel)
+        if (tabPanel != _tabPanel)
         {
             int index;
             Panel listedPanel;
@@ -677,7 +677,7 @@ public sealed partial class Panel : BaseWindow
                 }
             }
 
-            _tabPanel = value;
+            _tabPanel = tabPanel;
             if (_tabPanel is not null)
             {
                 index = 0;
@@ -707,7 +707,7 @@ public sealed partial class Panel : BaseWindow
     }
 
     // AoWPanel.pas:228
-    public void SetWindow(BaseWindow? value) => SetOwner(value);
+    public void SetWindow(BaseWindow? window) => SetOwner(window);
 
     // The window the panel lies in. A panel has none until its form gives it one.
     [Published]

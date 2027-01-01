@@ -33,48 +33,12 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                 }
 
                 TrackLength = WinWidth - decrement.Width - increment.Width;
-                ThumbLength = TrackLength * NumberVisible / PositionCount;
-                switch (ThumbStyle)
-                {
-                    case ScrollBarThumbStyle.Icon:
-                        ThumbLength = ImageDraw.Required(ThumbImage, index: ThumbImageIndex).Width;
-                        break;
-                    case ScrollBarThumbStyle.Bar:
-                        LibraryImage thumbLeft = ImageDraw.Required(ThumbStrip, index: ThumbImageIndex);
-                        LibraryImage thumbRight = ImageDraw.Required(ThumbStrip, index: ThumbImageIndex + 2);
-                        if (ThumbLength < thumbLeft.Width + thumbRight.Width)
-                        {
-                            ThumbLength = thumbLeft.Width + thumbRight.Width;
-                        }
-
-                        break;
-                    default:
-                        break;
-                }
-
+                SetThumbLength();
                 break;
             case Style.Slider:
                 SetWinHeightWithoutInvalidate(ImageDraw.Required(ImageLibraryLineBack, index: ImageLibraryIndexBack).Height);
                 TrackLength = WinWidth;
-                ThumbLength = TrackLength * NumberVisible / PositionCount;
-                switch (ThumbStyle)
-                {
-                    case ScrollBarThumbStyle.Icon:
-                        ThumbLength = ImageDraw.Required(ThumbImage, index: ThumbImageIndex).Width;
-                        break;
-                    case ScrollBarThumbStyle.Bar:
-                        LibraryImage thumbLeft = ImageDraw.Required(ThumbStrip, index: ThumbImageIndex);
-                        LibraryImage thumbRight = ImageDraw.Required(ThumbStrip, index: ThumbImageIndex + 2);
-                        if (ThumbLength < thumbLeft.Width + thumbRight.Width)
-                        {
-                            ThumbLength = thumbLeft.Width + thumbRight.Width;
-                        }
-
-                        break;
-                    default:
-                        break;
-                }
-
+                SetThumbLength();
                 break;
             case Style.IncrementDecrement:
                 LibraryImage decrementButton = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
@@ -93,6 +57,9 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
 
         base.SetSize();
     }
+
+    private void SetThumbLength()
+        => ThumbLength = Math.Max(TrackLength * NumberVisible / PositionCount, val2: ImageDraw.Required(ThumbStrip, index: ThumbImageIndex).Width + ImageDraw.Required(ThumbStrip, index: ThumbImageIndex + 2).Width);
 
     // AoWHScroll.pas:79
     // { Draw: as TAOWVScrollBar.Draw across. The buttons of an increment/decrement pair keep parts of
@@ -113,29 +80,29 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                         if (HeldPart == 4 && HeldUpdateCount > 0)
                         {
                             LibraryImage incrementDown = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementDown);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + WinWidth - incrementDown.Width, Window.AbsoluteTop + WinTop, incrementDown.Width, WinHeight);
+                            SizedRectangle incrementRectangle = new(Window.AbsoluteLeft + WinLeft + WinWidth - incrementDown.Width, Window.AbsoluteTop + WinTop, incrementDown.Width, WinHeight);
                             // Validate accepts the control, and picks its style, by the libraries that it has.
-                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementDown, area: rectangle, ref lockedSurface);
+                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementDown, area: incrementRectangle, ref lockedSurface);
                         }
                         else
                         {
                             LibraryImage incrementUp = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp);
                             LibraryImage incrementDown = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementDown);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + WinWidth - incrementDown.Width, Window.AbsoluteTop + WinTop, incrementUp.Width, WinHeight);
-                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementUp, area: rectangle, ref lockedSurface);
+                            SizedRectangle incrementRectangle = new(Window.AbsoluteLeft + WinLeft + WinWidth - incrementDown.Width, Window.AbsoluteTop + WinTop, incrementUp.Width, WinHeight);
+                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementUp, area: incrementRectangle, ref lockedSurface);
                         }
 
                         if (HeldPart == 1 && HeldUpdateCount > 0)
                         {
                             LibraryImage decrementDown = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementDown);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, decrementDown.Width, WinHeight);
-                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementDown, area: rectangle, ref lockedSurface);
+                            SizedRectangle decrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, decrementDown.Width, WinHeight);
+                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementDown, area: decrementRectangle, ref lockedSurface);
                         }
                         else
                         {
                             LibraryImage decrementUp = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, decrementUp.Width, WinHeight);
-                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementUp, area: rectangle, ref lockedSurface);
+                            SizedRectangle decrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, decrementUp.Width, WinHeight);
+                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementUp, area: decrementRectangle, ref lockedSurface);
                         }
 
                         LibraryImage tileBack = ImageDraw.Required(ImageLibraryTileBack, index: ImageLibraryIndexBack);
@@ -148,20 +115,7 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                             thumbPosition = TrackLength - ThumbLength;
                         }
 
-                        switch (ThumbStyle)
-                        {
-                            case ScrollBarThumbStyle.Icon:
-                                SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + decrementUpFace.Width + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight);
-                                ThumbImage!.DrawTiled(ThumbImageIndex, area: rectangle, ref lockedSurface);
-                                break;
-                            case ScrollBarThumbStyle.Bar:
-                                SizedRectangle thumbRectangle = new(Window.AbsoluteLeft + WinLeft + decrementUpFace.Width + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight);
-                                ThumbStrip!.DrawHorizontalStrip(ThumbImageIndex, area: thumbRectangle, ref lockedSurface);
-                                break;
-                            default:
-                                break;
-                        }
-
+                        ThumbStrip!.DrawHorizontalStrip(ThumbImageIndex, area: new SizedRectangle(Window.AbsoluteLeft + WinLeft + decrementUpFace.Width + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight), ref lockedSurface);
                         break;
                     case Style.Slider:
                         SizedRectangle sliderTrackRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
@@ -172,46 +126,33 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                             thumbPosition = TrackLength - ThumbLength;
                         }
 
-                        switch (ThumbStyle)
-                        {
-                            case ScrollBarThumbStyle.Icon:
-                                SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight);
-                                ThumbImage!.DrawTiled(ThumbImageIndex, area: rectangle, ref lockedSurface);
-                                break;
-                            case ScrollBarThumbStyle.Bar:
-                                SizedRectangle thumbRectangle = new(Window.AbsoluteLeft + WinLeft + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight);
-                                ThumbStrip!.DrawHorizontalStrip(ThumbImageIndex, area: thumbRectangle, ref lockedSurface);
-                                break;
-                            default:
-                                break;
-                        }
-
+                        ThumbStrip!.DrawHorizontalStrip(ThumbImageIndex, area: new SizedRectangle(Window.AbsoluteLeft + WinLeft + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight), ref lockedSurface);
                         break;
                     case Style.IncrementDecrement:
                         if (HeldPart == 4 && HeldUpdateCount > 0)
                         {
                             LibraryImage incrementDown = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementDown);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft - incrementDown.Width, Window.AbsoluteTop + WinTop + WinHeight, incrementDown.Width, WinHeight);
-                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementDown, area: rectangle, ref lockedSurface);
+                            SizedRectangle incrementRectangle = new(Window.AbsoluteLeft + WinLeft - incrementDown.Width, Window.AbsoluteTop + WinTop + WinHeight, incrementDown.Width, WinHeight);
+                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementDown, area: incrementRectangle, ref lockedSurface);
                         }
                         else
                         {
                             LibraryImage incrementUp = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft - incrementUp.Width, Window.AbsoluteTop + WinTop + WinHeight, incrementUp.Width, WinHeight);
-                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementUp, area: rectangle, ref lockedSurface);
+                            SizedRectangle incrementRectangle = new(Window.AbsoluteLeft + WinLeft - incrementUp.Width, Window.AbsoluteTop + WinTop + WinHeight, incrementUp.Width, WinHeight);
+                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementUp, area: incrementRectangle, ref lockedSurface);
                         }
 
                         if (HeldPart == 1 && HeldUpdateCount > 0)
                         {
                             LibraryImage decrementDown = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementDown);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementDown.Height);
-                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementDown, area: rectangle, ref lockedSurface);
+                            SizedRectangle decrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementDown.Height);
+                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementDown, area: decrementRectangle, ref lockedSurface);
                         }
                         else
                         {
                             LibraryImage decrementUp = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementUp.Height);
-                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementUp, area: rectangle, ref lockedSurface);
+                            SizedRectangle decrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementUp.Height);
+                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementUp, area: decrementRectangle, ref lockedSurface);
                         }
 
                         break;
@@ -235,11 +176,11 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
     // { CheckMouseDown: as TAOWVScrollBar.CheckMouseDown across, but OnChange is called once at the end
     //   when the position changed. The track after the tab ends at the width of the decrement button
     //   (original) }
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
-        if (Visible && X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (Visible && x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             int oldPosition = Position;
             Handled = true;
@@ -256,7 +197,7 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                 if (ScrollType != Style.Slider)
                 {
                     LibraryImage decrementUp = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
-                    if (X < Window.AbsoluteLeft + WinLeft + decrementUp.Width - 1)
+                    if (x < Window.AbsoluteLeft + WinLeft + decrementUp.Width - 1)
                     {
                         HeldPart = 1;
                         SetPositionUnclamped(Position - SmallChange);
@@ -267,7 +208,7 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                     }
 
                     LibraryImage incrementUp = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp);
-                    if (X > Window.AbsoluteLeft + WinLeft + WinWidth - incrementUp.Width)
+                    if (x > Window.AbsoluteLeft + WinLeft + WinWidth - incrementUp.Width)
                     {
                         HeldPart = 4;
                         SetPositionUnclamped(Position + SmallChange);
@@ -284,15 +225,15 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                     {
                         case Style.Scroll:
                             LibraryImage decrementUp = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
-                            bool condition = X > Window.AbsoluteLeft + WinLeft + decrementUp.Width;
-                            if (condition)
+                            bool isOnTrackBeforeThumb = x > Window.AbsoluteLeft + WinLeft + decrementUp.Width;
+                            if (isOnTrackBeforeThumb)
                             {
-                                condition = X < Window.AbsoluteLeft + WinLeft + thumbPosition + ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp).Width;
+                                isOnTrackBeforeThumb = x < Window.AbsoluteLeft + WinLeft + thumbPosition + ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp).Width;
                             }
 
-                            if (condition)
+                            if (isOnTrackBeforeThumb)
                             {
-                                TrackClickTarget = ((X - Window.AbsoluteLeft - WinLeft - decrementUp.Width) * PositionCount / TrackLength) + Min;
+                                TrackClickTarget = ((x - Window.AbsoluteLeft - WinLeft - decrementUp.Width) * PositionCount / TrackLength) + Min;
                                 HeldPart = 2;
                                 SetPositionUnclamped(Position - LargeChange);
                                 if (Min > Position)
@@ -301,15 +242,15 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                                 }
                             }
 
-                            bool test = X > Window.AbsoluteLeft + WinLeft + decrementUp.Width + thumbPosition + ThumbLength;
-                            if (test)
+                            bool isOnTrackAfterThumb = x > Window.AbsoluteLeft + WinLeft + decrementUp.Width + thumbPosition + ThumbLength;
+                            if (isOnTrackAfterThumb)
                             {
-                                test = X < Window.AbsoluteLeft + WinLeft + WinWidth - decrementUp.Width;
+                                isOnTrackAfterThumb = x < Window.AbsoluteLeft + WinLeft + WinWidth - decrementUp.Width;
                             }
 
-                            if (test)
+                            if (isOnTrackAfterThumb)
                             {
-                                TrackClickTarget = ((X - Window.AbsoluteLeft - WinLeft - decrementUp.Width) * PositionCount / TrackLength) + Min;
+                                TrackClickTarget = ((x - Window.AbsoluteLeft - WinLeft - decrementUp.Width) * PositionCount / TrackLength) + Min;
                                 HeldPart = 3;
                                 SetPositionUnclamped(Position + LargeChange);
                                 if (Max + 1 - NumberVisible < Position)
@@ -320,14 +261,14 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
 
                             if (HeldPart == 5)
                             {
-                                TrackClickTarget = X - thumbPosition;
+                                TrackClickTarget = x - thumbPosition;
                             }
 
                             break;
                         case Style.Slider:
-                            if (X > Window.AbsoluteLeft + WinLeft && X < Window.AbsoluteLeft + WinLeft + thumbPosition)
+                            if (x > Window.AbsoluteLeft + WinLeft && x < Window.AbsoluteLeft + WinLeft + thumbPosition)
                             {
-                                TrackClickTarget = ((X - Window.AbsoluteLeft - WinLeft) * PositionCount / TrackLength) + Min;
+                                TrackClickTarget = ((x - Window.AbsoluteLeft - WinLeft) * PositionCount / TrackLength) + Min;
                                 HeldPart = 2;
                                 SetPositionUnclamped(Position - LargeChange);
                                 if (Min > Position)
@@ -336,9 +277,9 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                                 }
                             }
 
-                            if (X > Window.AbsoluteLeft + WinLeft + thumbPosition + ThumbLength && X < Window.AbsoluteLeft + WinLeft + WinWidth)
+                            if (x > Window.AbsoluteLeft + WinLeft + thumbPosition + ThumbLength && x < Window.AbsoluteLeft + WinLeft + WinWidth)
                             {
-                                TrackClickTarget = ((X - Window.AbsoluteLeft - WinLeft) * PositionCount / TrackLength) + Min;
+                                TrackClickTarget = ((x - Window.AbsoluteLeft - WinLeft) * PositionCount / TrackLength) + Min;
                                 HeldPart = 3;
                                 SetPositionUnclamped(Position + LargeChange);
                                 if (Max + 1 - NumberVisible < Position)
@@ -349,7 +290,7 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
 
                             if (HeldPart == 5)
                             {
-                                TrackClickTarget = X - thumbPosition;
+                                TrackClickTarget = x - thumbPosition;
                             }
 
                             break;
@@ -366,7 +307,7 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                 RaiseChange();
             }
 
-            RaiseMouseDown(button, shift, X, Y);
+            RaiseMouseDown(button, shift, x, y);
         }
     }
 

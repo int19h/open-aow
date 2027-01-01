@@ -227,7 +227,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     private static bool StartCampaignJoin(CampaignJoinDialog dialog, int faction)
     {
         int texture = 0;
-        bool loadedSide = false;
+        bool isCampaignLoaded = false;
         switch (faction)
         {
             case 0:
@@ -237,7 +237,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
                 }
 
                 texture = UIGraphics.FactionTextureBase;
-                loadedSide = true;
+                isCampaignLoaded = true;
                 break;
             case 1:
                 if (!LoadWorldCampaign(dialog.UI.WorldMap, name: "Storm.cam"))
@@ -246,7 +246,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
                 }
 
                 texture = UIGraphics.FactionTextureBase + 1;
-                loadedSide = true;
+                isCampaignLoaded = true;
                 break;
             default:
                 break;
@@ -264,13 +264,13 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             throw new InvalidOperationException("The first campaign scenario has no first path.");
         }
 
-        int found = campaign.Scenarios.IndexOfId(pathId);
-        if (found < 0)
+        int scenarioIndex = campaign.Scenarios.IndexOfId(pathId);
+        if (scenarioIndex < 0)
         {
             throw new InvalidOperationException("The first path is not a scenario of the campaign.");
         }
 
-        WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(index: found, campaign: dialog.UI.WorldMap.Campaign);
+        WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(index: scenarioIndex, campaign: dialog.UI.WorldMap.Campaign);
         string previewName = FileBoundary.ReadName($"{dialog.UI.Engine.StartupDirectory}Scenario\\Campaign\\{campaignScenario.FileName}");
         (StrategicMap? hexSpriteMap, FileLogRecord? openedRecord) = dialog.UI.Engine.CreatePreviewHsm<StrategicMap>(previewName, profile: GameProfile.WorldMap);
         if (hexSpriteMap is null)
@@ -280,8 +280,8 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
         }
 
         int playerIndex = hexSpriteMap.Players.FindIndex(static player => player.PlayerType == PlayerType.Human);
-        Player? players = hexSpriteMap.Players.FindPlayer(playerIndex);
-        if (players is null)
+        Player? humanPlayer = hexSpriteMap.Players.FindPlayer(playerIndex);
+        if (humanPlayer is null)
         {
             InvalidOperationException error = new("The first campaign scenario has no human player.");
             FileLogRecord recorded = FileBoundary.RecordLoadFailure(previewName, profile: GameProfile.WorldMap, operation: "preview", error: error);
@@ -290,19 +290,19 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             return false;
         }
 
-        dialog.Leader.Assign(players.LeaderSetup, dialog.UI.Engine);
+        dialog.Leader.Assign(humanPlayer.LeaderSetup, dialog.UI.Engine);
         hexSpriteMap.Dispose();
         dialog.ResetCampaignJoin();
         dialog.Faction = faction;
         dialog.Stage = CampaignJoinStage.Introduction;
-        DelphiStringList value = [];
-        if (loadedSide)
+        DelphiStringList introduction = [];
+        if (isCampaignLoaded)
         {
             dialog.CharacterGenerationPanel.ImageLibraryIndexTexture = texture;
-            dialog.UI.Engine.GamePack.TextControl.RetrieveText(texture, text: (DelphiStringCollection)(object)value);
+            dialog.UI.Engine.GamePack.TextControl.RetrieveText(texture, text: (DelphiStringCollection)(object)introduction);
         }
 
-        ParseFontText(value.Text, strings: (DelphiStringCollection)(object)dialog.ScrollText, font: dialog.UI.Fonts.Age15WhiteOnGrey, maxWidth: 300);
+        ParseFontText(introduction.Text, strings: (DelphiStringCollection)(object)dialog.ScrollText, font: dialog.UI.Fonts.Age15WhiteOnGrey, maxWidth: 300);
         return true;
     }
 
@@ -337,8 +337,8 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     private static void ParseFontText(string text, DelphiStringCollection strings, ImageLibraryFont font, int maxWidth)
     {
         int characterIndex = 1;
-        int number = 0;
-        string textLocal = "";
+        int lineWidth = 0;
+        string line = "";
         int wordLength;
         for (int length = text.Length; characterIndex <= length; characterIndex += wordLength)
         {
@@ -351,8 +351,8 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             wordLength = 0;
             while (characterIndex + wordLength <= length)
             {
-                byte current = Cp1252.Byte(text[characterIndex + wordLength - 1]);
-                if (current == Cp1252.Byte('\n') || current == Cp1252.Byte('\r') || current == Cp1252.Byte(' '))
+                byte character = Cp1252.Byte(text[characterIndex + wordLength - 1]);
+                if (character == Cp1252.Byte('\n') || character == Cp1252.Byte('\r') || character == Cp1252.Byte(' '))
                 {
                     break;
                 }
@@ -361,33 +361,33 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             }
             string word = DelphiStrings.Copy(text, index: characterIndex, count: wordLength);
             int textWidth = font.GetTextWidth(word);
-            if (number + textWidth > maxWidth && !DelphiStrings.IsEmpty(textLocal))
+            if (lineWidth + textWidth > maxWidth && !DelphiStrings.IsEmpty(line))
             {
-                _ = strings.Add(textLocal);
-                textLocal = "";
-                number = 0;
+                _ = strings.Add(line);
+                line = "";
+                lineWidth = 0;
             }
-            if (!DelphiStrings.IsEmpty(textLocal))
+            if (!DelphiStrings.IsEmpty(line))
             {
-                textLocal = $"{textLocal} {word}";
-                number = number + textWidth + font.GetTextWidth(" ");
+                line = $"{line} {word}";
+                lineWidth = lineWidth + textWidth + font.GetTextWidth(" ");
             }
             else
             {
-                textLocal += word;
-                number += textWidth;
+                line += word;
+                lineWidth += textWidth;
             }
             if (characterIndex + wordLength <= length && text[characterIndex + wordLength - 1] == '\n')
             {
-                _ = strings.Add(textLocal);
-                textLocal = "";
-                number = 0;
+                _ = strings.Add(line);
+                line = "";
+                lineWidth = 0;
                 characterIndex++;
             }
         }
-        if (!DelphiStrings.IsEmpty(textLocal))
+        if (!DelphiStrings.IsEmpty(line))
         {
-            _ = strings.Add(textLocal);
+            _ = strings.Add(line);
         }
     }
 }

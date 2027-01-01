@@ -1,5 +1,6 @@
 using Aow.Game.Draw;
 using Aow.Game.Host;
+using Aow.Game.UI.Controls;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -15,8 +16,8 @@ public sealed partial class VideoDialog
         // Cleared before the work, so a throw leaves the flag clear and the next frame does not apply again
         // (deviations.md section 130).
         ModeChanged = false;
-        bool full = form.Display.Host.Fullscreen;
-        if (_fullScreen == ScreenMode.Windowed || !full)
+        bool isFullScreen = form.Display.Host.Fullscreen;
+        if (_fullScreen == ScreenMode.Windowed || !isFullScreen)
         {
             ChangeResolution(0, 0);
         }
@@ -58,8 +59,8 @@ public sealed partial class VideoDialog
 
     private static (int Width, int Height) TitleRuleSize(int desktopWidth, int desktopHeight)
     {
-        int scale = Math.Max(1, Math.Min(desktopWidth / 640, desktopHeight / 480));
-        return (Math.Max(1, desktopWidth / scale), 480);
+        int scale = Math.Max(1, Math.Min(desktopWidth / WindowManager.FullImageWidth, desktopHeight / WindowManager.FullImageHeight));
+        return (Math.Max(1, desktopWidth / scale), WindowManager.FullImageHeight);
     }
 
     // Fits a stored full screen size to the current desktop without changing the stored setting.

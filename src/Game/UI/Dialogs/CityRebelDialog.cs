@@ -27,11 +27,11 @@ public sealed partial class CityRebelDialog(UIContext ui) : UIModule(ui)
     public void ClearEvent()
     {
         ExecuteDoneEvent? notify = _close;
-        CityRebellionEventLog? eventValue = EventOrNull;
+        CityRebellionEventLog? eventLog = EventOrNull;
         _close = null;
         Event = null;
         // The Show method sets the callback and the log together.
-        notify?.Invoke(eventValue!);
+        notify?.Invoke(eventLog!);
     }
 
     // AoWCityRebelDlg.pas:60
@@ -61,11 +61,11 @@ public sealed partial class CityRebelDialog(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static void ShowRebellion(CityRebelDialog dialog, CityRebellionEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowRebellion(CityRebelDialog dialog, CityRebellionEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.RebelWindow, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.ClearEvent);
         dialog._close = done;
-        dialog.Event = eventValue;
+        dialog.Event = eventLog;
         dialog.CityNameLabel.Text = dialog.Event.CityName;
         dialog.RebelWindow.Visible = true;
     }

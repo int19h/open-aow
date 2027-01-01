@@ -126,6 +126,15 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         _ = UpkeepValueMemo.Items.Add(playerArmyUpkeep.ArmyUpkeep.ToString(CultureInfo.InvariantCulture));
     }
 
+    // The next opening fills the lists. The other columns of a page hold only texts.
+    internal override void ForgetWorld()
+    {
+        CityNameList.Items.Clear();
+        PlaceNameList.Items.Clear();
+        HeroNameList.Items.Clear();
+        HeroHealthList.Items.Clear();
+    }
+
     // AoWRealm.pas:178
     public void UpdateCities()
     {
@@ -164,8 +173,8 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
                 AddPictureRow(CityActionList, number: activity, picture: activity + ActivityIconBase);
 
                 _ = CityEnchantmentList.Items.Add("-");
-                int size = city.Size;
-                _ = CitySizeList.Items.Add(size.ToString(CultureInfo.InvariantCulture));
+                int citySize = city.Size;
+                _ = CitySizeList.Items.Add(citySize.ToString(CultureInfo.InvariantCulture));
             }
         }
     }
@@ -290,14 +299,17 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static void RestoreOverview(RealmWindow window, bool visible)
+    internal static void RestoreOverview(RealmWindow window, bool isVisible)
     {
-        window.Window.Visible = visible;
-        if (visible && window.UI.Engine.StrategicMapOrNull is not null)
+        window.Window.Visible = isVisible;
+        if (isVisible && window.UI.Engine.StrategicMapOrNull is not null)
         {
             window.UpdateOverview();
         }
     }
+
+    // The gauge with the hit points takes these rows below the unit.
+    private const int UnitGaugeRows = 10;
 
     // AoWRealm.pas:345
     public void DrawArmyUnit(int column, in Rect drawRectangle, int drawItem, ref LockedSurface lockedSurface)
@@ -318,13 +330,13 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             {
                 Units.Alignment alignment = unit.GetAlignment();
                 LibraryImage? unitBackground = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
-                unitBackground.ShowClipped(drawRectangle.Left - ((unitBackground.Width - (drawRectangle.Right - drawRectangle.Left)) / 2), drawRectangle.Top - ((unitBackground.Height - (drawRectangle.Bottom - drawRectangle.Top - 10)) / 2), lockedSurface);
+                unitBackground.ShowClipped(drawRectangle.Left - ((unitBackground.Width - (drawRectangle.Right - drawRectangle.Left)) / 2), drawRectangle.Top - ((unitBackground.Height - (drawRectangle.Bottom - drawRectangle.Top - UnitGaugeRows)) / 2), lockedSurface);
             }
 
             // Every unit of the game set has a preview picture.
             LibraryImage previewImage = unit.GetPreviewImage()!;
             LibraryImage uPreviewImage = unit.GetPreviewImage()!;
-            _ = unit.Show(drawRectangle.Left - ((uPreviewImage.Width - (drawRectangle.Right - drawRectangle.Left)) / 2), drawRectangle.Top - ((previewImage.Height - (Unit1List.ItemHeight - 10)) / 2), lockedSurface, info: UI.General.UnitShowInfo);
+            _ = unit.Show(drawRectangle.Left - ((uPreviewImage.Width - (drawRectangle.Right - drawRectangle.Left)) / 2), drawRectangle.Top - ((previewImage.Height - (Unit1List.ItemHeight - UnitGaugeRows)) / 2), lockedSurface, info: UI.General.UnitShowInfo);
             Gauge gauge = UnitGauge;
             gauge.Visible = true;
             gauge.Max = unit.Hits;

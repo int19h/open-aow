@@ -43,6 +43,17 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     /// <summary>The CampaignTrans cell of the plaque under a transfer price.</summary>
     private const int PricePlaquePicture = 31;
 
+    // The places in a slot. The price is a text in the middle of its plaque.
+    private const int PricePlaqueLeft = 10;
+    private const int PricePlaqueTop = 55;
+    private const int PriceCenter = 24;
+    private const int PriceTop = 56;
+    private const int ItemLeft = 5;
+    private const int ItemTop = 10;
+
+    // The picture of a unit is wider than the slot and starts this far left of it.
+    private const int UnitShift = 8;
+
     // InitializeComponent sets every layout member before the module runs.
     public CheckBox AvailableHero1CheckBox { get; private set; } = null!;
     public CheckBox AvailableHero2CheckBox { get; private set; } = null!;
@@ -378,13 +389,13 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     public void LHeroesDraw(CheckBox sender, LockedSurface lockedSurface, int slot)
     {
         Rect slotRectangle;
-        if (At<HeroChoice>(_leftHero + slot) is { Hero: Hero objectValue } candidate)
+        if (At<HeroChoice>(_leftHero + slot) is { Hero: Hero hero } candidate)
         {
             CheckBox checkBox = sender;
             slotRectangle = new Rect(AvailableHeroPanel.AbsoluteLeft + checkBox.WinLeft + 1, AvailableHeroPanel.AbsoluteTop + checkBox.WinTop + 2, AvailableHeroPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 2, AvailableHeroPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
 
             slotRectangle.Left += 1;
-            objectValue.ShowFace(slotRectangle, lockedSurface);
+            hero.ShowFace(slotRectangle, lockedSurface);
             slotRectangle.Left -= 1;
             if (candidate.State == CampaignTransferState.Selected)
             {
@@ -395,10 +406,10 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
             {
                 ImageDraw.Required(UI.Graphics.CampaignTransfer, index: LitSlotPicture).ShowBlended(slotRectangle.Left - 1, slotRectangle.Top - 2, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[LitSlotIntensity]);
             }
-            ImageDraw.Required(UI.Graphics.CampaignTransfer, index: PricePlaquePicture).Show(slotRectangle.Left + 10, slotRectangle.Top + 55, lockedSurface);
+            ImageDraw.Required(UI.Graphics.CampaignTransfer, index: PricePlaquePicture).Show(slotRectangle.Left + PricePlaqueLeft, slotRectangle.Top + PricePlaqueTop, lockedSurface);
             UI.Fonts.Age8.Color = Color.White;
             int campaignTransferPoints = candidate.Price;
-            UI.Fonts.Age8.SetTextCentered(slotRectangle.Left + 24, slotRectangle.Top + 56, text: campaignTransferPoints.ToString(CultureInfo.InvariantCulture), lockedSurface);
+            UI.Fonts.Age8.SetTextCentered(slotRectangle.Left + PriceCenter, slotRectangle.Top + PriceTop, text: campaignTransferPoints.ToString(CultureInfo.InvariantCulture), lockedSurface);
         }
     }
 
@@ -409,22 +420,22 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
         if (_rightHero + slot < Selected<HeroChoice>())
         {
             int selectedHero = TransferSettings.SelectedHeroes[_rightHero + slot];
-            if (At<HeroChoice>(selectedHero) is { Hero: Hero objectValue } candidate)
+            if (At<HeroChoice>(selectedHero) is { Hero: Hero hero } candidate)
             {
                 CheckBox checkBox = sender;
                 slotRectangle = new Rect(TransferHeroPanel.AbsoluteLeft + checkBox.WinLeft + 1, TransferHeroPanel.AbsoluteTop + checkBox.WinTop + 2, TransferHeroPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 2, TransferHeroPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
 
                 slotRectangle.Left += 1;
-                objectValue.ShowFace(slotRectangle, lockedSurface);
+                hero.ShowFace(slotRectangle, lockedSurface);
                 slotRectangle.Left -= 1;
                 if (sender.Lit)
                 {
                     ImageDraw.Required(UI.Graphics.CampaignTransfer, index: LitSlotPicture).ShowBlended(slotRectangle.Left - 1, slotRectangle.Top - 2, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[LitSlotIntensity]);
                 }
-                ImageDraw.Required(UI.Graphics.CampaignTransfer, index: PricePlaquePicture).Show(slotRectangle.Left + 10, slotRectangle.Top + 55, lockedSurface);
+                ImageDraw.Required(UI.Graphics.CampaignTransfer, index: PricePlaquePicture).Show(slotRectangle.Left + PricePlaqueLeft, slotRectangle.Top + PricePlaqueTop, lockedSurface);
                 UI.Fonts.Age8.Color = Color.White;
                 int campaignTransferPoints = candidate.Price;
-                UI.Fonts.Age8.SetTextCentered(slotRectangle.Left + 24, slotRectangle.Top + 56, text: campaignTransferPoints.ToString(CultureInfo.InvariantCulture), lockedSurface);
+                UI.Fonts.Age8.SetTextCentered(slotRectangle.Left + PriceCenter, slotRectangle.Top + PriceTop, text: campaignTransferPoints.ToString(CultureInfo.InvariantCulture), lockedSurface);
             }
         }
     }
@@ -433,7 +444,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     public void LUnitsDraw(CheckBox sender, LockedSurface lockedSurface, int slot)
     {
         UnitShowInfo info = default;
-        if (At<UnitChoice>(_leftUnit + slot) is { Unit: Troop objectValue } candidate)
+        if (At<UnitChoice>(_leftUnit + slot) is { Unit: Troop unit } candidate)
         {
             CheckBox checkBox = sender;
             Rect slotRectangle = new(AvailableUnitPanel.AbsoluteLeft + checkBox.WinLeft + 1, AvailableUnitPanel.AbsoluteTop + checkBox.WinTop + 2, AvailableUnitPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 2, AvailableUnitPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
@@ -443,7 +454,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
             info.Animation = UnitAnimation.StandStill;
             info.Frame = 0;
             info.Looped = false;
-            _ = objectValue.Show(slotRectangle.Left - 8, slotRectangle.Top, lockedSurface, info);
+            _ = unit.Show(slotRectangle.Left - UnitShift, slotRectangle.Top, lockedSurface, info);
             if (candidate.State == CampaignTransferState.Selected)
             {
                 ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotShadePicture).ShowBlended(slotRectangle.Left, slotRectangle.Top, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[SelectedCandidateOpacity]);
@@ -453,10 +464,10 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
             {
                 ImageDraw.Required(UI.Graphics.CampaignTransfer, index: LitSlotPicture).ShowBlended(slotRectangle.Left - 1, slotRectangle.Top - 2, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[LitSlotIntensity]);
             }
-            ImageDraw.Required(UI.Graphics.CampaignTransfer, index: PricePlaquePicture).Show(slotRectangle.Left + 10, slotRectangle.Top + 55, lockedSurface);
+            ImageDraw.Required(UI.Graphics.CampaignTransfer, index: PricePlaquePicture).Show(slotRectangle.Left + PricePlaqueLeft, slotRectangle.Top + PricePlaqueTop, lockedSurface);
             UI.Fonts.Age8.Color = Color.White;
             int campaignTransferPoints = candidate.Price;
-            UI.Fonts.Age8.SetTextCentered(slotRectangle.Left + 24, slotRectangle.Top + 56, text: campaignTransferPoints.ToString(CultureInfo.InvariantCulture), lockedSurface);
+            UI.Fonts.Age8.SetTextCentered(slotRectangle.Left + PriceCenter, slotRectangle.Top + PriceTop, text: campaignTransferPoints.ToString(CultureInfo.InvariantCulture), lockedSurface);
         }
     }
 
@@ -467,7 +478,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
         if (_rightUnit + slot < Selected<UnitChoice>())
         {
             int selectedUnit = TransferSettings.SelectedUnits[_rightUnit + slot];
-            if (At<UnitChoice>(selectedUnit) is { Unit: Troop objectValue } candidate)
+            if (At<UnitChoice>(selectedUnit) is { Unit: Troop unit } candidate)
             {
                 CheckBox checkBox = sender;
                 Rect slotRectangle = new(TransferUnitPanel.AbsoluteLeft + checkBox.WinLeft + 1, TransferUnitPanel.AbsoluteTop + checkBox.WinTop + 2, TransferUnitPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 2, TransferUnitPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
@@ -477,15 +488,15 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
                 info.Animation = UnitAnimation.StandStill;
                 info.Frame = 0;
                 info.Looped = false;
-                _ = objectValue.Show(slotRectangle.Left - 8, slotRectangle.Top, lockedSurface, info);
+                _ = unit.Show(slotRectangle.Left - UnitShift, slotRectangle.Top, lockedSurface, info);
                 if (sender.Lit)
                 {
                     ImageDraw.Required(UI.Graphics.CampaignTransfer, index: LitSlotPicture).ShowBlended(slotRectangle.Left - 1, slotRectangle.Top - 2, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[LitSlotIntensity]);
                 }
-                ImageDraw.Required(UI.Graphics.CampaignTransfer, index: PricePlaquePicture).Show(slotRectangle.Left + 10, slotRectangle.Top + 55, lockedSurface);
+                ImageDraw.Required(UI.Graphics.CampaignTransfer, index: PricePlaquePicture).Show(slotRectangle.Left + PricePlaqueLeft, slotRectangle.Top + PricePlaqueTop, lockedSurface);
                 UI.Fonts.Age8.Color = Color.White;
                 int campaignTransferPoints = candidate.Price;
-                UI.Fonts.Age8.SetTextCentered(slotRectangle.Left + 24, slotRectangle.Top + 56, text: campaignTransferPoints.ToString(CultureInfo.InvariantCulture), lockedSurface);
+                UI.Fonts.Age8.SetTextCentered(slotRectangle.Left + PriceCenter, slotRectangle.Top + PriceTop, text: campaignTransferPoints.ToString(CultureInfo.InvariantCulture), lockedSurface);
             }
         }
     }
@@ -493,12 +504,12 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignTransferDlg.pas:415
     public void LItemsDraw(CheckBox sender, LockedSurface lockedSurface, int slot)
     {
-        if (At<ItemChoice>(_leftItem + slot) is { Item: Item objectValue } candidate)
+        if (At<ItemChoice>(_leftItem + slot) is { Item: Item item } candidate)
         {
             CheckBox checkBox = sender;
             Rect slotRectangle = new(AvailableItemPanel.AbsoluteLeft + checkBox.WinLeft + 2, AvailableItemPanel.AbsoluteTop + checkBox.WinTop + 2, AvailableItemPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 4, AvailableItemPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
             ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotPicture).Show(slotRectangle.Left, slotRectangle.Top, lockedSurface);
-            objectValue.Show(slotRectangle.Left + 5, slotRectangle.Top + 10, surface: lockedSurface);
+            item.Show(slotRectangle.Left + ItemLeft, slotRectangle.Top + ItemTop, surface: lockedSurface);
             if (candidate.State == CampaignTransferState.Selected)
             {
                 ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotShadePicture).ShowBlended(slotRectangle.Left, slotRectangle.Top, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[SelectedCandidateOpacity]);
@@ -508,10 +519,10 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
             {
                 ImageDraw.Required(UI.Graphics.CampaignTransfer, index: LitSlotPicture).ShowBlended(slotRectangle.Left - 1, slotRectangle.Top - 2, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[LitSlotIntensity]);
             }
-            ImageDraw.Required(UI.Graphics.CampaignTransfer, index: PricePlaquePicture).Show(slotRectangle.Left + 10, slotRectangle.Top + 55, lockedSurface);
+            ImageDraw.Required(UI.Graphics.CampaignTransfer, index: PricePlaquePicture).Show(slotRectangle.Left + PricePlaqueLeft, slotRectangle.Top + PricePlaqueTop, lockedSurface);
             UI.Fonts.Age8.Color = Color.White;
             int campaignTransferPoints = candidate.Price;
-            UI.Fonts.Age8.SetTextCentered(slotRectangle.Left + 24, slotRectangle.Top + 56, text: campaignTransferPoints.ToString(CultureInfo.InvariantCulture), lockedSurface);
+            UI.Fonts.Age8.SetTextCentered(slotRectangle.Left + PriceCenter, slotRectangle.Top + PriceTop, text: campaignTransferPoints.ToString(CultureInfo.InvariantCulture), lockedSurface);
         }
     }
 
@@ -521,20 +532,20 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
         if (_rightItem + slot < Selected<ItemChoice>())
         {
             int selectedItem = TransferSettings.SelectedItems[_rightItem + slot];
-            if (At<ItemChoice>(selectedItem) is { Item: Item objectValue } candidate)
+            if (At<ItemChoice>(selectedItem) is { Item: Item item } candidate)
             {
                 CheckBox checkBox = sender;
                 Rect slotRectangle = new(TransferItemPanel.AbsoluteLeft + checkBox.WinLeft + 2, TransferItemPanel.AbsoluteTop + checkBox.WinTop + 2, TransferItemPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 4, TransferItemPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
                 ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotPicture).Show(slotRectangle.Left, slotRectangle.Top, lockedSurface);
-                objectValue.Show(slotRectangle.Left + 5, slotRectangle.Top + 10, surface: lockedSurface);
+                item.Show(slotRectangle.Left + ItemLeft, slotRectangle.Top + ItemTop, surface: lockedSurface);
                 if (sender.Lit)
                 {
                     ImageDraw.Required(UI.Graphics.CampaignTransfer, index: LitSlotPicture).ShowBlended(slotRectangle.Left - 1, slotRectangle.Top - 2, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[LitSlotIntensity]);
                 }
-                ImageDraw.Required(UI.Graphics.CampaignTransfer, index: PricePlaquePicture).Show(slotRectangle.Left + 10, slotRectangle.Top + 55, lockedSurface);
+                ImageDraw.Required(UI.Graphics.CampaignTransfer, index: PricePlaquePicture).Show(slotRectangle.Left + PricePlaqueLeft, slotRectangle.Top + PricePlaqueTop, lockedSurface);
                 UI.Fonts.Age8.Color = Color.White;
                 int campaignTransferPoints = candidate.Price;
-                UI.Fonts.Age8.SetTextCentered(slotRectangle.Left + 24, slotRectangle.Top + 56, text: campaignTransferPoints.ToString(CultureInfo.InvariantCulture), lockedSurface);
+                UI.Fonts.Age8.SetTextCentered(slotRectangle.Left + PriceCenter, slotRectangle.Top + PriceTop, text: campaignTransferPoints.ToString(CultureInfo.InvariantCulture), lockedSurface);
             }
         }
     }

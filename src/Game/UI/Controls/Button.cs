@@ -14,14 +14,14 @@ public sealed partial class Button(Component? owner) : BaseButton(owner)
     internal void RaiseClick() => Clicked?.Invoke(this, e: EventArgs.Empty);
 
     // AoWButton.pas:239
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
         Lit = false;
         if (!Window.Handled)
         {
-            if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+            if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
             {
                 Handled = true;
                 if (button == MouseButton.Left)
@@ -32,7 +32,7 @@ public sealed partial class Button(Component? owner) : BaseButton(owner)
                     Redraw = true;
                 }
 
-                RaiseMouseDown(button, shift, X, Y);
+                RaiseMouseDown(button, shift, x, y);
             }
         }
     }
@@ -72,8 +72,8 @@ public sealed partial class Button(Component? owner) : BaseButton(owner)
     {
         base.CheckMouseMove(shift, x, y);
         Handled = false;
-        bool oldChecked = Checked;
-        bool oldLit = Lit;
+        bool wasChecked = Checked;
+        bool wasLit = Lit;
         Redraw = false;
         if (Window.Handled || x < Window.AbsoluteLeft + WinLeft || x > Window.AbsoluteLeft + WinLeft + WinWidth - 1 || y < Window.AbsoluteTop + WinTop || y > Window.AbsoluteTop + WinTop + WinHeight - 1)
         {
@@ -89,7 +89,7 @@ public sealed partial class Button(Component? owner) : BaseButton(owner)
             RaiseMouseMove(shift, x, y);
         }
 
-        if (oldLit != Lit || oldChecked != Checked)
+        if (wasLit != Lit || wasChecked != Checked)
         {
             IsDrawn = false;
         }

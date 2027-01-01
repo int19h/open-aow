@@ -27,6 +27,12 @@ namespace Aow.Game.UI.Dialogs;
 // map control
 public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
 {
+    // The form of the original does not know this event of the map control.
+    public override void Loaded()
+    {
+        base.Loaded();
+        (FindComponent("TheMap") as MapControl)?.HexSpriteMapClosed += (_, _) => UI.ForgetWorld();
+    }
 
     // Renderers of the DoubleClick keys of the structures (Structure.Views.cs). ClassRegistry adds
     // the original renderers.
@@ -67,7 +73,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     // The view key names the kind. Another kind throws.
     internal static void AddRenderer<TLog>(EventView view, Action<MapEvents, TLog, bool, ExecuteDoneEvent?> render)
         where TLog : EventLog
-        => EventRenderers.Add(view, value: (events, log, mode, done) => render(events, (TLog)log, arg3: mode, done));
+        => EventRenderers.Add(view, value: (events, log, isImmediate, done) => render(events, (TLog)log, arg3: isImmediate, done));
 
     // aowMapEvents.pas:93
     public void TheMapActivateAbility(AbilityActivation request)
@@ -205,7 +211,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.SeatedPlayer == army.Player)
         {
-            strategicMap.TutorialControl.ShowMessage(63, immediate: true, onceOnly: true);
+            strategicMap.TutorialControl.ShowMessage(63, isImmediate: true, isShownOnce: true);
         }
     }
 
@@ -217,8 +223,8 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             UI.TaskBar.WorldTurnButton.LastPlayer = -1;
         }
 
-        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_dayFormat), arguments: [day]);
-        UI.PlayerInfoWindow.TurnLabel.Text = format;
+        string dayText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_dayFormat), arguments: [day]);
+        UI.PlayerInfoWindow.TurnLabel.Text = dayText;
         UI.MapEvents.TheMapGemsChanged((sbyte)PlayerIdExtensions.ToOriginal(UI.Engine.StrategicMap.SeatedPlayer));
         UI.MapEvents.TheMapIncomeChanged((sbyte)PlayerIdExtensions.ToOriginal(UI.Engine.StrategicMap.SeatedPlayer));
         if (UI.RealmWindow.Window.Visible)
@@ -248,15 +254,15 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     }
 
     // aowMapEvents.pas:198
-    public void TheMapExecuteEventLog(EventLog eventValue, bool mode, ExecuteDoneEvent? done)
+    public void TheMapExecuteEventLog(EventLog eventLog, bool isImmediate, ExecuteDoneEvent? done)
     {
-        if (!mode)
+        if (!isImmediate)
         {
             UI.General.HideTransientWindows();
         }
 
         // None has no renderer and nothing shows. The original does not report such an event done.
-        if (EventRenderers.TryGet(eventValue.View(), out Action<MapEvents, EventLog, bool, ExecuteDoneEvent?>? render))
+        if (EventRenderers.TryGet(eventLog.View(), out Action<MapEvents, EventLog, bool, ExecuteDoneEvent?>? render))
         {
             WindowControl[] openWindows = UI.General.FindTransientWindows();
             WindowManager manager = UI.General.Manager;
@@ -264,7 +270,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             int pendingOverlay = manager.PendingOverlayPriority;
             try
             {
-                render(this, eventValue, arg3: mode, done);
+                render(this, eventLog, arg3: isImmediate, done);
             }
             catch when (!GateSwitches.EmulateOriginalBugs)
             {
@@ -286,7 +292,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
         }
         else if (!GateSwitches.EmulateOriginalBugs)
         {
-            done?.Invoke(eventValue);
+            done?.Invoke(eventLog);
         }
     }
 
@@ -298,11 +304,11 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     // aowMapEvents.pas:290
     public void TheMapGemsChanged(sbyte player)
     {
-        bool update = false;
+        bool isShown = false;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == player)
         {
-            update = true;
+            isShown = true;
         }
         else
         {
@@ -310,26 +316,26 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             {
                 if (PlayerIdExtensions.ToOriginal(strategicMap.CombatMap.SeatedPlayer) == player)
                 {
-                    update = true;
+                    isShown = true;
                 }
             }
         }
 
-        if (update)
+        if (isShown)
         {
             if (player == -1)
             {
-                update = false;
+                isShown = false;
             }
             else
             {
                 if (strategicMap.Players[player].PlayerType != PlayerType.Human)
                 {
-                    update = false;
+                    isShown = false;
                 }
             }
 
-            if (!update)
+            if (!isShown)
             {
                 // { The original clears both income signs when the gold display is cleared. }
                 UI.TaskBar.WorldGoldTotalLabel.Text = "";
@@ -338,8 +344,8 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             }
             else
             {
-                Player? playerLocal = strategicMap.Players[player];
-                UI.TaskBar.WorldGoldTotalLabel.Text = playerLocal.Gems.ToString(CultureInfo.InvariantCulture);
+                Player? changedPlayer = strategicMap.Players[player];
+                UI.TaskBar.WorldGoldTotalLabel.Text = changedPlayer.Gems.ToString(CultureInfo.InvariantCulture);
                 if (UI.RealmWindow.Window.Visible && UI.RealmWindow.SelectedTab == RealmWindow.OverviewTab.Income)
                 {
                     UI.RealmWindow.UpdateOverview();
@@ -362,11 +368,11 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     // aowMapEvents.pas:323
     public void TheMapIncomeChanged(sbyte player)
     {
-        bool update = false;
+        bool isShown = false;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == player)
         {
-            update = true;
+            isShown = true;
         }
         else
         {
@@ -374,26 +380,26 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             {
                 if (PlayerIdExtensions.ToOriginal(strategicMap.CombatMap.SeatedPlayer) == player)
                 {
-                    update = true;
+                    isShown = true;
                 }
             }
         }
 
-        if (update)
+        if (isShown)
         {
             if (player == -1)
             {
-                update = false;
+                isShown = false;
             }
             else
             {
                 if (strategicMap.Players[player].PlayerType != PlayerType.Human)
                 {
-                    update = false;
+                    isShown = false;
                 }
             }
 
-            if (!update)
+            if (!isShown)
             {
                 UI.TaskBar.WorldGoldIncomeLabel.Text = "";
             }
@@ -433,7 +439,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     {
         if (info.MapLevel == UI.ScannerWindow.Scanner.Level)
         {
-            UI.ScannerWindow.Scanner.DrawMap(info.Bounds.Left - 6, info.Bounds.Top - 6, info.Bounds.Right - info.Bounds.Left, info.Bounds.Bottom - info.Bounds.Top);
+            UI.ScannerWindow.Scanner.DrawMap(info.Bounds.Left - MapLevel.BorderWidth, info.Bounds.Top - MapLevel.BorderWidth, info.Bounds.Right - info.Bounds.Left, info.Bounds.Bottom - info.Bounds.Top);
         }
     }
 
@@ -442,7 +448,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     {
         if (info.MapLevel == UI.ScannerWindow.Scanner.Level)
         {
-            UI.ScannerWindow.Scanner.SetObDrawn(false);
+            UI.ScannerWindow.Scanner.SetObjectsDrawn(false);
         }
     }
 
@@ -451,11 +457,11 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     {
         MagicPlayerChanged(UI.MagicWindow, player: PlayerId.FromOriginal(player));
         UI.SpellBook.PlayerChanged(PlayerId.FromOriginal(player));
-        bool update = false;
+        bool isShown = false;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == player)
         {
-            update = true;
+            isShown = true;
         }
         else
         {
@@ -463,34 +469,34 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             {
                 if (PlayerIdExtensions.ToOriginal(strategicMap.CombatMap.SeatedPlayer) == player)
                 {
-                    update = true;
+                    isShown = true;
                 }
             }
         }
 
-        if (update)
+        if (isShown)
         {
             if (player == -1)
             {
-                update = false;
+                isShown = false;
             }
             else
             {
                 if (strategicMap.Players[player].PlayerType != PlayerType.Human)
                 {
-                    update = false;
+                    isShown = false;
                 }
             }
 
-            if (!update)
+            if (!isShown)
             {
                 UI.TaskBar.WorldManaTotalLabel.Text = "";
                 UI.TaskBar.WorldManaIncomeLabel.Text = "";
             }
             else
             {
-                Player? playerLocal = strategicMap.Players[player];
-                UI.TaskBar.WorldManaTotalLabel.Text = playerLocal.MagicControl.Mana.ToString(CultureInfo.InvariantCulture);
+                Player? changedPlayer = strategicMap.Players[player];
+                UI.TaskBar.WorldManaTotalLabel.Text = changedPlayer.MagicControl.Mana.ToString(CultureInfo.InvariantCulture);
                 int netIncome = strategicMap.Players[player].MagicControl.GetManaIncome() - UI.Engine.StrategicMap.Players[player].MagicControl.GetManaUpkeep();
                 if (netIncome >= 0)
                 {
@@ -799,7 +805,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             dialog.ItemBagList.Items.Clear();
             dialog.ItemBagScrollBar.Visible = true;
             int itemIndex = 0;
-            for (int number = items.Items.Count - 1; itemIndex <= number; itemIndex++)
+            for (int lastIndex = items.Items.Count - 1; itemIndex <= lastIndex; itemIndex++)
             {
                 _ = dialog.ItemBagList.Items.Add("");
             }

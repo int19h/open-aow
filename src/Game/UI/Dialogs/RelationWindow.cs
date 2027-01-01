@@ -140,6 +140,9 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     /// <summary>The player row and the race row have this many slots each.</summary>
     private const int RowSlotCount = 12;
 
+    // The portraits of the leaders stand side by side. The first one starts 14 columns from the edge.
+    private const int LeaderColumnWidth = 51;
+
     /// <summary>The slot argument of the first race control. The player slots start at 0, and 12 to 19 stand for nothing.</summary>
     private const int RaceSlotBase = 20;
 
@@ -178,14 +181,14 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
         }
 
-        for (int checkNumber = 1; checkNumber <= RowSlotCount; checkNumber++)
+        for (int slotNumber = 1; slotNumber <= RowSlotCount; slotNumber++)
         {
-            CheckBox check = SlotCheckBoxes[checkNumber - 1];
-            if (checkNumber <= Players.Count)
+            CheckBox check = SlotCheckBoxes[slotNumber - 1];
+            if (slotNumber <= Players.Count)
             {
                 check.Visible = true;
                 check.ToolTipText.Clear();
-                PlayerId player = Players[checkNumber - 1];
+                PlayerId player = Players[slotNumber - 1];
                 string name = UI.Engine.StrategicMap.Players[player].GetName();
                 _ = check.ToolTipText.Add(name);
             }
@@ -196,7 +199,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         }
 
         int indexOf = IndexOf(UI.Engine.StrategicMap.SeatedPlayer);
-        PlayerGlow.Alignment.LeftOffset = (indexOf * 51) - 37 + 51;
+        PlayerGlow.Alignment.LeftOffset = (indexOf * LeaderColumnWidth) - 37 + LeaderColumnWidth;
         PlayerGlow.Aligned = false;
     }
 
@@ -210,7 +213,6 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
 
         ClearActions();
         ResetChecks();
-        UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         Races.Clear();
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         for (int raceIndex = 0, last = strategicMap.Races.Count - 1; raceIndex <= last; raceIndex++)
@@ -229,8 +231,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                 check.Visible = true;
                 check.ToolTipText.Clear();
                 int race = Races[checkIndex];
-                Race? fRacesRace = UI.Engine.StrategicMap.Races.GetRace(race);
-                string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[fRacesRace.RaceIndex]);
+                Race? shownRace = UI.Engine.StrategicMap.Races.GetRace(race);
+                string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[shownRace.RaceIndex]);
                 _ = check.ToolTipText.Add(raceNamesPlural);
             }
             else
@@ -242,6 +244,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         FillPlayers();
         _glowIntensity = HighestGlowIntensity;
         _glowIncreasing = false;
+        // The overlay closes the other windows to the mouse, so it comes when nothing can stop this window any more.
+        UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         MainWindow.Visible = true;
         if (ControlAt(SlotImages.Count + PlayerIdExtensions.ToOriginal(player) - 1) is CheckBox playerCheck)
         {
@@ -256,7 +260,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         }
 
         P1CBChange(seated, slot: index);
-        UI.Engine.StrategicMap.TutorialControl.ShowMessage(65, immediate: true, onceOnly: true);
+        UI.Engine.StrategicMap.TutorialControl.ShowMessage(65, isImmediate: true, isShownOnce: true);
     }
 
     // AoWRelations.pas:270
@@ -265,12 +269,12 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         SelectedIndex = -1;
         RelationPanel.Aligned = false;
         MainWindow.IsDrawn = false;
-        PlayerGlow.Alignment.TopOffset = 10;
+        PlayerGlow.Alignment.TopOffset = LeaderRowTop;
         for (int i = 0; i < RowSlotCount; i++)
         {
             CheckBox check = SlotCheckBoxes[i];
             check.Checked = false;
-            check.Alignment.TopOffset = 10;
+            check.Alignment.TopOffset = LeaderRowTop;
         }
 
         for (int i = RowSlotCount; i < SlotCheckBoxes.Count; i++)
@@ -352,8 +356,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         string name = UI.Engine.StrategicMap.Players[player].GetName();
         PlayerNameLabel.Text = name;
         OfTheLabel.Text = UI.PlayerInfoWindow.OfTheLabel.Text;
-        Player? playerLocal = UI.Engine.StrategicMap.Players[player];
-        string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[playerLocal.RequiredRace]);
+        Player? shownPlayer = UI.Engine.StrategicMap.Players[player];
+        string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[shownPlayer.RequiredRace]);
         PlayerRaceLabel.Text = raceNamesPlural;
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
         Player? playerPlayerType = getPlayersStrategicMap.Players[player];
@@ -409,12 +413,12 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                         StrategicMap strategicMap = UI.Engine.StrategicMap;
                         if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(SelectedPlayer) is not null)
                         {
-                            PlayerId playerLocal = Players[playerSlot];
-                            if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(playerLocal) is not null)
+                            PlayerId slotPlayer = Players[playerSlot];
+                            if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(slotPlayer) is not null)
                             {
-                                if (strategicMap.Players[SelectedPlayer].GetFirstDaySeen(playerLocal) is not null)
+                                if (strategicMap.Players[SelectedPlayer].GetFirstDaySeen(slotPlayer) is not null)
                                 {
-                                    DiplomaticRelation diplomaticRelation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: playerLocal);
+                                    DiplomaticRelation diplomaticRelation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: slotPlayer);
                                     _ = image.ToolTipText.Add(UI.Engine.TranslateResourceString(GameTables.DiplomaticRelationTexts[(int)diplomaticRelation]));
                                 }
                             }
@@ -504,7 +508,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         int index = Races.IndexOf(race);
         // A missing race yields -1, and check 11 is P12CB, the old slot 35.
         CheckBox check = SlotCheckBoxes[index + RowSlotCount];
-        check.Alignment.TopOffset = RaceRowTop - SelectionRowCount;
+        check.Alignment.TopOffset = SelectedRaceTop;
         check.Checked = true;
         SelectedIndex = RaceSlotBase + index;
         for (int playerSlot = 0; playerSlot < RowSlotCount; playerSlot++)
@@ -542,6 +546,14 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         ShowSmallToolTips();
     }
 
+    // The next opening fills the list of the actions.
+    internal override void ForgetWorld()
+    {
+        SetAction(null);
+        _actions.Clear();
+        ActionsList.Items.Clear();
+    }
+
     // AoWRelations.pas:490
     public void SetAction(DiplomaticAction? action) => _action = action;
 
@@ -552,10 +564,10 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         if (pending is not null)
         {
             ExecuteDoneEvent? done = _done;
-            DiplomaticActionEventLog eventValue = pending;
+            DiplomaticActionEventLog eventLog = pending;
             _done = null;
             _event = null;
-            done?.Invoke(eventValue);
+            done?.Invoke(eventLog);
         }
     }
 
@@ -565,7 +577,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         SetAction(null);
         UI.General.Manager.OverlayPriority = 0;
         FinishEvent();
-        UI.Engine.StrategicMap.TutorialControl.ShowMessage(71, immediate: true, onceOnly: true);
+        UI.Engine.StrategicMap.TutorialControl.ShowMessage(71, isImmediate: true, isShownOnce: true);
     }
 
     // AoWRelations.pas:524
@@ -756,16 +768,19 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     public void R1IDraw(Image sender, LockedSurface surface, int slot)
     {
         UIComponent senderComponent = sender;
-        if (SelectedPlayer is not null && slot - RaceSlotBase < Races.Count)
+        if (RaceStatusIcon(slot - RaceSlotBase) is { } icon)
         {
-            StrategicMap strategicMap = UI.Engine.StrategicMap;
-            if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(SelectedPlayer) is not null)
-            {
-                int raceIndex = Races[slot - RaceSlotBase];
-                Status playerRelation = strategicMap.Races.GetRace(raceIndex).GetPlayerRelation(SelectedPlayer);
-                ImageDraw.Required(UI.Graphics.RelationWindow, index: (int)playerRelation + UIGraphics.RelationIconBase).ShowClipped(senderComponent.WinLeft, senderComponent.WinTop + 15, lockedSurface: surface);
-            }
+            ImageDraw.Required(UI.Graphics.RelationWindow, index: icon).ShowClipped(senderComponent.WinLeft, senderComponent.WinTop + 15, lockedSurface: surface);
         }
+    }
+
+    // What the race of this slot has with the selected leader, and null when the player does not know that leader.
+    private int? RaceStatusIcon(int slot)
+    {
+        StrategicMap strategicMap = UI.Engine.StrategicMap;
+        return SelectedPlayer is not null && slot < Races.Count && strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(SelectedPlayer) is not null
+            ? (int)strategicMap.Races.GetRace(Races[slot]).GetPlayerRelation(SelectedPlayer) + UIGraphics.RelationIconBase
+            : null;
     }
 
     // AoWRelations.pas:723
@@ -784,7 +799,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
             else
             {
-                UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
+                UI.Engine.StrategicMap.ShowRefusalMessage(verdict);
             }
         }
     }
@@ -805,7 +820,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
             else
             {
-                UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
+                UI.Engine.StrategicMap.ShowRefusalMessage(verdict);
             }
         }
     }
@@ -920,7 +935,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                 Verdict verdict = _action.Send();
                 if (!verdict.IsAllowed)
                 {
-                    UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
+                    UI.Engine.StrategicMap.ShowRefusalMessage(verdict);
                 }
             }
             else if (view == ProposalView.Offer)
@@ -1021,7 +1036,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
             else
             {
-                UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
+                UI.Engine.StrategicMap.ShowRefusalMessage(verdict);
             }
         }
     }
@@ -1118,7 +1133,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     private Button? ReplyButton()
         => ReceivedMessagePanel.Children.OfType<Button>().FirstOrDefault(static button => button.Name == "RMReplyBtn");
 
-    internal static void ShowDiplomaticEvent(RelationWindow dialog, DiplomaticActionEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowDiplomaticEvent(RelationWindow dialog, DiplomaticActionEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.MainWindow, holdsLog: () => dialog._event is not null, finish: dialog.FinishDialog);
         dialog.ClearActions();
@@ -1130,13 +1145,13 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         }
 
         dialog._done = done;
-        dialog._event = eventValue;
+        dialog._event = eventLog;
 
         StrategicMap strategicMap = dialog.UI.Engine.StrategicMap;
         if (strategicMap.Players[strategicMap.SeatedPlayer].Status == PlayerStatus.Playing)
         {
-            dialog.ShowRelations(eventValue.Action.Target);
-            dialog.SetAction(eventValue.Action);
+            dialog.ShowRelations(eventLog.Action.Target);
+            dialog.SetAction(eventLog.Action);
             // SetAction stored it.
             DiplomaticProposal proposal = dialog._action!.Proposal;
             ProposalView view = proposal.View;
@@ -1150,8 +1165,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                 string text = proposal.MessageText;
                 dialog.ReceivedMessageMemo.Items.Text = text;
                 string name = dialog.UI.Engine.StrategicMap.Players[from].GetName();
-                string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.MessageFormat), arguments: [name]);
-                dialog.ReceivedMessageHeaderLabel.Text = format;
+                string headerText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.MessageFormat), arguments: [name]);
+                dialog.ReceivedMessageHeaderLabel.Text = headerText;
                 dialog.ShowReplyForAPlayingSender();
             }
             else if (view == ProposalView.Offer)

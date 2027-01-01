@@ -50,34 +50,34 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
         }
 
         ExecuteDoneEvent? done = _done;
-        NewTurnEventLog? eventValue = NewTurnOrNull;
+        NewTurnEventLog? eventLog = NewTurnOrNull;
         _done = null;
         NewTurn = null;
         // The dialog stores the callback and its event together.
-        done?.Invoke(eventValue!);
+        done?.Invoke(eventLog!);
     }
 
     // AoWNewTurnDialog.pas:69
-    public void ShowNewTurn(NewTurnEventLog eventValue, ExecuteDoneEvent? done)
+    public void ShowNewTurn(NewTurnEventLog eventLog, ExecuteDoneEvent? done)
     {
-        switch (eventValue.Mode)
+        switch (eventLog.Mode)
         {
             case NewTurnEventLogMode.Dialog:
-                if (KeepsOpenTurn(eventValue))
+                if (KeepsOpenTurn(eventLog))
                 {
-                    done?.Invoke(eventValue);
+                    done?.Invoke(eventLog);
                     return;
                 }
 
                 EventWindows.CloseForNextLog(Window, holdsLog: () => _done is not null, finish: FinishDialog);
                 _done = done;
-                NewTurn = eventValue;
-                TurnMessageLabel.Text = eventValue.Text;
-                string name = UI.Engine.StrategicMap.Players[eventValue.TurnPlayer].GetName();
+                NewTurn = eventLog;
+                TurnMessageLabel.Text = eventLog.Text;
+                string name = UI.Engine.StrategicMap.Players[eventLog.TurnPlayer].GetName();
                 PlayerNameLabel.Text = name;
-                if (eventValue.TurnPlayer != PlayerId.Independent)
+                if (eventLog.TurnPlayer != PlayerId.Independent)
                 {
-                    Player? player = UI.Engine.StrategicMap.Players[eventValue.TurnPlayer];
+                    Player? player = UI.Engine.StrategicMap.Players[eventLog.TurnPlayer];
                     string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[player.RequiredRace]);
                     PlayerRaceLabel.Text = raceNamesPlural;
                 }
@@ -86,11 +86,11 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
                     PlayerRaceLabel.Text = "";
                 }
 
-                int dayNumber = UI.Engine.StrategicMap.Day > 0 ? UI.Engine.StrategicMap.Day : 1;
+                int shownDay = UI.Engine.StrategicMap.Day > 0 ? UI.Engine.StrategicMap.Day : 1;
 
                 string day = UI.Engine.TranslateResourceString(GameText.DayText);
-                TurnLabel.Text = $"{day} {dayNumber.ToString(CultureInfo.InvariantCulture)}";
-                int race = UI.Engine.StrategicMap.Players[eventValue.TurnPlayer].PlayerRace ?? RaceNumber.Independents;
+                TurnLabel.Text = $"{day} {shownDay.ToString(CultureInfo.InvariantCulture)}";
+                int race = UI.Engine.StrategicMap.Players[eventLog.TurnPlayer].PlayerRace ?? RaceNumber.Independents;
 
                 LeftShield.CurrentImage = race + UIGraphics.ShieldListRaceBase;
                 RightShield.CurrentImage = race + UIGraphics.ShieldListRaceBase;
@@ -126,7 +126,7 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
     public void NewTDlgMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         // The window is open only while it holds its event.
-        if (UI.Engine.CombatMapOrNull is null && NewTurn.DialogStyle.Contains(NewTurnEventLogDialogStyles.Closeable))
+        if (shift.AllowsCommand && UI.Engine.CombatMapOrNull is null && NewTurn.DialogStyle.Contains(NewTurnEventLogDialogStyles.Closeable))
         {
             Window.Visible = false;
         }
@@ -142,6 +142,10 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
         }
     }
 
+    // The opening of the frame for the face, in the window.
+    private const int FaceLeft = 188;
+    private const int FaceTop = 40;
+
     // AoWNewTurnDialog.pas:116
     public void FaceFramePreDraw(LockedSurface surface)
     {
@@ -152,7 +156,7 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
             StrategicMap strategicMap = UI.Engine.StrategicMap;
             if (strategicMap.Players[combatMap.SeatedPlayer].Leader is not null)
             {
-                faceRectangle = new Rect(Window.WinLeft + 188, Window.WinTop + 40, Window.WinLeft + 188 + 103, Window.WinTop + 40 + 128);
+                faceRectangle = new Rect(Window.WinLeft + FaceLeft, Window.WinTop + FaceTop, Window.WinLeft + FaceLeft + UIGraphics.FaceWidth, Window.WinTop + FaceTop + UIGraphics.FaceHeight);
                 // The test above read the leader.
                 strategicMap.Players[combatMap.SeatedPlayer].Leader!.ShowFace(faceRectangle, lockedSurface: surface);
             }
@@ -163,7 +167,7 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
             // The window is open only while it holds its event.
             if (engineStrategicMap.Players[NewTurn.TurnPlayer].Leader is not null)
             {
-                faceRectangle = new Rect(Window.WinLeft + 188, Window.WinTop + 40, Window.WinLeft + 188 + 103, Window.WinTop + 40 + 128);
+                faceRectangle = new Rect(Window.WinLeft + FaceLeft, Window.WinTop + FaceTop, Window.WinLeft + FaceLeft + UIGraphics.FaceWidth, Window.WinTop + FaceTop + UIGraphics.FaceHeight);
                 // The test above read the leader.
                 engineStrategicMap.Players[NewTurn.TurnPlayer].Leader!.ShowFace(faceRectangle, lockedSurface: surface);
             }

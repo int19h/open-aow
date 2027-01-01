@@ -101,25 +101,16 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
         Rect viewRectangle = new(Window.WinLeft + sender.WinLeft, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth, Window.WinTop + sender.WinTop + sender.WinHeight);
         int viewWidth = viewRectangle.Right - viewRectangle.Left;
         int viewHeight = viewRectangle.Bottom - viewRectangle.Top;
-        (int x, int y) = HexGeometry.HexToPixel(Request.Location.X, Request.Location.Y);
-        x = x + 16 - (viewWidth >>> 1);
-        y = y + 16 - (viewHeight >>> 1);
-        if (x < 16)
-        {
-            x = 16;
-        }
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Request.Location.X, Request.Location.Y);
+        int sceneX = Math.Max(MapPicture.HiddenEdge, val2: pixelX + (HexGeometry.ColumnPixels / 2) - (viewWidth >>> 1));
+        int sceneY = Math.Max(MapPicture.HiddenEdge, val2: pixelY + (HexGeometry.RowPixels / 2) - (viewHeight >>> 1));
 
-        if (y < 16)
-        {
-            y = 16;
-        }
-
-        LockedSurface viewSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: viewRectangle);
-        _ = UI.Engine.StrategicMap.SetViewPort(x, y, mapLevel: Request.Location.MapLevel, viewRectangle.Right - viewRectangle.Left, viewRectangle.Bottom - viewRectangle.Top);
+        LockedSurface mapSurface = LockedSurface.CreateFrom(lockedSurface, region: viewRectangle);
+        _ = UI.Engine.StrategicMap.SetViewPort(sceneX, sceneY, mapLevel: Request.Location.MapLevel, viewWidth, viewHeight);
         UI.Engine.StrategicMap.UpdateStaticScene();
         UI.Engine.StrategicMap.UpdateDynamicScene();
-        UI.Engine.StrategicMap.DrawStaticScene(in viewSurfaceDescription);
-        UI.Engine.StrategicMap.DrawDynamicScene(viewSurfaceDescription);
+        UI.Engine.StrategicMap.DrawStaticScene(in mapSurface);
+        UI.Engine.StrategicMap.DrawDynamicScene(mapSurface);
     }
 
     // TCFCDlg.pas:113
@@ -150,35 +141,35 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
         Window.Visible = false;
     }
 
-    internal static void ShowCombatType(CombatChoice dialog, CombatTypeRequestEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowCombatType(CombatChoice dialog, CombatTypeRequestEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.RequestOrNull is not null, finish: dialog.Finish);
         if (dialog.UI.ConfirmationDialog.SkipCombatChoice)
         {
             if (dialog.TacticalCombatCheckBox.Checked)
             {
-                eventValue.Select(CombatType.Tactical);
+                eventLog.Select(CombatType.Tactical);
             }
             else
             {
-                eventValue.Select(CombatType.Fast);
+                eventLog.Select(CombatType.Fast);
             }
 
             // The move that asks for the combat type waits for the answer.
-            done!(eventValue);
+            done!(eventLog);
         }
         else
         {
-            dialog.Request = eventValue;
+            dialog.Request = eventLog;
             dialog._done = RebindDelegate<NotifyEvent<object>>(done);
             dialog.UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
             if (dialog.TacticalCombatCheckBox.Checked)
             {
-                eventValue.Select(CombatType.Tactical);
+                eventLog.Select(CombatType.Tactical);
             }
             else
             {
-                eventValue.Select(CombatType.Fast);
+                eventLog.Select(CombatType.Fast);
             }
 
             if (dialog.UI.Engine.StrategicMap.Players[dialog.Request.AttackerPlayer].PlayerType == PlayerType.Human)
@@ -194,7 +185,7 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
 
             dialog.Window.ReAlign();
             dialog.Window.Visible = true;
-            dialog.UI.Engine.StrategicMap.TutorialControl.ShowMessage(61, immediate: true, onceOnly: true);
+            dialog.UI.Engine.StrategicMap.TutorialControl.ShowMessage(61, isImmediate: true, isShownOnce: true);
         }
     }
 }

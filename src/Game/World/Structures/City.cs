@@ -19,6 +19,7 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiFormat;
 using static Aow.Rtl.DelphiRounding;
 using static Aow.Rtl.DelphiStrings;
@@ -825,7 +826,14 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             }
 
             base.SetPlayer(player);
-            if (ActiveAction == CityAction.Migrate)
+            // The original ends only a migration and lets a looting run on for the new owner (deviations.md
+            // section 360). The end comes after the change, because the relation that it pays back updates the
+            // army in the city, and the army asks for the owner of the city.
+            if (!GateSwitches.EmulateOriginalBugs && ActiveAction is CityAction.Migrate or CityAction.Loot)
+            {
+                Production.ExecuteDeleteProduction(0);
+            }
+            else if (ActiveAction == CityAction.Migrate)
             {
                 Production.ExecuteCancelProduction();
                 Production.Queue.GetItemOrNull(0)?.Dispose();
@@ -1516,7 +1524,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         // City.pas:1387. Stone is the last wall, so a queued fortify that reaches it stops.
         return level != (int)CombatWall.Stone
             ? Verdict.Allow
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_maxFortifyLevelReachedText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: MaxFortifyLevelReachedText));
     }
 
     // City.pas:1415
@@ -1658,10 +1666,10 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
         else
         {
-            return new Verdict.Refused();
+            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.CityHasRaceAlreadyText));
         }
 
-        return result ? Verdict.Allow : new Verdict.Refused();
+        return result ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.NoCityHasRaceText));
     }
 
     // City.pas:1561
@@ -2410,7 +2418,9 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     private static readonly string s_cityFreeJoinText = "The city council eagerly vows its loyalty and awaits your orders.";
     private static readonly string s_cityJoinHeaderFormat = "A herald from %s:";
     private static readonly string s_cityTributeJoinFormat = "The city council offers its allegiance for %s pieces of gold.";
-    private static readonly string s_maxFortifyLevelReachedText = "Max. fortify level reached.";
+
+    internal static string MaxFortifyLevelReachedText { get; } = "Max. fortify level reached.";
+
     private static readonly string s_maxUpgradeLevelReachedText = "Max. upgrade level reached.";
     private static readonly string s_noNameSpecifiedText = "no name specified";
     private static readonly string s_noNameText = "Noname";

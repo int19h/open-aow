@@ -112,7 +112,7 @@ public sealed partial class FileDialogWindow
     private string RowName(int index) => (uint)index < (uint)_rows.Count ? _rows[index].Name : "";
 
     private static int CompareRowsByDate(FileRow left, FileRow right)
-        => CompareFileDates(left.Name, right.Name, left.Stamp, right.Stamp);
+        => CompareFileDates(left.Name, secondName: right.Name, firstTime: left.Stamp, secondTime: right.Stamp);
 
     private static int CompareRowNames(FileRow left, FileRow right)
     {

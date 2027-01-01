@@ -98,7 +98,7 @@ public sealed partial class Memo : Control
     {
         if (ItemHeight < 1)
         {
-            ItemHeight = 10;
+            ItemHeight = DefaultLineHeight;
         }
 
         switch (NoFrame)
@@ -135,11 +135,6 @@ public sealed partial class Memo : Control
             _topItem = _verticalScrollBar.Position;
         }
 
-        foreach (ColorChange change in ColorList)
-        {
-            _ = change;
-        }
-
         ColorList.Clear();
         Lines.Clear();
         for (int i = 0, last = _items.Count - 1; i <= last; i++)
@@ -151,8 +146,8 @@ public sealed partial class Memo : Control
             int start = 0;
             int lineWidth = !NoFrame ? ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3).Width + _scrollWidth + (BorderWidth * 2) : BorderWidth * 2;
 
-            string item = NullTerminatedText(_items[i]);
-            ReadOnlySpan<byte> text = Cp1252.Encode(item);
+            string itemText = NullTerminatedText(_items[i]);
+            ReadOnlySpan<byte> text = Cp1252.Encode(itemText);
             int length = text.Length;
             if (length > 6 && text[0] == ColorChangeChar)
             {
@@ -175,7 +170,7 @@ public sealed partial class Memo : Control
             {
                 if (text[byteIndex] == 32 || byteIndex == length - 1)
                 {
-                    string segment = Copy(item, index: start + 1, count: byteIndex + 1 - start);
+                    string segment = Copy(itemText, index: start + 1, count: byteIndex + 1 - start);
                     int segmentWidth = Font.GetTextWidth(segment);
                     if (lineWidth + segmentWidth > WinWidth)
                     {
@@ -190,8 +185,8 @@ public sealed partial class Memo : Control
                     {
                         int count = Lines.Count;
                         string line = Lines[count - 1];
-                        int fLinesCount = Lines.Count;
-                        Lines[fLinesCount - 1] = line + segment;
+                        int lineCount = Lines.Count;
+                        Lines[lineCount - 1] = line + segment;
                         lineWidth += segmentWidth;
                     }
 
@@ -301,9 +296,9 @@ public sealed partial class Memo : Control
     }
 
     // AoWMemo.pas:333
-    public override void SetVisible(bool value)
+    public override void SetVisible(bool isVisible)
     {
-        base.SetVisible(value);
+        base.SetVisible(isVisible);
         _verticalScrollBar?.Visible = Visible;
     }
 
@@ -327,9 +322,9 @@ public sealed partial class Memo : Control
                 switch (NoFrame)
                 {
                     case false:
-                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
+                        SizedRectangle frameRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
-                        _imageLibraryFrame!.DrawFrame(_imageLibraryIndexFrame, area: rectangle, ref lockedSurface);
+                        _imageLibraryFrame!.DrawFrame(_imageLibraryIndexFrame, area: frameRectangle, ref lockedSurface);
                         LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
                         LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 6);
                         LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3);
@@ -404,14 +399,14 @@ public sealed partial class Memo : Control
                 }
 
                 lockedSurface.ClipRectangle = oldClip;
-                bool condition = _currentLine - _topItem > -1 && _currentLine - _topItem < _numberVisible;
-                if (condition)
+                bool isCursorLineShown = _currentLine - _topItem > -1 && _currentLine - _topItem < _numberVisible;
+                if (isCursorLineShown)
                 {
                     int count = Lines.Count;
-                    condition = _currentLine - _topItem < count;
+                    isCursorLineShown = _currentLine - _topItem < count;
                 }
 
-                if (condition && Redraw && Editable && _blink)
+                if (isCursorLineShown && Redraw && Editable && _blink)
                 {
                     string line = Lines[_currentLine];
                     int textWidth = Font.GetTextWidth(Copy(line, index: 1, count: _currentColumn));
@@ -431,14 +426,14 @@ public sealed partial class Memo : Control
     }
 
     // AoWMemo.pas:497
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
-            RaiseMouseDown(button, shift, X, Y);
+            RaiseMouseDown(button, shift, x, y);
         }
     }
 
@@ -472,10 +467,10 @@ public sealed partial class Memo : Control
             {
                 if (_realColumn > 0)
                 {
-                    string itemLength = _items[_realLine];
-                    string item = _items[_realLine];
-                    string lineText = _items[_realLine];
-                    _items[_realLine] = Copy(lineText, index: 1, count: _realColumn - 1) + Copy(item, index: _realColumn + 1, count: itemLength.Length - _realColumn + 1);
+                    string itemForLength = _items[_realLine];
+                    string itemForTail = _items[_realLine];
+                    string itemForHead = _items[_realLine];
+                    _items[_realLine] = Copy(itemForHead, index: 1, count: _realColumn - 1) + Copy(itemForTail, index: _realColumn + 1, count: itemForLength.Length - _realColumn + 1);
                     _realColumn -= 1;
                     changed = true;
                 }
@@ -484,9 +479,9 @@ public sealed partial class Memo : Control
                     if (_realLine > 0)
                     {
                         _realColumn = _items[_realLine - 1].Length;
-                        string item = _items[_realLine - 1];
-                        string lineText = _items[_realLine];
-                        _items[_realLine - 1] = item + lineText;
+                        string upperItem = _items[_realLine - 1];
+                        string lowerItem = _items[_realLine];
+                        _items[_realLine - 1] = upperItem + lowerItem;
                         _items.Delete(_realLine);
                         _realLine -= 1;
                         changed = true;
@@ -495,11 +490,11 @@ public sealed partial class Memo : Control
             }
             else if (key == Cp1252.Byte('\r'))
             {
-                string itemLength = _items[_realLine];
-                string item = _items[_realLine];
-                _items.Insert(_realLine + 1, value: Copy(item, index: _realColumn + 1, count: itemLength.Length));
-                string lineText = _items[_realLine];
-                _items[_realLine] = Copy(lineText, index: 1, count: _realColumn);
+                string itemForLength = _items[_realLine];
+                string itemForTail = _items[_realLine];
+                _items.Insert(_realLine + 1, value: Copy(itemForTail, index: _realColumn + 1, count: itemForLength.Length));
+                string itemForHead = _items[_realLine];
+                _items[_realLine] = Copy(itemForHead, index: 1, count: _realColumn);
                 _realColumn = 0;
                 _realLine += 1;
                 changed = true;
@@ -515,10 +510,10 @@ public sealed partial class Memo : Control
                     default:
                         {
                             int characterCode = key;
-                            string itemLength = _items[_realLine];
-                            string item = _items[_realLine];
-                            string lineText = _items[_realLine];
-                            _items[_realLine] = Copy(lineText, index: 1, count: _realColumn) + Cp1252.Text((byte)characterCode) + Copy(item, index: _realColumn + 1, count: itemLength.Length - _realColumn);
+                            string itemForLength = _items[_realLine];
+                            string itemForTail = _items[_realLine];
+                            string itemForHead = _items[_realLine];
+                            _items[_realLine] = Copy(itemForHead, index: 1, count: _realColumn) + Cp1252.Text((byte)characterCode) + Copy(itemForTail, index: _realColumn + 1, count: itemForLength.Length - _realColumn);
                             _realColumn += 1;
                             changed = true;
                         }
@@ -557,14 +552,14 @@ public sealed partial class Memo : Control
         {
             bool changed = false;
             bool moved = false;
-            bool synchronize = false;
+            bool needsSynchronizing = false;
             switch (key)
             {
                 case VirtualKey.Left:
                     if (_realColumn > 0)
                     {
                         _realColumn -= 1;
-                        synchronize = true;
+                        needsSynchronizing = true;
                     }
                     else
                     {
@@ -572,7 +567,7 @@ public sealed partial class Memo : Control
                         {
                             _realLine -= 1;
                             _realColumn = _items[_realLine].Length;
-                            synchronize = true;
+                            needsSynchronizing = true;
                         }
                     }
 
@@ -620,7 +615,7 @@ public sealed partial class Memo : Control
                     if (_items[_realLine].Length > _realColumn)
                     {
                         _realColumn += 1;
-                        synchronize = true;
+                        needsSynchronizing = true;
                     }
                     else
                     {
@@ -628,7 +623,7 @@ public sealed partial class Memo : Control
                         {
                             _realColumn = 0;
                             _realLine += 1;
-                            synchronize = true;
+                            needsSynchronizing = true;
                         }
                     }
 
@@ -649,19 +644,19 @@ public sealed partial class Memo : Control
                 case VirtualKey.Delete:
                     if (_items[_realLine].Length > _realColumn)
                     {
-                        string itemLength = _items[_realLine];
-                        string item = _items[_realLine];
-                        string lineText = _items[_realLine];
-                        _items[_realLine] = Copy(lineText, index: 1, count: _realColumn) + Copy(item, index: _realColumn + 2, count: itemLength.Length - _realColumn);
+                        string itemForLength = _items[_realLine];
+                        string itemForTail = _items[_realLine];
+                        string itemForHead = _items[_realLine];
+                        _items[_realLine] = Copy(itemForHead, index: 1, count: _realColumn) + Copy(itemForTail, index: _realColumn + 2, count: itemForLength.Length - _realColumn);
                         changed = true;
                     }
                     else
                     {
                         if (_items.Count - 1 > _realLine)
                         {
-                            string item = _items[_realLine];
-                            string lineText = _items[_realLine + 1];
-                            _items[_realLine] = item + lineText;
+                            string upperItem = _items[_realLine];
+                            string lowerItem = _items[_realLine + 1];
+                            _items[_realLine] = upperItem + lowerItem;
                             _items.Delete(_realLine + 1);
                             changed = true;
                         }
@@ -682,7 +677,7 @@ public sealed partial class Memo : Control
                 CurrentToReal();
             }
 
-            if (synchronize)
+            if (needsSynchronizing)
             {
                 RealToCurrent();
             }
@@ -696,15 +691,15 @@ public sealed partial class Memo : Control
     }
 
     // AoWMemo.pas:296
-    public void SetFStrings(DelphiStringList value)
+    public void SetItems(DelphiStringList items)
     {
         Lines.Clear();
         _items.Clear();
-        for (int i = 0, last = value.Count - 1; i <= last; i++)
+        for (int i = 0, last = items.Count - 1; i <= last; i++)
         {
-            string valueValue = value[i];
-            _ = Lines.Add(valueValue);
-            string itemText = value[i];
+            string lineText = items[i];
+            _ = Lines.Add(lineText);
+            string itemText = items[i];
             _ = _items.Add(itemText);
         }
 
@@ -722,45 +717,45 @@ public sealed partial class Memo : Control
     }
 
     // AoWMemo.pas:314
-    public void SetListOff(int value)
+    public void SetListOffset(int listOffset)
     {
-        if (value >= Lines.Count)
+        if (listOffset >= Lines.Count)
         {
-            value = Lines.Count - 1;
+            listOffset = Lines.Count - 1;
         }
 
-        if (value != _topItem)
+        if (listOffset != _topItem)
         {
-            _topItem = value;
+            _topItem = listOffset;
             IsDrawn = false;
         }
     }
 
     // AoWMemo.pas:325
-    public void SetVScroll(VerticalScrollBar? value)
+    public void SetVerticalScrollBar(VerticalScrollBar? verticalScrollBar)
     {
-        _verticalScrollBar = value;
-        value?.Priority = Priority;
+        _verticalScrollBar = verticalScrollBar;
+        verticalScrollBar?.Priority = Priority;
 
         Sized = false;
     }
 
     // AoWMemo.pas:358
-    public void SetILFIndex(int value)
+    public void SetImageLibraryIndexFrame(int imageIndex)
     {
-        if (value != _imageLibraryIndexFrame)
+        if (imageIndex != _imageLibraryIndexFrame)
         {
-            _imageLibraryIndexFrame = value;
+            _imageLibraryIndexFrame = imageIndex;
             Valid = false;
         }
     }
 
     // AoWMemo.pas:367
-    public void SetImageLibraryTileIndex(int value)
+    public void SetImageLibraryIndexTexture(int imageIndex)
     {
-        if (value != _imageLibraryIndexTexture)
+        if (imageIndex != _imageLibraryIndexTexture)
         {
-            _imageLibraryIndexTexture = value;
+            _imageLibraryIndexTexture = imageIndex;
             Valid = false;
         }
     }
@@ -797,29 +792,29 @@ public sealed partial class Memo : Control
         int length = _items[0].Length;
         _currentColumn = 0;
         _currentLine = 0;
-        int i = 0;
-        while (i < _realLine)
+        int itemIndex = 0;
+        while (itemIndex < _realLine)
         {
             string line = Lines[_currentLine];
             _currentColumn += line.Length;
             if (_currentColumn >= length)
             {
                 _currentColumn = 0;
-                i += 1;
-                length = _items[i].Length;
+                itemIndex += 1;
+                length = _items[itemIndex].Length;
             }
 
             _currentLine += 1;
         }
 
-        i = 0;
-        while (i + Lines[_currentLine].Length < _realColumn && Lines.Count - 1 > _currentLine)
+        int lineStart = 0;
+        while (lineStart + Lines[_currentLine].Length < _realColumn && Lines.Count - 1 > _currentLine)
         {
-            i += Lines[_currentLine].Length;
+            lineStart += Lines[_currentLine].Length;
             _currentLine += 1;
         }
 
-        _currentColumn = _realColumn - i;
+        _currentColumn = _realColumn - lineStart;
     }
 
     // AoWMemo.pas:842
@@ -849,15 +844,15 @@ public sealed partial class Memo : Control
         }
     }
 
-    public int ListOffset { get => _topItem; set => SetListOff(value); }
+    public int ListOffset { get => _topItem; set => SetListOffset(value); }
 
     [Published]
-    public DelphiStringList Items { get => _items; set => SetFStrings(value); }
+    public DelphiStringList Items { get => _items; set => SetItems(value); }
 
     [Published]
-    public VerticalScrollBar? VerticalScrollBar { get => _verticalScrollBar; set => SetVScroll(value); }
+    public VerticalScrollBar? VerticalScrollBar { get => _verticalScrollBar; set => SetVerticalScrollBar(value); }
 
-    internal void SetVerticalScrollBarWithoutLayout(VerticalScrollBar value) => _verticalScrollBar = value;
+    internal void SetVerticalScrollBarWithoutLayout(VerticalScrollBar verticalScrollBar) => _verticalScrollBar = verticalScrollBar;
 
     [Published]
     public byte CursorChar { get; set; }
@@ -897,10 +892,10 @@ public sealed partial class Memo : Control
     }
 
     [Published]
-    public int ImageLibraryIndexFrame { get => _imageLibraryIndexFrame; set => SetILFIndex(value); }
+    public int ImageLibraryIndexFrame { get => _imageLibraryIndexFrame; set => SetImageLibraryIndexFrame(value); }
 
     [Published]
-    public int ImageLibraryIndexTexture { get => _imageLibraryIndexTexture; set => SetImageLibraryTileIndex(value); }
+    public int ImageLibraryIndexTexture { get => _imageLibraryIndexTexture; set => SetImageLibraryIndexTexture(value); }
 
     [Published]
     public int ItemHeight { get; set; }

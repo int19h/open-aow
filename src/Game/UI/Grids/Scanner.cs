@@ -1,10 +1,13 @@
 // Translated from Scanner.pas.
+using System.Diagnostics.CodeAnalysis;
+using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.UI.Controls;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 
 namespace Aow.Game.UI.Grids;
 
@@ -15,51 +18,27 @@ namespace Aow.Game.UI.Grids;
 public sealed class Scanner(Component owner) : Control(owner)
 {
     private int _halfRowInset;
+    /// <summary>The scanner leaves out this many hexes of a battlefield on the left and on the right side. At the top and the bottom, and on the world map, it leaves out the border of the level.</summary>
+    internal const int BattlefieldSideBorder = 8;
+
+    // Under EmulateOriginalBugs a moved box moves the map to this many pixels for each hex, one more than a
+    // hex is wide, as in the original (AoWSWindow.pas:96).
+    private const int OriginalScenePixels = 33;
+
     private ImageLibrary? _tilesImageLibrary;
     private ImageLibrary? _highlightImageLibrary;
     private ImageLibrary? _fogImageLibrary;
     private ImageLibrary? _objectsImageLibrary;
 
-    private int _tTop = -1;
-
-    // Scanner.pas:350
-    public int TTop
-    {
-        get => _tTop;
-        set
-        {
-            if (value != _tTop)
-            {
-                IsDrawn = false;
-                _tTop = value;
-            }
-        }
-    }
-
-    private int _tHeight = -1;
-
-    private int _tLeft = -1;
-
-    // Scanner.pas:341
-    public int TLeft
-    {
-        get => _tLeft;
-        set
-        {
-            if (value != _tLeft)
-            {
-                IsDrawn = false;
-                _tLeft = value;
-            }
-        }
-    }
-
-    private int _tWidth = -1;
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
+    private int _tileBoxTop = -1;
+    private int _tileBoxHeight = -1;
+    private int _tileBoxLeft = -1;
+    private int _tileBoxWidth = -1;
+    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private bool _buildings;
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
+    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private bool _armies;
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
+    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private bool _naturals;
     [Published]
     public event EventHandler? TileBoxChanged;
@@ -67,15 +46,17 @@ public sealed class Scanner(Component owner) : Control(owner)
     private GameMap? _map;
 
     // The engine of the map or the level that the scanner shows. Its battle map decides the border.
-    // SetMap and SetLevel set it before the window shows the scanner.
-    private GameEngine _engine = null!;
+    // SetMap and SetLevel set it before the window shows the scanner. Without a map it is null.
+    [AllowNull]
+    private GameEngine _engine;
     private InterfaceImageLibrary? _imageLibraryFrame;
     private int _imageLibraryIndexFrame;
     private int _mapWidth;
     private int _mapHeight;
 
-    // SetMap and SetLevel set it before the window shows the scanner.
-    public MapLevel Level { get; private set; } = null!;
+    // SetMap and SetLevel set it before the window shows the scanner. Without a map it is null.
+    [AllowNull]
+    public MapLevel Level { get; private set; }
 
     private bool _objectsDrawn;
 
@@ -231,8 +212,8 @@ public sealed class Scanner(Component owner) : Control(owner)
 
                 Rect sourceRectangle = new(0, 0, WinWidth, WinHeight);
                 surfaceDescription = lockedSurface;
-                Rect rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, Window.AbsoluteLeft + WinLeft + WinWidth, Window.AbsoluteTop + WinTop + WinHeight);
-                if (surfaceDescription.TryNarrowClip(rectangle))
+                Rect scannerRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, Window.AbsoluteLeft + WinLeft + WinWidth, Window.AbsoluteTop + WinTop + WinHeight);
+                if (surfaceDescription.TryNarrowClip(scannerRectangle))
                 {
                     lockedSurface = _mapSurface.Lock().SurfaceOrDefault;
                     _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(lockedSurface, sourceRectangle: sourceRectangle, destination: surfaceDescription, Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop);
@@ -243,7 +224,8 @@ public sealed class Scanner(Component owner) : Control(owner)
                     _ = _objectSurface.Unlock();
                     if (_mapWidth > 0 && _mapHeight > 0)
                     {
-                        SizedRectangle viewFrame = new(Window.AbsoluteLeft + WinLeft + (TLeft * WinWidth / _mapWidth), Window.AbsoluteTop + WinTop + (TTop * WinHeight / _mapHeight), _tWidth * WinWidth / _mapWidth, (_tHeight + 2) * WinHeight / _mapHeight);
+                        SizedRectangle box = BoxRectangle;
+                        SizedRectangle viewFrame = new(Window.AbsoluteLeft + WinLeft + box.Left, Window.AbsoluteTop + WinTop + box.Top, box.Width, box.Height);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
                         _imageLibraryFrame!.DrawFrame(_imageLibraryIndexFrame, area: viewFrame, lockedSurface: ref surfaceDescription);
                     }
@@ -262,22 +244,102 @@ public sealed class Scanner(Component owner) : Control(owner)
     }
 
     // Scanner.pas:449
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             IsMouseDown = true;
-            X = (X - Window.AbsoluteLeft - WinLeft) * _mapWidth / WinWidth;
-            int mapY = (Y - Window.AbsoluteTop - WinTop) * _mapHeight / _drawableHeight;
-            int oldLeft = TLeft;
-            int oldTop = TTop;
-            _tLeft = X - (_tWidth / 2);
-            _tTop = mapY - (_tHeight / 2);
-            if (TTop != oldTop || oldLeft != TLeft)
+            // The view can stand up to half a hex beside its box, so a press moves it also when the box stays.
+            MoveBoxTo(x - Window.AbsoluteLeft - WinLeft, y - Window.AbsoluteTop - WinTop, movesView: !GateSwitches.EmulateOriginalBugs);
+        }
+    }
+
+    /// <summary>Puts the middle of the box on the hex below this pixel of the scanner. The view follows when the box changes, and always with <paramref name="movesView"/>.</summary>
+    private void MoveBoxTo(int x, int y, bool movesView)
+    {
+        int column = x * _mapWidth / WinWidth;
+        int row = y * _mapHeight / _drawableHeight;
+        if (!GateSwitches.EmulateOriginalBugs)
+        {
+            // DrawMap draws the odd columns this much lower. The original leaves it out here.
+            int inset = (column & 1) != 0 ? _halfRowInset : 0;
+            row = Math.Clamp((y - inset) * _mapHeight / _drawableHeight, min: 0, max: _mapHeight - 1);
+        }
+
+        int left = column - (_tileBoxWidth / 2);
+        int top = row - (_tileBoxHeight / 2);
+        if (movesView || left != _tileBoxLeft || top != _tileBoxTop)
+        {
+            _tileBoxLeft = left;
+            _tileBoxTop = top;
+            IsDrawn = false;
+            TileBoxChanged?.Invoke(this, e: EventArgs.Empty);
+        }
+    }
+
+    // The original asks whether a battle goes on. The small map of the world gets its map back while the battle
+    // still ends, so it lost its last columns until the player looked at another level.
+    private bool ShowsBattlefield => GateSwitches.EmulateOriginalBugs ? _engine.StrategicMap.CombatMap is not null : _map is CombatMap;
+
+    private int LeftBorder => ShowsBattlefield ? BattlefieldSideBorder : MapLevel.BorderWidth;
+
+    /// <summary>Moves the view of the map so that the hex under the middle of the box stands in the middle of the view, as far as the edges of the map let it.</summary>
+    public void MoveView(HexSpriteMapViewer viewer)
+    {
+        if (GateSwitches.EmulateOriginalBugs)
+        {
+            viewer.SceneX = (TileBoxLeft + MapLevel.BorderWidth) * OriginalScenePixels;
+            viewer.SceneY = (TileBoxTop + MapLevel.BorderWidth) * OriginalScenePixels;
+            return;
+        }
+
+        viewer.CenterSceneOn(TileBoxLeft + (TileBoxWidth / 2) + LeftBorder, TileBoxTop + (TileBoxHeight / 2) + MapLevel.BorderWidth);
+    }
+
+    /// <summary>Puts the box around the hexes that the view shows. A viewer that shows another map, such as the battlefield, leaves the box as it is.</summary>
+    public void ShowView(HexSpriteMapViewer viewer)
+    {
+        if (GateSwitches.EmulateOriginalBugs)
+        {
+            SetTileBoxWidth(viewer.SceneWidth / HexGeometry.ColumnPixels);
+            SetTileBoxHeight(viewer.SceneHeight / HexGeometry.RowPixels);
+            TileBoxLeft = (viewer.SceneX / HexGeometry.ColumnPixels) - MapLevel.BorderWidth;
+            TileBoxTop = (viewer.SceneY / HexGeometry.RowPixels) - MapLevel.BorderWidth;
+            return;
+        }
+
+        if (viewer.HexSpriteMap != _map)
+        {
+            return;
+        }
+
+        SetTileBoxWidth(NearestOdd(viewer.SceneWidth / HexGeometry.ColumnPixels));
+        SetTileBoxHeight(NearestOdd(viewer.SceneHeight / HexGeometry.RowPixels));
+        (int middleX, int middleY) = viewer.MiddlePixel;
+        TileBoxLeft = ((middleX - HexGeometry.PixelOrigin) >> HexGeometry.PixelShift) - LeftBorder - (TileBoxWidth / 2);
+
+        // The middle of a hex in an odd column lies on the edge between two rows. It counts for the upper one,
+        // so the box does not jump between two rows when the view moves sideways.
+        TileBoxTop = ((middleY - 1) >> HexGeometry.PixelShift) - MapLevel.BorderWidth - (TileBoxHeight / 2);
+
+        // An odd number of hexes has one hex in its middle.
+        static int NearestOdd(int count) => (count / 2 * 2) + 1;
+    }
+
+    /// <summary>The place of the box in pixels of the scanner.</summary>
+    internal SizedRectangle BoxRectangle
+    {
+        get
+        {
+            if (GateSwitches.EmulateOriginalBugs)
             {
-                IsDrawn = false;
-                TileBoxChanged?.Invoke(this, e: EventArgs.Empty);
+                // The original draws two rows more than the view has, and counts the rows without the inset of DrawMap.
+                return new(TileBoxLeft * WinWidth / _mapWidth, TileBoxTop * WinHeight / _mapHeight, _tileBoxWidth * WinWidth / _mapWidth, (_tileBoxHeight + 2) * WinHeight / _mapHeight);
             }
+
+            int left = TileBoxLeft * WinWidth / _mapWidth;
+            int top = TileBoxTop * _drawableHeight / _mapHeight;
+            return new(left, top, ((TileBoxLeft + _tileBoxWidth) * WinWidth / _mapWidth) - left, ((TileBoxTop + _tileBoxHeight) * _drawableHeight / _mapHeight) - top);
         }
     }
 
@@ -304,17 +366,7 @@ public sealed class Scanner(Component owner) : Control(owner)
             Handled = true;
             if (IsMouseDown)
             {
-                int oldLeft = TLeft;
-                int oldTop = TTop;
-                int mapX = (x - Window.AbsoluteLeft - WinLeft) * _mapWidth / WinWidth;
-                int mapY = (y - Window.AbsoluteTop - WinTop) * _mapHeight / _drawableHeight;
-                _tLeft = mapX - (_tWidth / 2);
-                _tTop = mapY - (_tHeight / 2);
-                if (TTop != oldTop || TLeft != oldLeft)
-                {
-                    IsDrawn = false;
-                    TileBoxChanged?.Invoke(this, e: EventArgs.Empty);
-                }
+                MoveBoxTo(x - Window.AbsoluteLeft - WinLeft, y - Window.AbsoluteTop - WinTop, movesView: false);
             }
 
             RaiseMouseMove(shift, x, y);
@@ -322,54 +374,42 @@ public sealed class Scanner(Component owner) : Control(owner)
     }
 
     // Scanner.pas:133
-    public void SetILFIndex(int value)
+    public void SetImageLibraryIndexFrame(int imageIndex)
     {
-        if (value != _imageLibraryIndexFrame)
+        if (imageIndex != _imageLibraryIndexFrame)
         {
-            _imageLibraryIndexFrame = value;
+            _imageLibraryIndexFrame = imageIndex;
             Valid = false;
         }
     }
 
     // Scanner.pas:151
-    public void SetObjectImageLibrary(ImageLibrary? value)
+    public void SetObjectImageLibrary(ImageLibrary? imageLibrary)
     {
-        if (value != _objectsImageLibrary)
+        if (imageLibrary != _objectsImageLibrary)
         {
             Valid = false;
-            _objectsImageLibrary = value;
+            _objectsImageLibrary = imageLibrary;
         }
     }
 
     // Scanner.pas:190
-    public void SetLevel(MapLevel value)
+    public void SetLevel(MapLevel level)
     {
-        Level = value;
-        _engine = value.Engine;
-        if (_engine.StrategicMap.CombatMap is not null)
-        {
-            _mapWidth = Level.Width - 16;
-            _mapHeight = Level.Height - 12;
-        }
-        else
-        {
-            _mapWidth = Level.Width - 12;
-            _mapHeight = Level.Height - 12;
-        }
+        Level = level;
+        _engine = level.Engine;
+        _mapWidth = Level.Width - (2 * LeftBorder);
+        _mapHeight = Level.Height - (2 * MapLevel.BorderWidth);
     }
 
     // Scanner.pas:217
-    public int GetTerrain(int x, int y)
-    {
-        return _engine.StrategicMap.CombatMap is not null
-            ? Level.GetField(x + 8, y + 6).TerrainNumber.TruncateToByte() : Level.GetField(x + 6, y + 6).TerrainNumber.TruncateToByte();
-    }
+    public int GetTerrain(int x, int y) => Level.GetField(x + LeftBorder, y + MapLevel.BorderWidth).TerrainNumber.TruncateToByte();
 
     // Scanner.pas:226
     public int GetOverlay(int x, int y)
     {
-        return _engine.StrategicMap.CombatMap is not null
-            ? Level.GetField(x + 8, y + 6).GetDecorationType() switch
+        return ShowsBattlefield
+            ? Level.GetField(x + BattlefieldSideBorder, y + MapLevel.BorderWidth).GetDecorationType() switch
             {
                 1 or 2 or 3 or 9 => 1,
                 4 or 5 => 9,
@@ -377,17 +417,15 @@ public sealed class Scanner(Component owner) : Control(owner)
                 10 => 3,
                 11 or 12 => 6,
                 13 => 2,
-                _ => Level.GetField(x + 8, y + 6).OverlayType.ToOriginal(),
+                _ => Level.GetField(x + BattlefieldSideBorder, y + MapLevel.BorderWidth).OverlayType.ToOriginal(),
             }
-            : Level.GetField(x + 6, y + 6).OverlayType.ToOriginal();
+            : Level.GetField(x + MapLevel.BorderWidth, y + MapLevel.BorderWidth).OverlayType.ToOriginal();
     }
 
     // Scanner.pas:246
     public int GetExplored(int x, int y)
     {
-        _ = Level.GetField(_engine.StrategicMap.CombatMap is not null ? x + 8 : x + 6, y + 6);
-
-        MapField field = _engine.StrategicMap.CombatMap is not null ? Level.GetField(x + 8, y + 6) : Level.GetField(x + 6, y + 6);
+        MapField field = Level.GetField(x + LeftBorder, y + MapLevel.BorderWidth);
 
         // Validate accepts the scanner only with a map.
         return _map!.ExplorationEnabled
@@ -396,41 +434,36 @@ public sealed class Scanner(Component owner) : Control(owner)
     }
 
     // Scanner.pas:280
-    public int GetObject(int x, int y)
-    {
-        return _engine.StrategicMap.CombatMap is not null
-            ? Level.GetField(x + 8, y + 6).GetScannerIcon()
-            : Level.GetField(x + 6, y + 6).GetScannerIcon();
-    }
+    public int GetObject(int x, int y) => Level.GetField(x + LeftBorder, y + MapLevel.BorderWidth).GetScannerIcon();
 
     // Scanner.pas:287
     public int ObjectSize => 1;
 
     // Scanner.pas:295
-    public void SetImageLibrary(ImageLibrary? value)
+    public void SetTilesImageLibrary(ImageLibrary? imageLibrary)
     {
-        _tilesImageLibrary = value;
+        _tilesImageLibrary = imageLibrary;
         Valid = false;
     }
 
     // Scanner.pas:301
-    public void SetHimgLibrary(ImageLibrary? value)
+    public void SetHighlightsImageLibrary(ImageLibrary? imageLibrary)
     {
-        _highlightImageLibrary = value;
+        _highlightImageLibrary = imageLibrary;
         Valid = false;
     }
 
     // Scanner.pas:307
-    public void SetFogimgLibrary(ImageLibrary? value)
+    public void SetFogImageLibrary(ImageLibrary? imageLibrary)
     {
-        _fogImageLibrary = value;
+        _fogImageLibrary = imageLibrary;
         Valid = false;
     }
 
     // Scanner.pas:313
-    public void SetSteps(int value)
+    public void SetSteps(int stepCount)
     {
-        _steps = value;
+        _steps = stepCount;
         if (_steps < 1)
         {
             _steps = 1;
@@ -438,9 +471,9 @@ public sealed class Scanner(Component owner) : Control(owner)
     }
 
     // Scanner.pas:319
-    public void SetObDrawn(bool value)
+    public void SetObjectsDrawn(bool areObjectsDrawn)
     {
-        _objectsDrawn = value;
+        _objectsDrawn = areObjectsDrawn;
         if (!_objectsDrawn)
         {
             IsDrawn = false;
@@ -448,46 +481,46 @@ public sealed class Scanner(Component owner) : Control(owner)
     }
 
     // Scanner.pas:359
-    public void SetTWidth(int value)
+    public void SetTileBoxWidth(int width)
     {
-        if (value != _tWidth)
+        if (width != _tileBoxWidth)
         {
             IsDrawn = false;
-            _tWidth = value;
+            _tileBoxWidth = width;
         }
     }
 
     // Scanner.pas:368
-    public void SetTHeight(int value)
+    public void SetTileBoxHeight(int height)
     {
-        if (value != _tHeight)
+        if (height != _tileBoxHeight)
         {
             IsDrawn = false;
-            _tHeight = value;
+            _tileBoxHeight = height;
         }
     }
 
     // Scanner.pas:377
-    public void SetMap(GameMap? value)
+    public void SetMap(GameMap? map)
     {
-        _map = value;
+        _map = map;
         if (_map is not null)
         {
             Level = _map.MapContainer[0];
             _engine = _map.Engine;
-            if (_engine.StrategicMap.CombatMap is not null)
-            {
-                _mapWidth = Level.Width - 16;
-                _mapHeight = Level.Height - 12;
-            }
-            else
-            {
-                _mapWidth = Level.Width - 12;
-                _mapHeight = Level.Height - 12;
-            }
+            _mapWidth = Level.Width - (2 * LeftBorder);
+            _mapHeight = Level.Height - (2 * MapLevel.BorderWidth);
 
             Incremental = false;
             Sized = false;
+        }
+        else
+        {
+            // The level leads to the map, and the map to its battle and its world. Validate accepts the scanner again
+            // when it has a map.
+            Level = null;
+            _engine = null;
+            Valid = false;
         }
     }
 
@@ -611,7 +644,7 @@ public sealed class Scanner(Component owner) : Control(owner)
                     }
 
                     _ = _mapSurface.Unlock();
-                    SetObDrawn(false);
+                    SetObjectsDrawn(false);
                     IsDrawn = false;
                 }
             }
@@ -641,12 +674,12 @@ public sealed class Scanner(Component owner) : Control(owner)
                     {
                         if (GetExplored(x, y) == 1)
                         {
-                            int objectValue = GetObject(x, y);
-                            if (objectValue != 0)
+                            int scannerIcon = GetObject(x, y);
+                            if (scannerIcon != 0)
                             {
-                                int army = objectValue & 0xFF;
-                                int natural = objectValue & 0xFF00;
-                                int building = objectValue & 0xFF_00_00;
+                                int army = scannerIcon & 0xFF;
+                                int natural = scannerIcon & 0xFF00;
+                                int building = scannerIcon & 0xFF_00_00;
                                 int imageIndex;
                                 if (building > 0 && _buildings)
                                 {
@@ -686,34 +719,58 @@ public sealed class Scanner(Component owner) : Control(owner)
 
                 _ = _objectSurface.Unlock();
                 IsDrawn = false;
-                SetObDrawn(true);
+                SetObjectsDrawn(true);
             }
         }
     }
 
     [Published]
-    public ImageLibrary? TilesImageLibrary { get => _tilesImageLibrary; set => SetImageLibrary(value); }
+    public ImageLibrary? TilesImageLibrary { get => _tilesImageLibrary; set => SetTilesImageLibrary(value); }
 
     [Published]
-    public ImageLibrary? HighlightsImageLibrary { get => _highlightImageLibrary; set => SetHimgLibrary(value); }
+    public ImageLibrary? HighlightsImageLibrary { get => _highlightImageLibrary; set => SetHighlightsImageLibrary(value); }
 
     [Published]
-    public ImageLibrary? FogImageLibrary { get => _fogImageLibrary; set => SetFogimgLibrary(value); }
+    public ImageLibrary? FogImageLibrary { get => _fogImageLibrary; set => SetFogImageLibrary(value); }
 
     [Published]
     public ImageLibrary? ImageLibraryObjects { get => _objectsImageLibrary; set => SetObjectImageLibrary(value); }
 
+    // Scanner.pas:350
     [Published]
-    public int TileBoxTop { get => TTop; set => TTop = value; }
+    public int TileBoxTop
+    {
+        get => _tileBoxTop;
+        set
+        {
+            if (value != _tileBoxTop)
+            {
+                IsDrawn = false;
+                _tileBoxTop = value;
+            }
+        }
+    }
+
+    // Scanner.pas:341
+    [Published]
+    public int TileBoxLeft
+    {
+        get => _tileBoxLeft;
+        set
+        {
+            if (value != _tileBoxLeft)
+            {
+                IsDrawn = false;
+                _tileBoxLeft = value;
+            }
+        }
+    }
 
     [Published]
-    public int TileBoxLeft { get => TLeft; set => TLeft = value; }
+    public int TileBoxWidth { get => _tileBoxWidth; set => SetTileBoxWidth(value); }
 
     [Published]
-    public int TileBoxWidth { get => _tWidth; set => SetTWidth(value); }
-
-    [Published]
-    public int TileBoxHeight { get => _tHeight; set => SetTHeight(value); }
+    public int TileBoxHeight { get => _tileBoxHeight; set => SetTileBoxHeight(value); }
 
     [Published]
     public bool HighLights { get; set; }
@@ -727,7 +784,7 @@ public sealed class Scanner(Component owner) : Control(owner)
             if (value != _buildings)
             {
                 _buildings = value;
-                SetObDrawn(false);
+                SetObjectsDrawn(false);
                 IsDrawn = false;
             }
         }
@@ -742,7 +799,7 @@ public sealed class Scanner(Component owner) : Control(owner)
             if (value != _armies)
             {
                 _armies = value;
-                SetObDrawn(false);
+                SetObjectsDrawn(false);
                 IsDrawn = false;
             }
         }
@@ -757,7 +814,7 @@ public sealed class Scanner(Component owner) : Control(owner)
             if (value != _naturals)
             {
                 _naturals = value;
-                SetObDrawn(false);
+                SetObjectsDrawn(false);
                 IsDrawn = false;
             }
         }
@@ -781,5 +838,5 @@ public sealed class Scanner(Component owner) : Control(owner)
     }
 
     [Published]
-    public int ImageLibraryIndexFrame { get => _imageLibraryIndexFrame; set => SetILFIndex(value); }
+    public int ImageLibraryIndexFrame { get => _imageLibraryIndexFrame; set => SetImageLibraryIndexFrame(value); }
 }

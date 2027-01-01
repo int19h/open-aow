@@ -164,6 +164,13 @@ public partial class Spell(SpellId spellId, CustomNode? owner) : EngineObject(ow
         return false;
     }
 
+    /// <summary>
+    /// Starts the spell and answers with the reason when it does not start. A spell that refuses for a reason that the player
+    /// can learn from gives a text. The default answer is silent, for a busy player (issue 733). <see cref="Activate"/> stays
+    /// the answer of the rules, and the computer player never calls this.
+    /// </summary>
+    public virtual Verdict ActivateWithVerdict(Troop source) => Activate(source) ? Verdict.Allow : new Verdict.Refused();
+
     // Spells.PAS:90
     public virtual bool ActivateCombat(Troop source)
     {

@@ -80,15 +80,16 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     public void ClearHero()
     {
         ExecuteDoneEvent? onClose = _close;
-        HeroUpgradeEventLog? hero = ReferencedHeroOrNull;
+        HeroUpgradeEventLog? eventLog = ReferencedHeroOrNull;
         _close = null;
         ReferencedHero = null;
         Hero? editedHero = EditedHeroOrNull;
         TeardownSequence teardown = new();
         // The Show method sets the callback and the log together.
-        teardown.Step("close callback", step: () => onClose?.Invoke(hero!));
+        teardown.Step("close callback", step: () => onClose?.Invoke(eventLog!));
         teardown.Step("edited hero", step: () => editedHero?.Dispose());
         EditedHero = null;
+        Hero = null;
         teardown.Finish();
     }
 
@@ -96,13 +97,13 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     public bool ValidateHero()
     {
         Hero = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(ReferencedHero.UnitId);
-        bool heroInPlay = HeroOrNull is not null;
-        if (!heroInPlay)
+        bool isHeroInPlay = HeroOrNull is not null;
+        if (!isHeroInPlay)
         {
             Window.Visible = false;
         }
 
-        return heroInPlay;
+        return isHeroInPlay;
     }
 
     // AoWHeroUpgradeDlg.pas:257
@@ -126,21 +127,21 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         ResistanceAddedLabel.Text = (EditedHero.UnitResistance - Hero.UnitResistance).ToString(CultureInfo.InvariantCulture);
         HitsAddedLabel.Text = (EditedHero.UnitHits - Hero.UnitHits).ToString(CultureInfo.InvariantCulture);
         MovesAddedLabel.Text = (EditedHero.UnitMoves - Hero.UnitMoves).ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroInherentAttack = EditedHero.InherentAttack;
-        AttackValueLabel.Text = fEditedHeroInherentAttack.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroInherentDefense = EditedHero.InherentDefense;
-        DefenseValueLabel.Text = fEditedHeroInherentDefense.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroInherentDamage = EditedHero.InherentDamage;
-        DamageValueLabel.Text = fEditedHeroInherentDamage.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroInherentResistance = EditedHero.InherentResistance;
-        ResistanceValueLabel.Text = fEditedHeroInherentResistance.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroHits = EditedHero.Hits;
-        HitsValueLabel.Text = fEditedHeroHits.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroMoves = EditedHero.Moves;
-        MovesValueLabel.Text = fEditedHeroMoves.ToString(CultureInfo.InvariantCulture);
+        int editedAttack = EditedHero.InherentAttack;
+        AttackValueLabel.Text = editedAttack.ToString(CultureInfo.InvariantCulture);
+        int editedDefense = EditedHero.InherentDefense;
+        DefenseValueLabel.Text = editedDefense.ToString(CultureInfo.InvariantCulture);
+        int editedDamage = EditedHero.InherentDamage;
+        DamageValueLabel.Text = editedDamage.ToString(CultureInfo.InvariantCulture);
+        int editedResistance = EditedHero.InherentResistance;
+        ResistanceValueLabel.Text = editedResistance.ToString(CultureInfo.InvariantCulture);
+        int editedHits = EditedHero.Hits;
+        HitsValueLabel.Text = editedHits.ToString(CultureInfo.InvariantCulture);
+        int editedMoves = EditedHero.Moves;
+        MovesValueLabel.Text = editedMoves.ToString(CultureInfo.InvariantCulture);
         int skillPoints = EditedHero.GetSkillPoints();
-        int fHeroSkillPoints = Hero.GetSkillPoints();
-        SkillPointsLabel.Text = $"{skillPoints.ToString(CultureInfo.InvariantCulture)}/{fHeroSkillPoints.ToString(CultureInfo.InvariantCulture)}";
+        int heroSkillPoints = Hero.GetSkillPoints();
+        SkillPointsLabel.Text = $"{skillPoints.ToString(CultureInfo.InvariantCulture)}/{heroSkillPoints.ToString(CultureInfo.InvariantCulture)}";
     }
 
     // AoWHeroUpgradeDlg.pas:252
@@ -484,17 +485,17 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         {
             if (!UI.Engine.StrategicMap.Players[Hero.Player].IsBusy)
             {
-                HeroUpgradeTokenEvent eventValue = new(null) { Holder = UI.Engine };
-                eventValue.Setup(Hero);
-                eventValue.Attack = (EditedHero.UnitAttack - Hero.UnitAttack).TruncateToSByte();
-                eventValue.Defense = (EditedHero.UnitDefense - Hero.UnitDefense).TruncateToSByte();
-                eventValue.Damage = (EditedHero.UnitDamage - Hero.UnitDamage).TruncateToSByte();
-                eventValue.Resistance = (EditedHero.UnitResistance - Hero.UnitResistance).TruncateToSByte();
-                eventValue.Hits = (EditedHero.UnitHits - Hero.UnitHits).TruncateToSByte();
-                eventValue.Moves = (EditedHero.UnitMoves - Hero.UnitMoves).TruncateToSByte();
-                eventValue.Abilities.AssignAbility(EditedHero);
+                HeroUpgradeTokenEvent tokenEvent = new(null) { Holder = UI.Engine };
+                tokenEvent.Setup(Hero);
+                tokenEvent.Attack = (EditedHero.UnitAttack - Hero.UnitAttack).TruncateToSByte();
+                tokenEvent.Defense = (EditedHero.UnitDefense - Hero.UnitDefense).TruncateToSByte();
+                tokenEvent.Damage = (EditedHero.UnitDamage - Hero.UnitDamage).TruncateToSByte();
+                tokenEvent.Resistance = (EditedHero.UnitResistance - Hero.UnitResistance).TruncateToSByte();
+                tokenEvent.Hits = (EditedHero.UnitHits - Hero.UnitHits).TruncateToSByte();
+                tokenEvent.Moves = (EditedHero.UnitMoves - Hero.UnitMoves).TruncateToSByte();
+                tokenEvent.Abilities.AssignAbility(EditedHero);
                 TokenControl eventValueControl = UI.Engine.StrategicMap.TokenManager.GetTokenControl(Hero.Player);
-                eventValueControl.AddEvent(eventValue);
+                eventValueControl.AddEvent(tokenEvent);
                 Window.Visible = false;
             }
         }
@@ -540,10 +541,10 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static void ShowHeroUpgrade(HeroUpgradeDialog dialog, HeroUpgradeEventLog eventValue, ExecuteDoneEvent? completed)
+    internal static void ShowHeroUpgrade(HeroUpgradeDialog dialog, HeroUpgradeEventLog eventLog, ExecuteDoneEvent? completed)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.ReferencedHeroOrNull is not null, finish: dialog.ClearHero);
-        dialog.ReferencedHero = eventValue;
+        dialog.ReferencedHero = eventLog;
         dialog._close = completed;
         if (dialog.ValidateHero())
         {
@@ -556,13 +557,13 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
             dialog.LevelLabel.Text = $"{levelText} {level.ToString(CultureInfo.InvariantCulture)}";
             if (dialog.ReferencedHero.NewLevel - dialog.ReferencedHero.OldLevel > 1)
             {
-                string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.MadeLevelsFormat), arguments: [dialog.Hero.HeroName, (dialog.ReferencedHero.NewLevel - dialog.ReferencedHero.OldLevel)]);
-                dialog.HeaderLabel.Text = $"{format}!";
+                string levelsText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.MadeLevelsFormat), arguments: [dialog.Hero.HeroName, (dialog.ReferencedHero.NewLevel - dialog.ReferencedHero.OldLevel)]);
+                dialog.HeaderLabel.Text = $"{levelsText}!";
             }
             else
             {
-                string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.MadeLevelFormat), arguments: [dialog.Hero.HeroName]);
-                dialog.HeaderLabel.Text = $"{format}!";
+                string levelsText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.MadeLevelFormat), arguments: [dialog.Hero.HeroName]);
+                dialog.HeaderLabel.Text = $"{levelsText}!";
             }
 
             dialog.Window.HasSubject = () => dialog.ReferencedHeroOrNull is null || dialog.UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(dialog.ReferencedHero.UnitId) is not null;

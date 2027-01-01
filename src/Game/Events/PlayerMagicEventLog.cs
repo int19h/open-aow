@@ -35,8 +35,7 @@ public partial class PlayerMagicEventLog(CustomNode? owner, EngineObject holder)
         SpellId = persister.OptionalId("SpellId", value: SpellId, width: IdWidth.Int32, fallback: 0);
         _value = persister.Int32("Value", value: _value);
         EnchantmentName = persister.String("EnchantmentName", value: EnchantmentName);
-        int location = persister.Int32("Location", value: StoredCoordinateImage.From(Location).ToInt32());
-        Location = StoredCoordinateImage.FromInt32(location).ReadCheckedLocation("Location", ownDocument: persister.OwnDocument(), refuseOriginal: false);
+        Location = persister.PackedCoordinate("Location", value: Location);
     }
 
     // Spells.PAS:1892

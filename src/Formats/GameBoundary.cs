@@ -282,7 +282,7 @@ public static class GameBoundary
             throw;
         }
         JsonObject container = (JsonObject)imported.Document["$container"]!;
-        OriginalComparisonResult comparison = GameFiles.CompareG1Image(bytes, profile: use.Profile, container: container, image: image, document: imported.Document, kind: kind);
+        OriginalComparisonResult comparison = GameFiles.CompareG1Image(bytes, profile: use.Profile, container: container, image: imported.Renumbered?.StoredImage ?? image, document: imported.Document, kind: kind);
         if (comparison.Kind == OriginalMatchKind.Mismatch)
         {
             long offset = comparison.FirstDifferenceOffset ?? 0;
@@ -299,6 +299,7 @@ public static class GameBoundary
             OriginalMatchKind.Mismatch => "different",
             _ => "equal",
         };
+        LogFindings(imported.Renumbered?.Findings ?? [], fileName);
         return new GameFileResult { Bytes = image, Document = imported.Document, Report = report, HasImage = true };
     }
 
@@ -364,7 +365,26 @@ public static class GameBoundary
         FileProfile profile = use.Profile;
         DecodeContext context = new(image, schema: schema, engine: profile.Engine, profile: profile.Name, file: null, limits: FormatLimits.Default);
         (SchemaClass? classValue, int start, int end) = profile.RootImage(context);
-        return new GameFileTree(Root: ImageTree.Read(context, start: start, end: end, classValue: classValue), ClassName: classValue.Name, ClassId: classValue.Id ?? 0, Own: false);
+        ObjectNode root = ImageTree.Read(context, start: start, end: end, classValue: classValue);
+        LogFindings(LevelRenumbering.Apply(root, classValue, schema), fileName: null);
+        return new GameFileTree(root, ClassName: classValue.Name, ClassId: classValue.Id ?? 0, Own: false);
+    }
+
+    /// <summary>The highest id of a unit up to <paramref name="limit"/> that the tree names, of a living or a dead unit, or 0.</summary>
+    public static int HighestUnitId(GameFileTree tree, int limit)
+    {
+        ArgumentNullException.ThrowIfNull(tree);
+        UnitIdVisitor visitor = new(FormatSchema.Current, limit);
+        visitor.VisitObject(tree.Root, classValue: FormatSchema.Current.Get(tree.ClassName));
+        return visitor.Highest;
+    }
+
+    private static void LogFindings(IReadOnlyList<string> findings, string? fileName)
+    {
+        foreach (string finding in findings)
+        {
+            HostLog.Warning(RtlHost.Logger, text: $"{fileName ?? "A map in memory"}: {finding}");
+        }
     }
 
     /// <summary>The map of the game as the nested document of a campaign, in the container of a save.</summary>

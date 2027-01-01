@@ -136,16 +136,16 @@ public sealed partial class TurnButton(Component? owner) : Control(owner)
     }
 
     // TurnButton.pas:151
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
-            if (button == MouseButton.Left && Press())
+            if (button == MouseButton.Left && shift.AllowsCommand && Press())
             {
-                RaiseMouseDown(button, shift, X, Y);
+                RaiseMouseDown(button, shift, x, y);
             }
         }
     }

@@ -57,14 +57,14 @@ public sealed partial class Label(Component owner) : Control(owner)
     }
 
     // AoWLabel.pas:90
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = CaptureInput;
-            RaiseMouseDown(button, shift, X, Y);
+            RaiseMouseDown(button, shift, x, y);
         }
     }
 
@@ -99,21 +99,21 @@ public sealed partial class Label(Component owner) : Control(owner)
     }
 
     // AoWLabel.pas:53
-    public void SetGFont(ImageLibraryFont? value)
+    public void SetFont(ImageLibraryFont? font)
     {
-        if (value != base.Font)
+        if (font != base.Font)
         {
-            base.Font = value;
+            base.Font = font;
             Valid = false;
         }
     }
 
     // AoWLabel.pas:62
-    public void SetGText(string value)
+    public void SetText(string text)
     {
-        if (base.Text != value)
+        if (base.Text != text)
         {
-            base.Text = value;
+            base.Text = text;
             Sized = false;
             Aligned = false;
         }
@@ -121,8 +121,8 @@ public sealed partial class Label(Component owner) : Control(owner)
 
     [Published]
     [AllowNull]
-    public override ImageLibraryFont Font { get => base.Font; set => SetGFont(value); }
+    public override ImageLibraryFont Font { get => base.Font; set => SetFont(value); }
 
     [Published]
-    public override string Text { get => base.Text; set => SetGText(value); }
+    public override string Text { get => base.Text; set => SetText(value); }
 }

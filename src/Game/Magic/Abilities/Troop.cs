@@ -1293,8 +1293,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         bool isSeatedPlayer = Engine.StrategicMap.SeatedPlayer == Player;
         // ArmyOwner is Owner as an army, which the condition tests.
-        bool isAllowed = isSeatedPlayer && IsTransporter() && Owner is Army ? ArmyOwner!.GetUnitsInTransporter().IsEmpty : isSeatedPlayer;
-        return isAllowed ? Verdict.Allow : new Verdict.Refused();
+        return isSeatedPlayer && IsTransporter() && Owner is Army && !ArmyOwner!.GetUnitsInTransporter().IsEmpty
+            ? new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.TransporterHasUnitsText))
+            : isSeatedPlayer ? Verdict.Allow : new Verdict.Refused();
     }
 
     // Unit.PAS:1796
@@ -2756,11 +2757,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     }
 
     internal static int UnitStrikeDamageValue(Troop source, Troop target)
-    {
-        GamePack gamePack = source.Engine.GamePack;
-        gamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).MeleeRound.CalculateFreeUnitSwing(source, defender: target);
-        return gamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).MeleeRound.GetAttackerDamageValue();
-    }
+        => source.Engine.GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetFreeSwingDamageValue(attacker: source, defender: target);
 
     public enum Morale : byte
     {

@@ -65,7 +65,7 @@ public partial class Control : UIComponent
                         {
                             if (ToolTipText.Count > 0 && !MouseIn)
                             {
-                                ToolTip.SetFStrings(ToolTipText);
+                                ToolTip.SetItems(ToolTipText);
                                 if (!ToolTip.ToolTipStatic)
                                 {
                                     ToolTip.SetVisible(true);
@@ -148,15 +148,15 @@ public partial class Control : UIComponent
     }
 
     // AoWControl.pas:64
-    public override void SetOwner(UIComponent? value)
+    public override void SetOwner(UIComponent? newOwner)
     {
-        base.SetOwner(value);
+        base.SetOwner(newOwner);
         // The owner is a UIComponent. This control sits in a window, and the cast stays.
         _window = (BaseWindow?)OwnerComponent;
     }
 
     // AoWControl.pas:190
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (ToolTip is not null)
         {
@@ -189,7 +189,7 @@ public partial class Control : UIComponent
     }
 
     // AoWControl.pas:59
-    public void SetWindow(BaseWindow? value) => SetOwner(value);
+    public void SetWindow(BaseWindow? window) => SetOwner(window);
 
     // The window the control lies in. A control has none until its form gives it one.
     [Published]

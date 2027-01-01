@@ -46,8 +46,8 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
         // A unit that left the game while the window is open has nothing to show.
         if (index < Event.Count && Event[index] is { } unit)
         {
-            Rect saveRectangle = lockedSurface.ClipRectangle;
-            Rect rectangle = new(x + 5, y + 4, x + 46, y + 56);
+            Rect oldClip = lockedSurface.ClipRectangle;
+            Rect rectangle = new(x + UnitSlot.OpeningLeft, y + UnitSlot.OpeningTop, x + UnitSlot.OpeningRight, y + UnitSlot.OpeningBottom);
             if (!lockedSurface.TryNarrowClip(rectangle))
             {
                 return;
@@ -58,24 +58,24 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
             if ((byte)alignment < UI.Graphics.UnitBackgrounds.Count)
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
-                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
+                image.ShowClipped(x + UnitSlot.CenterX - (image.Width / 2), y + UnitSlot.CenterY - (image.Height / 2), lockedSurface);
             }
 
             info = default;
             info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = unit.Show(x - 8, y - 5, lockedSurface, info);
+            _ = unit.Show(x - UnitSlot.UnitShiftX, y - UnitSlot.UnitShiftY, lockedSurface, info);
             if (!Event.TrainableUnits.Contains(unit))
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);
-                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
+                image.ShowClipped(x + UnitSlot.CenterX - (image.Width / 2), y + UnitSlot.CenterY - (image.Height / 2), lockedSurface);
             }
 
-            lockedSurface.ClipRectangle = saveRectangle;
+            lockedSurface.ClipRectangle = oldClip;
             if (Event.TrainableUnits.Contains(unit) && Event.Arena.UnitTrainCost(unit) is { } unitTrainCost)
             {
                 UI.Fonts.Age8.Color = Color.Black;
-                UI.Fonts.Age8.SetTextCentered(x + 25, y + 62, text: unitTrainCost.ToString(CultureInfo.InvariantCulture), lockedSurface);
+                UI.Fonts.Age8.SetTextCentered(x + UnitSlot.CenterX, y + 62, text: unitTrainCost.ToString(CultureInfo.InvariantCulture), lockedSurface);
             }
         }
     }
@@ -85,11 +85,11 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
     {
         UI.General.Manager.OverlayPriority = 0;
         ExecuteDoneEvent? notify = _close;
-        EnterArenaEventLog? eventValue = EventOrNull;
+        EnterArenaEventLog? eventLog = EventOrNull;
         _close = null;
         Event = null;
         // The Show method sets the callback and the log together.
-        notify?.Invoke(eventValue!);
+        notify?.Invoke(eventLog!);
     }
 
     // AoWArenaDlg.pas:152
@@ -133,10 +133,10 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
             }
         }
 
-        CheckBox[] checks = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
-        for (int i = 0; i < checks.Length; i++)
+        CheckBox[] checkBoxes = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
+        for (int i = 0; i < checkBoxes.Length; i++)
         {
-            checks[i].Checked = Event[i] is { } listed && Event.SelectedUnits.Contains(listed);
+            checkBoxes[i].Checked = Event[i] is { } listed && Event.SelectedUnits.Contains(listed);
         }
 
         if (!Event.SelectedUnits.IsEmpty)
@@ -164,27 +164,16 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
         Rect viewRectangle = new(Window.WinLeft + sender.WinLeft, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth, Window.WinTop + sender.WinTop + sender.WinHeight);
         int viewWidth = viewRectangle.Right - viewRectangle.Left;
         int viewHeight = viewRectangle.Bottom - viewRectangle.Top;
-        int hexY = Event.Arena.HexY;
-        (int x, int y) = HexGeometry.HexToPixel(Event.Arena.HexX, hexY);
-        x = x + 16 - (viewWidth >>> 1);
-        y = y + 16 - (viewHeight >>> 1);
-        if (x < 16)
-        {
-            x = 16;
-        }
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Event.Arena.HexX, Event.Arena.HexY);
+        int sceneX = Math.Max(MapPicture.HiddenEdge, val2: pixelX + (HexGeometry.ColumnPixels / 2) - (viewWidth >>> 1));
+        int sceneY = Math.Max(MapPicture.HiddenEdge, val2: pixelY + (HexGeometry.RowPixels / 2) - (viewHeight >>> 1));
 
-        if (y < 16)
-        {
-            y = 16;
-        }
-
-        LockedSurface mapSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: viewRectangle);
-        int hexLevel = Event.Arena.HexLevel;
-        _ = UI.Engine.StrategicMap.SetViewPort(x, y, mapLevel: hexLevel, viewRectangle.Right - viewRectangle.Left, viewRectangle.Bottom - viewRectangle.Top);
+        LockedSurface mapSurface = LockedSurface.CreateFrom(lockedSurface, region: viewRectangle);
+        _ = UI.Engine.StrategicMap.SetViewPort(sceneX, sceneY, mapLevel: Event.Arena.HexLevel, viewWidth, viewHeight);
         UI.Engine.StrategicMap.UpdateStaticScene();
         UI.Engine.StrategicMap.UpdateDynamicScene();
-        UI.Engine.StrategicMap.DrawStaticScene(in mapSurfaceDescription);
-        UI.Engine.StrategicMap.DrawDynamicScene(mapSurfaceDescription);
+        UI.Engine.StrategicMap.DrawStaticScene(in mapSurface);
+        UI.Engine.StrategicMap.DrawDynamicScene(mapSurface);
     }
 
     // AoWArenaDlg.pas:224
@@ -204,13 +193,13 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static void ShowArena(ArenaDialog dialog, EnterArenaEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowArena(ArenaDialog dialog, EnterArenaEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.ClearEvent);
         Assert(dialog.EventOrNull is null, message: "", file: "AoWArenaDlg.pas", line: 94);
         ResetArena(dialog);
         dialog._close = done;
-        dialog.Event = eventValue;
+        dialog.Event = eventLog;
         dialog.UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         dialog.Window.HasSubject = () => dialog.EventOrNull is null || dialog.Event.HasUnitInPlay();
         dialog.Window.Visible = true;

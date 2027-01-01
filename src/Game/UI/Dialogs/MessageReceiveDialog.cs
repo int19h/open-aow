@@ -40,16 +40,16 @@ public sealed partial class MessageReceiveDialog(UIContext ui) : UIModule(ui)
     // AoWMsgReceiveDlg.pas:47
     public void MsgReceiveWinHide() => FinishDialog();
 
-    internal static void ShowReceivedMessage(MessageReceiveDialog dialog, GameOverEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowReceivedMessage(MessageReceiveDialog dialog, GameOverEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog._event is not null, finish: dialog.FinishDialog);
-        dialog._event = eventValue;
+        dialog._event = eventLog;
         dialog._done = done;
-        string text = eventValue.GetText();
+        string text = eventLog.GetText();
         dialog.HeaderMemo.Items.Text = text;
-        string fMessageText = eventValue.Message.Text;
-        dialog.MessageMemo.Items.Text = fMessageText;
-        Player? player = dialog.UI.Engine.StrategicMap.Players[eventValue.Player];
+        string messageText = eventLog.Message.Text;
+        dialog.MessageMemo.Items.Text = messageText;
+        Player? player = dialog.UI.Engine.StrategicMap.Players[eventLog.Player];
         dialog.LeftShield.CurrentImage = RaceNumber.ToOriginal(player.PlayerRace) + UIGraphics.RaceShieldPictureBase;
         dialog.RightShield.CurrentImage = dialog.LeftShield.CurrentImage;
         dialog.Window.Visible = true;

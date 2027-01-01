@@ -477,8 +477,8 @@ public sealed class DialogReviewFold3Tests
         {
             _ = held.Message.Add("held-a");
             _ = shown.Message.Add("shown-b");
-            MessageDialog.ShowMessageEvent(dialog, eventValue: held, done: _ => heldDone++);
-            MessageDialog.ShowMessageEvent(dialog, eventValue: shown, done: _ => shownDone++);
+            MessageDialog.ShowMessageEvent(dialog, eventLog: held, done: _ => heldDone++);
+            MessageDialog.ShowMessageEvent(dialog, eventLog: shown, done: _ => shownDone++);
 
             dialog.FinishDialog();
 
@@ -933,10 +933,10 @@ public sealed class DialogReviewFold3Tests
                 switch (args.Info.Log)
                 {
                     case MessageEventLog message:
-                        MessageDialog.ShowMessageEvent(Message, eventValue: message, done: args.Info.Done);
+                        MessageDialog.ShowMessageEvent(Message, eventLog: message, done: args.Info.Done);
                         break;
                     case SaveGameEventLog save:
-                        FileDialogWindow.ShowSaveGameEvent(FileDialog, eventValue: save, done: args.Info.Done);
+                        FileDialogWindow.ShowSaveGameEvent(FileDialog, eventLog: save, done: args.Info.Done);
                         break;
                     default:
                         break;

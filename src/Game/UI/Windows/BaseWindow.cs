@@ -109,11 +109,11 @@ public partial class BaseWindow(Component? owner) : WindowControl(owner)
     // { SetVisible: a hidden window marks itself hidden (the window manager redraws the place it
     //   covered) and may free its back surface; a shown window is redrawn from scratch, remembers its
     //   place in FBackRect, and is put back at its place in the window order. }
-    public override void SetVisible(bool value)
+    public override void SetVisible(bool isVisible)
     {
-        if (value != Visible)
+        if (isVisible != Visible)
         {
-            SetVisibleWithoutUpdate(value);
+            SetVisibleWithoutUpdate(isVisible);
             if (!Visible)
             {
                 IsHidden = true;
@@ -243,8 +243,8 @@ public partial class BaseWindow(Component? owner) : WindowControl(owner)
                                     Rect savedClip = lockedSurface.ClipRectangle;
                                     // A child can reach past a window smaller than its layout (issue 663). Only the
                                     // part on the surface is drawn.
-                                    Rect rectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right + 1, entry.Rectangle.Bottom + 1);
-                                    if (rectangle.Intersect(lockedSurface.Bounds) is { } drawnRectangle)
+                                    Rect entryRectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right + 1, entry.Rectangle.Bottom + 1);
+                                    if (entryRectangle.Intersect(lockedSurface.Bounds) is { } drawnRectangle)
                                     {
                                         lockedSurface.ClipRectangle = drawnRectangle;
                                         Draw(lockedSurface);
@@ -439,7 +439,7 @@ public partial class BaseWindow(Component? owner) : WindowControl(owner)
         {
             int oldLeft = WinLeft;
             int oldTop = WinTop;
-            bool ok = true;
+            bool isSurfaceReady = true;
             LockedSurface destinationSurfaceDescription = default;
             if (DoubleBuffered)
             {
@@ -455,11 +455,11 @@ public partial class BaseWindow(Component? owner) : WindowControl(owner)
                     if (BackSurface.Lock() is { IsReady: true, Surface: var backSurface })
                     {
                         lockedSurface = backSurface;
-                        ok = true;
+                        isSurfaceReady = true;
                     }
                     else
                     {
-                        ok = false;
+                        isSurfaceReady = false;
                     }
                 }
                 else
@@ -467,7 +467,7 @@ public partial class BaseWindow(Component? owner) : WindowControl(owner)
                     if (BackSurface.Lock() is { IsReady: true, Surface: var backSurface })
                     {
                         lockedSurface = backSurface;
-                        ok = true;
+                        isSurfaceReady = true;
                         if (lockedSurface.PixelFormatId != destinationSurfaceDescription.PixelFormatId)
                         {
                             _ = BackSurface.Unlock();
@@ -480,17 +480,17 @@ public partial class BaseWindow(Component? owner) : WindowControl(owner)
                             if (BackSurface.Lock() is { IsReady: true, Surface: var resizedSurface })
                             {
                                 lockedSurface = resizedSurface;
-                                ok = true;
+                                isSurfaceReady = true;
                             }
                             else
                             {
-                                ok = false;
+                                isSurfaceReady = false;
                             }
                         }
                     }
                     else
                     {
-                        ok = false;
+                        isSurfaceReady = false;
                     }
                 }
 
@@ -501,7 +501,7 @@ public partial class BaseWindow(Component? owner) : WindowControl(owner)
                 }
             }
 
-            if (ok)
+            if (isSurfaceReady)
             {
                 Draw(lockedSurface);
                 for (int i = 0, last = Children.Count - 1; i <= last; i++)
@@ -550,47 +550,47 @@ public partial class BaseWindow(Component? owner) : WindowControl(owner)
     }
 
     // AoWBaseWin.pas:341
-    public virtual void SetImageLibraryFrame(InterfaceImageLibrary? value)
+    public virtual void SetImageLibraryFrame(InterfaceImageLibrary? imageLibrary)
     {
-        if (value != base.ImageLibraryFrame)
+        if (imageLibrary != base.ImageLibraryFrame)
         {
             Valid = false;
-            base.ImageLibraryFrame = value;
+            base.ImageLibraryFrame = imageLibrary;
         }
     }
 
     // AoWBaseWin.pas:350
-    public virtual void SetImageLibraryTexture(InterfaceImageLibrary? value)
+    public virtual void SetImageLibraryTexture(InterfaceImageLibrary? imageLibrary)
     {
-        if (value != base.ImageLibraryTexture)
+        if (imageLibrary != base.ImageLibraryTexture)
         {
             Valid = false;
-            base.ImageLibraryTexture = value;
+            base.ImageLibraryTexture = imageLibrary;
         }
     }
 
     // AoWBaseWin.pas:79
-    public void SetILFIndex(int value)
+    public void SetImageLibraryIndexFrame(int imageIndex)
     {
-        if (value != base.ImageLibraryIndexFrame)
+        if (imageIndex != base.ImageLibraryIndexFrame)
         {
-            base.ImageLibraryIndexFrame = value;
+            base.ImageLibraryIndexFrame = imageIndex;
             Valid = false;
         }
     }
 
     // AoWBaseWin.pas:88
-    public void SetImageLibraryTileIndex(int value)
+    public void SetImageLibraryIndexTexture(int imageIndex)
     {
-        if (value != base.ImageLibraryIndexTexture)
+        if (imageIndex != base.ImageLibraryIndexTexture)
         {
-            base.ImageLibraryIndexTexture = value;
+            base.ImageLibraryIndexTexture = imageIndex;
             Valid = false;
         }
     }
 
     // AoWBaseWin.pas:359
-    public void SetManager(WindowManager? value) => SetOwner(value);
+    public void SetManager(WindowManager? windowManager) => SetOwner(windowManager);
 
     [Published]
     public override InterfaceImageLibrary? ImageLibraryFrame { get => base.ImageLibraryFrame; set => SetImageLibraryFrame(value); }
@@ -599,8 +599,8 @@ public partial class BaseWindow(Component? owner) : WindowControl(owner)
     public override InterfaceImageLibrary? ImageLibraryTexture { get => base.ImageLibraryTexture; set => SetImageLibraryTexture(value); }
 
     [Published]
-    public override int ImageLibraryIndexFrame { get => base.ImageLibraryIndexFrame; set => SetILFIndex(value); }
+    public override int ImageLibraryIndexFrame { get => base.ImageLibraryIndexFrame; set => SetImageLibraryIndexFrame(value); }
 
     [Published]
-    public override int ImageLibraryIndexTexture { get => base.ImageLibraryIndexTexture; set => SetImageLibraryTileIndex(value); }
+    public override int ImageLibraryIndexTexture { get => base.ImageLibraryIndexTexture; set => SetImageLibraryIndexTexture(value); }
 }

@@ -27,9 +27,6 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     /// <summary>The window updates 30 times a second. The check delays count updates.</summary>
     private const int UpdatesPerSecond = 30;
 
-    /// <summary>The delay after a check. It replaces the interval of the settings.</summary>
-    private const int CheckDelay = 150;
-
     /// <summary>The delay at which the attachments are searched, well before the next round starts.</summary>
     private const int AttachmentCheckDelay = 25;
     private readonly HashSet<string> _reportedStaged = [with(HostNameComparer.OrdinalIgnoreCase)];
@@ -424,8 +421,8 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
         // The label names the folder where the player finds it (platform.md section 9).
         string? folder = AttachmentFolder();
         string attachmentDirectory = folder is null ? UI.Engine.Registry.ReadAttachmentDirectory() : RtlHost.Files.HostPath(folder);
-        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_attachmentDirectoryFormat), arguments: [attachmentDirectory]);
-        AttachmentDirectoryLabel.Text = $"({format})";
+        string directoryText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_attachmentDirectoryFormat), arguments: [attachmentDirectory]);
+        AttachmentDirectoryLabel.Text = $"({directoryText})";
         if (folder is null)
         {
             LegacyApplication.ShowMessage(AttachmentFolderText());
@@ -434,7 +431,8 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
         Window.Visible = true;
     }
 
-    // AoWPOP3Dlg.pas:135
+    // AoWPOP3Dlg.pas:135. The original replaces the interval of the settings with 150 updates on its next
+    // line. The port keeps it (deviations.md section 357).
     public void DlgUpdate()
     {
         _checkDelay -= 1;
@@ -445,9 +443,6 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
             {
                 _checkDelay = UpdatesPerSecond;
             }
-
-            // { Original overrides the configured interval. }
-            _checkDelay = CheckDelay;
         }
 
         switch (_checkDelay)
@@ -471,8 +466,8 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     {
         if (FoundEmailGamesList.Selected != -1)
         {
-            string item = FoundEmailGamesList.Items[FoundEmailGamesList.Selected];
-            string name = $"{UI.Engine.StartupDirectory}EmailIn\\{item}";
+            string selectedName = FoundEmailGamesList.Items[FoundEmailGamesList.Selected];
+            string name = $"{UI.Engine.StartupDirectory}EmailIn\\{selectedName}";
             (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(UI.General, name);
             if (loaded.Loaded)
             {

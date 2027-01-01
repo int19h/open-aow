@@ -17,6 +17,8 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
     public Scanner Scanner { get; private set; } = null!;
     public Label TitleLabel { get; private set; } = null!;
 
+    internal override void ForgetWorld() => Scanner.SetMap(null);
+
     // AoWSWindow.pas:51
     public void ScannerTabChange()
     {
@@ -102,14 +104,10 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
     // AoWSWindow.pas:94
     public void ScannerChangeTileBox()
     {
-        UI.MapWindow.MapViewer.SceneX = (UI.ScannerWindow.Scanner.TLeft + 6) * 33;
-        UI.MapWindow.MapViewer.SceneY = (UI.ScannerWindow.Scanner.TTop + 6) * 33;
+        Scanner.MoveView(UI.MapWindow.MapViewer);
         if (UI.Engine.StrategicMap.SeatedPlayer is not null)
         {
-            UI.ScannerWindow.Scanner.SetTWidth(UI.MapWindow.MapViewer.SceneWidth / 32);
-            UI.ScannerWindow.Scanner.SetTHeight(UI.MapWindow.MapViewer.SceneHeight / 32);
-            UI.ScannerWindow.Scanner.TLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
-            UI.ScannerWindow.Scanner.TTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
+            Scanner.ShowView(UI.MapWindow.MapViewer);
         }
     }
 

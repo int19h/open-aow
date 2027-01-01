@@ -444,6 +444,12 @@ public partial class MoveControl(GameMap owner)
             }
 
             Settings = null;
+
+            // Only an active search asks the fields about its army. The control lives as long as the map, and the army
+            // can die in the battle that the move leads to.
+            ArmyHexSprite = null;
+            SelectedUnits = default;
+            TransporterArmy = null;
         }
     }
 

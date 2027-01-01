@@ -36,15 +36,15 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     public int ConnectProvider(ConnectionType kind)
     {
         // No slot of the connection list is empty.
-        int found = UI.SetupEvents.DirectPlay.ConnectionItems.FindIndex(
+        int connectionIndex = UI.SetupEvents.DirectPlay.ConnectionItems.FindIndex(
             kind,
             match: static (sought, connection) => connection.FType == sought);
         int connectStatus = 0;
 
-        if (found > -1)
+        if (connectionIndex > -1)
         {
             UI.SetupEvents.DirectPlay.TCPPort = IPAddressEdit.Text;
-            connectStatus = UI.SetupEvents.DirectPlay.Connect(found);
+            connectStatus = UI.SetupEvents.DirectPlay.Connect(connectionIndex);
             // The port's own message. The offline component never connects, and the caller
             // leaves the window as it is when the connection fails.
             if (connectStatus != 0)
@@ -163,6 +163,24 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
         }
     }
 
+    // The scenario setup takes the place of this panel. When it does not open, the panel comes back, or the
+    // screen has no button left. A setup that is half open has a button that leads back here.
+    private void OpenSetup(string playerName, PlayerConnectionType mode, int remoteId)
+    {
+        MultiPanel.Visible = false;
+        try
+        {
+            _ = UI.SetupEvents.SetupControl.BeginHosting(playerName, mode: mode, remoteId: remoteId);
+            PickPendingMap();
+            UI.ScenarioSetup.Execute(UI.SetupEvents.SetupControl);
+        }
+        catch
+        {
+            MultiPanel.Visible = UI.Find<ScenarioSetup>()?.ScenarioSetupPanel is not { Visible: true };
+            throw;
+        }
+    }
+
     // AOWMultiWin.pas:215
     public void HostClick()
     {
@@ -173,10 +191,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
             UI.SetupEvents.DirectPlay.SessionName = AbilityRules.Format(UI.Engine.TranslateResourceString(s_playerGameFormat), arguments: [TcpNameEdit.Text]);
             if (UI.SetupEvents.DirectPlay.CreateSession() == 0)
             {
-                MultiPanel.Visible = false;
-                _ = UI.SetupEvents.SetupControl.BeginHosting(UI.SetupEvents.DirectPlay.PlayerName, mode: PlayerConnectionType.Network, remoteId: UI.SetupEvents.DirectPlay.PlayerID);
-                PickPendingMap();
-                UI.ScenarioSetup.Execute(UI.SetupEvents.SetupControl);
+                OpenSetup(UI.SetupEvents.DirectPlay.PlayerName, mode: PlayerConnectionType.Network, remoteId: UI.SetupEvents.DirectPlay.PlayerID);
             }
         }
     }
@@ -201,10 +216,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     public void SingleBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        MultiPanel.Visible = false;
-        _ = UI.SetupEvents.SetupControl.BeginHosting("", mode: PlayerConnectionType.Local, remoteId: 0);
-        PickPendingMap();
-        UI.ScenarioSetup.Execute(UI.SetupEvents.SetupControl);
+        OpenSetup(playerName: "", mode: PlayerConnectionType.Local, remoteId: 0);
     }
 
     // AOWMultiWin.pas:297
@@ -239,10 +251,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     {
         if (ValidateEmail())
         {
-            MultiPanel.Visible = false;
-            _ = UI.SetupEvents.SetupControl.BeginHosting("", mode: PlayerConnectionType.Email, remoteId: 0);
-            PickPendingMap();
-            UI.ScenarioSetup.Execute(UI.SetupEvents.SetupControl);
+            OpenSetup(playerName: "", mode: PlayerConnectionType.Email, remoteId: 0);
         }
     }
 

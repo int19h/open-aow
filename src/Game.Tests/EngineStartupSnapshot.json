@@ -488,7 +488,7 @@
       "Engine.GamePack.AbilityControl.Abilities[21].ImageSequences": {
         "Type": "Aow.Game.Draw.Images.ImageSequenceList"
       },
-      "Engine.GamePack.AbilityControl.Abilities[21].MeleeRound": {
+      "Engine.GamePack.AbilityControl.Abilities[21]._meleeRound": {
         "Type": "Aow.Game.Combat.MeleeRound"
       },
       "Engine.GamePack.AbilityControl.Abilities[21].SfxLibrary": {
@@ -76348,7 +76348,7 @@
       "Engine.GamePack.AbilityControl.Abilities[21].ImageSequences": {
         "Type": "Aow.Game.Draw.Images.ImageSequenceList"
       },
-      "Engine.GamePack.AbilityControl.Abilities[21].MeleeRound": {
+      "Engine.GamePack.AbilityControl.Abilities[21]._meleeRound": {
         "Type": "Aow.Game.Combat.MeleeRound"
       },
       "Engine.GamePack.AbilityControl.Abilities[21].SfxLibrary": {

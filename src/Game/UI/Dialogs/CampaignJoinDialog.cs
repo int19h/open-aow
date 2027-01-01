@@ -132,7 +132,7 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignJoin.pas:71
     public void CharGenPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (Stage == CampaignJoinStage.Introduction)
+        if (shift.AllowsCommand && Stage == CampaignJoinStage.Introduction)
         {
             ShowLeaderChoices();
         }
@@ -169,13 +169,15 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
         UI.Engine.Campaign!.TransferSettings.SetLeader(handedLeader);
     }
 
+    private const int ScrollLineHeight = 20;
+
     // AoWCampaignJoin.pas:97
     public void ScrollTextDBUpdate()
     {
         if (Stage == CampaignJoinStage.Introduction)
         {
             int count = ScrollText.Count;
-            if (_scrollPosition < (count * 20) + ScrollTextView.WinHeight)
+            if (_scrollPosition < (count * ScrollLineHeight) + ScrollTextView.WinHeight)
             {
                 _scrollDelay -= 1;
                 if (_scrollDelay <= 0)
@@ -208,7 +210,7 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
         {
             string scrollText = ScrollText[i];
             UI.Fonts.Age15WhiteOnGrey.SetTextCentered(x, y, text: scrollText, lockedSurface);
-            y += 20;
+            y += ScrollLineHeight;
         }
     }
 

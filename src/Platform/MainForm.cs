@@ -558,23 +558,19 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         if (x <= 1)
         {
             UI.MapWindow.MapViewer.SceneX -= 16;
-            UI.ScannerWindow.Scanner.TLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
         }
         // DisplayUpdateFrame scrolls for a frame of the active controller, which has a front surface.
         if (x >= Display.ActiveDisplayController!.GetSurface(0)!.Width - 1)
         {
             UI.MapWindow.MapViewer.SceneX += 16;
-            UI.ScannerWindow.Scanner.TLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
         }
         if (y <= 1)
         {
             UI.MapWindow.MapViewer.SceneY -= 16;
-            UI.ScannerWindow.Scanner.TTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
         }
         if (y >= Display.ActiveDisplayController!.GetSurface(0)!.Height - 1)
         {
             UI.MapWindow.MapViewer.SceneY += 16;
-            UI.ScannerWindow.Scanner.TTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
         }
     }
 
@@ -608,8 +604,6 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         (int stepsY, _panY) = Math.DivRem(_panY, grain);
         UI.MapWindow.MapViewer.SceneX -= stepsX * grain;
         UI.MapWindow.MapViewer.SceneY -= stepsY * grain;
-        UI.ScannerWindow.Scanner.TLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
-        UI.ScannerWindow.Scanner.TTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
     }
 
     // The on-screen keyboard opens for a click in a text field, not for a field that a dialog

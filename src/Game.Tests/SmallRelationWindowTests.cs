@@ -134,10 +134,13 @@ public sealed class SmallRelationWindowTests
 
     private static void AssertPortraits(RelationWindow relations, CheckBox? raisedRace)
     {
+        // A very low image shows the relations of the races as badges, and the selected race stays in its row.
+        bool hasRaceIcons = relations.MainWindow.WinHeight >= SmallHeight - 12;
+        Assert.All(relations.SlotImages[12..], action: image => Assert.Equal(hasRaceIcons, actual: image.Visible));
         foreach (CheckBox portrait in relations.SlotCheckBoxes)
         {
             int row = relations.SlotCheckBoxes.IndexOf(portrait) < 12 ? LeaderRowTop : RaceRowTop - (SmallHeight - relations.MainWindow.WinHeight);
-            Assert.Equal(portrait == raisedRace ? row - 10 : row, portrait.WinTop);
+            Assert.Equal(portrait == raisedRace && hasRaceIcons ? row - 10 : row, portrait.WinTop);
         }
 
         Assert.DoesNotContain(relations.SlotImages[..12], static image => image.Visible);

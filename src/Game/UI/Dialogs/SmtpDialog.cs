@@ -41,11 +41,11 @@ public sealed partial class SmtpDialog(UIContext ui) : UIModule(ui)
     {
         Window.Visible = false;
         ExecuteDoneEvent? done = _done;
-        SmtpEventLog? eventValue = EventOrNull;
+        SmtpEventLog? eventLog = EventOrNull;
         _done = null;
         Event = null;
         // The dialog stores the callback and its event together.
-        done?.Invoke(eventValue!);
+        done?.Invoke(eventLog!);
     }
 
     // AoWSMTPDlg.pas:134
@@ -70,14 +70,14 @@ public sealed partial class SmtpDialog(UIContext ui) : UIModule(ui)
         string smtpServer = UI.Engine.Registry.ReadSmtpServer();
         SmtpSender.Host = smtpServer;
         ShowMessage(SmtpSender.NotAvailableText);
-        SendThreadTerminated(success: false);
+        SendThreadTerminated(isSuccess: false);
     }
 
     // AoWSMTPDlg.pas:156
-    private void SendThreadTerminated(bool success)
+    private void SendThreadTerminated(bool isSuccess)
     {
         // The dialog sends only the message of the event it holds.
-        Event.Success = success;
+        Event.Success = isSuccess;
         _finished = true;
         if (Event.Success)
         {
@@ -148,15 +148,15 @@ public sealed partial class SmtpDialog(UIContext ui) : UIModule(ui)
     private static readonly string s_sendingEmailGameText = "Sending email game...";
 
     // E3EventDialogs.pas:786
-    internal static void ShowSmtpEvent(SmtpDialog dialog, SmtpEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowSmtpEvent(SmtpDialog dialog, SmtpEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.FinishDialog);
         dialog.ResetProgress();
         dialog._done = done;
-        dialog.Event = eventValue;
+        dialog.Event = eventLog;
 
-        string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.RecipientFormat), arguments: [eventValue.ToAddress]);
-        dialog.RecipientLabel.Text = format;
+        string recipientText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.RecipientFormat), arguments: [eventLog.ToAddress]);
+        dialog.RecipientLabel.Text = recipientText;
         try
         {
             dialog.SmtpSender.Message = dialog.MailMessage;
@@ -166,14 +166,14 @@ public sealed partial class SmtpDialog(UIContext ui) : UIModule(ui)
             MailMessage mailMessage = dialog.MailMessage;
             mailMessage.Encode = false;
             mailMessage.IncludeHeader = false;
-            mailMessage.Header.From = eventValue.FromAddress;
+            mailMessage.Header.From = eventLog.FromAddress;
             mailMessage.Recipients.Clear();
-            dialog.MailMessage.Recipients.AddAddress(eventValue.ToAddress, name: "");
+            dialog.MailMessage.Recipients.AddAddress(eventLog.ToAddress, name: "");
 
-            dialog.MailMessage.Subject = eventValue.Subject;
-            dialog.MailMessage.SetBody(eventValue.Message);
+            dialog.MailMessage.Subject = eventLog.Subject;
+            dialog.MailMessage.SetBody(eventLog.Message);
             dialog.MailMessage.Attachments.Clear();
-            dialog.MailMessage.Attachments.AddFile(eventValue.FileName);
+            dialog.MailMessage.Attachments.AddFile(eventLog.FileName);
             dialog.StartSending();
             dialog.Window.Visible = true;
         }

@@ -61,11 +61,11 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
     {
         Window.Visible = false;
         ExecuteDoneEvent? done = _done;
-        ItemExplorationSiteEventLog? eventValue = EventOrNull;
+        ItemExplorationSiteEventLog? eventLog = EventOrNull;
         _done = null;
         Event = null;
         // The Show method sets the callback and the log together.
-        done?.Invoke(eventValue!);
+        done?.Invoke(eventLog!);
     }
 
     // AoWItemsFoundDlg.pas:62
@@ -85,10 +85,10 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
     // AoWItemsFoundDlg.pas:95
     public void Gnd3Draw(CheckBox sender, LockedSurface lockedSurface, int slot)
     {
-        ItemExplorationSiteEventLog? eventValue = EventOrNull;
-        if (eventValue is not null)
+        ItemExplorationSiteEventLog? eventLog = EventOrNull;
+        if (eventLog is not null)
         {
-            if (slot + _itemOffset < eventValue.ItemIds.Count)
+            if (slot + _itemOffset < eventLog.ItemIds.Count)
             {
                 int itemId = Event.ItemIds[slot + _itemOffset];
                 Item? item = UI.Engine.StrategicMap.ItemControl.FindItem(itemId);
@@ -108,7 +108,7 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
             UI.UnitWindow.SelectTab(UnitWindow.UnitTab.Items);
             if (UI.Engine.StrategicMap.GameType == GameType.Tutorial)
             {
-                TutorialMessageEventLog eventValue = new(null, holder: UI.Engine)
+                TutorialMessageEventLog eventLog = new(null, holder: UI.Engine)
                 {
                     HelpFileName = UI.Engine.TranslateResourceString(GameText.TutorialText),
                 };
@@ -116,8 +116,8 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
                 {
                     // The test above found the text.
                     TextControlItem id = UI.Engine.StrategicMap.TextControl.FindId(55)!;
-                    eventValue.Message.Assign(id.Text);
-                    UI.Engine.StrategicMap.TriggerExecuteEventLog(eventValue, isImmediate: true, done: null);
+                    eventLog.Message.Assign(id.Text);
+                    UI.Engine.StrategicMap.TriggerExecuteEventLog(eventLog, isImmediate: true, done: null);
                 }
             }
         }
@@ -174,12 +174,12 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static void ShowItemsFound(ItemsFoundDialog dialog, ItemExplorationSiteEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowItemsFound(ItemsFoundDialog dialog, ItemExplorationSiteEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.Finish);
         dialog.Reset();
         dialog._done = done;
-        dialog.Event = eventValue;
+        dialog.Event = eventLog;
         ItemExplorationSiteEventLog log = dialog.Event;
         dialog.TitleLabel.Text = log.Title;
         string text = log.Messages.Text;
@@ -195,7 +195,7 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
             dialog.PickupPanel.Visible = true;
         }
 
-        dialog.UI.Engine.StrategicMap.TutorialControl.ShowMessage(54, immediate: true, onceOnly: true);
+        dialog.UI.Engine.StrategicMap.TutorialControl.ShowMessage(54, isImmediate: true, isShownOnce: true);
         dialog.Window.IsDrawn = false;
         dialog.Window.Visible = true;
     }

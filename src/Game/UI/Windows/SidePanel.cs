@@ -9,10 +9,12 @@ public sealed class SidePanel(Window window, Func<bool> hasContent)
     private readonly bool _isResizable = window.Resizable;
 
     // The place that the last reset of the layout gave the window on a full image.
-    private WindowPlace? _resetPlace;
+    private WindowPlace? ResetPlace { get; set; }
 
-    // The player moved the window or changed its size before the image became small.
+    // The player had moved the window or changed its size before the image became small, or in an earlier run.
     private bool _isMoved;
+
+    private bool _isInStack;
 
     public Window Window { get; } = window;
     public bool HasContent => hasContent();
@@ -29,10 +31,22 @@ public sealed class SidePanel(Window window, Func<bool> hasContent)
     /// <summary>While the image is small, whether the window is visible on a full one. The player can have minimized or closed it there.</summary>
     public bool IsFullVisible { get; set; } = true;
 
+    /// <summary>The place that the player gave the window on a full image, or null when it has the one of the first layout.</summary>
+    internal WindowPlace? PlayerPlace
+    {
+        get
+        {
+            WindowPlace place = _isInStack ? FullPlace : WindowPlace.Of(Window);
+            bool isMoved = _isInStack || ResetPlace is not { } resetPlace ? _isMoved : place != resetPlace;
+            return isMoved ? place : null;
+        }
+    }
+
     internal void EnterStack()
     {
+        _isMoved = PlayerPlace is not null;
         FullPlace = WindowPlace.Of(Window);
-        _isMoved = _resetPlace is { } resetPlace && FullPlace != resetPlace;
+        _isInStack = true;
         IsFullVisible = Window.Visible || !HasContent;
         Window.Draggable = false;
         Window.Resizable = false;
@@ -44,21 +58,24 @@ public sealed class SidePanel(Window window, Func<bool> hasContent)
         Window.Draggable = _isDraggable;
         Window.Resizable = _isResizable;
         FullPlace.ApplyTo(Window);
+        _isInStack = false;
     }
 
-    /// <summary>Takes the place that the window has now for the one on a full image.</summary>
-    internal void KeepPlace() => FullPlace = WindowPlace.Of(Window);
+    /// <summary>The window got the place that it had at the end of the last run.</summary>
+    internal void KeepPlace(bool isMoved)
+    {
+        FullPlace = WindowPlace.Of(Window);
+        _isMoved = isMoved;
+    }
 
     /// <summary>The player asked for the first layout.</summary>
     internal void ForgetPlace()
     {
-        // Zeros are the first layout in the registry too.
-        FullPlace = default(WindowPlace) with { AlignHeight = FullPlace.AlignHeight };
         _isMoved = false;
         IsFullVisible = true;
     }
 
-    internal void NoteReset() => _resetPlace = WindowPlace.Of(Window);
+    internal void NoteReset() => ResetPlace = WindowPlace.Of(Window);
 
     internal void ReturnToMovedPlace()
     {

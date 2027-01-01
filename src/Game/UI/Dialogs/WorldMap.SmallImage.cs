@@ -2,6 +2,7 @@ using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
+using Aow.Rtl;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -9,7 +10,7 @@ namespace Aow.Game.UI.Dialogs;
 // any size (issue 778).
 public sealed partial class WorldMap
 {
-    private const int MapWidth = 640;
+    private const int MapWidth = WindowManager.FullImageWidth;
     private const int MapHeight = WindowManager.FullImageHeight;
 
     // The rows of the map picture above a small image. The label "Select a Destination" is the first thing below them.
@@ -36,6 +37,7 @@ public sealed partial class WorldMap
     private const int SmallAllyGap = 4;
     private const int SmallAllyWidth = 36;
     private const int SmallAllyHeight = 44;
+    private const int LowestAllyHeight = 30;
     private const int SmallAlliesLabelHeight = 14;
 
     // This label is bound to the lower edge of the info panel, and it belongs to a place of the map.
@@ -64,7 +66,7 @@ public sealed partial class WorldMap
     {
         WorldPanel.SmallLayout = ArrangeSmallMap;
         WorldPanel.LayoutSwitched += (_, _) => MoveMap();
-        WorldPanel.MousePressed += (_, _) => EndTap();
+        WorldPanel.MousePressed += (_, e) => EndTap(e.Shift);
         Image[] places = PlaceImages;
         for (int i = 0; i < places.Length; i++)
         {
@@ -97,8 +99,15 @@ public sealed partial class WorldMap
             label.Alignment.TopOffset -= cut;
         }
 
+        // The lowest names of a very low image end above the buttons (issue 788).
+        int buttonTop = height - SmallButtonBottom - QuitButton.WinHeight;
+        LiftAbove(buttonTop, name: "VoW");
+        LiftAbove(buttonTop, name: "Azrac");
+        LiftAbove(azrac.TopOffset, name: "Steppe");
+
         int stripTop = InfoStripTop - cut;
-        int allyTop = stripTop + SmallPortraitGap;
+        // The strip of a very low image is below the lower edge, and the portraits then stand on the map.
+        int allyTop = Math.Min(stripTop + SmallPortraitGap, val2: height - SmallPortraitBottom - LowestAllyHeight);
         int allyHeight = Math.Min(SmallAllyHeight, val2: height - SmallPortraitBottom - allyTop);
         int allyWidth = SmallAllyWidth * allyHeight / SmallAllyHeight;
         int allyStep = allyWidth + SmallAllyGap;
@@ -112,7 +121,13 @@ public sealed partial class WorldMap
         UIComponent alliesLabel = NamedControl("AlliesLnl");
         alliesLabel.Alignment.TopOffset = 0;
         int alliesWidth = ((allies.Length - 1) * allyStep) + allyWidth;
-        Place(NamedControl("Frame"), left: SmallAllyLeft, top: stripTop - SmallAlliesLabelHeight, width: alliesWidth, height: SmallAlliesLabelHeight);
+        Place(NamedControl("Frame"), left: SmallAllyLeft, top: allyTop - SmallPortraitGap - SmallAlliesLabelHeight, width: alliesWidth, height: SmallAlliesLabelHeight);
+    }
+
+    private void LiftAbove(int bottom, string name)
+    {
+        UIComponent label = NamedControl(name);
+        label.Alignment.TopOffset = Math.Min(label.Alignment.TopOffset, val2: bottom - label.Font.GetTextHeight(label.Text));
     }
 
     private static void Place(UIComponent control, int left, int top, int width, int height)
@@ -217,9 +232,9 @@ public sealed partial class WorldMap
         }
     }
 
-    private void PressPath(int index)
+    private void PressPath(int index, ShiftStates shift)
     {
-        if (Book.Visible || Campaign.State != WorldMapCampaignState.ChoosePath)
+        if (Book.Visible || Campaign.State != WorldMapCampaignState.ChoosePath || (General.IsTouch && !shift.Contains(ShiftStates.Tap)))
         {
             return;
         }
@@ -265,9 +280,9 @@ public sealed partial class WorldMap
     }
 
     // The map gets each press after the places and the pawns. A tap beside them takes the mark away.
-    private void EndTap()
+    private void EndTap(ShiftStates shift)
     {
-        if (General.IsTouch && !_isPathTapped)
+        if (shift.Contains(ShiftStates.Tap) && !_isPathTapped)
         {
             _markedPath = null;
             // The description of the move of the other faction stays.

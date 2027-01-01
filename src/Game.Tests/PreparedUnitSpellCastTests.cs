@@ -772,9 +772,9 @@ public sealed class PreparedUnitSpellCastTests
                 prepared.Spell,
                 panel: spellBook.Spell1Panel,
                 button: spellBook.Spell1Button,
-                name: spellBook.Spell1SpellLabel,
-                spellClass: spellBook.Spell1ClassLabel,
-                cost: spellBook.Spell1CostLabel,
+                nameLabel: spellBook.Spell1SpellLabel,
+                classLabel: spellBook.Spell1ClassLabel,
+                costLabel: spellBook.Spell1CostLabel,
                 memo: spellBook.Spell1Memo,
                 icon: spellBook.Spell1Icon);
             return spellBook.Spell1CostLabel.Text;

@@ -45,11 +45,11 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
         }
 
         ExecuteDoneEvent? done = _done;
-        EventLog? eventValue = ArmyInfoOrNull;
+        EventLog? eventLog = ArmyInfoOrNull;
         _done = null;
         ArmyInfo = null;
         // The Show method sets the callback and the log together.
-        done?.Invoke(eventValue!);
+        done?.Invoke(eventLog!);
     }
 
     // AoWHeroInfoDlg.pas:118
@@ -76,7 +76,7 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
             info = default;
             info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = ArmyInfo.ArmyView.Units[index].Show(x - 33, y - 35, lockedSurface: surface, info);
+            _ = ArmyInfo.ArmyView.Units[index].Show(x - UnitSlot.UnitCenterX, y - UnitSlot.UnitCenterY, lockedSurface: surface, info);
             if (!ArmyInfo.SelectedUnits.Contains(ArmyInfo.ArmyView.Units[index]))
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);
@@ -156,21 +156,21 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static void ShowHeroInfo(HeroInfoDialog dialog, ArmyInfoEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowHeroInfo(HeroInfoDialog dialog, ArmyInfoEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.ArmyInfoOrNull is not null, finish: dialog.FinishDialog);
         Assert(dialog.ArmyInfoOrNull is null, message: "", file: "AoWHeroInfoDlg.pas", line: 80);
         dialog._done = done;
-        dialog.ArmyInfo = eventValue;
-        string text = eventValue.Messages.Text;
+        dialog.ArmyInfo = eventLog;
+        string text = eventLog.Messages.Text;
         dialog.MessageMemo.Items.Text = text;
         Hero? hero = dialog.ArmyInfo.ArmyView.Hero(dialog.ArmyInfo.SelectedUnits, types: RosterTables.AllHeroTypes);
         if (hero is not null)
         {
             dialog.HeroNameLabel.Text = hero.HeroName;
             int level = hero.GetLevel();
-            string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.LevelFormat), arguments: [level.ToString(CultureInfo.InvariantCulture)]);
-            dialog.HeroLevelLabel.Text = format;
+            string levelText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.LevelFormat), arguments: [level.ToString(CultureInfo.InvariantCulture)]);
+            dialog.HeroLevelLabel.Text = levelText;
         }
         else
         {

@@ -13,8 +13,8 @@ public sealed partial class HtmlMemo
         int top = WinTop;
         if (WindowOrNull is not null)
         {
-            left += _window.AbsoluteLeft;
-            top += _window.AbsoluteTop;
+            left += Window.AbsoluteLeft;
+            top += Window.AbsoluteTop;
         }
 
         return PointInside(x, y, left, top, WinWidth, WinHeight);
@@ -27,17 +27,17 @@ public sealed partial class HtmlMemo
             return false;
         }
 
-        VerticalScrollBar? bar = WheelScrollBar ?? _verticalScrollBar;
+        VerticalScrollBar? bar = WheelScrollBar ?? VerticalScrollBar;
         if (bar is null || !bar.HasWheelRange())
         {
             return false;
         }
 
         bar.ScrollSteps(steps);
-        _topItem = bar.Position;
+        ListOffset = bar.Position;
         return true;
     }
 
     public override int WheelStepHeight(int x, int y)
-        => ContainsPoint(x, y) ? BarStepHeight(WheelScrollBar ?? _verticalScrollBar, areaHeight: WinHeight) : 0;
+        => ContainsPoint(x, y) ? BarStepHeight(WheelScrollBar ?? VerticalScrollBar, areaHeight: WinHeight) : 0;
 }
