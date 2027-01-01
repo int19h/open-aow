@@ -3804,3 +3804,49 @@ A scroll bar has no such area, because a finger that moves over the list or the 
 | product tests | `SmallDisjunctionWindowTests` and `SmallSoundWindowTests` check the places, the presses and the scroll position at four sizes. `WindowTouchAreaTests` presses beside each slider and arrow with the mouse and with a finger, on a full and on a small image |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their pointer is a mouse |
 | persistence | unaffected |
+
+## 363. Another program plays a human seat, and the player watches it (issue 229)
+
+**Original.** A seat belongs to a human player or to the computer players of the game.
+
+**Port.** An addition that is off by default. Another program, for example one that asks a language model, gives the orders of one human seat. The classic computer players do not change. Without the option no code of this section runs.
+
+| part | what it does |
+|---|---|
+| option of `OpenAoW` and of the headless host | `--model-seat NUMBER --model-files FOLDER`, both or none (`SeatRequest`) |
+| view (`SeatView`) | the turn as text: day, treasury, the sites, cities and armies of the seat, the six neighbors of each army with terrain, cost and contact, and the affordable units of each idle city. It reads what the seat sees at this moment. A neighbor under fog is `?`. Each unit that the seat does not detect is left out, and a fully concealed army leaves no trace |
+| offer (`SeatOffer`) | one legal order with a handle such as `S0.1`, `A0.6` or `END`. A handle is valid for its view only. The orders are: build one unit, move one step with the whole army or with chosen units, end the turn. A step never attacks or negotiates |
+| reply (`SeatReplyDocument`) | JSON with `request`, `orders` and `why`. Unknown properties, a wrong request id, a handle that the view does not have, a unit with two orders and an order after the end of the turn refuse the whole reply, and nothing of it runs |
+| play (`SeatPlay`) | checks each order again at the moment when it runs. The receipt says accepted, running, done, refused, stopped or cancelled, with the reason. After an order that fails, the orders of the same army or city and the end of the turn are stopped |
+| files (`FileSeatExchange`) | the game writes `request.json` (format `openaow-seat-1`: state, text, view, offers, receipts) and reads `reply.json`, which it renames to `reply-read.json`. Each side writes another name first and renames it, so nobody reads half a file |
+
+The request id is the number of the decision and a hash of the view, so an old reply never fits a later position.
+
+While the seat has to decide, the map runs no frame. The window still draws and takes input, and the random numbers, the animations of the map and the clock of the turn do not move. The player can look at the map, open windows and give orders. An order of the player cancels the orders that did not run, and the next view shows the result.
+
+The panel in the window (`SeatPanel`) shows the state, the reason of the reply and each order with its state. A new game or a loaded one starts paused, so the orders of a reply are visible before they run.
+
+| button | effect |
+|---|---|
+| Step | runs the next order and pauses again |
+| Pause | the order that runs ends, and no other starts |
+| Resume | runs the orders, and after a take over gives the seat back with a new view |
+| Take over | cancels the rest. The player plays the seat, and no reply is open |
+
+Only a local game with classic turns and no turn timer works. Other games run as always, and the panel and `request.json` say why no orders are taken. Every text is a constant of `SeatText`.
+
+The headless host (`SeatRun`) has nobody at its windows. It answers each window of the seat and logs the answer:
+
+| window | answer |
+|---|---|
+| notices, among them the new turn, a battle report and a learned spell | read |
+| how to fight a battle | fast battle |
+| a unit that offers to join, a treaty, a ransom, the places that sell something, the cave | declined |
+| a spell to research, a new ability of a hero, a message of another player | left open |
+| password, save a game, email a game | the run stops with the name of the window in the log |
+
+| layer | handling |
+|---|---|
+| product tests | `SeatPlayTests` plays the recorded reply `testdata/seats/after-the-fall-day-1.json` in the window host and in the headless host, each twice, to the same view of day 2. It checks refused replies, Step, Pause and Take over, an order that became illegal, an order of the player in the middle, the view against changes under fog and a concealed unit, and the panel at 640x480 and 1280x720 |
+| oracle, scenarios, frames | unaffected. The option is off |
+| persistence | unaffected. A save holds nothing of the play |

@@ -767,7 +767,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         }
     }
 
-    private sealed class QuietHost(string gameRoot, LayeredFileSystem files) : IRtlHost, IDialogService, IClock
+    internal sealed class QuietHost(string gameRoot, LayeredFileSystem files) : IRtlHost, IDialogService, IClock
     {
         public IFileSystem Files => files;
         public IDialogService Dialogs => this;

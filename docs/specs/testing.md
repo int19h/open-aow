@@ -334,6 +334,12 @@ callback is logged through `HostLog.FallbackAtCallSite` and the event still exec
 deleted, so no subscriber stops the game through them. The invariant checker
 (`InvariantChecks.BeginTokenEvent` and `EndTokenEvent`) is the one barrier.
 
+With `--model-seat NUMBER --model-files FOLDER` another program plays a human seat of the headless run
+through two files, turn after turn (`deviations.md` section 363). The game writes `request.json` and waits
+for `reply.json` without running the map, so the time that the program needs changes nothing. Every window
+that opens gets an answer and a log line, and a window without one stops the run with its name. The
+watchdog of the host ends a run that gets no reply.
+
 ### 3.3 Determinism requirements on the port
 
 The headless run must be deterministic by itself before it is compared: two runs of the port with

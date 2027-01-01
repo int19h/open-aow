@@ -1,0 +1,18 @@
+{
+  "request": "1-a1cd47fc",
+  "orders": [
+    {
+      "offer": "S0.1"
+    },
+    {
+      "offer": "A0.6",
+      "units": [
+        1
+      ]
+    },
+    {
+      "offer": "END"
+    }
+  ],
+  "why": "Send the scout alone and train the cheapest guard so the main force can leave later."
+}
