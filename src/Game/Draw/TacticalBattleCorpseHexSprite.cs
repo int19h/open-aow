@@ -162,20 +162,20 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
                 float verticalSpeed = (float)((engine.Random.Next(50) + 50) * 0.1);
                 float height = 0;
                 Point3DList path = effect.Path;
-                EffectPaths.MakeArcPath(x + 16, y + 16, angle: particle * 360 / particleCount, z: height, speed, verticalSpeed: verticalSpeed, gravity, list: path);
+                EffectPaths.MakeArcPath(x + 16, y + 16, angle: particle * EffectPaths.FullCircleDegrees / particleCount, z: height, speed, verticalSpeed: verticalSpeed, gravity, list: path);
                 effect.Path = path;
             }
 
             if (spellId == SpellId.AnimateDead)
             {
-                engine.Random.Seed = engine.StrategicMap.Random(16_777_215);
+                engine.SeedFromStrategicMap();
                 // Animate Dead has an action for every corpse.
                 CombatAction animateAction = engine.GamePack.SpellControl[SpellId.AnimateDead].CreateCombatAction(caster, target: Unit, chargeMana: false)!;
                 Engine.CombatMap.Combat.ExecuteCombatAction(animateAction);
             }
             else if (spellId == SpellId.RecallSpirits)
             {
-                engine.Random.Seed = engine.StrategicMap.Random(16_777_215);
+                engine.SeedFromStrategicMap();
                 // Recall Spirits has an action for every corpse.
                 CombatAction raiseAction = engine.GamePack.SpellControl[SpellId.RecallSpirits].CreateCombatAction(caster, target: Unit, chargeMana: false)!;
                 Engine.CombatMap.Combat.ExecuteCombatAction(raiseAction);

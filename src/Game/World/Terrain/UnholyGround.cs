@@ -127,7 +127,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
     public void TriggerArmyDamage(ArmyHexSprite army)
     {
         int damaged = 0;
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
             ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_unholyGroundDamageText),

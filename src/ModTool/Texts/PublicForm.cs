@@ -6,10 +6,10 @@ namespace Aow.ModTool.Texts;
 /// <summary>Writes the form of a language that a translator passes on. It has a code for each English text (texts.md section 11).</summary>
 internal static class PublicForm
 {
-    // A shorter text, such as one word, also stands in a note by chance.
-    private const int QuotedTextLength = 16;
+    /// <summary>What the search for English texts leaves out. The person looks at it before the files go on.</summary>
+    public const string SearchLimit = "The tool looks for whole texts of the game. It does not find a part of a text, or a short text such as a name inside a longer note, header line or label. It does not name a translation of a few words that is the same as an English text.";
 
-    /// <param name="warnings">The places where a person wrote an English text of the folder into a note, a label or a translation.</param>
+    /// <param name="warnings">The places where an English text of the folder stands in what a person wrote: a note, a label, a translation, the header or the name of a file.</param>
     public static LanguageFolder From(LanguageFolder folder, ICollection<string> warnings)
     {
         Dictionary<string, string> texts = [];
@@ -22,11 +22,11 @@ internal static class PublicForm
             }
         }
 
-        string[] longTexts = [.. texts.Values.Where(text => text.Length >= QuotedTextLength && text.Any(char.IsWhiteSpace))];
-        return new(folder.Files.Select(file => new LanguageFile(file.Name, document: From(file, longTexts, warnings))));
+        QuotedTexts quotedTexts = new(texts.Values);
+        return new(folder.Files.Select(file => new LanguageFile(file.Name, document: From(file, quotedTexts, warnings))));
     }
 
-    private static PoDocument From(LanguageFile file, string[] longTexts, ICollection<string> warnings)
+    private static PoDocument From(LanguageFile file, QuotedTexts quotedTexts, ICollection<string> warnings)
     {
         PoDocument source = file.Document;
         PoDocument result = new();
@@ -40,7 +40,13 @@ internal static class PublicForm
 
         LanguageHeader.SetField(result, name: PoFile.FormHeader, value: PoFile.PublicForm);
         result.EndNotes.AddRange(source.EndNotes);
-        Warn([.. source.HeaderNotes, .. source.EndNotes], place: "the notes of the file");
+        Warn(quotedTexts.Holds(Path.GetFileNameWithoutExtension(file.Name)), place: "the name of the file");
+        Warn(quotedTexts.HoldsOneOf(source.HeaderNotes) || quotedTexts.HoldsOneOf(source.EndNotes), place: "a note of the file");
+        foreach ((string name, string value) in LanguageHeader.Fields(source))
+        {
+            Warn(quotedTexts.Holds(value), place: $"the line {name} of the header");
+        }
+
         foreach (PoEntry entry in source.Entries)
         {
             result.Entries.Add(entry with
@@ -54,18 +60,21 @@ internal static class PublicForm
                 },
                 TextNotes = [],
                 PreviousText = entry.PreviousText is { } previous ? Code(previous) : null,
+                PreviousPlural = entry.PreviousPlural is { } previousPlural ? Code(previousPlural) : null,
             });
-            Warn([.. entry.Notes, entry.Text.Label ?? "", entry.PreviousLabel ?? "", entry.Text.Translation],
-                place: entry.Text.References.IsEmpty ? $"the entry {result.Entries[^1].Text.Text}" : $"the entry of {entry.Text.References[0]}");
+            string place = entry.Text.References.IsEmpty ? $"the entry {result.Entries[^1].Text.Text}" : $"the entry of {entry.Text.References[0]}";
+            Warn(quotedTexts.HoldsOneOf(entry.Notes), place: $"a note in {place}");
+            Warn(quotedTexts.Holds(entry.Text.Label) || quotedTexts.Holds(entry.PreviousLabel), place: $"the label in {place}");
+            Warn(quotedTexts.HoldsLong(entry.Text.Translation) || (!entry.Text.PluralTranslations.IsDefault && entry.Text.PluralTranslations.Any(quotedTexts.HoldsLong)), place: $"the translation in {place}");
         }
 
         return result;
 
-        void Warn(string[] written, string place)
+        void Warn(bool isQuoted, string place)
         {
-            if (written.Any(text => text.Length >= QuotedTextLength && longTexts.Any(longText => text.Contains(longText, comparisonType: StringComparison.Ordinal))))
+            if (isQuoted)
             {
-                warnings.Add($"{file.Name}: {place} has an English text of the game in a note, a label or the translation. The new file has it too.");
+                warnings.Add($"{file.Name}: {place} has an English text of the game. The new file has it too.");
             }
         }
     }
@@ -77,5 +86,5 @@ internal static class PublicForm
     public static string Code(string text) => TextCode.IsCode(text) ? text : TextCode.Of(text);
 
     private static IEnumerable<string> Texts(PoEntry entry)
-        => new[] { entry.Text.Text, entry.Text.Plural, entry.PreviousText }.OfType<string>();
+        => new[] { entry.Text.Text, entry.Text.Plural, entry.PreviousText, entry.PreviousPlural }.OfType<string>();
 }

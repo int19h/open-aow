@@ -91,7 +91,7 @@ public sealed class GraphicsConstructionTests
             Assert.Equal(0, display.Color.ToPacked());
             Assert.Equal(640, Field(display, name: "_backSurfaceWidth"));
             Assert.Equal(480, Field(display, name: "_backSurfaceHeight"));
-            Assert.Equal(30, Field(display, name: "_frameRate"));
+            Assert.Equal(30, Field(display, name: nameof(display.FrameRate)));
             Assert.Equal(BufferingScheme.Double, Field(display, name: "_bufferingScheme"));
         }
         if (value is DisplayController displayController)

@@ -43,6 +43,21 @@ public class HeroUpgradeTokenEvent : TokenEvent
     // Hero.PAS:1
     public HeroUpgradeTokenEvent(CustomNode? owner) : base(owner) => Abilities = new AbilityOwner(null) { Holder = CreationHolder() };
 
+    /// <summary>The upgrade that makes the hero what the edited copy is, as the window of the level gives it (AoWHeroUpgradeDlg.pas:524).</summary>
+    internal static HeroUpgradeTokenEvent Between(Hero hero, Hero edited)
+    {
+        HeroUpgradeTokenEvent tokenEvent = new(null) { Holder = hero.Engine };
+        tokenEvent.Setup(hero);
+        tokenEvent.Attack = (edited.UnitAttack - hero.UnitAttack).TruncateToSByte();
+        tokenEvent.Defense = (edited.UnitDefense - hero.UnitDefense).TruncateToSByte();
+        tokenEvent.Damage = (edited.UnitDamage - hero.UnitDamage).TruncateToSByte();
+        tokenEvent.Resistance = (edited.UnitResistance - hero.UnitResistance).TruncateToSByte();
+        tokenEvent.Hits = (edited.UnitHits - hero.UnitHits).TruncateToSByte();
+        tokenEvent.Moves = (edited.UnitMoves - hero.UnitMoves).TruncateToSByte();
+        tokenEvent.Abilities.AssignAbility(edited);
+        return tokenEvent;
+    }
+
     // Hero.PAS:30
     public override ExecuteResult Execute(TokenExecutor executor)
     {

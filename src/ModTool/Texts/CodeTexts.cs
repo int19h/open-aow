@@ -1,6 +1,10 @@
 using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
 using System.Runtime.CompilerServices;
 using Aow.Game;
+using Aow.Platform;
 using Aow.Rtl.Localize;
 
 namespace Aow.ModTool.Texts;
@@ -24,6 +28,23 @@ internal static class CodeTexts
             .Where(text => text.Text is { Length: > 0 })
             .OrderBy(text => text.Name, comparer: StringComparer.Ordinal)
             .ToLookup(text => GameTexts.Lines(text.Text!), elementSelector: text => text.Name);
+
+    /// <summary>Each text that stands in the code, also one inside a method, which has no name.</summary>
+    public static IReadOnlySet<string> Literals()
+    {
+        HashSet<string> texts = [];
+        foreach (Assembly assembly in new[] { typeof(GameEngine).Assembly, typeof(TextPlace).Assembly, typeof(MainForm).Assembly })
+        {
+            using PEReader program = new(File.OpenRead(assembly.Location));
+            MetadataReader metadata = program.GetMetadataReader();
+            for (UserStringHandle handle = metadata.GetNextHandle(default(UserStringHandle)); !handle.IsNil; handle = metadata.GetNextHandle(handle))
+            {
+                _ = texts.Add(GameTexts.Lines(metadata.GetUserString(handle)));
+            }
+        }
+
+        return texts;
+    }
 
     private static string TypeName(Type type) => type.DeclaringType is { } outer ? $"{TypeName(outer)}.{type.Name}" : type.Name;
 

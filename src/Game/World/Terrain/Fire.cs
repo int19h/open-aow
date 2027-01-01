@@ -337,7 +337,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
                     int chance = MapField.IgnitionChance(mapLevel.GetField(walk.X, walk.Y));
                     if (chance > Engine.StrategicMap.Random(1_000))
                     {
-                        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+                        Engine.SeedFromStrategicMap();
                         int hexLevel = HexLevel;
                         Fire? fire = Engine.GamePack.FireControl.PlaceFire(walk.X, walk.Y, mapLevel: hexLevel, fireType: FireType.Large);
                         if (fire is not null)

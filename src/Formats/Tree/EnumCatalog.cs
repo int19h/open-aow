@@ -111,7 +111,7 @@ public static class EnumCatalog
 
     public static EnumTypeInfo Require(string typeName, string? file, string path)
         => Find(typeName) ?? throw new ConversionException(new FormatDiagnostic(Codes.Type, Message: $"The enum {typeName} is not in the catalog.")
-        { File = file, Path = path });
+        { File = file, Path = path, Failure = FileFailure.Program });
 }
 
 internal sealed class ReflectionEnumCatalog : IEnumCatalog

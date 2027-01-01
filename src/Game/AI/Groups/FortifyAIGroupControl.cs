@@ -80,9 +80,7 @@ public class FortifyAIGroupControl : AIGroupControl
                 StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
-                    AITargetInfo targetInfo = finder.Selector.TargetInfo;
-                    targetInfo.Mode = AITargetMode.Fortify;
-                    finder.Selector.TargetInfo = targetInfo;
+                    finder.Selector.TargetInfo = finder.Selector.TargetInfo with { Mode = AITargetMode.Fortify };
                     finder.Mode |= AIGroupTargetFinderModes.CalculateMovePathBfs;
                     finder.Range = 12;
                 });
@@ -227,9 +225,7 @@ public class FortifyAIGroupControl : AIGroupControl
                     StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                     {
                         _ = finder.Setup(this);
-                        AITargetInfo targetInfo = finder.Selector.TargetInfo;
-                        targetInfo.Mode = AITargetMode.AttackArmies;
-                        finder.Selector.TargetInfo = targetInfo;
+                        finder.Selector.TargetInfo = finder.Selector.TargetInfo with { Mode = AITargetMode.AttackArmies };
                         finder.Selector.MovePointsMax = 55;
                         finder.Selector.SourceLocation = _fortifyLocation == MapCoordinate.None ? Location : _fortifyLocation;
 
@@ -304,9 +300,7 @@ public class FortifyAIGroupControl : AIGroupControl
                 StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
-                    AITargetInfo targetInfo = finder.Selector.TargetInfo;
-                    targetInfo.Mode = AITargetMode.Attack;
-                    finder.Selector.TargetInfo = targetInfo;
+                    finder.Selector.TargetInfo = finder.Selector.TargetInfo with { Mode = AITargetMode.Attack };
                     finder.Selector.MovePointsMax = 55;
                     finder.Selector.SourceLocation = _fortifyLocation == MapCoordinate.None ? Location : _fortifyLocation;
 

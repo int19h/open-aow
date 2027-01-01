@@ -4,7 +4,7 @@ using Aow.Rtl;
 namespace Aow.Game.Draw;
 
 // Bounds
-public sealed class Rectangle
+public sealed record class Rectangle
 {
     public Rect Bounds { get; }
 
@@ -13,4 +13,8 @@ public sealed class Rectangle
 
     // GFXE.pas:2440
     public Rectangle(in Rect bounds) => Bounds = bounds;
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("Rectangle does not support identity hashing on the game thread (issue 417).");
 }

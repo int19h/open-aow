@@ -23,7 +23,8 @@ public interface IRtlHost
 
     /// <summary>
     /// Whether the player can open the folders the game writes. A desktop host can, and its
-    /// messages name the full path. An iOS host cannot, and an Android player reaches them over USB.
+    /// messages name the full path. An iOS player sees one folder in the Files app and no full path. An Android player
+    /// reaches the folders over USB, unless the device has no shared storage.
     /// </summary>
     bool PlayerSeesFiles => true;
 

@@ -406,8 +406,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     public void SidePlayerComboBoxChange(ComboBox sender, int slot)
     {
         ComboBox combo = sender;
-        string selectedName = combo.Items[combo.Selected];
-        if (SetupControl.PlayerNameToPlayerId(selectedName) is { } behavior)
+        if (combo.Items.Objects[combo.Selected] is SetupPlayerBehavior behavior)
         {
             int indexOfRace = SetupControl.Settings.IndexOfRace(slot.TruncateToByte());
             SetupControl.SetPlayerId(indexOfRace, behavior, isForced: true);
@@ -727,12 +726,12 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                     playerBox.Items.EndUpdate();
                 }
 
-                int comboIndex = playerBox.Items.FindLastIndex(
-                    (control: setup.SetupControl, behavior: settings.Behavior),
-                    match: static (sought, item) =>
-                        sought.control.PlayerNameToPlayerId(item) is { } behavior
-                        && sought.behavior.PlayerType == behavior.PlayerType
-                        && sought.behavior.Flags == behavior.Flags);
+                int comboIndex = playerBox.Items.Count - 1;
+                while (comboIndex >= 0 && !settings.Behavior.Equals(playerBox.Items.Objects[comboIndex]))
+                {
+                    comboIndex--;
+                }
+
                 playerBox.Selected = comboIndex;
 
                 playerName.Visible = false;

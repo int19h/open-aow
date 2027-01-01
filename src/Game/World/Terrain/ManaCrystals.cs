@@ -49,9 +49,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         {
             CrystalAIInfo info = new() { Player = query.Info.Player.GetValueOrDefault(), OtherPlayer = query.Info.IndependentRelation, Kind = (byte)query.Info.Mode };
             query.Data = query.Data with { Priority = UpdateAITarget(info, priority: query.Data.Priority) };
-            AITargetInfo updatedInfo = query.Info;
-            updatedInfo.Player = info.Player;
-            query.Info = updatedInfo;
+            query.Info = query.Info with { Player = info.Player };
             // { Original marks the message only when the resulting priority is negative. }
             if (query.Data.Priority < 0)
             {
@@ -158,7 +156,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
 
     // { ManaCrystals of AoWEPACK.dpl: recovered bodies and original instance layouts.
     //   Remaining inherited declaration constraints are documented at local ABI adapters. }
-    public readonly struct CrystalAIInfo
+    public readonly record struct CrystalAIInfo
     {
         public PlayerId Player { get; init; }
         public sbyte OtherPlayer { get; init; }

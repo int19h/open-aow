@@ -28,7 +28,7 @@ public sealed partial class LanguageExportTests(ITestOutputHelper output)
                 Assert.DoesNotContain("not read", actualString: progress.ToString());
 
                 Dictionary<string, IReadOnlyList<MldEntry>> dictionaries = InstalledGame.Dictionaries(InstalledSave.Root);
-                LanguageFolder export = LanguageExport.From(GameTexts.Collect(dictionaries, asked: recorder!.Texts, codeNames: CodeTexts.Read()), tag: "zz");
+                LanguageFolder export = LanguageExport.From(GameTexts.Collect(dictionaries, asked: recorder!.Texts, codeNames: CodeTexts.Read(), codeTexts: CodeTexts.Literals()), tag: "zz");
                 PoEntry[] entries = [.. export.Files.SelectMany(file => file.Document.Entries)];
                 CheckRows(dictionaries, entries);
                 Assert.All(export.Files, action: file => Assert.DoesNotContain(file.Document.ToString(), filter: character => char.IsControl(character) && character != '\n'));
@@ -38,7 +38,7 @@ public sealed partial class LanguageExportTests(ITestOutputHelper output)
                 LanguageFolder published = PublicForm.From(export, warnings: []);
                 string[] lines = [.. published.Files.SelectMany(file => file.Document.Entries.Count == 0 ? [] : file.Document.ToString().Split("\n\n", count: 2)[1].Split('\n'))];
                 Assert.Empty(lines.Where(line => !PublishedLine.IsMatch(line)).Take(5));
-                LanguageFolder opened = LanguageMerge.Merge(published, export, counts: out MergeCounts counts);
+                (LanguageFolder opened, MergeCounts counts) = LanguageMerge.Merge(published, export);
                 Assert.Equal(0, counts.OldCount);
                 Assert.Equal(export.Files.Select(file => file.Document.ToString()), actual: opened.Files.Select(file => file.Document.ToString()));
             });

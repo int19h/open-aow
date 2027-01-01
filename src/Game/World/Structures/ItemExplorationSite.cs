@@ -115,7 +115,7 @@ public class ItemExplorationSite : ExplorationSite
     {
         if (_itemCount != 0)
         {
-            Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+            Engine.SeedFromStrategicMap();
             if (_itemCount == RandomItemCount)
             {
                 _itemCount = (Engine.StrategicMap.Random(3) + 1).TruncateToByte();

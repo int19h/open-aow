@@ -247,7 +247,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
                 outputModeSettings.OutputMode = SoundOutputModes.Mono | SoundOutputModes.Bits8;
                 Settings = outputModeSettings;
                 SoundSettings sampleRateSettings = Settings;
-                sampleRateSettings.SampleRate = 22_050;
+                sampleRateSettings.SampleRate = SoundSettings.LowSampleRate;
                 Settings = sampleRateSettings;
                 _ = SetSoundSettings(Settings);
             }
@@ -257,7 +257,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
                 outputModeSettings.OutputMode = SoundOutputModes.Mono | SoundOutputModes.Bits8;
                 Settings = outputModeSettings;
                 SoundSettings sampleRateSettings = Settings;
-                sampleRateSettings.SampleRate = 22_050;
+                sampleRateSettings.SampleRate = SoundSettings.LowSampleRate;
                 Settings = sampleRateSettings;
                 StartSoundSystem();
             }
@@ -285,7 +285,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
                 outputModeSettings.OutputMode = SoundOutputModes.Stereo | SoundOutputModes.Bits16;
                 Settings = outputModeSettings;
                 SoundSettings sampleRateSettings = Settings;
-                sampleRateSettings.SampleRate = 44_100;
+                sampleRateSettings.SampleRate = SoundSettings.FullSampleRate;
                 Settings = sampleRateSettings;
                 _ = SetSoundSettings(Settings);
             }
@@ -295,7 +295,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
                 outputModeSettings.OutputMode = SoundOutputModes.Stereo | SoundOutputModes.Bits16;
                 Settings = outputModeSettings;
                 SoundSettings sampleRateSettings = Settings;
-                sampleRateSettings.SampleRate = 44_100;
+                sampleRateSettings.SampleRate = SoundSettings.FullSampleRate;
                 Settings = sampleRateSettings;
                 StartSoundSystem();
             }
@@ -323,7 +323,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
                 outputModeSettings.OutputMode = SoundOutputModes.Stereo | SoundOutputModes.Bits16 | SoundOutputModes.HighQuality;
                 Settings = outputModeSettings;
                 SoundSettings sampleRateSettings = Settings;
-                sampleRateSettings.SampleRate = 44_100;
+                sampleRateSettings.SampleRate = SoundSettings.FullSampleRate;
                 Settings = sampleRateSettings;
                 _ = SetSoundSettings(Settings);
             }
@@ -333,7 +333,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
                 outputModeSettings.OutputMode = SoundOutputModes.Stereo | SoundOutputModes.Bits16 | SoundOutputModes.HighQuality;
                 Settings = outputModeSettings;
                 SoundSettings sampleRateSettings = Settings;
-                sampleRateSettings.SampleRate = 44_100;
+                sampleRateSettings.SampleRate = SoundSettings.FullSampleRate;
                 Settings = sampleRateSettings;
                 StartSoundSystem();
             }

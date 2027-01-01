@@ -472,6 +472,18 @@ public sealed class LanguageFolderTests
         Assert.Equal([new("en", Name: "English"), new(tag, Name: name)], LanguageList.Read());
     }
 
+    /// <summary>A translation program can drop the header line of a file with codes. The player gets a sentence and not a silent English game.</summary>
+    [Fact]
+    public void PublishedFileWithoutItsHeaderLineIsNamedAtTheStart()
+    {
+        using Folders folders = new();
+        folders.Write("user/Text/zz/1-a.po", $"msgid \"\"\nmsgstr \"\"\n\"Language: zz\\n\"\n\n", Entry(TextCode.Of("One"), translation: "uno"));
+        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: "zz");
+        Assert.Equal("One", Text("ResStr", text: "One"));
+        Assert.Equal($"The language file {Path.Combine("Text", "zz", "1-a.po")} has an error in line 1 and is not used. Texts without another translation appear in English.", Assert.Single(LocalizationRuntime.TakeFaults()));
+        Assert.Contains("X-OpenAoW-Form: public", Assert.Single(folders.Lines(LogLevel.Warning)), comparisonType: StringComparison.Ordinal);
+    }
+
     [Fact]
     public void PickerFindsTheNameOfALanguageInAPublishedFile()
     {

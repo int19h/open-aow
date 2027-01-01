@@ -6,7 +6,8 @@ namespace Aow.Game.Seats;
 /// <summary>Which foreign armies can attack a field before the seat has its next turn, as far as the seat knows.</summary>
 internal sealed class SeatDangers
 {
-    private const int UnseenRadius = 6;
+    /// <summary>About the walk of one day. A foot soldier has 26 points, a rider has more, and a field of easy ground costs 3 or 4.</summary>
+    private const int UnseenRadius = 10;
 
     /// <summary>A hostile army counts as near for this many days after the sighting. Its range grows each day.</summary>
     private const int LongestMemory = 3;
@@ -42,6 +43,9 @@ internal sealed class SeatDangers
 
     /// <summary>The foreign armies that the texts name.</summary>
     public IReadOnlySet<int> NamedContacts => _namedContacts;
+
+    /// <summary>Starts a new draft of the view. Nothing of the older one counts.</summary>
+    public void ForgetNames() => _namedContacts.Clear();
 
     /// <summary>The armies that can attack an army or a town here, or an empty text. An attack on any field of an own town is one on all of it.</summary>
     public string ReachText(MapCoordinate place)

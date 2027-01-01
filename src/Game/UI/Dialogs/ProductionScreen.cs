@@ -372,7 +372,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 string defaultText = UI.Engine.TranslateResourceString(GameText.DefaultText);
                 ActiveActionTurnsLabel.Text = $"({LowerCase(defaultText)})";
                 ActiveActionTurnsLabel.TextColor = new Color(118, 131, 103);
-                if (CompareText(b: UI.Engine.TranslateResourceString(GameText.NoneText), a: ActiveActionLabel.Text) != 0)
+                if (Place.HasCurrentActivity)
                 {
                     ActiveActionTurnsLabel.Visible = true;
                     int activityImage = new Trade(0).ActivityImage(Place);

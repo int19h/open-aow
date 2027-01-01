@@ -23,6 +23,12 @@ public static class LocalizationRuntime
     /// </summary>
     internal static Action<string, TextPlace>? Recorder { get; set; }
 
+    /// <summary>
+    /// Answers each lookup in place of every file and dictionary. A test marks each text that passes a lookup with it, and
+    /// so sees the texts on the screen that pass none.
+    /// </summary>
+    internal static Func<string, string>? Substitute { get; set; }
+
     // The texts of another source replace the ones that are read.
     internal static void Install(ITextSource source)
     {
@@ -49,13 +55,16 @@ public static class LocalizationRuntime
     /// </summary>
     public static string RunningTag
         => (s_running is { IsKept: true } running && ReferenceEquals(running.Settings, RtlHost.Settings) ? running
-            : s_running = new(RtlHost.Settings, tag: ReadTag(RtlHost.Settings), isKept: false)).Tag;
+            : s_running = new(RtlHost.Settings, Tag: ReadTag(RtlHost.Settings), IsKept: false)).Tag;
+
+    // The language until the host installs the settings.
+    internal static void UseUntilSettings(string tag) => s_running = new(Settings: null, tag, IsKept: true);
 
     /// <summary>The dictionary column of the running language.</summary>
     public static int RunningColumn => LocalizationLanguage.Column(LocalizationLanguage.FromTag(RunningTag));
 
     /// <summary>Keeps the running language, so that a new language in the settings waits for the next start.</summary>
-    public static void KeepRunningLanguage() => s_running = new(RtlHost.Settings, tag: RunningTag, isKept: true);
+    public static void KeepRunningLanguage() => s_running = new(RtlHost.Settings, Tag: RunningTag, IsKept: true);
 
     /// <summary>Whether the running language, or one that answers for it, has a file in a language folder.</summary>
     public static bool HasLanguageFolder
@@ -187,10 +196,10 @@ public static class LocalizationRuntime
         s_dictionaries.Clear();
     }
 
-    private sealed class Running(ISettingsStore? settings, string tag, bool isKept)
+    private sealed record class Running(ISettingsStore? Settings, string Tag, bool IsKept)
     {
-        public ISettingsStore? Settings { get; } = settings;
-        public string Tag { get; } = tag;
-        public bool IsKept { get; } = isKept;
+        // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+        public override int GetHashCode()
+            => throw new NotSupportedException("Running does not support identity hashing on the game thread (issue 417).");
     }
 }

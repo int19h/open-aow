@@ -22,7 +22,14 @@ namespace Aow.Game.Seats;
 [JsonDerivedType(typeof(SeatAttackOffer), typeDiscriminator: "attack")]
 [JsonDerivedType(typeof(SeatTalkOffer), typeDiscriminator: "talk")]
 [JsonDerivedType(typeof(SeatSearchOffer), typeDiscriminator: "search")]
+[JsonDerivedType(typeof(SeatPickOffer), typeDiscriminator: "pick")]
+[JsonDerivedType(typeof(SeatHireOffer), typeDiscriminator: "hire")]
+[JsonDerivedType(typeof(SeatLevelOffer), typeDiscriminator: "level")]
+[JsonDerivedType(typeof(SeatStudyOffer), typeDiscriminator: "study")]
+[JsonDerivedType(typeof(SeatGoalOffer), typeDiscriminator: "goal")]
+[JsonDerivedType(typeof(SeatAnswerOffer), typeDiscriminator: "answer")]
 [JsonDerivedType(typeof(SeatHaltOffer), typeDiscriminator: "halt")]
+[JsonDerivedType(typeof(SeatSurrenderOffer), typeDiscriminator: "surrender")]
 [JsonDerivedType(typeof(SeatEndOffer), typeDiscriminator: "end")]
 public abstract class SeatOffer(string handle)
 {
@@ -31,8 +38,16 @@ public abstract class SeatOffer(string handle)
     /// <summary>The units that an order on this offer chooses from, in the order of the view.</summary>
     public virtual IReadOnlyList<SeatUnit> Units => [];
 
+    /// <summary>How many choices an order on this offer picks from by their numbers, 0 for an offer without choices.</summary>
+    [JsonIgnore]
+    public virtual int ChoiceCount => 0;
+
     [JsonIgnore]
     public virtual bool EndsTurn => false;
+
+    /// <summary>Whether a reply with this order holds no other one.</summary>
+    [JsonIgnore]
+    public virtual bool IsAlone => false;
 
     /// <summary>The city or the army that the order is about.</summary>
     public abstract string Subject { get; }
@@ -40,7 +55,13 @@ public abstract class SeatOffer(string handle)
     /// <summary>Whether this order makes no sense after <paramref name="earlier"/> failed.</summary>
     public virtual bool DependsOn(SeatOffer earlier) => earlier.Subject == Subject;
 
+    /// <summary>Whether the end of the turn waits for the seat after this order failed.</summary>
+    internal virtual bool HoldsTurn(SeatScout scout, IReadOnlyList<SeatUnit> units) => true;
+
     public abstract string Describe(IReadOnlyList<SeatUnit> units);
+
+    /// <summary>The same offer with the choices of a reply.</summary>
+    public virtual SeatOffer Choose(IReadOnlyList<int> numbers) => throw new NotSupportedException($"{Handle} has no choices.");
 
     /// <summary>Why the order is not legal now, or null when it is.</summary>
     internal abstract string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units);
@@ -163,7 +184,7 @@ internal sealed class SeatStepOffer(string handle, string subject, MapCoordinate
             return problem;
         }
 
-        if (action == MoveAction.Combine && !field.FindArmyHexSprite()!.Army.CanCombine(sprite.Army, units: selection))
+        if (action == MoveAction.Combine && field.FindArmyHexSprite() is { Army: var joined } && !joined.CanCombine(sprite.Army, units: selection))
         {
             return SeatText.TargetIsFull;
         }
@@ -177,7 +198,7 @@ internal sealed class SeatStepOffer(string handle, string subject, MapCoordinate
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {
         (ArmyHexSprite sprite, TroopSelection selection) = SeatUnits.Find(scout.Map, seat: scout.Seat, units: units)!.Value;
-        scout.Drop(units);
+        scout.TakeUnits(units);
         return Started(ArmyHexSprite.MoveArmyMapCoordinate(sprite, units: selection, target.X, target.Y, mapLevel: target.MapLevel, force: false));
     }
 
@@ -265,7 +286,7 @@ internal sealed class SeatAttackOffer(string handle, string subject, SeatPrey pr
     internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
         => SeatUnits.Find(scout.Map, seat: scout.Seat, units: units) is not { Sprite.Army: var army, Units: var selection }
             ? SeatText.UnitsAreGone
-            : prey.FindChange(scout) ?? SeatUnits.ApproachProblem(scout, army: army, units: selection, target: prey.Place);
+            : prey.FindChange(scout)?.Text ?? SeatUnits.ApproachProblem(scout, army: army, units: selection, target: prey.Place);
 
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => prey.FindOutcome(scout, units: units);
 
@@ -288,11 +309,33 @@ internal sealed class SeatHaltOffer(string handle, string subject, string target
 
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {
-        scout.Drop(travelers);
+        scout.TakeUnits(travelers, reason: SeatText.GoalWasHalted);
         return SeatProgress.Done();
     }
 
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => Ended(!scout.Journeys.Any(journey => travelers.Any(journey.Group.Includes)));
+}
+
+/// <summary>Gives the game up, as the button of the game menu does. The seat has lost then.</summary>
+internal sealed class SeatSurrenderOffer() : SeatOffer(SurrenderHandle)
+{
+    public const string SurrenderHandle = "SURRENDER";
+
+    [JsonIgnore]
+    public override bool EndsTurn => true;
+
+    [JsonIgnore]
+    public override bool IsAlone => true;
+
+    public override string Subject => SurrenderHandle;
+
+    public override string Describe(IReadOnlyList<SeatUnit> units) => SeatText.SurrenderDescription;
+
+    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units) => null;
+
+    internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units) => Started(scout.Player.Surrender());
+
+    internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => Ended(scout.Player.GameOverStatus == GameOverStatus.Lost);
 }
 
 /// <summary>Walks the journeys and ends the turn of the seat. It waits for every order before it.</summary>

@@ -1,14 +1,13 @@
 // Translated from AoWTitleScene.pas.
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
-
 using Aow.Game.Magic.Abilities;
-
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Graphics;
-
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -502,8 +501,8 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         _credits.Add(lines);
         _ = lines.Add("");
         _ = lines.Add(UI.Engine.TranslateResourceString(s_introVoiceText));
-        _ = lines.Add("John McGinn (English)");
-        _ = lines.Add("Norbert Gastell (German)");
+        _ = lines.Add(PortMessage.Format(PortText.CreditsEnglishVoice, arguments: ["John McGinn"]));
+        _ = lines.Add(PortMessage.Format(PortText.CreditsGermanVoice, arguments: ["Norbert Gastell"]));
         lines = [];
         _ = lines.Add(UI.Engine.TranslateResourceString(s_galaxySoundSystemText));
         _ = lines.Add("Carlo Vogelsang");
@@ -522,23 +521,23 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         lines = [];
         _ = lines.Add(UI.Engine.TranslateResourceString("Take 2 Europe"));
         _ = lines.Add("");
-        _ = lines.Add("Producer");
+        _ = lines.Add(PortMessage.Translate(PortText.CreditsProducer));
         _ = lines.Add("Ken Jordan");
         _ = lines.Add("");
-        _ = lines.Add("Manuals + Translations");
+        _ = lines.Add(PortMessage.Translate(PortText.CreditsManuals));
         _ = lines.Add("Frazer Nash");
         _credits.Add(lines);
         lines = [];
         _ = lines.Add("Tarantula Studios testing suite");
         _ = lines.Add("");
-        _ = lines.Add("Test Manager");
+        _ = lines.Add(PortMessage.Translate(PortText.CreditsTestManager));
         _ = lines.Add("Mark Lloyd");
         _ = lines.Add("");
-        _ = lines.Add("Lead Tester");
+        _ = lines.Add(PortMessage.Translate(PortText.CreditsLeadTester));
         _ = lines.Add("Paul Byers");
         _credits.Add(lines);
         lines = [];
-        _ = lines.Add("Testers");
+        _ = lines.Add(PortMessage.Translate(PortText.CreditsTesters));
         _ = lines.Add("");
         _ = lines.Add("Jim Thompson");
         _ = lines.Add("Kit Brown");

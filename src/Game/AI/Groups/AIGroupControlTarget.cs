@@ -22,7 +22,7 @@ public sealed class AIGroupControlTarget(CustomNode? owner) : EngineObject(owner
     public MapCoordinate Location { get; internal init; }
 
     public int MovePoints { get; init; }
-    public Troop? Transporter { get; set; }
+    public Troop? Transporter { get; init; }
     public AIGroupTargetFlags Status { get; set; }
     public int PathStrength { get; set; }
     public int DataA { get; set; }

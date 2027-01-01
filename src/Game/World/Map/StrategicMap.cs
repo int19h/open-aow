@@ -28,7 +28,6 @@ using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiAssert;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiRounding;
-using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.World.Map;
 
@@ -855,13 +854,9 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         if (Day == 0 || GameSongs.Songs.Count == 0)
         {
             GameSongs.Songs.Clear();
-            for (int i = 0, last = Engine.StrategicMap.StartupSongs.Songs.Count - 1; i <= last; i++)
+            foreach (string song in Engine.StrategicMap.StartupSongs.PlayableSongs)
             {
-                if (CompareText(b: AbilityRules.TranslateResourceString(Engine, text: GameText.FileNotFoundText), a: Engine.StrategicMap.StartupSongs.SongNames[i]) != 0)
-                {
-                    string song = Engine.StrategicMap.StartupSongs.Songs[i];
-                    _ = GameSongs.Songs.Add(song);
-                }
+                _ = GameSongs.Songs.Add(song);
             }
         }
 
@@ -1064,14 +1059,14 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:3130
     public override int ChangeTerrain(EngineObject? mapObject, int x, int y, int mapLevel, int radius, TerrainType? terrainType)
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         return base.ChangeTerrain(mapObject, x, y, mapLevel, radius, terrainType);
     }
 
     // AoWHSMap.PAS:3137
     public override int ChangeTerrain(EngineObject? mapObject, int x, int y, int mapLevel, int radius, ChangeTerrainProc changeTerrain, TerrainChangedProc? terrainChanged)
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         return base.ChangeTerrain(mapObject, x, y, mapLevel, radius, changeTerrain, terrainChanged);
     }
 
@@ -2785,7 +2780,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:3167
     public void PlaceTerrain(int x, int y, int mapLevel, TerrainType? terrainType, OverlayType overlayType)
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         MapObjectResourceList resources = Engine.GamePack.MapObjectResourceList;
         if (overlayType is not (OverlayType.Road or OverlayType.Bridge))
         {

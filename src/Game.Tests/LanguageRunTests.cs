@@ -313,7 +313,7 @@ public sealed class LanguageRunTests(ITestOutputHelper output)
 
     private static string[] Items(ComboBox box) => [.. Enumerable.Range(0, count: box.Items.Count).Select(index => box.Items[index])];
 
-    private static void StartFirstScenario(MainForm form)
+    internal static void StartFirstScenario(MainForm form)
     {
         SmallWindowTests.OpenFiles(form);
         FileDialogWindow files = form.UI.FileDialogWindow;

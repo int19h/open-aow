@@ -218,9 +218,7 @@ public partial class GameEngine : OwningNode
         {
             HostLog.DebugChannel(logger, channel: nameof(DebugChannel.User), text: text);
         }
-        EngineDebugNotification.DebugInfo info = default;
-        info.Channel = DebugChannel.User;
-        info.Text = text;
+        EngineDebugNotification.DebugInfo info = new() { Channel = DebugChannel.User, Text = text };
         EventHandler<DebugMessageEventArgs>? handlers = DebugMessageWritten;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(DebugMessageWritten));
         handlers?.Invoke(this, e: new DebugMessageEventArgs(info));
@@ -234,9 +232,7 @@ public partial class GameEngine : OwningNode
         {
             HostLog.DebugChannel(logger, channel: channel.ToString(), text: text);
         }
-        EngineDebugNotification.DebugInfo info = default;
-        info.Channel = channel;
-        info.Text = text;
+        EngineDebugNotification.DebugInfo info = new() { Channel = channel, Text = text };
         EventHandler<DebugMessageEventArgs>? handlers = DebugMessageWritten;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(DebugMessageWritten));
         handlers?.Invoke(this, e: new DebugMessageEventArgs(info));

@@ -514,7 +514,7 @@ public sealed class MobileImportTests : IDisposable
         {
             MldDictionary dictionary = new();
             dictionary.Open(Path.Combine(root, "Dict", "RESSTR.MLD"));
-            Assert.Contains("RESSTR.MLD", GameReadFailures.StartText, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("RESSTR.MLD", string.Join(", ", value: GameReadFailures.NotedNames(playerFolder: false, startOnly: true)), comparisonType: StringComparison.OrdinalIgnoreCase);
             dictionary.Open(Path.Combine(root, "Dict", "Brief.mld"));
             Assert.DoesNotContain("Brief.mld", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);
             string text = ImportScreenText.DesktopDamagedFiles() ?? throw new InvalidOperationException("The start has no text.");

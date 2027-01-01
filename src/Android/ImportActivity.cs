@@ -44,6 +44,8 @@ public sealed class ImportActivity : Activity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        GameFolders.ChooseWhatThePlayerSees(this);
+        ImportScreenText.UseDeviceLanguage(Java.Util.Locale.Default.ToLanguageTag());
         if (!OpenLog())
         {
             return;
@@ -245,7 +247,7 @@ public sealed class ImportActivity : Activity
     private FileStream Open(Android.Net.Uri file, CancellationToken closed)
     {
         ParcelFileDescriptor descriptor = ContentResolver?.OpenFileDescriptor(file, mode: "r")
-            ?? throw new GameImportException("Android does not open this file.");
+            ?? throw GameImportException.NotOpened("Android");
         FileStream source;
         using (descriptor)
         {

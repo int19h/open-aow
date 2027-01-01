@@ -62,11 +62,18 @@ public sealed class SeatPlayTalkTests(ITestOutputHelper output) : SeatPlayTestBa
         scout.Observe();
         offer = FindOffer()!;
         Assert.Equal(fullPrice, actual: offer.Parley.Gold);
+
+        // The units stand beside the army now and see the third one. An order of a view that named only two pays the same.
+        Assert.Equal(3, actual: offer.Parley.Joiners.Count);
+        offer = new SeatTalkOffer(offer.Handle, subject: offer.Subject, parley: offer.Parley with { Joiners = [.. offer.Parley.Joiners.Where(unit => unit.Id != hidden.UnitId)] }, units: offer.Units);
         progress = Talk(offer);
         Assert.Equal(SeatOrderState.Done, actual: progress.State);
         Assert.StartsWith("Joined: ", progress.Reason);
         Assert.Equal(0, actual: player.Gems);
         Assert.Equal(s_seat, actual: hidden.Player);
+
+        // The receipt names all three who came.
+        Assert.Equal(3, actual: progress.Reason!.Split(hidden.GetName()).Length - 1);
 
         SeatTalkOffer? FindOffer() => SeatView.Read(scout, play: 1, decision: 1).Offers.OfType<SeatTalkOffer>().SingleOrDefault(offer => offer.Subject == name);
 

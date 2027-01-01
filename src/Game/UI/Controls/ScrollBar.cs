@@ -11,8 +11,7 @@ namespace Aow.Game.UI.Controls;
 // of a slider), FILLTab (a line tab), F130 (the length of the track the
 // tab moves in), F134 (the length of the tab), FMin, FMax, FSmallChange, FLargeChange,
 // FPosition, F14C (the number of positions, FMax - FMin + 1), F150 (the updates the mouse
-// button has been held. 0 when it is up), F151 (the part that was clicked: 1 the decrement
-// button, 2 the track before the tab, 3 the track after it, 4 the increment button, 5 the tab),
+// button has been held. 0 when it is up), F151 (ScrollPart, the part that was clicked),
 // FDelay (the updates before a held button repeats), F154 (the position a click in the track
 // pages to. the mouse offset into the tab while the tab is dragged), FNumberVisible, F15C
 // (unused), ScrollType, _imageLibraryIndexIncrementUp, _imageLibraryIndexIncrementDown, _imageLibraryIndexDecrementUp,
@@ -37,7 +36,7 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
 
     public int PositionCount { get; set; }
     public int HeldUpdateCount { get; protected set; }
-    public int HeldPart { get; protected set; }
+    public ScrollPart HeldPart { get; protected set; }
 
     public int TrackClickTarget { get; protected set; }
 
@@ -126,13 +125,13 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
             {
                 switch (HeldPart)
                 {
-                    case 1:
+                    case ScrollPart.DecrementButton:
                         ApplySmallStep(true);
                         break;
-                    case 4:
+                    case ScrollPart.IncrementButton:
                         ApplySmallStep(false);
                         break;
-                    case 2:
+                    case ScrollPart.TrackBeforeTab:
                         _position -= _largeChange;
                         if (TrackClickTarget > _position)
                         {
@@ -144,7 +143,7 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
                         RaiseChange();
 
                         break;
-                    case 3:
+                    case ScrollPart.TrackAfterTab:
                         _position += _largeChange;
                         if (TrackClickTarget + 1 < _position)
                         {
@@ -155,6 +154,9 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
                         IsDrawn = false;
                         RaiseChange();
 
+                        break;
+                    case ScrollPart.None:
+                    case ScrollPart.Tab:
                         break;
                     default:
                         break;

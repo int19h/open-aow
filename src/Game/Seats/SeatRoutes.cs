@@ -103,7 +103,7 @@ internal sealed class SeatLand
     /// Goes through the fields that the walker reaches, the cheapest first. Fields of the same cost come in the same
     /// order each time.
     /// </summary>
-    /// <param name="ignoresArmies">Whether the walker passes everything that stands on the land. A foreign army can fight its way.</param>
+    /// <param name="ignoresArmies">Whether the walker passes everything that stands or lies on the land. A foreign army can fight its way.</param>
     /// <param name="visit">Gets each field and its cost, and returns whether the search goes on.</param>
     public void Search(MapCoordinate source, SeatWalker walker, int maximumCost, bool ignoresArmies, Func<MapCoordinate, int, bool> visit)
     {
@@ -178,7 +178,7 @@ internal sealed class SeatLand
             {
                 SeatGround ground = _ground[target];
                 int step = walker.CostOf(ground);
-                if (step == MovePoints.Impassable || walker.IsHarmedOn(ground))
+                if (step == MovePoints.Impassable || (!ignoresArmies && walker.IsHarmedOn(ground)))
                 {
                     return;
                 }
@@ -231,6 +231,18 @@ internal sealed class SeatLand
             return goal is null;
         });
         return goal is { } reached ? RouteTo(reached) : null;
+    }
+
+    /// <summary>Whether the land itself has a way to a field that fits. Armies and hazards on it do not count, because they go away again.</summary>
+    public bool HasWay(MapCoordinate source, SeatWalker walker, Predicate<MapCoordinate> isGoal)
+    {
+        bool isFound = false;
+        Search(source, walker: walker, maximumCost: int.MaxValue - RingSize, ignoresArmies: true, visit: (field, _) =>
+        {
+            isFound = isGoal(field);
+            return !isFound;
+        });
+        return isFound;
     }
 
     private bool[] FindEdges()

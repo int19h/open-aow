@@ -19,7 +19,7 @@ public class UnitSelector : IDisposable
     public EngineObject Creator { get; }
 
     public PlayerId? Player { get; private set; } = PlayerId.Independent;
-    public string Caption { get; set; } = "";
+    public string Caption { get; init; } = "";
     public UnitUserList Units { get; }
 
     public virtual TroopSelection SelectedUnits

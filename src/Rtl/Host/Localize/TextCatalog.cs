@@ -70,6 +70,11 @@ public sealed class TextCatalog
 
         string key = text.Replace("<eol>", newValue: "\n");
         LocalizationRuntime.Recorder?.Invoke(key, place);
+        if (LocalizationRuntime.Substitute is { } substitute)
+        {
+            return substitute(key);
+        }
+
         for (TextCatalog? catalog = this; catalog is not null; catalog = catalog._next)
         {
             (string? near, string? far) = catalog.Find(key, place: place);
@@ -94,6 +99,14 @@ public sealed class TextCatalog
         // A text of the port that only another domain has is no answer.
         (string? near, string? far) = Find(text, place: new(TextPlace.PortDomain), ownDomainOnly: true);
         return near ?? far;
+    }
+
+    /// <summary>Whether this language alone has an answer for a text at a place, as the files name it.</summary>
+    internal bool Answers(string text, string reference)
+    {
+        string[] parts = reference.Split('/', count: 2);
+        (string? near, string? far) = Find(text, place: new(parts[0], Form: parts.Length == 1 ? null : parts[1]));
+        return (near ?? far) is not null;
     }
 
     // Near is an entry of the same place, or else one for the whole domain. An entry without a place serves every domain.

@@ -266,7 +266,7 @@ public class HealingAbility : TouchAbility
     // Draws the random value the touch event used to draw, then builds the action.
     public override CombatAction CreateTouchMoveCombatAction(CombatUnit source, CombatUnit target)
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         return CreateHealingCombatAction(source, target: target);
     }
 

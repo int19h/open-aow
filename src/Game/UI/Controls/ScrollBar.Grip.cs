@@ -28,7 +28,7 @@ public partial class ScrollBar
     /// <returns>True when the position changed. The caller raises the change.</returns>
     protected bool TakeGrip(int point, int trackStart)
     {
-        HeldPart = 5;
+        HeldPart = ScrollPart.Tab;
         int grip = GripPlace();
         int place = point - trackStart;
         if (place >= grip && place < grip + ThumbLength)
@@ -78,6 +78,6 @@ public partial class ScrollBar
     {
         base.ReleaseOwnPress();
         HeldUpdateCount = 0;
-        HeldPart = 0;
+        HeldPart = ScrollPart.None;
     }
 }

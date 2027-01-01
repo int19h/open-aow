@@ -13,7 +13,7 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
 {
 
     // The arena sets it when it creates the log.
-    public Arena Arena { get; set; } = null!;
+    public Arena Arena { get; init; } = null!;
 
     public TroopSelection SelectedUnits
     {

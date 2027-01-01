@@ -7,7 +7,8 @@ namespace Aow.ModTool.Texts;
 /// <param name="Official">The German, French, Italian and Spanish text that the game shows today, or empty for a text that has none.</param>
 /// <param name="Notes">Notes for the translator.</param>
 /// <param name="IsOfAddedMap">Whether only maps that the player added to the game have the text at this place.</param>
-internal sealed record PlacedText(string Text, ImmutableArray<string> References, ImmutableArray<string> Official, ImmutableArray<string> Notes = default, bool IsOfAddedMap = false)
+/// <param name="IsReached">Whether the tool found a lookup of the port for the text. A dictionary has rows that no window of the port shows.</param>
+internal sealed record PlacedText(string Text, ImmutableArray<string> References, ImmutableArray<string> Official, ImmutableArray<string> Notes = default, bool IsOfAddedMap = false, bool IsReached = true)
 {
     /// <summary>The first part of the place.</summary>
     public string Domain { get; } = References[0].Split('/', count: 2)[0];

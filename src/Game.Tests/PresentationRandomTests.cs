@@ -155,6 +155,15 @@ public sealed class PresentationRandomTests
             }
         }
 
+        foreach ((string site, string[] expectedCalls) in PresentationSeedRules.SeedCalls)
+        {
+            IReadOnlyList<string> actualCalls = model.SeedCallsOf(site);
+            if (!expectedCalls.SequenceEqual(actualCalls))
+            {
+                mismatch.Add(site + " calls expected " + string.Join(separator: ", ", values: expectedCalls) + " actual " + string.Join(separator: ", ", values: actualCalls));
+            }
+        }
+
         Assert.True(mismatch.Count == 0, userMessage: string.Join(Environment.NewLine, values: mismatch));
     }
 

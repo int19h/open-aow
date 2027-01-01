@@ -11,7 +11,7 @@ namespace Aow.Game.Events;
 // FX, FY, FL
 public partial class PrisonersJoinEventLog(CustomNode? owner, EngineObject holder) : JoinEventLog(owner, holder: holder)
 {
-    public MapCoordinate Location { get; set; }
+    public MapCoordinate Location { get; init; }
 
     // Dungeon.pas:292
     public override Verdict Accept()

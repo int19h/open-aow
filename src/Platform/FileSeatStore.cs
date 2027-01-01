@@ -15,7 +15,6 @@ namespace Aow.Platform;
 public sealed class FileSeatStore(Func<string> chooseJournal) : ISeatStore
 {
     public const string CompanionSuffix = ".seat.json";
-    private const string WrittenSuffix = ".tmp";
 
     // The journal of each play whose lines are not all in its file, and the open one at the end.
     private readonly List<JournalFile> _journals = [];
@@ -69,30 +68,66 @@ public sealed class FileSeatStore(Func<string> chooseJournal) : ISeatStore
 
     public void Save(string saveName, SeatCheckpoint checkpoint) => Attempt(() =>
     {
-        string save = RtlHost.Files.HostPath(saveName), companion = CompanionOf(save), written = companion + WrittenSuffix;
+        string save = RtlHost.Files.HostPath(saveName);
         Companion content = new() { SaveHash = HashOf(save), Play = checkpoint };
-        File.WriteAllText(written, contents: $"{JsonSerializer.Serialize(content, options: SeatJson.LineOptions)}\n");
-        File.Move(written, destFileName: companion, overwrite: true);
+        SeatFiles.Replace(CompanionOf(save), content: $"{JsonSerializer.Serialize(content, options: SeatJson.LineOptions)}\n");
     });
 
-    public SeatCheckpoint? Load(string saveName)
+    public void SaveResult(SeatResult result)
     {
-        SeatCheckpoint? checkpoint = null;
-        Attempt(() =>
+        string path = ResultOf(_journals[^1].Path), content = result.ToJson();
+        Exception? problem = null;
+        if (!SeatFiles.Persist(Write))
         {
-            string save = RtlHost.Files.HostPath(saveName), path = CompanionOf(save);
-            if (File.Exists(path) && ReadCompanion(path) is var companion && companion.SaveHash == HashOf(save))
+            HostLog.FallbackAtCallSite(RtlHost.Logger, error: problem!);
+        }
+
+        bool Write()
+        {
+            problem = null;
+            try
             {
-                checkpoint = companion.Play;
+                SeatFiles.Replace(path, content: content);
             }
-        });
-        return checkpoint;
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                problem = error;
+            }
+
+            return problem is null;
+        }
     }
 
+    /// <summary>The result of the match whose journal this is: journal-1.jsonl has result-1.json.</summary>
+    public static string ResultOf(string journalPath)
+        => Path.Combine(Path.GetDirectoryName(journalPath)!, Path.GetFileName(Path.ChangeExtension(journalPath, extension: ".json")).Replace("journal", newValue: "result", comparisonType: StringComparison.Ordinal));
+
+    public (SeatCheckpoint? Play, string? Problem) Load(string saveName)
+    {
+        try
+        {
+            string save = RtlHost.Files.HostPath(saveName), path = CompanionOf(save);
+            return !File.Exists(path)
+                ? (null, $"the save {saveName} has no record of a seat")
+                : ReadCompanion(path) is var companion && companion.SaveHash != HashOf(save)
+                ? (null, $"the record beside {saveName} is for another save")
+                : (companion.Play, null);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return (null, error.Message);
+        }
+    }
+
+    // The name of the format comes first. What another version holds does not have to fit the types of this one.
     private static Companion ReadCompanion(string path)
-        => JsonSerializer.Deserialize<Companion>(File.ReadAllText(path), options: SeatJson.Options) is { Format: Companion.FormatName } companion
-            ? companion
-            : throw new JsonException($"{path} is not a {Companion.FormatName} file.");
+    {
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+        string? format = document.RootElement is { ValueKind: JsonValueKind.Object } root && root.TryGetProperty("format", out JsonElement name) ? $"{name}" : null;
+        return format == Companion.FormatName
+            ? document.Deserialize<Companion>(SeatJson.Options)!
+            : throw new JsonException($"{path} has the format {format ?? "without a name"}, and this version reads {Companion.FormatName}");
+    }
 
     private static string HashOf(string path) => Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)));
 
@@ -141,7 +176,7 @@ public sealed class FileSeatStore(Func<string> chooseJournal) : ISeatStore
 
     private sealed class Companion
     {
-        public const string FormatName = "openaow-seat-save-1";
+        public const string FormatName = "openaow-seat-save-2";
 
         public string Format { get; init; } = FormatName;
 

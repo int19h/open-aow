@@ -127,6 +127,48 @@ public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBa
     });
 
     [InstalledCreateFact]
+    public Task TheViewWarnsBeforeUnpaidUnitsDesert() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        Player player = map.Players[s_seat];
+        SeatScout scout = Watch(map);
+        player.SetArmyUpkeep(player.Income + 10);
+        foreach ((int gold, string end) in new[] { (160, $" mana {player.MagicControl.Mana}"), (35, " and the gold pays it for 3 more days."), (9, " units with low morale desert. The first paid day ends that.") })
+        {
+            player.SetGems(gold);
+            Assert.EndsWith(end, Assert.Single(Facts(scout), static line => line.StartsWith("Day 1 gold ", comparisonType: StringComparison.Ordinal)));
+        }
+
+        Assert.DoesNotContain(Facts(scout), static line => line.Contains("near desertion", comparisonType: StringComparison.Ordinal));
+        player.Armies[0].Units[1].MoraleValue = 40;
+        player.Armies[0].Units[3].MoraleValue = 40;
+        Assert.Contains(Facts(scout), static line => line.Contains(", units 1,3 near desertion by low morale", comparisonType: StringComparison.Ordinal));
+    });
+
+    [InstalledCreateFact]
+    public Task AnUnseenFieldThatAnEnemyCrossesInOneDayCounts() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        SeatScout scout = Watch(map);
+        MapCoordinate place = map.Players[s_seat].Armies[0].Location;
+        HexNumberWalkData walk = new(place.X, place.Y, radius: 0);
+        while (walk.Radius <= 8)
+        {
+            if (walk.X >= 0 && walk.Y >= 0 && walk.X < map.MapContainer.Width && walk.Y < map.MapContainer.Height)
+            {
+                map.MapContainer.GetField(walk.X, walk.Y, place.MapLevel).SetFogCount(walk.Radius == 8 ? 0 : 1);
+            }
+
+            walk.Advance();
+        }
+
+        // Grass costs 4 of the 26 points of a unit, so an army 8 steps away can stand beside this one tonight.
+        Assert.Contains(Facts(scout), line => line.StartsWith("A", comparisonType: StringComparison.Ordinal) && line.Contains(" 0 Leader ", comparisonType: StringComparison.Ordinal) && line.Contains(", unseen ", comparisonType: StringComparison.Ordinal));
+    });
+
+    [InstalledCreateFact]
     public Task ALostPlaceStaysInTheViewWithoutItsNewOwner() => RunAlone(static (form, rival) =>
     {
         _ = rival.WaitForRequest(form);
@@ -218,7 +260,8 @@ public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBa
         SeatView view = SeatView.Read(scout, play: 1, decision: 1);
         SeatUnit[] units = UnitsOf(sprite.Army);
         string ship = units[0].Name;
-        SeatOffer[] offers = [.. view.Offers.Where(offer => offer.Units.SequenceEqual(units))];
+        // The line of a goal names no way. Each end of a turn finds one.
+        SeatOffer[] offers = [.. view.Offers.Where(offer => offer is not SeatGoalOffer && offer.Units.SequenceEqual(units))];
         SeatOffer[] journeys = [.. offers.OfType<SeatGoOffer>()];
         Assert.NotEmpty(journeys);
         Assert.All(offers, offer =>

@@ -969,11 +969,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 {
                     level = unitLevel;
                     // The troop has the ability at this level, so one of its owners holds it.
-                    sourceName = troop.GetAbilityOwner(AbilityId.Leadership)!.GetOwnerName();
-                    if (sourceName == AbilityRules.TranslateResourceString(Engine, text: GameText.InherentText))
-                    {
-                        sourceName = troop.GetName();
-                    }
+                    // An own ability has the name of the unit, and one of an item has the name of the item.
+                    AbilityOwner owner = troop.GetAbilityOwner(AbilityId.Leadership)!;
+                    sourceName = owner is Troop ? troop.GetName() : owner.GetOwnerName();
                 }
             }
         }
@@ -2323,6 +2321,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         return result;
     }
 
+    /// <summary>Whether the morale of the unit is so low that it deserts when the loyal units of its army do not hold it.</summary>
+    internal static bool IsNearDesertion(Troop troop) => troop.MoraleValue <= DesertionMoraleThreshold;
+
     // Army.PAS:2185
     public void UpdateDesertion()
     {
@@ -2335,7 +2336,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
                 if (chance > Engine.StrategicMap.Random(Percent.Whole))
                 {
-                    TroopSelection selection = TroopSelection.Of(Units, selected: Units.Where(troop => troop.MoraleValue <= DesertionMoraleThreshold));
+                    TroopSelection selection = TroopSelection.Of(Units, selected: Units.Where(IsNearDesertion));
                     if (!selection.IsEmpty)
                     {
                         Desert(selection);
@@ -2632,7 +2633,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:2468
     public void TriggerFireDamage()
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
             ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_fireDamageText),
@@ -2723,7 +2724,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:2538
     public void IncomingStorm(StormType storm, int distance, PlayerId? player)
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
             ArmyText = AbilityRules.TranslateResourceString(Engine, text: GameTables.StormTypeTexts[(int)storm]),

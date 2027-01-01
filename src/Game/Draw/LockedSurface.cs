@@ -12,7 +12,7 @@ public struct LockedSurface
 {
     public int Width { get; set; }
     public int Height { get; set; }
-    public int BitCount { get; set; }
+    public int BitCount { get; init; }
     public int Pitch { get; set; }
 
     public Rect ClipRectangle { get; set; }

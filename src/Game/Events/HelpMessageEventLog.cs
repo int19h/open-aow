@@ -19,7 +19,7 @@ public partial class HelpMessageEventLog : EventLog
     }
 
     public DelphiStringList Message { get; }
-    public string HelpFileName { get; set; } = "";
+    public string HelpFileName { get; init; } = "";
     public int Mode { get; }
 
     private static readonly string s_helpText = "Help";

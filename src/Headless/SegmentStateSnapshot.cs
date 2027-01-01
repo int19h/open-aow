@@ -128,8 +128,8 @@ internal sealed class SegmentStateSnapshot
                             ? "remote"
                             : "other";
             seatControls[playerIndex] = new SeatControlSnapshot(
-                connectionMode: connectionMode,
-                hasSavingsBudget: player.AIBudget.DefaultBudgetOrNull is not null);
+                connectionMode,
+                HasSavingsBudget: player.AIBudget.DefaultBudgetOrNull is not null);
             powerSourceCountsBySeat[playerIndex] = player.MagicControl.PowerSources.Count;
             armiesBySeat[playerIndex] = player.ArmyIds();
             aiGroupsBySeat[playerIndex] = player.GroupIds();
@@ -533,10 +533,10 @@ internal sealed class SegmentStateSnapshot
         public int LeaderId { get; } = leaderId;
     }
 
-    internal sealed class SeatControlSnapshot(string connectionMode, bool hasSavingsBudget)
+    internal sealed record class SeatControlSnapshot(string ConnectionMode, bool HasSavingsBudget)
     {
-        public string ConnectionMode { get; } = connectionMode;
-
-        public bool HasSavingsBudget { get; } = hasSavingsBudget;
+        // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+        public override int GetHashCode()
+            => throw new NotSupportedException("SeatControlSnapshot does not support identity hashing on the game thread (issue 417).");
     }
 }

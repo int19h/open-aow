@@ -277,14 +277,14 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
 
     // A save replaces a file of its name, and the player sees that file in the list. A file that the list cannot show is
     // never replaced: the text says why nothing was saved. Null is a name that the save can take.
-    private static string? UnseenFileText(string fileName)
+    internal static string? UnseenFileText(string fileName)
     {
         IFileSystem files = RtlHost.Files;
-        string folder = ExtractFilePath(fileName);
+        string folder = DirectoryOf(fileName);
         return files.PresenceOf(folder) == NamePresence.Unreadable
-            ? $"{PortMessage.Translate(PortText.SaveFolderUnreadable)}\n{files.HostPath(folder)}"
+            ? $"{PortMessage.Translate(PortText.SaveFolderUnreadable)}\n{PlayerFiles.HostName(folder)}"
             : files.PresenceOf(fileName) == NamePresence.Unreadable
-                ? $"{PortMessage.Translate(PortText.SaveNameUnreadable)}\n{ExtractFileName(fileName)}"
+                ? $"{PortMessage.Translate(PortText.SaveNameUnreadable)}\n{BareFileName(fileName)}"
                 : null;
     }
 
@@ -312,15 +312,20 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             named = failed;
         }
 
-        // A sentence of the record that the port translates is a text of PortText. Any other stays English.
-        string sentence = diagnostic?.PlayerSentence() is { Length: > 0 } text ? text : PortText.FileNotOpened;
-        return PlayerFileText(PortMessage.Translate(sentence), fileName: named);
+        return PlayerFileText(Text.FileErrorText.Sentence(diagnostic, unknown: PortText.FileNotOpened), fileName: named);
     }
 
     private static string PlayerFileText(string sentence, string fileName)
     {
         string name = BareFileName(fileName);
         return name.Length == 0 ? sentence : sentence + "\n" + name;
+    }
+
+    // The folder keeps its separator. A host path uses \ or /, and the Delphi helpers keep the backslash of the original.
+    private static string DirectoryOf(string fileName)
+    {
+        int slash = fileName.LastIndexOfAny(['\\', '/']);
+        return slash < 0 ? "" : fileName[..(slash + 1)];
     }
 
     private static string BareFileName(string path)
@@ -335,34 +340,35 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // more words remain. A good preview puts the cells back. The modal on Open keeps the full text.
     private void ShowPreviewError(string fileName, FileLogRecord? recorded)
     {
-        string message = PortText.FileNotOpened;
+        string message = Text.FileErrorText.Sentence(recorded?.Report.Error, unknown: PortText.FileNotOpened);
         if (recorded is not null && recorded.Report.Error is FormatDiagnostic diagnostic)
         {
             HostLog.Error(RtlHost.Logger, text: diagnostic.ToString());
-            message = diagnostic.PlayerSentence() is { Length: > 0 } text ? text : message;
             if (diagnostic.File is { Length: > 0 } failed)
             {
                 fileName = failed;
             }
         }
 
-        ShowInline(PortMessage.Translate(message), fileName: ExtractFileName(fileName), isScenario: Mode == FileDialogMode.SelectMap);
+        ShowInline(message, fileName: ExtractFileName(fileName), isScenario: Mode == FileDialogMode.SelectMap);
     }
 
     private void ShowDroppedPreview(string fileName, DroppedObject dropped)
     {
-        string message = dropped.Error is ConversionException conversion
-            ? PortMessage.Translate(conversion.Diagnostic.PlayerSentence())
-            : dropped.Message.Length > 0 ? dropped.Message : PortMessage.Translate(PortText.DroppedObject);
+        string message = Text.FileErrorText.Reason(dropped);
+        if (message.Length == 0)
+        {
+            message = PortMessage.Translate(PortText.DroppedObject);
+        }
+
         if (dropped.ClassName.Length > 0 && Pos(dropped.ClassName, haystack: message) == 0)
         {
             message = message.Length == 0 ? dropped.ClassName : $"{dropped.ClassName}: {message}";
         }
 
-        if (dropped.Error is ConversionException logged)
-        {
-            HostLog.Error(RtlHost.Logger, text: logged.Diagnostic.ToString());
-        }
+        HostLog.Error(RtlHost.Logger, text: dropped.Error is ConversionException conversion
+            ? conversion.Diagnostic.ToString()
+            : $"{dropped.ClassName} at {dropped.Path} in {fileName}: {dropped.Message}");
 
         ShowInline(message, fileName: ExtractFileName(fileName), isScenario: Mode == FileDialogMode.SelectMap);
     }

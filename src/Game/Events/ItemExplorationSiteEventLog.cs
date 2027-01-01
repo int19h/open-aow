@@ -25,7 +25,7 @@ public partial class ItemExplorationSiteEventLog(CustomNode? owner, EngineObject
 
     public string Title { get; set; } = "";
 
-    public MapCoordinate Location { get; internal set; }
+    public MapCoordinate Location { get; internal init; }
 
     // ItemExpS.pas:204
     public override void PersistFields(IPersister persister)
