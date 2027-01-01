@@ -105,7 +105,7 @@ internal sealed partial class LanguageMerge
 
     private IEnumerable<string> Fields(string name) => _old.Files.Concat(_export.Files).Select(file => LanguageHeader.Field(file.Document, name)).OfType<string>().Where(value => value.Length != 0);
 
-    // The translations that an earlier folder has for the two texts as single entries. They are the first form and the
+    // The translations that an earlier folder has for the two texts as single entries. They are the form for 1 and the
     // others. A language with more than two forms needs a look at them, except when one text served every number.
     private PoEntry? FormsOfSingleEntries(PoEntry entry, int fileIndex)
     {
@@ -126,16 +126,26 @@ internal sealed partial class LanguageMerge
 
         bool isToCheck = first != rest && _pluralRule.FormsCount > 2;
         bool isFuzzy = isToCheck || one is null || many is null || olds.Any(old => old.Entry.IsFuzzy);
+
+        // An entry that is not finished keeps the English text that it was written for, as in Carry.
+        (string? previousText, string? previousPlural) = (EarlierText(one), EarlierText(many));
+        bool hasPrevious = (previousText ?? previousPlural) is not null;
+        int singularForm = _pluralRule.FormOf(1);
         return entry with
         {
             Text = entry.Text with
             {
-                PluralTranslations = _pluralRule.FormsCount == 1 ? [rest] : [first, .. Enumerable.Repeat(rest, count: _pluralRule.FormsCount - 1)],
+                PluralTranslations = [.. Enumerable.Range(0, count: _pluralRule.FormsCount).Select(form => form == singularForm && _pluralRule.FormsCount != 1 ? first : rest)],
                 Label = olds.Select(old => old.Entry).Where(HasOwnLabel).Select(old => old.Text.Label).FirstOrDefault() ?? entry.Text.Label,
                 Flags = [.. isFuzzy ? [Fuzzy] : Array.Empty<string>(), .. entry.Text.Flags.Union(olds.SelectMany(old => OwnFlags(old.Entry)))],
             },
             Notes = [.. olds.SelectMany(old => old.Entry.Notes).Distinct()],
+            PreviousText = hasPrevious ? previousText ?? entry.Text.Text : null,
+            PreviousLabel = olds.Where(old => EarlierText(old) is not null).Select(old => old.Entry.PreviousLabel).FirstOrDefault(label => label is not null),
+            PreviousPlural = hasPrevious ? previousPlural ?? entry.Text.Plural : null,
         };
+
+        string? EarlierText(OldEntry? old) => old is { Entry: { IsFuzzy: true, PreviousText: { } text } } ? WithText(text) : null;
 
         OldEntry? Single(string text)
             => _oldByCode.GetValueOrDefault(PublicForm.Code(text), defaultValue: []).Where(old => old.Entry.Text.Plural is null && old.Entry.HasTranslation && ShareDomain(old.Entry, entry))

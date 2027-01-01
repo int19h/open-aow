@@ -181,7 +181,7 @@ public sealed class PoFile
                 }
                 else
                 {
-                    entries.Add(new(text, Translation: Field("msgstr"), References: [.. references], Flags: [.. flags], Label: label, Line: start.Line, IsCode: result.IsPublic && TextCode.IsCode(text)));
+                    entries.Add(new(text, Translation: Field("msgstr"), References: [.. references], Flags: [.. flags], Label: label, Line: start.Line, IsCode: result.IsPublic && TextCode.IsCode(text), PluralRule: result.PluralRule));
                     document.Entries.Add(Complete(entries[^1], comments));
                 }
 

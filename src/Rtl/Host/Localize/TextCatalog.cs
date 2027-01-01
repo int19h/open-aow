@@ -28,6 +28,9 @@ public sealed class TextCatalog
     private readonly int _column;
     private readonly PluralRule _pluralRule;
 
+    // The rule for a text with a number that two single translations serve: the one of the strongest file, as for the entries of a file.
+    private readonly PluralRule _singleTextsRule;
+
     /// <param name="entries">The entries, the strongest last.</param>
     /// <param name="next">The language that answers when this one does not.</param>
     /// <param name="tag">The language. Its dictionary of the original answers after the entries of the same place.</param>
@@ -38,10 +41,12 @@ public sealed class TextCatalog
         _column = LocalizationLanguage.OwnColumn(tag);
         _pluralRule = PluralRule.Of(tag) ?? PluralRule.OneAndMany;
         SortedSet<int> unknown = [];
+        PluralRule? fileRule = null;
         int rank = 0;
         foreach (TextEntry entry in entries)
         {
             rank++;
+            fileRule = entry.PluralRule ?? fileRule;
             if (!entry.IsUsed)
             {
                 continue;
@@ -57,6 +62,7 @@ public sealed class TextCatalog
             matches.Add((rank, NarrowTranslation(entry, unknown)));
         }
 
+        _singleTextsRule = fileRule ?? _pluralRule;
         if (unknown.Count != 0)
         {
             HostLog.Warning(RtlHost.Logger, text: UnknownCharacters(tag, unknown));
@@ -97,31 +103,33 @@ public sealed class TextCatalog
 
     /// <summary>
     /// The form of a text for a number. An entry of this language with forms comes first. Without one the two texts are
-    /// looked up as single ones, the first for 1 and the second for every other number, so the dictionaries of the original
-    /// serve such a text too.
+    /// looked up as single ones, so the dictionaries of the original serve such a text too. The rule of the language that
+    /// answers chooses between them.
     /// </summary>
     /// <param name="count">The number in the text, or null when the game does not know it.</param>
     public string Plural(string singular, string plural, long? count, TextPlace place, MldDictionary? dictionary = null)
     {
-        string english = count == 1 ? singular : plural;
+        string english = new PluralText(singular, Plural: plural).English(count);
         string singularKey = singular.Replace("<eol>", newValue: "\n");
-        string key = english.Replace("<eol>", newValue: "\n");
+        string pluralKey = plural.Replace("<eol>", newValue: "\n");
         if (LocalizationRuntime.Recorder is { } recorder)
         {
             recorder(singularKey, place);
-            recorder(plural.Replace("<eol>", newValue: "\n"), place);
+            recorder(pluralKey, place);
         }
 
         if (LocalizationRuntime.Substitute is { } substitute)
         {
-            return substitute(key);
+            return substitute(count == 1 ? singularKey : pluralKey);
         }
 
         for (TextCatalog? catalog = this; catalog is not null; catalog = catalog._next)
         {
+            bool isSingular = catalog.TakesSingular(singular, plural, count);
+            string key = isSingular ? singularKey : pluralKey;
             (string? nearForm, string? farForm) = catalog.Find(singularKey, place: place, isPlural: true, count: count);
             (string? near, string? far) = nearForm is not null ? (null, null) : catalog.Find(key, place: place);
-            string? original = (nearForm ?? near) is null && dictionary is not null && dictionary.Language == catalog._column ? dictionary.Lookup(english, place: place) : null;
+            string? original = (nearForm ?? near) is null && dictionary is not null && dictionary.Language == catalog._column ? dictionary.Lookup(isSingular ? singular : plural, place: place) : null;
             if ((nearForm ?? near ?? original ?? farForm ?? far) is { } translation)
             {
                 return translation;
@@ -135,6 +143,11 @@ public sealed class TextCatalog
 
         return english;
     }
+
+    // The counts that have the form of 1 take the text for 1, such as 0 in French. A text that says "1" in words has one value
+    // less than the other, and it is right for no other count. A count that the game does not know takes the text for several.
+    private bool TakesSingular(string singular, string plural, long? count)
+        => count == 1 || (count is not null && _singleTextsRule.FormOf(count) == _singleTextsRule.FormOf(1) && singular.Count('%') == plural.Count('%'));
 
     /// <summary>The answer of this language alone for a text that the port added, or null.</summary>
     internal string? OwnPortText(string text)

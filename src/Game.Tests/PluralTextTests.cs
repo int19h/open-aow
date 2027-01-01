@@ -50,6 +50,56 @@ public sealed class PluralTextTests(ITestOutputHelper output)
     [Fact]
     public void RuleOfAVeryDeepTextIsNone() => Assert.Null(PluralRule.Read($"nplurals=1; plural={new string('(', count: 100_000)}0"));
 
+    /// <summary>
+    /// A value of a rule is <c>!</c> with a value, n, a number or a rule in parentheses. This is the grammar of GNU gettext
+    /// (gettext-runtime/intl/plural.y, the rule <c>exp</c>), and it has no sign in front of a value.
+    /// </summary>
+    [Theory]
+    [InlineData("nplurals=2; plural=(n>-1 ? 0 : 1);")]
+    [InlineData("nplurals=2; plural=(n*-1<0);")]
+    [InlineData("nplurals=2; plural=(n>+1);")]
+    public void RuleHasNoSignInFrontOfAValue(string text) => Assert.Null(PluralRule.Read(text));
+
+    [Fact]
+    public void RuleOfTheLanguageChoosesBetweenTwoSingleTranslations()
+    {
+        MldDictionary dictionary = FormListLanguage780Tests.SampleDictionary(("%s ship", "%s Schiff"), ("%s ships", "%s Schiffe"));
+        Assert.Equal("%s Schiffe", Ships(new([], next: new([]), tag: "de"), count: 0, dictionary: dictionary));
+        Assert.Equal("%s ships", Ships(new([], next: new([]), tag: "fr"), count: 0));
+
+        TextEntry[] singles = [Single("%s ship", translation: "%s a"), Single("%s ships", translation: "%s b"), Single("1 crew", translation: "1 c"), Single("%s crews", translation: "%s d")];
+        Assert.Equal("%s a|%s a|%s b|%s b", Texts("fr", 0, 1, 2, null));
+        Assert.Equal("%s b|%s a|%s b|%s b", Texts("de", 0, 1, 2, null));
+        Assert.Equal("%s b|%s a|%s b|%s a", Texts("ru", 0, 1, 5, 21));
+
+        // The header of the file comes before the rule that the game knows. In the last rule 1 has the second form.
+        singles = [.. singles.Select(entry => entry with { PluralRule = PluralRule.Read(ThreeForms) })];
+        Assert.Equal("%s b|%s a|%s b|%s a", Texts("x-test", 0, 1, 5, 21));
+        singles = [.. singles.Select(entry => entry with { PluralRule = PluralRule.Read("nplurals=3; plural=(n==0 ? 0 : n==1 ? 1 : 2);") })];
+        Assert.Equal("%s b|%s a|%s b|%s b", Texts("x-test", 0, 1, 2, null));
+
+        // A text without the number is for 1 alone.
+        Assert.Equal("1 c", new TextCatalog(singles, tag: "fr").Plural("1 crew", plural: "%s crews", count: 1, place: new("ResStr")));
+        singles = [.. singles.Select(entry => entry with { PluralRule = null })];
+        Assert.Equal("%s d", new TextCatalog(singles, tag: "fr").Plural("1 crew", plural: "%s crews", count: 0, place: new("ResStr")));
+
+        string Texts(string tag, params long?[] counts) => string.Join('|', values: counts.Select(count => Ships(new(singles, tag: tag), count)));
+
+        static string Ships(TextCatalog catalog, long? count, MldDictionary? dictionary = null) => catalog.Plural("%s ship", plural: "%s ships", count: count, place: new("ResStr"), dictionary: dictionary);
+
+        static TextEntry Single(string text, string translation) => new(text, Translation: translation, References: ["ResStr"], Flags: []);
+    }
+
+    /// <summary>No entry of the port has forms for this text in French or German, so the two rows of the original serve it.</summary>
+    [InstalledFact]
+    public void ZeroTurnsLeftFollowTheLanguage()
+    {
+        foreach ((GameSettings.Language language, string expected) in new[] { (GameSettings.Language.French, "0 tour restant"), (GameSettings.Language.German, "0 Runden übrig"), (GameSettings.Language.English, "0 turns left") })
+        {
+            WindowLayoutCheck.Boot(640, 480, language: language, body: (form, _) => Assert.Equal(expected, DurationText.FormatTurnsLeftString(form.UI.Engine, turns: 0)));
+        }
+    }
+
     [Fact]
     public void GameKnowsTheRulesOfManyLanguages()
     {
@@ -209,8 +259,8 @@ public sealed class PluralTextTests(ITestOutputHelper output)
             "Elfen beginnen ihre Runde.", "Elfen haben ihre Runde beendet",
             "Feuerschaden, Kälteschaden, Blitzschaden, Magieschaden, Giftschaden, Todesschaden, Heiliger Schaden, Physischer Schaden, Mauerschaden",
             "Kreatur (Ork), Maschine (Ork), Einheit (Ork), Anführer (Ork), Held (Ork)", "Verzauberung: Goldrausch",
-            "1 Einheit schloß sich den Truppen von Julia an. | 2 Einheiten schlossen sich den Truppen von Julia an.",
-            "1 Einheit schloß sich nach der Befreiung den Truppen von Julia an. | 2 Einheiten schlossen sich nach der Befreiung den Truppen von Julia an.",
+            "1 Einheit schloss sich den Truppen von Julia an. | 2 Einheiten schlossen sich den Truppen von Julia an.",
+            "1 Einheit schloss sich nach der Befreiung den Truppen von Julia an. | 2 Einheiten schlossen sich nach der Befreiung den Truppen von Julia an.",
             "1 Zauber zerstreut | 2 Zauber zerstreut", "X in 1 Tag | X in 2 Tagen", "1 Runde übrig | 2 Runden übrig", "(1/1 Runde) | (1/2 Runden)", "(1/1 Tag) | (1/2 Tage)",
             "Transport (1 Einheit) | Transport (2 Einheiten)", "1 Feld | 2 Felder", "1 Minute | 2 Minuten",
             "X-Anführer, X bauen, Spielart: X, Nächster Spieler: X, Empfänger: X, X wird herbeigerufen, Rundenmodus: X",
@@ -313,6 +363,21 @@ public sealed class PluralTextTests(ITestOutputHelper output)
         static MldEntry Row(string text, string spanish) => new(0, Offset: 0, Native: text, Form: "", Component: "", Translations: new([text, "", "", "", spanish]));
     }
 
+    [Theory]
+    [InlineData("%s turn left", "%s turns left", " es: Queda %s turno / Quedan %s turnos")]
+    [InlineData("%s turns left", "%s turn left", " es: Queda %s turno / Quedan %s turnos")]
+    [InlineData("%s day left", "%s days left", " es: X / ")]
+    [InlineData("%s days left", "%s day left", " es:  / X")]
+    public void ExportTakesADictionaryWithOneOfTheTwoRows(string row, string askedText, string note)
+    {
+        Dictionary<string, IReadOnlyList<MldEntry>> rows = new() { ["ResStr"] = [new(0, Offset: 0, Native: row, Form: "", Component: "", Translations: new([row, "", "", "", "X"]))] };
+        IReadOnlyList<PlacedText> texts = GameTexts.Collect(rows, asked: [new(askedText, Place: new("ResStr"), Map: null)], codeNames: CodeTexts.Read(), codeTexts: new HashSet<string>(), plurals: CodeTexts.Plurals());
+        PoEntry entry = Assert.Single(LanguageExport.From(texts, tag: "de").Files[1].Document.Entries);
+        Assert.EndsWith(" left", entry.Text.Text);
+        Assert.Contains("s left", entry.Text.Plural);
+        Assert.Equal<string>([note], actual: entry.TextNotes);
+    }
+
     private const string OneEntry = "#: ResStr\nmsgid \"%s ship\"\nmsgid_plural \"%s ships\"\n";
 
     [Theory]
@@ -336,6 +401,31 @@ public sealed class PluralTextTests(ITestOutputHelper output)
             // The form for passing on comes back as it was.
             Assert.Equal(merged.Files[0].Document.ToString(), actual: LanguageMerge.Merge(PublicForm.From(merged, warnings: []), export).Folder.Files[0].Document.ToString());
         }
+    }
+
+    [Theory]
+    [InlineData(true, false, "%s boat", "%s ships")]
+    [InlineData(false, true, "%s ship", "%s boats")]
+    [InlineData(true, true, "%s boat", "%s boats")]
+    public void MergeOfTwoSingleTranslationsKeepsTheEarlierText(bool isFirstChanged, bool isSecondChanged, string expectedText, string expectedPlural)
+    {
+        static string Changed(bool isChanged, string text) => isChanged ? $"#, fuzzy\n#| msgid \"{text}\"\n" : "";
+        LanguageFolder old = Folder($"#: ResStr\n{Changed(isFirstChanged, text: "%s boat")}msgid \"%s ship\"\nmsgstr \"%s a\"\n\n#: ResStr\n{Changed(isSecondChanged, text: "%s boats")}msgid \"%s ships\"\nmsgstr \"%s b\"\n");
+        LanguageFolder export = Folder(OneEntry + "msgstr[0] \"\"\nmsgstr[1] \"\"\n");
+        LanguageFolder merged = LanguageMerge.Merge(old, export).Folder;
+        PoEntry entry = Assert.Single(merged.Files[0].Document.Entries);
+        Assert.True(entry.IsFuzzy);
+        Assert.Equal(expectedText, entry.PreviousText);
+        Assert.Equal(expectedPlural, entry.PreviousPlural);
+        Assert.Equal(merged.Files[0].Document.ToString(), actual: LanguageMerge.Merge(merged, export).Folder.Files[0].Document.ToString());
+    }
+
+    [Fact]
+    public void MergePutsTheTextForOneAtItsForm()
+    {
+        LanguageFolder old = Folder("msgid \"\"\nmsgstr \"\"\n\"Plural-Forms: nplurals=3; plural=(n==0 ? 0 : n==1 ? 1 : 2);\\n\"\n\n#: ResStr\nmsgid \"%s ship\"\nmsgstr \"%s a\"\n\n#: ResStr\nmsgid \"%s ships\"\nmsgstr \"%s b\"\n");
+        PoEntry entry = Assert.Single(LanguageMerge.Merge(old, export: Folder(OneEntry + "msgstr[0] \"\"\nmsgstr[1] \"\"\n")).Folder.Files[0].Document.Entries);
+        Assert.Equal<string>(["%s b", "%s a", "%s b"], actual: entry.Translations);
     }
 
     [Fact]

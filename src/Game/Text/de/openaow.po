@@ -816,14 +816,14 @@ msgstr "Verzauberung: %0:s"
 #: OpenAoW/PortText.UnitsJoinedForces
 msgid "A unit joined the forces of %1:s"
 msgid_plural "%0:d units joined the forces of %1:s"
-msgstr[0] "%0:d Einheit schloß sich den Truppen von %1:s an."
+msgstr[0] "%0:d Einheit schloss sich den Truppen von %1:s an."
 msgstr[1] "%0:d Einheiten schlossen sich den Truppen von %1:s an."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.LiberatedUnitsJoinedForces
 msgid "After liberation 1 unit joined the forces of %1:s"
 msgid_plural "After liberation %0:d units joined the forces of %1:s"
-msgstr[0] "%0:d Einheit schloß sich nach der Befreiung den Truppen von %1:s an."
+msgstr[0] "%0:d Einheit schloss sich nach der Befreiung den Truppen von %1:s an."
 msgstr[1] "%0:d Einheiten schlossen sich nach der Befreiung den Truppen von %1:s an."
 
 #. not checked by a native speaker

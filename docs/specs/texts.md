@@ -89,8 +89,10 @@ msgstr[2] "ostalo je %s krugova"
 - A file without a usable line `Plural-Forms` takes the rule that the game knows for its language, or else one form for 1
   and one for all else. The log and `aowmod text check` say so. A number that the game does not know takes the last form.
 - An entry with forms serves only a text with a number. Two entries without forms, one for each English text, serve it
-  too: the first for 1 and the second for every other number. An entry with forms comes before them, and both come before the
-  dictionary of the original. A form that is empty counts as missing.
+  too, and so do the two rows of the dictionary of the original. The rule of the language that answers chooses: each number
+  with the form of 1 takes the first text, such as 0 in French, and every other number takes the second. A text that says "1"
+  in words and not with a value serves only 1. A number that the game does not know takes the second text. An entry with forms
+  comes before the single ones, and both come before the dictionary. A form that is empty counts as missing.
 
 ## 3. Places
 

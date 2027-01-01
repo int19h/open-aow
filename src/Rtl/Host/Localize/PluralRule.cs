@@ -17,7 +17,7 @@ public sealed class PluralRule
 
     // A rule repeats itself after 100 numbers, and the zeros of a million matter to some languages.
     private const int CheckedCount = 1_000;
-    private static readonly long[] s_checkedLargeNumbers = [1_000_000, 1_000_001, 2_000_000, int.MaxValue];
+    private static readonly long[] s_checkedLargeCounts = [1_000_000, 1_000_001, 2_000_000, int.MaxValue];
 
     private const string OneAndManyForms = "nplurals=2; plural=(n != 1);";
     private const string UpToOneForms = "nplurals=2; plural=(n > 1);";
@@ -146,21 +146,21 @@ public sealed class PluralRule
         }
 
         PluralRule rule = new(text, formsCount, form);
-        return Enumerable.Range(0, count: CheckedCount).Select(static number => (long)number).Concat(s_checkedLargeNumbers).All(number => rule.Find(number) >= 0) ? rule : null;
+        return Enumerable.Range(0, count: CheckedCount).Select(static count => (long)count).Concat(s_checkedLargeCounts).All(count => rule.Find(count) >= 0) ? rule : null;
     }
 
     /// <summary>The number of the form for a count. A count that the game does not know takes the last form, which is the one for many.</summary>
-    public int FormOf(long? count) => count is { } number && Find(number) is >= 0 and int form ? form : FormsCount - 1;
+    public int FormOf(long? count) => count is { } known && Find(known) is >= 0 and int form ? form : FormsCount - 1;
 
     public override bool Equals(object? obj) => obj is PluralRule rule && rule.Text == Text;
 
     public override int GetHashCode() => FormsCount;
 
-    private int Find(long number)
+    private int Find(long count)
     {
         try
         {
-            return _form(number) is >= 0 and long form && form < FormsCount ? (int)form : -1;
+            return _form(count) is >= 0 and long form && form < FormsCount ? (int)form : -1;
         }
         catch (ArithmeticException)
         {
@@ -225,7 +225,7 @@ public sealed class PluralRule
             }
 
             Func<long, long> second = Choice();
-            return number => condition(number) != 0 ? first(number) : second(number);
+            return count => condition(count) != 0 ? first(count) : second(count);
         }
 
         private Func<long, long> Operation(int level)
@@ -246,19 +246,19 @@ public sealed class PluralRule
 
         private static Func<long, long> Join(string mark, Func<long, long> left, Func<long, long> right) => mark switch
         {
-            "||" => number => left(number) != 0 || right(number) != 0 ? 1 : 0,
-            "&&" => number => left(number) != 0 && right(number) != 0 ? 1 : 0,
-            "==" => number => left(number) == right(number) ? 1 : 0,
-            "!=" => number => left(number) != right(number) ? 1 : 0,
-            "<=" => number => left(number) <= right(number) ? 1 : 0,
-            ">=" => number => left(number) >= right(number) ? 1 : 0,
-            "<" => number => left(number) < right(number) ? 1 : 0,
-            ">" => number => left(number) > right(number) ? 1 : 0,
-            "+" => number => checked(left(number) + right(number)),
-            "-" => number => checked(left(number) - right(number)),
-            "*" => number => checked(left(number) * right(number)),
-            "/" => number => left(number) / right(number),
-            _ => number => left(number) % right(number),
+            "||" => count => left(count) != 0 || right(count) != 0 ? 1 : 0,
+            "&&" => count => left(count) != 0 && right(count) != 0 ? 1 : 0,
+            "==" => count => left(count) == right(count) ? 1 : 0,
+            "!=" => count => left(count) != right(count) ? 1 : 0,
+            "<=" => count => left(count) <= right(count) ? 1 : 0,
+            ">=" => count => left(count) >= right(count) ? 1 : 0,
+            "<" => count => left(count) < right(count) ? 1 : 0,
+            ">" => count => left(count) > right(count) ? 1 : 0,
+            "+" => count => checked(left(count) + right(count)),
+            "-" => count => checked(left(count) - right(count)),
+            "*" => count => checked(left(count) * right(count)),
+            "/" => count => left(count) / right(count),
+            _ => count => left(count) % right(count),
         };
 
         private Func<long, long> Value()
@@ -272,12 +272,12 @@ public sealed class PluralRule
             if (Take("!"))
             {
                 Func<long, long> operand = Value();
-                return number => operand(number) == 0 ? 1 : 0;
+                return count => operand(count) == 0 ? 1 : 0;
             }
 
             if (Take("n"))
             {
-                return static number => number;
+                return static count => count;
             }
 
             _ = Next();

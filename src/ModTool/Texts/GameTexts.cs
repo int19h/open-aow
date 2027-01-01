@@ -128,12 +128,15 @@ internal static class GameTexts
         }
 
         (PlacedText singular, PlacedText several) = (texts[one], texts[many]);
+        // A dictionary can have one of the two rows alone. Both lists then have a place for each language, and the one without a
+        // row has empty texts.
+        int officialCount = Math.Max(singular.Official.Length, several.Official.Length);
         TextEntry[] repairs = [.. s_portLanguages.Select(tag => Repair(tag, domain: Messages, text: plural.Singular, isPlural: true))];
         texts[one] = singular with
         {
             References = [.. singular.References.Union(several.References)],
-            Official = [.. singular.Official.Select((text, index) => repairs[index] is { Plural: not null } repair ? repair.PluralTranslations[0] : text)],
-            OfficialPlural = [.. several.Official.Select((text, index) => repairs[index] is { Plural: not null } repair ? repair.PluralTranslations[^1] : text)],
+            Official = [.. Padded(singular.Official).Select((text, index) => repairs[index] is { Plural: not null } repair ? repair.PluralTranslations[0] : text)],
+            OfficialPlural = [.. Padded(several.Official).Select((text, index) => repairs[index] is { Plural: not null } repair ? repair.PluralTranslations[^1] : text)],
             Plural = plural.Plural,
             IsReached = singular.IsReached || several.IsReached,
         };
@@ -141,6 +144,8 @@ internal static class GameTexts
         {
             texts.RemoveAt(many);
         }
+
+        IEnumerable<string> Padded(ImmutableArray<string> official) => official.Concat(Enumerable.Repeat("", count: officialCount - official.Length));
     }
 
     // The port repairs single translations of the original. The game shows its text, so the translator sees that one.
