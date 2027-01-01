@@ -11,4 +11,8 @@ internal sealed record PlacedText(string Text, ImmutableArray<string> References
 {
     /// <summary>The first part of the place.</summary>
     public string Domain { get; } = References[0].Split('/', count: 2)[0];
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("PlacedText does not support identity hashing on the game thread (issue 417).");
 }

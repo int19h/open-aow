@@ -11,6 +11,10 @@ internal sealed record MergeCounts
     public int ToCheckCount { get; set; }
     public int OldCount { get; set; }
     public int UntranslatedCount { get; set; }
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("MergeCounts does not support identity hashing on the game thread (issue 417).");
 }
 
 /// <summary>
