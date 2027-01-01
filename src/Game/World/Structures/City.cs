@@ -138,7 +138,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         {
             LevelCap.Require(field: "UpgradeLevel", value: UpgradeLevel, objectName: Name.Length > 0 ? Name : "City");
         }
-        persister.Object("Production", objectValue: Production);
+        persister.Object("Production", persistable: Production);
         // A quake passes, so no save stores it, and a save that has it loads with the city at rest
         // (deviations.md section 183).
         Modes storedMode = persister.Set("Mode", value: Mode & ~Modes.TownQuake);
@@ -148,7 +148,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
 
         _defendersMode = persister.Enum("DefendersMode", value: _defendersMode);
-        persister.Object("EnchantmentList", objectValue: _enchantmentList);
+        persister.Object("EnchantmentList", persistable: _enchantmentList);
     }
 
     // City.pas:2194
@@ -521,14 +521,14 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 result = DefensePriority.Average;
             }
 
-            bool condition = Player != PlayerId.Independent;
-            if (condition)
+            bool isHostile = Player != PlayerId.Independent;
+            if (isHostile)
             {
                 Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
-                condition = playerRelation.IsIllDisposed;
+                isHostile = playerRelation.IsIllDisposed;
             }
 
-            if (condition)
+            if (isHostile)
             {
                 return DefensePriority.High;
             }
@@ -747,14 +747,14 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
                     break;
                 case AITargetMode.Fortify:
-                    bool condition = info.Player == Player;
-                    if (condition)
+                    bool isFriendly = info.Player == Player;
+                    if (isFriendly)
                     {
                         Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(info.Player);
-                        condition = playerRelation.IsWellDisposed;
+                        isFriendly = playerRelation.IsWellDisposed;
                     }
 
-                    if (condition && ActiveAction != CityAction.Migrate)
+                    if (isFriendly && ActiveAction != CityAction.Migrate)
                     {
                         int size = Size;
                         int priority = 500 + (size * 100) + (WallType * 45);
@@ -1264,29 +1264,16 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         {
             if (armies[i].Army.HealUnits(TroopSelection.All(armies[i].Army)))
             {
-                int hexLevel = armies[i].HexLevel;
-                int hexY = armies[i].HexY;
-                int hexX = armies[i].HexX;
                 StrategicMap strategicMap = Engine.StrategicMap;
-                if (strategicMap.VisibleForPlayer(hexX, hexY, hexLevel, player: strategicMap.SeatedPlayer))
+                if (strategicMap.VisibleForPlayer(armies[i].HexX, armies[i].HexY, armies[i].HexLevel, player: strategicMap.SeatedPlayer))
                 {
                     ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
                     animation.SetImageSequence(Engine.GamePack.AbilityControl[AbilityId.Healing].ImageSequences.ImageSequences[0]);
                     animation.AnimationLevel = ForegroundSpriteLevel;
-                    int hexLevel2 = armies[i].HexLevel;
-                    int hexY2 = armies[i].HexY;
-                    int hexX2 = armies[i].HexX;
-                    _ = Engine.StrategicMap.PlaceHex(animation, hexX2, hexY2, mapLevel: hexLevel2);
-                    bool condition = playSound || armies[i].Army.Player == Engine.StrategicMap.SeatedPlayer;
-                    if (!condition)
-                    {
-                        int hexLevel3 = armies[i].HexLevel;
-                        int hexY3 = armies[i].HexY;
-                        int hexX3 = armies[i].HexX;
-                        condition = Engine.StrategicMap.Watching(hexX3, hexY3, mapLevel: hexLevel3, radius: 1);
-                    }
-
-                    playSound = condition;
+                    _ = Engine.StrategicMap.PlaceHex(animation, armies[i].HexX, armies[i].HexY, mapLevel: armies[i].HexLevel);
+                    playSound = playSound
+                        || armies[i].Army.Player == Engine.StrategicMap.SeatedPlayer
+                        || Engine.StrategicMap.Watching(armies[i].HexX, armies[i].HexY, mapLevel: armies[i].HexLevel, radius: 1);
                 }
 
                 result = true;
@@ -1310,20 +1297,20 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         {
             if (PlayerIdExtensions.ToOriginal(Player) > 0)
             {
-                bool condition = strategicMap.Players[Player].PlayerType != PlayerType.Human && ((Modes.WarMode | Modes.Razed) & Mode) == Modes.None;
-                if (condition)
+                bool canMigrate = strategicMap.Players[Player].PlayerType != PlayerType.Human && ((Modes.WarMode | Modes.Razed) & Mode) == Modes.None;
+                if (canMigrate)
                 {
-                    condition = ProducesMerchandise;
+                    canMigrate = ProducesMerchandise;
                 }
 
-                bool test = condition;
-                if (test)
+                bool wantsMigration = canMigrate;
+                if (wantsMigration)
                 {
                     Status playerRelation = strategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
-                    test = !playerRelation.IsWellDisposed;
+                    wantsMigration = !playerRelation.IsWellDisposed;
                 }
 
-                if (test)
+                if (wantsMigration)
                 {
                     MigrationList selection = CreateMigrationSelection();
                     int bestValue = 0;
@@ -1375,14 +1362,14 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             }
             else
             {
-                bool condition = Player == PlayerId.Independent;
-                if (condition)
+                bool losesProduction = Player == PlayerId.Independent;
+                if (losesProduction)
                 {
                     CityAction activeAction = ActiveAction;
-                    condition = activeAction is CityAction.Migrate or CityAction.Loot;
+                    losesProduction = activeAction is CityAction.Migrate or CityAction.Loot;
                 }
 
-                if (condition)
+                if (losesProduction)
                 {
                     Production.ExecuteDeleteProductions();
                 }
@@ -1393,27 +1380,27 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1081
     public void ValidateAICityAction()
     {
-        bool condition = PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType != PlayerType.Human && ((Modes.WarMode | Modes.Razed) & Mode) == Modes.None;
-        if (condition)
+        bool isUnproductive = PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType != PlayerType.Human && ((Modes.WarMode | Modes.Razed) & Mode) == Modes.None;
+        if (isUnproductive)
         {
-            condition = !ProducesMerchandise;
+            isUnproductive = !ProducesMerchandise;
         }
 
-        if (condition)
+        if (isUnproductive)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
             Status playerRelation = strategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
             bool contains = !playerRelation.IsWellDisposed;
             if (contains)
             {
-                bool test = false;
+                bool isMigratingToFriend = false;
                 if (ActiveOrder is Migrate migrate)
                 {
                     Status migrationRelation = strategicMap.Races.GetRace(migrate.Race).GetPlayerRelation(Player);
-                    test = migrationRelation.IsWellDisposed;
+                    isMigratingToFriend = migrationRelation.IsWellDisposed;
                 }
 
-                contains = !test;
+                contains = !isMigratingToFriend;
             }
 
             bool cancel = contains;
@@ -1758,10 +1745,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                     GenerateRebelUnits(units);
                     for (int i = units.Count - 1; i >= 0; i--)
                     {
-                        int hexLevel2 = HexLevel;
-                        int hexY2 = HexY;
-                        int hexX2 = HexX;
-                        _ = units[i].Place(hexX2, hexY2, mapLevel: hexLevel2, player: PlayerId.Independent, mode: UnitPlaceModes.None);
+                        _ = units[i].Place(HexX, HexY, mapLevel: HexLevel, player: PlayerId.Independent, mode: UnitPlaceModes.None);
                     }
 
                     units.Dispose();
@@ -2211,8 +2195,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 }
                 else
                 {
-                    string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_cityTributeJoinFormat), args: [request.Gold.ToString(CultureInfo.InvariantCulture)]);
-                    request.JoinMessage.Text = format;
+                    string message = Format(AbilityRules.TranslateResourceString(Engine, text: s_cityTributeJoinFormat), args: [request.Gold.ToString(CultureInfo.InvariantCulture)]);
+                    request.JoinMessage.Text = message;
                 }
 
                 return true;

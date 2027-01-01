@@ -47,7 +47,7 @@ public sealed class ResourcePayloadTests
         {
             Holder viaTree = new((persister, self) => GamePersistence.ImageSequences(persister, name: "ImageSequenceList", list: self.Sequences));
             BeginLoadPath();
-            TreeReader.Read(tree, objectValue: viaTree, factory: Factory);
+            TreeReader.Read(tree, persistable: viaTree, factory: Factory);
             Assert.Equal(streamSeed, EngineFixture.Engine.Random.Seed);
             Assert.Equal(streamPicture, PresentationRandom.GetSeed(emulate: false));
             Assert.Equal(Indices(viaStream), Indices(viaTree.Sequences));
@@ -68,7 +68,7 @@ public sealed class ResourcePayloadTests
         Holder holder = new((persister, self) => GamePersistence.ImageSequences(persister, name: "ImageSequenceList", list: self.Sequences));
         StreamLoad(holder.Sequences, payload: Sequences());
         BeginLoadPath();
-        TreeReader.Read(new ObjectNode(null, slot: null), objectValue: holder, factory: Factory);
+        TreeReader.Read(new ObjectNode(null, slot: null), persistable: holder, factory: Factory);
         Assert.Equal(Seed, EngineFixture.Engine.Random.Seed);
         Assert.Equal(Seed, PresentationRandom.GetSeed(emulate: false));
         Assert.Equal(3, holder.Sequences.Count);
@@ -93,7 +93,7 @@ public sealed class ResourcePayloadTests
         {
             TerrainList loaded = new();
             loaded.SetTerrain(5, terrain: TerrainType.Lava);
-            TreeReader.Read(tree, objectValue: new Holder((persister, _) => GamePersistence.TerrainList(persister, name: "TerrainList", list: loaded)), factory: Factory);
+            TreeReader.Read(tree, persistable: new Holder((persister, _) => GamePersistence.TerrainList(persister, name: "TerrainList", list: loaded)), factory: Factory);
             Assert.Equal(2, loaded.Count);
             Assert.Equal([1, -2], new[] { loaded.GetTerrain(0).ToOriginal(), loaded.GetTerrain(1).ToOriginal() });
             Assert.Equal([-2, 4], new[] { loaded.GetOverlay(0).ToOriginal(), loaded.GetOverlay(1).ToOriginal() });
@@ -109,7 +109,7 @@ public sealed class ResourcePayloadTests
         foreach (ObjectNode tree in Backends("MapObjectResource", tree: Stored("MapObjectResource", property: "ImageLibrary", payload)))
         {
             ImageLibrary loaded = new(null);
-            TreeReader.Read(tree, objectValue: new Holder((persister, _) => GamePersistence.ImageLibrary(persister, name: "ImageLibrary", library: loaded)), factory: Factory);
+            TreeReader.Read(tree, persistable: new Holder((persister, _) => GamePersistence.ImageLibrary(persister, name: "ImageLibrary", library: loaded)), factory: Factory);
             Assert.Equal(viaStream.Count, loaded.Count);
         }
     }
@@ -123,13 +123,13 @@ public sealed class ResourcePayloadTests
         ObjectNode written = TreeWriter.Write(new Holder((persister, _) => GamePersistence.UnitIndexListCollection(persister, name: "Defenders", collection: source)), factory: Factory);
         byte[] payload = Flat(-1, items);
         Assert.Equal(payload, Payload("StructureResource", property: "Defenders", tree: written));
-        JsonObject document = DocumentBackend.Write(written, classValue: s_schema.Get("StructureResource"), s_schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(written, schemaClass: s_schema.Get("StructureResource"), s_schema, engine: "game");
         Assert.Equal("""[["Undead.Archer", "Undead.Swordsman", "Undead.DoomPriest"], ["Undead.Reaper", "Undead.Knight"]]""", Compact(document["Defenders"]!));
         Assert.Equal("""{"count": 10}""", Compact(((JsonObject)document["$original"]!)["Defenders"]!));
         foreach (ObjectNode tree in Backends("StructureResource", tree: Stored("StructureResource", property: "Defenders", payload)))
         {
             UnitIndexListCollection loaded = new();
-            TreeReader.Read(tree, objectValue: new Holder((persister, _) => GamePersistence.UnitIndexListCollection(persister, name: "Defenders", collection: loaded)), factory: Factory);
+            TreeReader.Read(tree, persistable: new Holder((persister, _) => GamePersistence.UnitIndexListCollection(persister, name: "Defenders", collection: loaded)), factory: Factory);
             Assert.Equal(items, loaded.Units.Items);
             Assert.Equal(-1, loaded.Units.Default);
             Assert.Equal(3, loaded.GetCollectionCount(0));
@@ -157,7 +157,7 @@ public sealed class ResourcePayloadTests
         {
             List<bool> loaded = [];
             loaded.SetGrowing(0, value: false, fill: false);
-            TreeReader.Read(tree, objectValue: new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: loaded)), factory: Factory);
+            TreeReader.Read(tree, persistable: new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: loaded)), factory: Factory);
             Assert.Equal(32, loaded.Count);
             Assert.True(loaded[0]);
             Assert.True(loaded[2]);
@@ -170,7 +170,7 @@ public sealed class ResourcePayloadTests
 
         List<bool> untouched = [];
         untouched.SetGrowing(0, value: true, fill: false);
-        TreeReader.Read(new ObjectNode(null, slot: null), objectValue: new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: untouched)), factory: Factory);
+        TreeReader.Read(new ObjectNode(null, slot: null), persistable: new Holder((persister, _) => PersistSupport.BitList(persister, name: "AIValidAttackPlayers", list: untouched)), factory: Factory);
         Assert.True(Assert.Single(untouched));
     }
 
@@ -285,9 +285,9 @@ public sealed class ResourcePayloadTests
     // The same tree read back from its object image and from its document.
     private static IEnumerable<ObjectNode> Backends(string className, ObjectNode tree)
     {
-        SchemaClass classValue = s_schema.Get(className);
-        yield return OriginalBackend.Read(OriginalBackend.Write(tree, classValue, s_schema, engine: "game"), classValue, s_schema, engine: "game");
-        yield return DocumentBackend.Read(DocumentBackend.Write(tree, classValue, s_schema, engine: "game"), classValue, s_schema, engine: "game");
+        SchemaClass schemaClass = s_schema.Get(className);
+        yield return OriginalBackend.Read(OriginalBackend.Write(tree, schemaClass, s_schema, engine: "game"), schemaClass, s_schema, engine: "game");
+        yield return DocumentBackend.Read(DocumentBackend.Write(tree, schemaClass, s_schema, engine: "game"), schemaClass, s_schema, engine: "game");
     }
 
     // Three entries: a chain of a FrameTable, a RandomFrameTable and a plain layer, a nil entry, and

@@ -17,16 +17,16 @@ internal sealed class LoadErrorPolicy(LoadErrorHandler? handler, ICollection<Dro
     private bool _stopped;
 
     /// <summary>Decides on the failed read of a created object or a child of the stored class.</summary>
-    internal bool Continue(Exception error, DocumentNodePath at, string className) => Continue(error, at: at, className: className, objectValue: null, factory: null);
+    internal bool Continue(Exception error, DocumentNodePath at, string className) => Continue(error, at: at, className: className, persistable: null, factory: null);
 
     /// <summary>
     /// Decides on the failed read of a fixed object, whose class the document does not store. The
     /// factory names the class only for a load that records what it dropped.
     /// </summary>
-    internal bool Continue(Exception error, DocumentNodePath at, IPersistable objectValue, IPersistableFactory factory)
-        => Continue(error, at: at, className: null, objectValue: objectValue, factory: factory);
+    internal bool Continue(Exception error, DocumentNodePath at, IPersistable persistable, IPersistableFactory factory)
+        => Continue(error, at: at, className: null, persistable: persistable, factory: factory);
 
-    private bool Continue(Exception error, DocumentNodePath at, string? className, IPersistable? objectValue, IPersistableFactory? factory)
+    private bool Continue(Exception error, DocumentNodePath at, string? className, IPersistable? persistable, IPersistableFactory? factory)
     {
         if (_stopped)
         {
@@ -41,7 +41,7 @@ internal sealed class LoadErrorPolicy(LoadErrorHandler? handler, ICollection<Dro
                 return false;
             }
 
-            string objectName = className ?? StoredName(objectValue, factory);
+            string objectName = className ?? StoredName(persistable, factory);
             ConversionException fatal = new(range.Diagnostic with { Message = $"{objectName}: {range.Diagnostic.Message}" });
             fatal.Data[nameof(LoadErrorPolicy)] = true;
             throw fatal;
@@ -56,22 +56,22 @@ internal sealed class LoadErrorPolicy(LoadErrorHandler? handler, ICollection<Dro
 
         if (dropped is not null)
         {
-            Record(dropped, error: error, at: at, message: message, className: className ?? StoredName(objectValue, factory));
+            Record(dropped, error: error, at: at, message: message, className: className ?? StoredName(persistable, factory));
         }
 
         return true;
     }
 
     // The stored name of a fixed object, or its plain type name when the factory cannot name it.
-    private static string StoredName(IPersistable? objectValue, IPersistableFactory? factory)
+    private static string StoredName(IPersistable? persistable, IPersistableFactory? factory)
     {
         try
         {
-            return (objectValue, factory) is ({ } value, { } names) ? names.ClassName(value) : objectValue?.GetType().Name ?? "";
+            return (persistable, factory) is ({ } value, { } names) ? names.ClassName(value) : persistable?.GetType().Name ?? "";
         }
         catch (Exception)
         {
-            return objectValue?.GetType().Name ?? "";
+            return persistable?.GetType().Name ?? "";
         }
     }
 
@@ -125,11 +125,11 @@ internal static class CreatedObjectRollback
 /// </summary>
 public static class TreeWriter
 {
-    public static ObjectNode Write(IPersistable objectValue, IPersistableFactory factory, bool preview = false)
+    public static ObjectNode Write(IPersistable persistable, IPersistableFactory factory, bool preview = false)
     {
         ObjectNode node = new(null, slot: null);
         MemberPersister persister = new(node, loading: false, factory, path: DocumentNodePath.Root, preview: preview);
-        objectValue.Persist(persister);
+        persistable.Persist(persister);
         return node;
     }
 
@@ -139,11 +139,11 @@ public static class TreeWriter
     /// object with no stored member. The tree of such a write is an empty object node. A failure
     /// inside a nested object still throws (persistence-tree.md 13).
     /// </summary>
-    public static ObjectNode WriteObject(IPersistable objectValue, IPersistableFactory factory)
+    public static ObjectNode WriteObject(IPersistable persistable, IPersistableFactory factory)
     {
         try
         {
-            return Write(objectValue, factory: factory);
+            return Write(persistable, factory: factory);
         }
         catch (Exception)
         {
@@ -165,16 +165,16 @@ public static class TreeReader
     /// <see cref="ReadObject"/>, so a root failure goes to the handler and, when the load goes on,
     /// is in the list. No load that passes no list changes.
     /// </remarks>
-    public static void Read(ObjectNode node, IPersistable objectValue, IPersistableFactory factory, LoadErrorHandler? onError = null, bool preview = false, ICollection<DroppedObject>? dropped = null)
+    public static void Read(ObjectNode node, IPersistable persistable, IPersistableFactory factory, LoadErrorHandler? onError = null, bool preview = false, ICollection<DroppedObject>? dropped = null)
     {
         if (dropped is not null)
         {
-            ReadObject(node, objectValue: objectValue, factory: factory, onError: onError, preview: preview, dropped: dropped);
+            ReadObject(node, persistable: persistable, factory: factory, onError: onError, preview: preview, dropped: dropped);
             return;
         }
 
         MemberPersister persister = new(node, loading: true, factory, path: DocumentNodePath.Root, errors: new LoadErrorPolicy(onError), preview: preview);
-        objectValue.Persist(persister);
+        persistable.Persist(persister);
         persister.Finish();
     }
 
@@ -185,18 +185,18 @@ public static class TreeReader
     /// load left it, and a handler that stops makes the load throw the original exception. A load
     /// that goes on without an object adds it to <paramref name="dropped"/> when the caller passes one.
     /// </summary>
-    public static void ReadObject(ObjectNode node, IPersistable objectValue, IPersistableFactory factory, LoadErrorHandler? onError = null, bool preview = false, ICollection<DroppedObject>? dropped = null)
+    public static void ReadObject(ObjectNode node, IPersistable persistable, IPersistableFactory factory, LoadErrorHandler? onError = null, bool preview = false, ICollection<DroppedObject>? dropped = null)
     {
         LoadErrorPolicy errors = new(onError, dropped: dropped);
         MemberPersister persister = new(node, loading: true, factory: factory, path: DocumentNodePath.Root, errors: errors, preview: preview);
         try
         {
-            objectValue.Persist(persister);
+            persistable.Persist(persister);
             persister.Finish();
         }
         catch (Exception error)
         {
-            if (!errors.Continue(error, at: DocumentNodePath.Root, objectValue: objectValue, factory: factory))
+            if (!errors.Continue(error, at: DocumentNodePath.Root, persistable: persistable, factory: factory))
             {
                 throw;
             }
@@ -770,7 +770,7 @@ internal sealed class MemberPersister : IPersister
         Store(name, new ImageSequenceListNode([.. entries]));
     }
 
-    public void Object(string name, IPersistable objectValue)
+    public void Object(string name, IPersistable persistable)
     {
         if (Loading)
         {
@@ -780,12 +780,12 @@ internal sealed class MemberPersister : IPersister
             // rwEObject wraps the main visit and leaves the caller's instance in place.
             try
             {
-                objectValue.Persist(child);
+                persistable.Persist(child);
                 child.Finish();
             }
             catch (Exception error)
             {
-                if (!Continue(error, at: _path.Member(name), objectValue: objectValue))
+                if (!Continue(error, at: _path.Member(name), persistable: persistable))
                 {
                     throw;
                 }
@@ -793,11 +793,11 @@ internal sealed class MemberPersister : IPersister
             return;
         }
         ObjectNode written = new(null, slot: null);
-        objectValue.Persist(new MemberPersister(written, loading: false, Factory, path: _path.Member(name), _errors, preview: Preview));
+        persistable.Persist(new MemberPersister(written, loading: false, Factory, path: _path.Member(name), _errors, preview: Preview));
         Store(name, written);
     }
 
-    public IPersistable? Created(string name, IPersistable? objectValue)
+    public IPersistable? Created(string name, IPersistable? persistable)
     {
         if (Loading)
         {
@@ -808,26 +808,26 @@ internal sealed class MemberPersister : IPersister
                 ? throw Type(name, expected: "a created object")
                 : Create(node, className, at: _path.Member(name));
         }
-        if (objectValue is null)
+        if (persistable is null)
         {
             Store(name, NullNode.Instance);
             return null;
         }
-        ObjectNode written = new(Factory.ClassName(objectValue), slot: null);
-        objectValue.Persist(new MemberPersister(written, loading: false, Factory, path: _path.Member(name), _errors, preview: Preview));
+        ObjectNode written = new(Factory.ClassName(persistable), slot: null);
+        persistable.Persist(new MemberPersister(written, loading: false, Factory, path: _path.Member(name), _errors, preview: Preview));
         Store(name, written);
-        return objectValue;
+        return persistable;
     }
 
-    public T? Created<T>(string name, T? objectValue) where T : class, IPersistable
+    public T? Created<T>(string name, T? persistable) where T : class, IPersistable
     {
-        IPersistable? box = Created(name, (IPersistable?)objectValue);
+        IPersistable? box = Created(name, persistable: (IPersistable?)persistable);
         return box is not null and not T
             ? throw TreeErrors.Fail(Codes.ClassFamily, message: $"Created class {Factory.ClassName(box)} is not a {typeof(T).Name}.", path: _path.Member(name), value: Factory.ClassName(box), constraint: typeof(T).Name)
             : (T?)box;
     }
 
-    public IPersistable? CreatedSlot(string name, int slot, IPersistable? objectValue)
+    public IPersistable? CreatedSlot(string name, int slot, IPersistable? persistable)
     {
         DocumentNodePath at = _path.Member(name).Item(slot);
         if (slot < 0)
@@ -867,26 +867,26 @@ internal sealed class MemberPersister : IPersister
             throw TreeErrors.Fail(Codes.Slot, message: string.Create(System.Globalization.CultureInfo.InvariantCulture, handler: $"Slot {slot} of {name} is stored twice."), path: at);
         }
 
-        if (objectValue is null)
+        if (persistable is null)
         {
             list.Add(slot, value: NullNode.Instance);
             return null;
         }
-        ObjectNode written = new(Factory.ClassName(objectValue), slot);
-        objectValue.Persist(new MemberPersister(written, loading: false, factory: Factory, path: at, errors: _errors, preview: Preview));
+        ObjectNode written = new(Factory.ClassName(persistable), slot);
+        persistable.Persist(new MemberPersister(written, loading: false, factory: Factory, path: at, errors: _errors, preview: Preview));
         list.Add(slot, value: written);
-        return objectValue;
+        return persistable;
     }
 
-    public T? CreatedSlot<T>(string name, int slot, T? objectValue) where T : class, IPersistable
+    public T? CreatedSlot<T>(string name, int slot, T? persistable) where T : class, IPersistable
     {
-        IPersistable? box = CreatedSlot(name, slot, objectValue: (IPersistable?)objectValue);
+        IPersistable? box = CreatedSlot(name, slot, persistable: (IPersistable?)persistable);
         return box is not null and not T
             ? throw TreeErrors.Fail(Codes.ClassFamily, message: $"Created class {Factory.ClassName(box)} is not a {typeof(T).Name}.", path: _path.Member(name).Item(slot), value: Factory.ClassName(box), constraint: typeof(T).Name)
             : (T?)box;
     }
 
-    public void ObjectSlot(string name, int slot, IPersistable objectValue)
+    public void ObjectSlot(string name, int slot, IPersistable persistable)
     {
         DocumentNodePath at = _path.Member(name).Item(slot);
         if (slot < 0)
@@ -923,12 +923,12 @@ internal sealed class MemberPersister : IPersister
             // rwEObject wraps the main visit and leaves the caller's instance in place.
             try
             {
-                objectValue.Persist(reader);
+                persistable.Persist(reader);
                 reader.Finish();
             }
             catch (Exception error)
             {
-                if (!Continue(error, at: at, objectValue: objectValue))
+                if (!Continue(error, at: at, persistable: persistable))
                 {
                     throw;
                 }
@@ -947,7 +947,7 @@ internal sealed class MemberPersister : IPersister
         }
 
         ObjectNode written = new(null, slot);
-        objectValue.Persist(new MemberPersister(written, loading: false, factory: Factory, path: at, errors: _errors, preview: Preview));
+        persistable.Persist(new MemberPersister(written, loading: false, factory: Factory, path: at, errors: _errors, preview: Preview));
         list.Add(slot, value: written);
     }
 
@@ -1159,7 +1159,7 @@ internal sealed class MemberPersister : IPersister
                 }
                 catch (Exception error)
                 {
-                    if (!Continue(error, at: FieldPath(at, index: index, width), objectValue: fields[index]))
+                    if (!Continue(error, at: FieldPath(at, index: index, width), persistable: fields[index]))
                     {
                         throw;
                     }
@@ -1423,7 +1423,7 @@ internal sealed class MemberPersister : IPersister
 
     private bool Continue(Exception error, DocumentNodePath at, string className) => _errors is null || _errors.Continue(error, at: at, className: className);
 
-    private bool Continue(Exception error, DocumentNodePath at, IPersistable objectValue) => _errors is null || _errors.Continue(error, at: at, objectValue: objectValue, factory: Factory);
+    private bool Continue(Exception error, DocumentNodePath at, IPersistable persistable) => _errors is null || _errors.Continue(error, at: at, persistable: persistable, factory: Factory);
 
     // rwCreateEObject creates the object and runs its load. A failure releases the object, and the
     // load's handler decides whether the parent continues with null.

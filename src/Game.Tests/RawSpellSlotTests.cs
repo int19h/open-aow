@@ -116,12 +116,12 @@ public sealed class RawSpellSlotTests
 
         SchemaClass tokenClass = s_schema.Get("CombatAbilityRangedTokenEvent");
         ObjectNode tree = TreeWriter.Write(before, factory: Factory);
-        byte[] actualBytes = OriginalBackend.Write(tree, classValue: tokenClass, schema: s_schema, engine: "tactical");
+        byte[] actualBytes = OriginalBackend.Write(tree, schemaClass: tokenClass, schema: s_schema, engine: "tactical");
         Assert.Equal(expectedBytes, actualBytes);
 
-        ObjectNode decodedTree = OriginalBackend.Read(actualBytes, classValue: tokenClass, schema: s_schema, engine: "tactical");
+        ObjectNode decodedTree = OriginalBackend.Read(actualBytes, schemaClass: tokenClass, schema: s_schema, engine: "tactical");
         CombatAbilityRangedTokenEvent after = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(decodedTree, objectValue: after, factory: Factory);
+        TreeReader.Read(decodedTree, persistable: after, factory: Factory);
 
         Assert.Equal(rawSpell, after.SpellId);
         SpellId? mapped = SpellId.FromRawOrNull(after.SpellId);

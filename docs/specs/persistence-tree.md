@@ -53,9 +53,9 @@ public interface IPersistable
 
 public interface IPersistableFactory
 {
-    string ClassName(IPersistable objectValue);
+    string ClassName(IPersistable persistable);
     IPersistable Create(string className);
-    void Release(IPersistable objectValue) { }
+    void Release(IPersistable persistable) { }
 }
 
 public interface IPersister
@@ -87,12 +87,12 @@ public interface IPersister
     byte[]? Blob(string name, byte[] data);
     void SBytePairs(string name, IList<(sbyte First, sbyte Second)> pairs);
     void ImageSequences(string name, IList<IReadOnlyList<SequenceLayer>?> entries);
-    void Object(string name, IPersistable objectValue);
-    IPersistable? Created(string name, IPersistable? objectValue);
-    T? Created<T>(string name, T? objectValue) where T : class, IPersistable;
-    IPersistable? CreatedSlot(string name, int slot, IPersistable? objectValue);
-    T? CreatedSlot<T>(string name, int slot, T? objectValue) where T : class, IPersistable;
-    void ObjectSlot(string name, int slot, IPersistable objectValue);
+    void Object(string name, IPersistable persistable);
+    IPersistable? Created(string name, IPersistable? persistable);
+    T? Created<T>(string name, T? persistable) where T : class, IPersistable;
+    IPersistable? CreatedSlot(string name, int slot, IPersistable? persistable);
+    T? CreatedSlot<T>(string name, int slot, T? persistable) where T : class, IPersistable;
+    void ObjectSlot(string name, int slot, IPersistable persistable);
     void Skip(string name);
     int Int32List(string name, IList<int> items, int defaultValue);
     byte ByteList(string name, IList<byte> items, byte defaultValue);

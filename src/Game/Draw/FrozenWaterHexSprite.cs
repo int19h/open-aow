@@ -58,15 +58,11 @@ public class FrozenWaterHexSprite(CustomNode? owner) : SingleHexSprite(owner), I
     // Structur.PAS:4524
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        int hexY = HexY;
-        (int x, int y) = HexGeometry.HexToPixel(HexX, hexY);
+        (int x, int y) = HexGeometry.HexToPixel(HexX, HexY);
         x = x - pixelXSurface + 16;
         y = y - pixelYSurface + 16;
-        int hexX = HexX;
-        int hexY2 = HexY;
-        int hexY3 = HexY;
         GameEngine engine = Engine;
-        engine.GamePack.ImageSequences.ShowLooped(70, x, y, engine.StrategicMap.Frame, offset: hexX + hexY2 + (hexY3 * 2), lockedSurface);
+        engine.GamePack.ImageSequences.ShowLooped(70, x, y, engine.StrategicMap.Frame, offset: HexX + HexY + (HexY * 2), lockedSurface);
     }
 
     /// <summary>

@@ -67,12 +67,12 @@ public class CombatUnit : CombatObject
         if (persister.Loading)
         {
             Troop? troop = default;
-            troop = persister.Created("Troop", objectValue: troop);
+            troop = persister.Created("Troop", persistable: troop);
             SetUnit(troop);
         }
         else
         {
-            Troop? persisted = persister.Created("Troop", objectValue: Troop);
+            Troop? persisted = persister.Created("Troop", persistable: Troop);
             if (!ReferenceEquals(persisted, Troop))
             {
                 SetUnit(persisted);
@@ -439,30 +439,17 @@ public class CombatUnit : CombatObject
     // Combat.pas:1247
     public override void PlaySfx(CombatSound sound)
     {
-        switch (sound)
+        (int LibraryIndex, int Sample)? unitSound = sound switch
         {
-            case CombatSound.MeleeHit:
-                int unitGraphicsResourceIndex = Troop.UnitGraphicsResourceIndex;
-                UnitGraphicsResource? unitGraphicsResource = Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex];
-                _ = unitGraphicsResource.SfxLibraries[2].Play(0);
-                break;
-            case CombatSound.MeleeMiss:
-                int resourceIndex = Troop.UnitGraphicsResourceIndex;
-                UnitGraphicsResource? fUnitGraphicsResourcesUnitGraphicsResource = Engine.GamePack.UnitGraphicsResources[resourceIndex];
-                _ = fUnitGraphicsResourcesUnitGraphicsResource.SfxLibraries[2].Play(1);
-                break;
-            case CombatSound.Damage:
-                int unitGraphicsResourceIndex2 = Troop.UnitGraphicsResourceIndex;
-                UnitGraphicsResource? unitGraphicsResource2 = Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex2];
-                _ = unitGraphicsResource2.SfxLibraries[3].Play(0);
-                break;
-            case CombatSound.Death:
-                int unitGraphicsResourceIndex3 = Troop.UnitGraphicsResourceIndex;
-                UnitGraphicsResource? unitGraphicsResource3 = Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex3];
-                _ = unitGraphicsResource3.SfxLibraries[4].Play(0);
-                break;
-            default:
-                break;
+            CombatSound.MeleeHit => (UnitGraphicsResource.MeleeSound, 0),
+            CombatSound.MeleeMiss => (UnitGraphicsResource.MeleeSound, 1),
+            CombatSound.Damage => (UnitGraphicsResource.HitSound, 0),
+            CombatSound.Death => (UnitGraphicsResource.DeathSound, 0),
+            _ => null,
+        };
+        if (unitSound is var (libraryIndex, sample))
+        {
+            _ = Engine.GamePack.UnitGraphicsResources[Troop.UnitGraphicsResourceIndex].SfxLibraries[libraryIndex].Play(sample);
         }
     }
 

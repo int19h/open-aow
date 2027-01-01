@@ -26,12 +26,12 @@ public sealed class Issue677EmailTests
         using (EmailGameList saved = new(null) { Holder = EngineFixture.Engine })
         {
             EmailGame game = new(saved) { Holder = EngineFixture.Engine, Name = "Autumn", LastDay = 5, UniqueLocalId = 3, UniqueId = 9 };
-            Assert.True(EngineFixture.Engine.WriteToFile(file, objectValue: saved, progress: null));
+            Assert.True(EngineFixture.Engine.WriteToFile(file, engineObject: saved, progress: null));
             _ = game;
         }
 
         using EmailGameList loaded = new(null) { Holder = EngineFixture.Engine };
-        EngineFixture.Engine.ReadFromFile(file, objectValue: loaded, progress: null);
+        EngineFixture.Engine.ReadFromFile(file, engineObject: loaded, progress: null);
 
         Assert.Equal(expected: 1, actual: loaded.Count);
         Assert.Equal(expected: 5, actual: loaded[0].LastDay);
@@ -45,11 +45,11 @@ public sealed class Issue677EmailTests
         using (EmailGameList saved = new(null) { Holder = EngineFixture.Engine })
         {
             _ = new EmailGame(saved) { Holder = EngineFixture.Engine, Name = "Winter", LastDay = 0, UniqueLocalId = 4 };
-            Assert.True(EngineFixture.Engine.WriteToFile(file, objectValue: saved, progress: null));
+            Assert.True(EngineFixture.Engine.WriteToFile(file, engineObject: saved, progress: null));
         }
 
         using EmailGameList loaded = new(null) { Holder = EngineFixture.Engine };
-        EngineFixture.Engine.ReadFromFile(file, objectValue: loaded, progress: null);
+        EngineFixture.Engine.ReadFromFile(file, engineObject: loaded, progress: null);
 
         Assert.Equal(expected: 0, actual: loaded[0].LastDay);
     }
@@ -66,7 +66,7 @@ public sealed class Issue677EmailTests
         Assert.NotNull(stored.Find("LastDay"));
 
         EmailGame loaded = new(null) { Holder = EngineFixture.Engine, LastDay = 5 };
-        TreeReader.Read(stored, objectValue: loaded, factory: emulating);
+        TreeReader.Read(stored, persistable: loaded, factory: emulating);
         Assert.Equal(expected: 0, actual: loaded.LastDay);
     }
 

@@ -110,7 +110,7 @@ public sealed partial class PersistEquivalenceTests
         foreach (MapCoordinate location in new[] { MapCoordinate.None, new MapCoordinate(0, 0, 0), new MapCoordinate(5, -2, 1) })
         {
             GuardAreaAIGroup group = new(null) { Holder = EngineFixture.Engine, GuardLocation = location };
-            Check("GuardAreaAIGroup", group);
+            Check("GuardAreaAIGroup", engineObject: group);
         }
 
         RefuseStoredGuardLocation(PackedWithFourthByte);
@@ -151,9 +151,9 @@ public sealed partial class PersistEquivalenceTests
             EnchantmentLocation = new MapCoordinate(12, 34, 1),
         };
         city.SetOwner(control.Enchantments);
-        Check("GlobalMagicControl", control, converterRead: false);
+        Check("GlobalMagicControl", engineObject: control, converterRead: false);
         ArmyId army = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player2, Location = new MapCoordinate(-1, 7, 2) };
-        Check("ArmyId", army);
+        Check("ArmyId", engineObject: army);
     }
 
     [Theory]
@@ -167,9 +167,9 @@ public sealed partial class PersistEquivalenceTests
     [InlineData("NegotiateRequestEventLog", 45, false)]
     public void ConstantStoredPropertiesIgnoreLoadedValuesAndOmitOnSave(string className, int id, bool isBoolean)
     {
-        SchemaClass classValue = s_schema.Get(className);
-        SchemaProperty property = classValue.PropertyById(id) ?? throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, handler: $"{className} has no id {id}."));
-        string engine = classValue.Engines.Count == 0 || classValue.Engines.Contains("game") ? "game" : classValue.Engines[0];
+        SchemaClass schemaClass = s_schema.Get(className);
+        SchemaProperty property = schemaClass.PropertyById(id) ?? throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, handler: $"{className} has no id {id}."));
+        string engine = schemaClass.Engines.Count == 0 || schemaClass.Engines.Contains("game") ? "game" : schemaClass.Engines[0];
         EngineClass[] enlisted = EnlistSessionClasses();
         EngineObject? blank = null;
         EngineObject? loaded = null;
@@ -202,7 +202,7 @@ public sealed partial class PersistEquivalenceTests
         foreach (MapCoordinate? target in new MapCoordinate?[] { null, MapCoordinate.None, new MapCoordinate(0, 0, 0), new MapCoordinate(40, 21, 1) })
         {
             AIGroup group = new(null) { Holder = EngineFixture.Engine, TargetLocation = target };
-            Check("AIGroup", group);
+            Check("AIGroup", engineObject: group);
         }
 
         Assert.NotEqual(expected: (MapCoordinate?)null, actual: MapCoordinate.None);

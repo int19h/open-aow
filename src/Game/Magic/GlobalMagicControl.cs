@@ -50,7 +50,7 @@ public sealed class GlobalMagicControl : EngineObject
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Enchantments", Enchantments);
+        persister.Object("Enchantments", persistable: Enchantments);
         NextEnchantmentId = persister.Int32("NextEnchantmentId", NextEnchantmentId);
         if (NextEnchantmentId == 0 && persister.Loading && !persister.EmulatesOriginalBugs())
         {

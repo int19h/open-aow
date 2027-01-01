@@ -94,7 +94,7 @@ public sealed class CombatDataTests
                 "0C000000220000000200000000000403000700000001010000010100000101000006436F6D62617409000000" +
                 "0800000001000000000200000003050002000000020102000100000004"), before);
             using CombatData loaded = new(null) { Holder = EngineFixture.Engine };
-            EngineFixture.Engine.ReadObjectImage(before, objectValue: loaded, progress: null, classTable: "game");
+            EngineFixture.Engine.ReadObjectImage(before, engineObject: loaded, progress: null, classTable: "game");
             Assert.Equal(before, Save(loaded));
         }
         finally

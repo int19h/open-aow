@@ -1,6 +1,5 @@
 using Aow.Game.Draw.Images;
 using Aow.Game.UI.Controls;
-using Aow.Game.UI.Windows;
 
 namespace Aow.Game.Tests;
 
@@ -107,36 +106,5 @@ public sealed class StringBufferTests
         ColorChange color = Assert.IsType<ColorChange>(memo.ColorList[0]);
         Assert.True(color.HasColor);
         Assert.Equal(0x80FF00, color.Color.ToPacked());
-    }
-
-    [Fact]
-    public void HtmlWalkKeepsTagOffsetsAndNulTermination()
-    {
-        HtmlMemo memo = new(null);
-        memo.SetWinWidthWithoutInvalidate(100);
-        memo.SetWinHeightWithoutInvalidate(30);
-        _ = memo.Items.Add("<INT><COLOR=80FF00><SPACING=3><ALIGN=RIGHT>\0<COLOR=FFFFFF>");
-        memo.SetSize();
-        Assert.Equal(4, memo.Changes.Count);
-        HtmlMemo.ChangeInfo color = Assert.IsType<HtmlMemo.ChangeInfo>(memo.Changes[1]);
-        HtmlMemo.ChangeInfo spacing = Assert.IsType<HtmlMemo.ChangeInfo>(memo.Changes[2]);
-        HtmlMemo.ChangeInfo alignment = Assert.IsType<HtmlMemo.ChangeInfo>(memo.Changes[3]);
-        Assert.Equal(0x80FF00, color.Color);
-        Assert.Equal(3, spacing.Spacing);
-        Assert.Equal(TextAlignment.Right, alignment.Align);
-        Assert.Equal(0x80FF00, alignment.Color);
-    }
-
-    [Fact]
-    public void HtmlWordWrappingKeepsItsExistingRangeError()
-    {
-        HtmlMemo memo = new(null)
-        {
-            Font = new ImageLibraryFont(null)
-        };
-        memo.SetWinWidthWithoutInvalidate(100);
-        memo.SetWinHeightWithoutInvalidate(30);
-        _ = memo.Items.Add("<INT>text");
-        _ = Assert.Throws<IndexOutOfRangeException>(memo.SetSize);
     }
 }

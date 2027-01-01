@@ -87,7 +87,7 @@ public partial class Ability(AbilityId abilityId, CustomNode? owner) : EngineObj
         base.PersistFields(persister);
         persister.Lines(name: "Description", lines: Description);
         SkillPointCost = persister.Int32("SkillPointCost", value: SkillPointCost);
-        persister.Object("SfxLibrary", objectValue: SfxLibrary);
+        persister.Object("SfxLibrary", persistable: SfxLibrary);
         persister.ImageSequences(name: "ImageSequences", list: ImageSequences);
         SelectionTypes = persister.Set("SelectionTypes", value: SelectionTypes);
     }

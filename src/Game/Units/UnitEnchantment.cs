@@ -109,8 +109,8 @@ public class UnitEnchantment : Enchantment
             else
             {
                 string binding = GetBinding();
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsOutOfSightFormat), arguments: [binding]);
-                Engine.StrategicMap.ShowMessage(format);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsOutOfSightFormat), arguments: [binding]);
+                Engine.StrategicMap.ShowMessage(message);
             }
         }
     }

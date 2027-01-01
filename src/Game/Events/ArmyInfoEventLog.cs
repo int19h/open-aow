@@ -91,7 +91,7 @@ public partial class ArmyInfoEventLog : EventLog
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("ArmyView", objectValue: ArmyView);
+        persister.Object("ArmyView", persistable: ArmyView);
         persister.Lines(name: "Messages", lines: Messages);
         int[] offered = [.. ArmyView.Units.Select(troop => troop.UnitId)];
         List<int> selected = [.. SelectedUnits.Select(troop => troop.UnitId)];

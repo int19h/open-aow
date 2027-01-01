@@ -94,7 +94,7 @@ public sealed class EmptyAIGroupLoadTests
         AIGroup loaded = new(null) { Holder = EngineFixture.Engine };
         using (new LoadStatus(loading: true))
         {
-            TreeReader.Read(tree, objectValue: loaded, factory: new EnginePersistableFactory(EngineFixture.Engine));
+            TreeReader.Read(tree, persistable: loaded, factory: new EnginePersistableFactory(EngineFixture.Engine));
             loaded.Owner = scope.Map.AIGroupManager;
             loaded.AttachToEngineAfterChildren(EngineFixture.Engine);
             loaded.ApplyStoredLoad();

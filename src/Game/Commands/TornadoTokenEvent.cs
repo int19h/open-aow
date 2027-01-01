@@ -44,7 +44,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        ArmyId = persister.Created("ArmyId", objectValue: ArmyId);
+        ArmyId = persister.Created("ArmyId", persistable: ArmyId);
     }
 
     // GlobalTargetSpells.pas:1660

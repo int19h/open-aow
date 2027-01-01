@@ -31,7 +31,7 @@ public class UnitEnchantmentAbilityData(CustomNode? owner) : AbilityData(owner)
     {
         base.PersistFields(persister);
         EnchantmentAbilityId = persister.UInt16("EnchantmentAbilityId", value: EnchantmentAbilityId, allowNaturalWidth: true);
-        Enchantment = persister.Created("Enchantment", objectValue: EnchantmentOrNull);
+        Enchantment = persister.Created("Enchantment", persistable: EnchantmentOrNull);
         EnchantmentPlayerIndex = persister.OptionalId("EnchantmentPlayerIndex", value: EnchantmentPlayerIndex, fallback: -1, width: IdWidth.SByte);
         EnchantmentDuration = CountDomain.Duration(persister, field: "EnchantmentDuration", value: EnchantmentDuration, objectName: "UnitEnchantmentAbilityData");
     }

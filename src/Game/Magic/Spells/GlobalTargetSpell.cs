@@ -96,8 +96,8 @@ public class GlobalTargetSpell : Spell
         targetSelection.Range = 12;
         targetSelection.Changed += TargetSelection_Changed;
         targetSelection.SetShowHandler(ShowTargetSelection);
-        string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), args: [SpellName]);
-        targetSelection.Text.Text = format;
+        string message = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), args: [SpellName]);
+        targetSelection.Text.Text = message;
         targetSelection.Title = SpellName;
         targetSelection.CancelText = AbilityRules.TranslateResourceString(Engine, text: GameText.CancelText);
         GamePack gamePack = Engine.GamePack;

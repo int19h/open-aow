@@ -106,11 +106,8 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
         CombatMap combatMap = engine.CombatMap;
         if (combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(TacticalBattleUnitHexSprite.ClassId) is null)
         {
-            int hexY2 = HexY;
-            int hexX2 = HexX;
-            combatMap.MakeVisible(hexX2, hexY2, 0, radius: 5);
-            int hexY3 = HexY;
-            (int x, int y) = HexGeometry.HexToPixel(HexX, hexY3);
+            combatMap.MakeVisible(HexX, HexY, 0, radius: 5);
+            (int x, int y) = HexGeometry.HexToPixel(HexX, HexY);
             for (int ring = 1; ring <= 3; ring++)
             {
                 int angleOffset = PresentationRandom.Draw(5);
@@ -151,8 +148,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
         GameEngine engine = Engine;
         if (engine.CombatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(TacticalBattleUnitHexSprite.ClassId) is null)
         {
-            int hexY2 = HexY;
-            (int x, int y) = HexGeometry.HexToPixel(HexX, hexY2);
+            (int x, int y) = HexGeometry.HexToPixel(HexX, HexY);
             // Spawn count and vertical speed set the arc point count. MakeArcPath stops on height.
             int particleCount = engine.Random.Next(6) + 25;
             for (int particle = 1; particle <= particleCount - 1; particle++)
@@ -190,9 +186,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
                 TacticalBattleUnitHexSprite unitHexSprite = new(null) { Holder = CreationHolder() };
                 unitHexSprite.Initialize(Unit);
                 unitHexSprite.SetDirection((PresentationRandom.Draw(6) + 1).TruncateToByte());
-                int hexY3 = HexY;
-                int hexX2 = HexX;
-                _ = engine.CombatMap.PlaceHex(unitHexSprite, hexX2, hexY3, mapLevel: 0);
+                _ = engine.CombatMap.PlaceHex(unitHexSprite, HexX, HexY, mapLevel: 0);
             }
 
             Dispose();

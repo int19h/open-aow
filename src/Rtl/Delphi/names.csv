@@ -710,7 +710,6 @@ type,TCenterViewLocationResource,Aow.Game.World.CenterViewLocation.Resource
 type,TChainLightning,Aow.Game.Magic.Spells.ChainLightning
 type,TChangeGlobalMagicMode,Aow.Game.Commands.ChangeGlobalMagicTokenEventMode
 type,TChangeGlobalMagicTE,Aow.Game.Commands.ChangeGlobalMagicTokenEvent
-type,TChangeInfo,Aow.Game.UI.Windows.HtmlMemo.ChangeInfo
 type,TChangePlayerMagicMode,Aow.Game.Commands.ChangePlayerMagicTokenEventMode
 type,TChangePlayerMagicTE,Aow.Game.Commands.ChangePlayerMagicTokenEvent
 type,TChangePlayerSettingsTE,Aow.Game.Commands.ChangePlayerSettingsTokenEvent
@@ -1219,7 +1218,6 @@ type,TInfoBanner,Aow.Game.UI.Dialogs.InfoBanner
 type,TIniFile,Aow.Rtl.IniFile
 type,TInitializeAIPA,Aow.Game.AI.InitializeAIPlayerAction
 type,TIntGfxMod,Aow.Game.UI.Dialogs.UIGraphics
-type,TIntParseMode,Aow.Game.UI.Controls.IntegerParseMode
 type,TInterfaceIL,Aow.Game.Draw.Images.InterfaceImageLibrary
 type,TIntroScene,Aow.Game.UI.Dialogs.IntroScene
 type,TInvokeDeathAbility,Aow.Game.Magic.Abilities.InvokeDeathAbility
@@ -1928,7 +1926,6 @@ type,TacticalTables,Aow.Game.Combat.TacticalTables
 type,TaiMove,Aow.Game.Combat.BattleAIMove
 type,TaiMoveType,Aow.Game.Combat.BattleAIMoveType
 type,TaiStatus,Aow.Game.Combat.BattleAI.AIStatus
-type,TaowHTMLMemo,Aow.Game.UI.Windows.HtmlMemo
 type,TaowRect,Aow.Game.UI.Controls.DirtyRectangle
 type,TaowScrollType,Aow.Game.UI.Controls.ScrollBar.Style
 type,TaowTextAlign,Aow.Game.UI.Controls.TextAlignment
@@ -2282,7 +2279,6 @@ type,IWindow,Aow.Game.UI.Dialogs.InfoWindow
 type,IndependentRegistrator,Aow.Game.AI.Groups.IndependentRegistrar
 type,InitializeAIPA,Aow.Game.AI.InitializeAIPlayerAction
 type,IntGfxMod,Aow.Game.UI.Dialogs.UIGraphics
-type,IntParseMode,Aow.Game.UI.Controls.IntegerParseMode
 type,InterfaceIL,Aow.Game.Draw.Images.InterfaceImageLibrary
 type,InvokeDeathCA,Aow.Game.Combat.Actions.InvokeDeathCombatAction
 type,IsometricCombatHexagon,Aow.Game.World.Hexes.IsometricCombatHex
@@ -2435,7 +2431,6 @@ type,TacticalCombatUnit,Aow.Game.Combat.TacticalBattleUnit
 type,TacticalCombatUnit.DeathMethod,Aow.Game.Combat.TacticalBattleUnitDeathMethod
 type,TacticalCombatUnitHS,Aow.Game.Draw.TacticalBattleUnitHexSprite
 type,TacticalCombatUnitHS.SpriteAction,Aow.Game.Draw.TacticalBattleUnitHexSprite.SpriteAction
-type,TaowHTMLMemo.ChangeInfo,Aow.Game.UI.Windows.HtmlMemo.ChangeInfo
 type,TargetSelectionDlg,Aow.Game.UI.Dialogs.TargetSelectionDialog
 type,TerminateCombatTE,Aow.Game.Commands.TerminateCombatTokenEvent
 type,TerminatePlayerTE,Aow.Game.Commands.TerminatePlayerTokenEvent
@@ -3186,16 +3181,6 @@ member,TIndependentAIMode.iaAggressive,Aow.Game.World.Map.StrategicMapIndependen
 member,TIndependentAIMode.iaNormal,Aow.Game.World.Map.StrategicMapIndependentAIMode.Normal
 member,TIndependentAIMode.iaOff,Aow.Game.World.Map.StrategicMapIndependentAIMode.Off
 member,TIndependentAIMode.iaPassive,Aow.Game.World.Map.StrategicMapIndependentAIMode.Passive
-member,TIntParseMode.pAlign,Aow.Game.UI.Controls.IntegerParseMode.Align
-member,TIntParseMode.pBG,Aow.Game.UI.Controls.IntegerParseMode.Background
-member,TIntParseMode.pBGIndex,Aow.Game.UI.Controls.IntegerParseMode.BackgroundIndex
-member,TIntParseMode.pColor,Aow.Game.UI.Controls.IntegerParseMode.Color
-member,TIntParseMode.pFont,Aow.Game.UI.Controls.IntegerParseMode.Font
-member,TIntParseMode.pInBG,Aow.Game.UI.Controls.IntegerParseMode.InBackground
-member,TIntParseMode.pItemHeight,Aow.Game.UI.Controls.IntegerParseMode.ItemHeight
-member,TIntParseMode.pNone,Aow.Game.UI.Controls.IntegerParseMode.None
-member,TIntParseMode.pSpace,Aow.Game.UI.Controls.IntegerParseMode.Space
-member,TIntParseMode.pStart,Aow.Game.UI.Controls.IntegerParseMode.Start
 member,TItemAvailability.iaCommon,Aow.Game.Magic.Abilities.ItemAvailability.Common
 member,TItemAvailability.iaExceptional,Aow.Game.Magic.Abilities.ItemAvailability.Exceptional
 member,TItemAvailability.iaFrequent,Aow.Game.Magic.Abilities.ItemAvailability.Frequent

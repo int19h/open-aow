@@ -67,7 +67,7 @@ public class HeroResource : TroopResource, IStableOrdered<CatalogKey>
         Hits = persister.UnsignedByte(name: "Hits", value: Hits);
         Moves = persister.UnsignedByte(name: "Moves", value: Moves);
         Resistance = persister.UnsignedByte(name: "Resistance", value: Resistance);
-        persister.Object("Abilities", objectValue: Abilities);
+        persister.Object("Abilities", persistable: Abilities);
         FaceIndex = persister.Int32("FaceIndex", value: FaceIndex);
     }
 

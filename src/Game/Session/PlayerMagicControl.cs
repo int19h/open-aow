@@ -126,7 +126,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         SpellsDefault = persister.IdList(name: "Spells", list: Spells, defaultValue: SpellsDefault);
         ResearchSpellId = persister.OptionalId("ResearchSpellId", value: ResearchSpellId, width: IdWidth.Int32, fallback: 0);
         ResearchPointsLeft = persister.Int32("ResearchPointsLeft", value: ResearchPointsLeft);
-        persister.Object("Enchantments", objectValue: Enchantments);
+        persister.Object("Enchantments", persistable: Enchantments);
         ActiveEnchantments = persister.Set("ActiveEnchantments", value: ActiveEnchantments);
         ExternalMana = persister.Int32("ExternalMana", value: ExternalMana);
         ExternalPower = persister.Int32("ExternalPower", value: ExternalPower);

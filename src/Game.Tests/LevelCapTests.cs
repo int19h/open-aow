@@ -203,7 +203,7 @@ public sealed class LevelCapTests(ITestOutputHelper output)
         UnitResourceList units = new(null) { Holder = EngineFixture.Engine };
         try
         {
-            EngineFixture.Engine.ReadObjectImage(unitBytes[4..^4], objectValue: units, progress: null, classTable: "game");
+            EngineFixture.Engine.ReadObjectImage(unitBytes[4..^4], engineObject: units, progress: null, classTable: "game");
             Assert.True(units.Count > 0, userMessage: "Unitres.pfs has no units");
             ObjectNode unitTree = GameBoundary.ReadWrittenObject(unitBytes[4..^4], className: "UnitResourceList", classTable: "game");
             List<long> treeLevels = [];
@@ -278,7 +278,7 @@ public sealed class LevelCapTests(ITestOutputHelper output)
         HeroLibrary library = new(null) { Holder = EngineFixture.Engine };
         try
         {
-            EngineFixture.Engine.ReadObjectImage(heroBytes, objectValue: library, progress: null, classTable: "game");
+            EngineFixture.Engine.ReadObjectImage(heroBytes, engineObject: library, progress: null, classTable: "game");
             Assert.NotEmpty(library.Heroes);
             int minimum = int.MaxValue;
             int maximum = int.MinValue;
@@ -366,8 +366,8 @@ public sealed class LevelCapTests(ITestOutputHelper output)
         {
             byte[] image = PilotImage.Encode(json, className);
             FormatSchema schema = FormatSchema.Current;
-            ObjectNode node = OriginalBackend.Read(image, classValue: schema.Get(className), schema, engine: "game");
-            TreeReader.Read(node, objectValue: target, factory: new EnginePersistableFactory(EngineFixture.Engine));
+            ObjectNode node = OriginalBackend.Read(image, schemaClass: schema.Get(className), schema, engine: "game");
+            TreeReader.Read(node, persistable: target, factory: new EnginePersistableFactory(EngineFixture.Engine));
         }
         finally
         {
@@ -391,8 +391,8 @@ public sealed class LevelCapTests(ITestOutputHelper output)
     private static void Read(JsonObject json, string className, EngineObject target)
     {
         FormatSchema schema = FormatSchema.Current;
-        ObjectNode node = DocumentBackend.Read(json, classValue: schema.Get(className), schema, engine: "game");
-        TreeReader.Read(node, objectValue: target, factory: new EnginePersistableFactory(EngineFixture.Engine));
+        ObjectNode node = DocumentBackend.Read(json, schemaClass: schema.Get(className), schema, engine: "game");
+        TreeReader.Read(node, persistable: target, factory: new EnginePersistableFactory(EngineFixture.Engine));
     }
 
     private static (JsonObject Json, string ClassName, EngineObject Target) Fresh(string kind, int value)
@@ -495,9 +495,9 @@ public sealed class LevelCapTests(ITestOutputHelper output)
     {
         switch (value)
         {
-            case JsonObject objectValue:
-                visit(objectValue);
-                foreach (JsonMember member in objectValue.Members)
+            case JsonObject jsonObject:
+                visit(jsonObject);
+                foreach (JsonMember member in jsonObject.Members)
                 {
                     WalkObjects(member.Value, visit);
                 }

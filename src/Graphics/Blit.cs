@@ -54,7 +54,7 @@ public static partial class Blit
 
     private static Span<uint> Dwords(Span<byte> row) => MemoryMarshal.Cast<byte, uint>(row);
 
-    public static void BlitRectangle(SurfaceView sourceView, SurfaceView d, int w, int h) => RegisterBlitRectangle(sourceView, d, w, h);
+    public static void BlitRectangle(SurfaceView sourceView, SurfaceView destinationView, int width, int height) => RegisterBlitRectangle(sourceView, destinationView, width, height);
 
     // Whether a row copy of `count` bytes writes what the original's forward loop writes: both
     // rows lie inside their blocks and the destination does not start inside the source row after
@@ -76,7 +76,7 @@ public static partial class Blit
     // the remaining bytes. When the head and the tail exceed the width the dword count wraps around
     // and the loop runs off the block, so the original's order is kept for that case, for a row
     // that leaves its block and for a destination that starts inside the source row ahead of it.
-    public static void RegisterBlitRectangle(SurfaceView sourceView, SurfaceView d, int width, int height)
+    public static void RegisterBlitRectangle(SurfaceView sourceView, SurfaceView destinationView, int width, int height)
     {
         if (width == 0 || height == 0)
         {
@@ -86,17 +86,17 @@ public static partial class Blit
         int head = (-sourceView.Start) & 0b11, tail = (sourceView.Start + width) & 0b11;
         bool whole = width - tail - head >= 0;
         uint words = unchecked((uint)(width - tail - head)) >> 2;
-        bool shared = sourceView.Memory.Overlaps(d.Memory, elementOffset: out int shift);
+        bool shared = sourceView.Memory.Overlaps(destinationView.Memory, elementOffset: out int shift);
         for (int y = 0; y < height; y++)
         {
-            int sourceIndex = sourceView.RowIndex(y), destinationIndex = d.RowIndex(y);
-            if (whole && Plain(sourceView, sourceIndex, destinationView: d, destinationIndex, count: width, shared, shift))
+            int sourceIndex = sourceView.RowIndex(y), destinationIndex = destinationView.RowIndex(y);
+            if (whole && Plain(sourceView, sourceIndex, destinationView: destinationView, destinationIndex, count: width, shared, shift))
             {
-                sourceView.Memory.Slice(sourceIndex, length: width).CopyTo(d.Memory.Slice(destinationIndex, length: width));
+                sourceView.Memory.Slice(sourceIndex, length: width).CopyTo(destinationView.Memory.Slice(destinationIndex, length: width));
             }
             else
             {
-                RegisterRow(sourceView.Memory, sourceIndex, destination: d.Memory, destinationIndex, head, words, tail);
+                RegisterRow(sourceView.Memory, sourceIndex, destination: destinationView.Memory, destinationIndex, head, words, tail);
             }
         }
     }
@@ -131,7 +131,7 @@ public static partial class Blit
     // `rep movsd` with the bytes before and after: a row shorter than 4 bytes is copied byte by
     // byte, a longer one as the bytes that align its end, the dwords and the tail bytes. A
     // negative width copies nothing.
-    public static void RepMovsdBlitRectangle(SurfaceView sourceView, SurfaceView d, int width, int height)
+    public static void RepMovsdBlitRectangle(SurfaceView sourceView, SurfaceView destinationView, int width, int height)
     {
         if (width <= 0 || height <= 0)
         {
@@ -141,13 +141,13 @@ public static partial class Blit
         int tail = width < 4 ? width : (sourceView.Start + width) & 0b11;
         int head = width < 4 ? 0 : (width - tail) & 0b11;
         int words = width < 4 ? 0 : (width - tail) >> 2;
-        bool shared = sourceView.Memory.Overlaps(d.Memory, elementOffset: out int shift);
+        bool shared = sourceView.Memory.Overlaps(destinationView.Memory, elementOffset: out int shift);
         for (int y = 0; y < height; y++)
         {
-            int sourceIndex = sourceView.RowIndex(y), destinationIndex = d.RowIndex(y);
-            if (Plain(sourceView, sourceIndex, destinationView: d, destinationIndex, count: width, shared, shift))
+            int sourceIndex = sourceView.RowIndex(y), destinationIndex = destinationView.RowIndex(y);
+            if (Plain(sourceView, sourceIndex, destinationView: destinationView, destinationIndex, count: width, shared, shift))
             {
-                sourceView.Memory.Slice(sourceIndex, length: width).CopyTo(d.Memory.Slice(destinationIndex, length: width));
+                sourceView.Memory.Slice(sourceIndex, length: width).CopyTo(destinationView.Memory.Slice(destinationIndex, length: width));
             }
             else
             {
@@ -155,29 +155,29 @@ public static partial class Blit
                 for (int i = 0; i < head; i++)
                 {
                     byte value = sourceView.Memory[sourceIndex + offset];
-                    d.Memory[destinationIndex + offset++] = value;
+                    destinationView.Memory[destinationIndex + offset++] = value;
                 }
                 for (int i = 0; i < words; i++)
                 {
-                    Dword(value: Dword(sourceView.Memory, offset: sourceIndex + offset), destination: d.Memory, offset: destinationIndex + offset);
+                    Dword(value: Dword(sourceView.Memory, offset: sourceIndex + offset), destination: destinationView.Memory, offset: destinationIndex + offset);
                     offset += 4;
                 }
                 for (int i = 0; i < tail; i++)
                 {
                     byte value = sourceView.Memory[sourceIndex + offset];
-                    d.Memory[destinationIndex + offset++] = value;
+                    destinationView.Memory[destinationIndex + offset++] = value;
                 }
             }
         }
     }
 
-    public static void BlitColorKey16(SurfaceView sourceView, SurfaceView d, int w, int h, int key)
+    public static void BlitColorKey16(SurfaceView sourceView, SurfaceView destinationView, int width, int height, int key)
     {
-        for (int y = 0; y < h; y++)
+        for (int y = 0; y < height; y++)
         {
-            Span<ushort> source = Words(sourceView.Row(y, count: w * 2));
-            Span<ushort> destination = Words(d.Row(y, count: w * 2));
-            for (int x = 0; x < w; x++)
+            Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
+            Span<ushort> destination = Words(destinationView.Row(y, count: width * 2));
+            for (int x = 0; x < width; x++)
             {
                 int pixel = source[x];
                 if (pixel != key)
@@ -213,9 +213,9 @@ public static partial class Blit
         }
     }
 
-    public static void BlitTransparent555(SurfaceView sourceView, SurfaceView d, int width, int height) => Transparent(sourceView, destinationView: d, width, height, isRgb565: false);
+    public static void BlitTransparent555(SurfaceView sourceView, SurfaceView destinationView, int width, int height) => Transparent(sourceView, destinationView: destinationView, width, height, isRgb565: false);
 
-    public static void BlitTransparent565(SurfaceView sourceView, SurfaceView d, int width, int height) => Transparent(sourceView, destinationView: d, width, height, isRgb565: true);
+    public static void BlitTransparent565(SurfaceView sourceView, SurfaceView destinationView, int width, int height) => Transparent(sourceView, destinationView: destinationView, width, height, isRgb565: true);
 
     public static void FillInteger(Span<byte> destination, int count, int value)
     {
@@ -285,14 +285,14 @@ public static partial class Blit
         }
     }
 
-    public static void RemapSurface16To16(SurfaceView sourceView, SurfaceView d, ReadOnlySpan<byte> table, int width, int height)
+    public static void RemapSurface16To16(SurfaceView sourceView, SurfaceView destinationView, ReadOnlySpan<byte> table, int width, int height)
     {
-        CheckShortRows(sourceView, destinationView: d, width, height);
+        CheckShortRows(sourceView, destinationView: destinationView, width, height);
         ReadOnlySpan<ushort> map = MemoryMarshal.Cast<byte, ushort>(table);
         for (int y = 0; y < height; y++)
         {
             Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
-            Span<ushort> destination = Words(d.Row(y, count: width * 2));
+            Span<ushort> destination = Words(destinationView.Row(y, count: width * 2));
             for (int x = 0; x < width; x++)
             {
                 destination[x] = map[source[x]];
@@ -300,13 +300,13 @@ public static partial class Blit
         }
     }
 
-    public static void RemapSurface16To08(SurfaceView sourceView, SurfaceView d, ReadOnlySpan<byte> table, int width, int height)
+    public static void RemapSurface16To08(SurfaceView sourceView, SurfaceView destinationView, ReadOnlySpan<byte> table, int width, int height)
     {
-        CheckShortRows(sourceView, destinationView: d, width, height);
+        CheckShortRows(sourceView, destinationView: destinationView, width, height);
         for (int y = 0; y < height; y++)
         {
             Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
-            Span<byte> destination = d.Row(y, count: width);
+            Span<byte> destination = destinationView.Row(y, count: width);
             for (int x = 0; x < width; x++)
             {
                 destination[x] = table[source[x]];
@@ -314,14 +314,14 @@ public static partial class Blit
         }
     }
 
-    public static void RemapSurface16To32(SurfaceView sourceView, SurfaceView d, ReadOnlySpan<byte> table, int width, int height)
+    public static void RemapSurface16To32(SurfaceView sourceView, SurfaceView destinationView, ReadOnlySpan<byte> table, int width, int height)
     {
-        CheckShortRows(sourceView, destinationView: d, width, height);
+        CheckShortRows(sourceView, destinationView: destinationView, width, height);
         ReadOnlySpan<uint> map = MemoryMarshal.Cast<byte, uint>(table);
         for (int y = 0; y < height; y++)
         {
             Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
-            Span<uint> destination = Dwords(d.Row(y, count: width * 4));
+            Span<uint> destination = Dwords(destinationView.Row(y, count: width * 4));
             for (int x = 0; x < width; x++)
             {
                 destination[x] = map[source[x]];
@@ -335,41 +335,41 @@ public static partial class Blit
 
     // In place (TImage16.RemapToPixelFormat passes one buffer as both) each pixel is read before
     // it is written, as in the original.
-    public static void RemapSurface555To565(SurfaceView sourceView, SurfaceView d, int w, int h)
+    public static void RemapSurface555To565(SurfaceView sourceView, SurfaceView destinationView, int width, int height)
     {
-        for (int y = 0; y < h; y++)
+        for (int y = 0; y < height; y++)
         {
-            Span<ushort> source = Words(sourceView.Row(y, count: w * 2));
-            Span<ushort> destination = Words(d.Row(y, count: w * 2));
-            for (int x = 0; x < w; x++)
+            Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
+            Span<ushort> destination = Words(destinationView.Row(y, count: width * 2));
+            for (int x = 0; x < width; x++)
             {
                 destination[x] = (ushort)To565(source[x]);
             }
         }
     }
 
-    public static void RemapSurface565To555(SurfaceView sourceView, SurfaceView d, int w, int h)
+    public static void RemapSurface565To555(SurfaceView sourceView, SurfaceView destinationView, int width, int height)
     {
-        for (int y = 0; y < h; y++)
+        for (int y = 0; y < height; y++)
         {
-            Span<ushort> source = Words(sourceView.Row(y, count: w * 2));
-            Span<ushort> destination = Words(d.Row(y, count: w * 2));
-            for (int x = 0; x < w; x++)
+            Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
+            Span<ushort> destination = Words(destinationView.Row(y, count: width * 2));
+            for (int x = 0; x < width; x++)
             {
                 destination[x] = (ushort)To555(source[x]);
             }
         }
     }
 
-    public static void RemapSurface555To32(SurfaceView sourceView, SurfaceView d, int w, int h)
+    public static void RemapSurface555To32(SurfaceView sourceView, SurfaceView destinationView, int width, int height)
     {
-        CheckShortRows(sourceView, destinationView: d, w, h);
-        int paired = ((sourceView.Start | d.Start) & 0b11) == 0 ? w & ~0b11 : 0;
-        for (int y = 0; y < h; y++)
+        CheckShortRows(sourceView, destinationView: destinationView, width, height);
+        int paired = ((sourceView.Start | destinationView.Start) & 0b11) == 0 ? width & ~0b11 : 0;
+        for (int y = 0; y < height; y++)
         {
-            Span<ushort> source = Words(sourceView.Row(y, count: w * 2));
-            Span<uint> destination = Dwords(d.Row(y, count: w * 4));
-            for (int x = 0; x < w; x++)
+            Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
+            Span<uint> destination = Dwords(destinationView.Row(y, count: width * 4));
+            for (int x = 0; x < width; x++)
             {
                 int pixel = source[x];
                 destination[x] = (uint)((x < paired ? (pixel & Rgb555Red) << 9 : 0) + ((pixel & Rgb555Green) << 6) + ((pixel & FiveBitChannel) << 3));
@@ -377,18 +377,18 @@ public static partial class Blit
         }
     }
 
-    public static void RemapSurface565To32(SurfaceView sourceView, SurfaceView d, int w, int h)
+    public static void RemapSurface565To32(SurfaceView sourceView, SurfaceView destinationView, int width, int height)
     {
-        CheckShortRows(sourceView, destinationView: d, w, h);
-        bool paired = ((sourceView.Start | d.Start) & 0b11) == 0;
-        for (int y = 0; y < h; y++)
+        CheckShortRows(sourceView, destinationView: destinationView, width, height);
+        bool paired = ((sourceView.Start | destinationView.Start) & 0b11) == 0;
+        for (int y = 0; y < height; y++)
         {
-            Span<ushort> source = Words(sourceView.Row(y, count: w * 2));
-            Span<uint> destination = Dwords(d.Row(y, count: w * 4));
-            for (int x = 0; x < w; x++)
+            Span<ushort> source = Words(sourceView.Row(y, count: width * 2));
+            Span<uint> destination = Dwords(destinationView.Row(y, count: width * 4));
+            for (int x = 0; x < width; x++)
             {
                 int pixel = source[x];
-                destination[x] = (uint)(((pixel & Rgb565Red) << 8) + ((pixel & (paired && x < (w & ~0b11) && (x & 0b11) == 3 ? Rgb565GreenWithoutLowBit : Rgb565Green)) << 5) + ((pixel & FiveBitChannel) << 3));
+                destination[x] = (uint)(((pixel & Rgb565Red) << 8) + ((pixel & (paired && x < (width & ~0b11) && (x & 0b11) == 3 ? Rgb565GreenWithoutLowBit : Rgb565Green)) << 5) + ((pixel & FiveBitChannel) << 3));
             }
         }
     }
@@ -419,18 +419,18 @@ public static partial class Blit
     // The 555 blender handles an unaligned first pixel alone and then pairs. A row of fewer than
     // three pixels (two when aligned) draws only that first pixel and keeps the row pitch short
     // by the pixels it did not draw.
-    public static void BlendSurface555(SurfaceView sourceView, SurfaceView d, int width, int height, ReadOnlySpan<byte> t)
+    public static void BlendSurface555(SurfaceView sourceView, SurfaceView destinationView, int width, int height, ReadOnlySpan<byte> table)
     {
-        int head = (d.Start & 0b11) == 0 ? 0 : 1;
+        int head = (destinationView.Start & 0b11) == 0 ? 0 : 1;
         int draw = (width - head) / 2 == 0 ? head : width;
-        Blend(sourceView.WithPitch(sourceView.Pitch - ((width - draw) * 2)), destinationView: d.WithPitch(d.Pitch - ((width - draw) * 2)), width: draw, height, table: t, isRgb565: false);
+        Blend(sourceView.WithPitch(sourceView.Pitch - ((width - draw) * 2)), destinationView: destinationView.WithPitch(destinationView.Pitch - ((width - draw) * 2)), width: draw, height, table: table, isRgb565: false);
     }
 
-    public static void BlendSurface565(SurfaceView sourceView, SurfaceView d, int width, int height, ReadOnlySpan<byte> t) => Blend(sourceView, destinationView: d, width, height, table: t, isRgb565: true);
+    public static void BlendSurface565(SurfaceView sourceView, SurfaceView destinationView, int width, int height, ReadOnlySpan<byte> table) => Blend(sourceView, destinationView: destinationView, width, height, table: table, isRgb565: true);
 
-    public static void BlendColorKey555(SurfaceView sourceView, SurfaceView d, int width, int height, int k, ReadOnlySpan<byte> t) => Blend(sourceView, destinationView: d, width, height, table: t, isRgb565: false, key: k);
+    public static void BlendColorKey555(SurfaceView sourceView, SurfaceView destinationView, int width, int height, int k, ReadOnlySpan<byte> table) => Blend(sourceView, destinationView: destinationView, width, height, table: table, isRgb565: false, key: k);
 
-    public static void BlendColorKey565(SurfaceView sourceView, SurfaceView d, int width, int height, int k, ReadOnlySpan<byte> t) => Blend(sourceView, destinationView: d, width, height, table: t, isRgb565: true, key: k);
+    public static void BlendColorKey565(SurfaceView sourceView, SurfaceView destinationView, int width, int height, int k, ReadOnlySpan<byte> table) => Blend(sourceView, destinationView: destinationView, width, height, table: table, isRgb565: true, key: k);
 
     // `rows[y]` is the byte offset of source row y from the source's first pixel (an address in
     // the original) and `columns[x]` the source column of destination pixel x.

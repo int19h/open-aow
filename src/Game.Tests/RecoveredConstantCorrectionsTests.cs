@@ -239,19 +239,19 @@ public sealed class RecoveredConstantCorrectionsTests
         {
         }
 
-        public void Object(string name, IPersistable objectValue)
+        public void Object(string name, IPersistable persistable)
         {
         }
 
-        public IPersistable? Created(string name, IPersistable? objectValue) => objectValue;
+        public IPersistable? Created(string name, IPersistable? persistable) => persistable;
 
-        public T? Created<T>(string name, T? objectValue) where T : class, IPersistable => objectValue;
+        public T? Created<T>(string name, T? persistable) where T : class, IPersistable => persistable;
 
-        public IPersistable? CreatedSlot(string name, int slot, IPersistable? objectValue) => objectValue;
+        public IPersistable? CreatedSlot(string name, int slot, IPersistable? persistable) => persistable;
 
-        public T? CreatedSlot<T>(string name, int slot, T? objectValue) where T : class, IPersistable => objectValue;
+        public T? CreatedSlot<T>(string name, int slot, T? persistable) where T : class, IPersistable => persistable;
 
-        public void ObjectSlot(string name, int slot, IPersistable objectValue)
+        public void ObjectSlot(string name, int slot, IPersistable persistable)
         {
         }
 

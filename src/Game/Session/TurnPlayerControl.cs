@@ -124,15 +124,15 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
             if (player == PlayerId.Independent)
             {
                 string independents = AbilityRules.TranslateResourceString(Engine, text: GameText.IndependentsText);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_areMovingFormat), arguments: [independents]);
-                Engine.StrategicMap.ShowMessage(format);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_areMovingFormat), arguments: [independents]);
+                Engine.StrategicMap.ShowMessage(message);
             }
             else
             {
                 Player? turnPlayer = Engine.StrategicMap.Players[player];
                 string raceNamesPlural = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[turnPlayer.RequiredRace]);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_areMovingFormat), arguments: [raceNamesPlural]);
-                Engine.StrategicMap.ShowMessage(format);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_areMovingFormat), arguments: [raceNamesPlural]);
+                Engine.StrategicMap.ShowMessage(message);
             }
         }
         else

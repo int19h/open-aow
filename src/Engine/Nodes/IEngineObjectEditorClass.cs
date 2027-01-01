@@ -9,5 +9,5 @@ public interface IEngineObjectEditorClass
 {
     static abstract int EditorClassId { get; }
 
-    static abstract void Edit(EngineObject objectValue, GameEngine engine, Action<EditResult, EngineObject> done);
+    static abstract void Edit(EngineObject engineObject, GameEngine engine, Action<EditResult, EngineObject> done);
 }

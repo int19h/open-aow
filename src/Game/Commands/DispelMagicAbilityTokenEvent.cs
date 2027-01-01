@@ -74,8 +74,8 @@ public class DispelMagicAbilityTokenEvent(CustomNode? owner) : TokenEvent(owner)
             {
                 if (count > 0)
                 {
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SpellsSuccessfullyDispelledFormat), arguments: [count.ToString(CultureInfo.InvariantCulture)]);
-                    Engine.StrategicMap.ShowMessage(format);
+                    string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SpellsSuccessfullyDispelledFormat), arguments: [count.ToString(CultureInfo.InvariantCulture)]);
+                    Engine.StrategicMap.ShowMessage(message);
                 }
                 else
                 {

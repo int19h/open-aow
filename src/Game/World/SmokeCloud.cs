@@ -62,7 +62,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
         TurnsRemaining = persister.Int32("TurnsRemaining", value: TurnsRemaining ?? 0) is not 0 and int turns ? turns : null;
         Drifting = persister.Boolean("Drifting", value: Drifting);
         _direction = persister.Byte("Direction", value: _direction.TruncateToByte());
-        persister.Object("Enchantment", objectValue: Enchantment);
+        persister.Object("Enchantment", persistable: Enchantment);
     }
 
     // SmokeCloud.pas:373

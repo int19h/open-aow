@@ -2406,9 +2406,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             {
                 int visibilityRange = VisibilityRange();
                 _ = strategicMap.ExploreArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), Player, range: visibilityRange);
-                int visibilityRange2 = VisibilityRange();
                 int trueVisionRange = TrueVisionRange();
-                Engine.StrategicMap.UpdatePlayerSeen(Player, Location.X, Location.Y, mapLevel: Location.MapLevel, sightRadius: visibilityRange2, radius: trueVisionRange);
+                Engine.StrategicMap.UpdatePlayerSeen(Player, Location.X, Location.Y, mapLevel: Location.MapLevel, sightRadius: VisibilityRange(), radius: trueVisionRange);
             }
 
             InitializeGroupBehavior();
@@ -2526,24 +2525,24 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                             {
                                 log.Text = AbilityRules.TranslateResourceString(Engine, text: s_oneUnitJoinedText);
                                 string name = Engine.StrategicMap.Players[offer.Player].GetName();
-                                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitJoinedForcesFormat), arguments: [name]);
-                                log.Messages.Text = format;
+                                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitJoinedForcesFormat), arguments: [name]);
+                                log.Messages.Text = message;
                             }
                             else
                             {
                                 log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsJoinedFormat), arguments: [joinCount.ToString(CultureInfo.InvariantCulture)]);
                                 int selectionCount = SelectionCount(selection);
                                 string name = Engine.StrategicMap.Players[offer.Player].GetName();
-                                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsJoinedForcesFormat), arguments: [selectionCount, name]);
-                                log.Messages.Text = format;
+                                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsJoinedForcesFormat), arguments: [selectionCount, name]);
+                                log.Messages.Text = message;
                             }
                         }
                         else
                         {
                             log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_joinedFormat), arguments: [hero.HeroName]);
                             string name = Engine.StrategicMap.Players[offer.Player].GetName();
-                            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_joinedForcesFormat), arguments: [hero.HeroName, name]);
-                            log.Messages.Text = format;
+                            string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_joinedForcesFormat), arguments: [hero.HeroName, name]);
+                            log.Messages.Text = message;
                         }
 
                         EventLog.DistributeLocationEventLog(log, player: null, checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), execute: false);

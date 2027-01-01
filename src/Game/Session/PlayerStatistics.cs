@@ -19,7 +19,7 @@ public sealed class PlayerStatistics : EngineObject
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("TurnInfo", objectValue: TurnInfo);
+        persister.Object("TurnInfo", persistable: TurnInfo);
         _unitsKilled = persister.Int32("UnitsKilled", value: _unitsKilled);
         _unitsLost = persister.Int32("UnitsLost", value: _unitsLost);
     }

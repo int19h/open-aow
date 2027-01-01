@@ -312,7 +312,7 @@ public sealed class ItemLifetimeTests
         Item held = NewItem(ItemType.Torso, name: "Held");
         held.SetOwner(destination);
 
-        EngineFixture.Engine.ReadObjectImage(image, objectValue: destination, progress: null, classTable: "game");
+        EngineFixture.Engine.ReadObjectImage(image, engineObject: destination, progress: null, classTable: "game");
 
         AssertEnded(loose);
         AssertEnded(held);

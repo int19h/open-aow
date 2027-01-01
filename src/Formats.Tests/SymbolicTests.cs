@@ -31,7 +31,7 @@ public sealed class SymbolicTests : FormatsTest
     public void NamesAndListsRoundTripThroughTheOriginalBackend()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TSampleHolder");
+        SchemaClass schemaClass = schema.Get("TSampleHolder");
         ObjectNode node = new(null, slot: null);
         node.Add("Rank", new EnumNode("TSampleRank", width: 1, signed: false, value: 1));
         node.Add("Marks", new SetNode("TSampleRank", width: 1, mask: 0x81));
@@ -39,23 +39,23 @@ public sealed class SymbolicTests : FormatsTest
         scores.Items.Add(new IntegerNode(4, signed: true, value: int.MinValue));
         scores.Items.Add(new IntegerNode(4, signed: true, value: 0));
         node.Add("Scores", scores);
-        JsonObject document = DocumentBackend.Write(node, classValue, schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(node, schemaClass, schema, engine: "game");
         Assert.Equal("Gold", ((JsonString)document["Rank"]!).Value);
         Assert.Equal(["None", 7L], Items(document["Marks"]!));
         Assert.Equal([(long)int.MinValue, 0L], Items(document["Scores"]!));
-        JsonObject back = DocumentBackend.Write(OriginalBackend.Read(OriginalBackend.Write(node, classValue, schema, engine: "game"), classValue: classValue, schema: schema, engine: "game"), classValue, schema, engine: "game");
+        JsonObject back = DocumentBackend.Write(OriginalBackend.Read(OriginalBackend.Write(node, schemaClass, schema, engine: "game"), schemaClass: schemaClass, schema: schema, engine: "game"), schemaClass, schema, engine: "game");
         Assert.Equal(JsonWriter.ToUtf8(document), JsonWriter.ToUtf8(back));
         ObjectNode unnamed = new(null, slot: null);
         unnamed.Add("Rank", new EnumNode("TSampleRank", width: 1, signed: false, value: 9));
-        Assert.Equal(9, ((JsonInteger)DocumentBackend.Write(unnamed, classValue, schema, engine: "game")["Rank"]!).Value);
+        Assert.Equal(9, ((JsonInteger)DocumentBackend.Write(unnamed, schemaClass, schema, engine: "game")["Rank"]!).Value);
     }
 
     [Fact]
     public void AShorterListFillsTheRestWithZero()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TSampleHolder");
-        JsonObject back = DocumentBackend.Write(OriginalBackend.Read(OriginalBackend.Write(DocumentBackend.Read(new JsonObject().Add("Scores", new JsonArray().Add(new JsonInteger(7))), classValue: classValue, schema: schema, engine: "game"), classValue, schema, engine: "game"), classValue: classValue, schema: schema, engine: "game"), classValue, schema, engine: "game");
+        SchemaClass schemaClass = schema.Get("TSampleHolder");
+        JsonObject back = DocumentBackend.Write(OriginalBackend.Read(OriginalBackend.Write(DocumentBackend.Read(new JsonObject().Add("Scores", new JsonArray().Add(new JsonInteger(7))), schemaClass: schemaClass, schema: schema, engine: "game"), schemaClass, schema, engine: "game"), schemaClass: schemaClass, schema: schema, engine: "game"), schemaClass, schema, engine: "game");
         Assert.Equal([7L, 0L], Items(back["Scores"]!));
     }
 
@@ -63,16 +63,16 @@ public sealed class SymbolicTests : FormatsTest
     public void AnUnknownNameAndAWrongEnumAreRefused()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TSampleHolder");
-        ConversionException unknown = Assert.Throws<ConversionException>(() => Pilot(classValue, schema, document: new JsonObject().Add("Rank", new JsonString("missing"))));
+        SchemaClass schemaClass = schema.Get("TSampleHolder");
+        ConversionException unknown = Assert.Throws<ConversionException>(() => Pilot(schemaClass, schema, document: new JsonObject().Add("Rank", new JsonString("missing"))));
         Assert.Equal(Codes.UnknownName, unknown.Diagnostic.Code);
         Assert.Equal("root.Rank", unknown.Diagnostic.Path);
         Assert.Contains("\"missing\" is not a value of Rank. The names are \"", unknown.Diagnostic.Message, comparisonType: StringComparison.Ordinal);
-        ConversionException wrong = Assert.Throws<ConversionException>(() => Pilot(classValue, schema, document: new JsonObject().Add("Rank", new JsonString("orLow"))));
+        ConversionException wrong = Assert.Throws<ConversionException>(() => Pilot(schemaClass, schema, document: new JsonObject().Add("Rank", new JsonString("orLow"))));
         Assert.Equal(Codes.UnknownName, wrong.Diagnostic.Code);
         Assert.Equal("root.Rank", wrong.Diagnostic.Path);
         Assert.Contains("\"orLow\"", wrong.Diagnostic.Message, comparisonType: StringComparison.Ordinal);
-        ConversionException set = Assert.Throws<ConversionException>(() => Pilot(classValue, schema, document: new JsonObject().Add("Marks", new JsonArray().Add(new JsonString("orLow")))));
+        ConversionException set = Assert.Throws<ConversionException>(() => Pilot(schemaClass, schema, document: new JsonObject().Add("Marks", new JsonArray().Add(new JsonString("orLow")))));
         Assert.Equal("root.Marks[0]", set.Diagnostic.Path);
     }
 
@@ -80,9 +80,9 @@ public sealed class SymbolicTests : FormatsTest
     public void ANonIntegerListItemIsRefused()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TSampleHolder");
+        SchemaClass schemaClass = schema.Get("TSampleHolder");
         JsonObject document = new JsonObject().Add("Scores", new JsonArray().Add(new JsonInteger(1)).Add(new JsonString("no")));
-        ConversionException error = Assert.Throws<ConversionException>(() => Pilot(classValue, schema, document));
+        ConversionException error = Assert.Throws<ConversionException>(() => Pilot(schemaClass, schema, document));
         Assert.Equal(Codes.Type, error.Diagnostic.Code);
         Assert.Equal("root.Scores[1]", error.Diagnostic.Path);
     }
@@ -91,10 +91,10 @@ public sealed class SymbolicTests : FormatsTest
     public void AListLongerThanTheOriginalCountIsRefusedOnExport()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TSampleHolder");
-        ObjectNode node = DocumentBackend.Read(new JsonObject().Add("Scores", new JsonArray().Add(new JsonInteger(1)).Add(new JsonInteger(2)).Add(new JsonInteger(3))), classValue: classValue, schema: schema, engine: "game");
+        SchemaClass schemaClass = schema.Get("TSampleHolder");
+        ObjectNode node = DocumentBackend.Read(new JsonObject().Add("Scores", new JsonArray().Add(new JsonInteger(1)).Add(new JsonInteger(2)).Add(new JsonInteger(3))), schemaClass: schemaClass, schema: schema, engine: "game");
         Assert.Equal(3, ((ListNode)node.Find("Scores")!).Items.Count);
-        ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(node, classValue, schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(node, schemaClass, schema, engine: "game"));
         Assert.Equal(Codes.Range, error.Diagnostic.Code);
         Assert.Equal("root.Scores", error.Diagnostic.Path);
         Assert.Contains("holds at most 2", error.Diagnostic.Message);
@@ -105,10 +105,10 @@ public sealed class SymbolicTests : FormatsTest
     public void AListOnAnotherShapeIsRefused()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TSampleHolder");
+        SchemaClass schemaClass = schema.Get("TSampleHolder");
         ObjectNode node = new(null, slot: null);
         node.Add("Rank", new ListNode());
-        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Write(node, classValue, schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Write(node, schemaClass, schema, engine: "game"));
         Assert.Equal("root.Rank", error.Diagnostic.Path);
         Assert.Equal("Version 2 stores a list only for a fixed integer array.", error.Diagnostic.Message);
     }
@@ -147,23 +147,23 @@ public sealed class SymbolicTests : FormatsTest
     public void AMappedClassStoresItsCaseOnBothBackends()
     {
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get("TProductionItem");
+        SchemaClass schemaClass = schema.Get("TProductionItem");
         ObjectNode node = Production(kind: 1, parameter: 5, groupId: 3);
-        JsonObject document = DocumentBackend.Write(node, classValue, schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(node, schemaClass, schema, engine: "game");
         AssertMembers(document, ("$case", "ProduceUnit"), ("Unit", "Human.Charlatan"), ("Group", "AIGroup[3]"));
-        byte[] image = OriginalBackend.Write(node, classValue, schema, engine: "game");
-        Assert.Equal(image, OriginalBackend.Write(OriginalBackend.Read(image, classValue, schema, engine: "game"), classValue: classValue, schema: schema, engine: "game"));
-        Assert.Equal(image, OriginalBackend.Write(DocumentBackend.Read(document, classValue, schema, engine: "game"), classValue: classValue, schema: schema, engine: "game"));
+        byte[] image = OriginalBackend.Write(node, schemaClass, schema, engine: "game");
+        Assert.Equal(image, OriginalBackend.Write(OriginalBackend.Read(image, schemaClass, schema, engine: "game"), schemaClass: schemaClass, schema: schema, engine: "game"));
+        Assert.Equal(image, OriginalBackend.Write(DocumentBackend.Read(document, schemaClass, schema, engine: "game"), schemaClass: schemaClass, schema: schema, engine: "game"));
 
         // A key no case registers keeps every stored member in the unknown case.
-        JsonObject unknown = DocumentBackend.Write(Production(kind: 99, parameter: 7, groupId: 2), classValue, schema, engine: "game");
+        JsonObject unknown = DocumentBackend.Write(Production(kind: 99, parameter: 7, groupId: 2), schemaClass, schema, engine: "game");
         AssertMembers(unknown, ("$case", "Unknown"), ("Kind", 99L), ("Parameter", 7L), ("Group", "AIGroup[2]"));
-        Assert.Equal(OriginalBackend.Write(Production(kind: 99, parameter: 7, groupId: 2), classValue, schema, engine: "game"),
-            OriginalBackend.Write(DocumentBackend.Read(unknown, classValue, schema, engine: "game"), classValue, schema, engine: "game"));
+        Assert.Equal(OriginalBackend.Write(Production(kind: 99, parameter: 7, groupId: 2), schemaClass, schema, engine: "game"),
+            OriginalBackend.Write(DocumentBackend.Read(unknown, schemaClass, schema, engine: "game"), schemaClass, schema, engine: "game"));
 
         // A case field the case does not keep is refused with its path.
         JsonObject wrong = new JsonObject().Add("$case", new JsonString("ResearchSpell")).Add("Spell", new JsonString("IceStorm")).Add("Group", new JsonString("AIGroup[1]"));
-        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(wrong, classValue, schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(wrong, schemaClass, schema, engine: "game"));
         Assert.Equal(Codes.UnknownMember, error.Diagnostic.Code);
         Assert.Equal("root.Group", error.Diagnostic.Path);
     }
@@ -175,7 +175,7 @@ public sealed class SymbolicTests : FormatsTest
     {
         JsonObject document = new JsonObject().Add("$case", new JsonString(storedCase)).Add(member, new JsonString("none"));
         ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(
-            document, classValue: FormatSchema.Current.Get("TProductionItem"), schema: FormatSchema.Current, engine: "game", file: "w1.oasg"));
+            document, schemaClass: FormatSchema.Current.Get("TProductionItem"), schema: FormatSchema.Current, engine: "game", file: "w1.oasg"));
         Assert.Equal(Codes.Type, error.Diagnostic.Code);
         Assert.Equal("w1.oasg", error.Diagnostic.File);
         Assert.Equal($"root.{member}", error.Diagnostic.Path);
@@ -246,8 +246,8 @@ public sealed class SymbolicTests : FormatsTest
         Assert.Contains(kind, error.Message);
     }
 
-    private static byte[] Pilot(SchemaClass classValue, FormatSchema schema, JsonObject document)
-        => OriginalBackend.Write(DocumentBackend.Read(document, classValue, schema, engine: "game"), classValue, schema, engine: "game");
+    private static byte[] Pilot(SchemaClass schemaClass, FormatSchema schema, JsonObject document)
+        => OriginalBackend.Write(DocumentBackend.Read(document, schemaClass, schema, engine: "game"), schemaClass, schema, engine: "game");
 
     private static List<object> Items(JsonValue value)
     {

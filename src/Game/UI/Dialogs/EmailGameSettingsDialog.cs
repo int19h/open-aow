@@ -66,8 +66,8 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
             {
                 for (int i = 0, last = EmailAddresses.Count - 1; i <= last; i++)
                 {
-                    object? objectValue = EmailAddresses.Objects[i];
-                    int index = _setupControl.Settings.IndexOfRace(ObjectToInt(objectValue).TruncateToByte());
+                    object? itemObject = EmailAddresses.Objects[i];
+                    int index = _setupControl.Settings.IndexOfRace(ObjectToInt(itemObject).TruncateToByte());
                     string emailAddress = EmailAddresses[i];
                     _setupControl.Settings[index].EmailAddress = emailAddress;
                 }
@@ -111,8 +111,8 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
         int addressIndex = slot + PlayerScrollBar.Position;
         if (addressIndex < EmailAddresses.Count)
         {
-            object? objectValue = EmailAddresses.Objects[addressIndex];
-            RaceResource? raceResource = UI.Engine.GamePack.RaceResources.GetRaceResource(ObjectToInt(objectValue));
+            object? itemObject = EmailAddresses.Objects[addressIndex];
+            RaceResource? raceResource = UI.Engine.GamePack.RaceResources.GetRaceResource(ObjectToInt(itemObject));
             ImageDraw.Required(raceResource.ImageLibrary, index: 38).Show(panel.AbsoluteLeft, panel.AbsoluteTop, lockedSurface);
         }
     }
@@ -133,8 +133,8 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
         {
             emailEdit.CaptureInput = true;
             emailEdit.Text = EmailAddresses[index];
-            object? objectValue = EmailAddresses.Objects[index];
-            nameLabel.Text = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[ObjectToInt(objectValue)]);
+            object? itemObject = EmailAddresses.Objects[index];
+            nameLabel.Text = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[ObjectToInt(itemObject)]);
         }
         else
         {

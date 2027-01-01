@@ -76,7 +76,7 @@ public sealed class AbsentNumber330Tests
             Assert.Equal(duration, Stored(tree, field));
 
             (IPersistable loaded, _, Func<int?> read) = Timed(kind, duration: 5);
-            TreeReader.Read(tree, objectValue: loaded, factory: Factory);
+            TreeReader.Read(tree, persistable: loaded, factory: Factory);
             Assert.Equal(duration, read());
         }
     }
@@ -96,14 +96,14 @@ public sealed class AbsentNumber330Tests
         ObjectNode smokeTree = TreeWriter.Write(smoke, factory: Factory);
         Assert.Equal(turns, Stored(smokeTree, field: "TurnsRemaining"));
         SmokeCloud loadedSmoke = new(null) { Holder = EngineFixture.Engine, TurnsRemaining = 5 };
-        TreeReader.Read(smokeTree, objectValue: loadedSmoke, factory: Factory);
+        TreeReader.Read(smokeTree, persistable: loadedSmoke, factory: Factory);
         Assert.Equal(turns, loadedSmoke.TurnsRemaining);
 
         PoisonCloud poison = new(null) { Holder = EngineFixture.Engine, TurnsRemaining = turns };
         ObjectNode poisonTree = TreeWriter.Write(poison, factory: Factory);
         Assert.Equal(turns, Stored(poisonTree, field: "TurnsRemaining"));
         PoisonCloud loadedPoison = new(null) { Holder = EngineFixture.Engine, TurnsRemaining = 5 };
-        TreeReader.Read(poisonTree, objectValue: loadedPoison, factory: Factory);
+        TreeReader.Read(poisonTree, persistable: loadedPoison, factory: Factory);
         Assert.Equal(turns, loadedPoison.TurnsRemaining);
     }
 
@@ -269,7 +269,7 @@ public sealed class AbsentNumber330Tests
         ObjectNode unitTree = TreeWriter.Write(unit, factory: Factory);
         Assert.Equal(race ?? -1, Stored(unitTree, field: "Race") ?? 0);
         UnitResource loadedUnit = new(null) { Holder = EngineFixture.Engine, Level = 1, Race = 5 };
-        TreeReader.Read(unitTree, objectValue: loadedUnit, factory: Factory);
+        TreeReader.Read(unitTree, persistable: loadedUnit, factory: Factory);
         Assert.Equal(race, loadedUnit.Race);
 
         using NetworkWorld world = new(PlayMode.Turn, seatedPlayer: PlayerId.Player1);
@@ -289,7 +289,7 @@ public sealed class AbsentNumber330Tests
         ObjectNode tree = TreeWriter.Write(item, factory: Factory);
         Assert.Equal(id ?? -1, Stored(tree, field: "LibraryId") ?? -1);
         Item loaded = new(null) { Holder = EngineFixture.Engine, ItemId = 1, LibraryId = new(3) };
-        TreeReader.Read(tree, objectValue: loaded, factory: Factory);
+        TreeReader.Read(tree, persistable: loaded, factory: Factory);
         Assert.Equal(libraryId, loaded.LibraryId);
     }
 
@@ -431,7 +431,7 @@ public sealed class AbsentNumber330Tests
             ObjectNode tree = TreeWriter.Write(Ground(kind, overlay).Object, factory: Factory);
             Assert.Equal(overlay is { } value ? (int)value : null, Stored(tree, field: "OriginalOverlay"));
             (IPersistable loaded, Func<OverlayType?> read) = Ground(kind, overlay: OverlayType.Hill);
-            TreeReader.Read(tree, objectValue: loaded, factory: Factory);
+            TreeReader.Read(tree, persistable: loaded, factory: Factory);
             Assert.Equal(overlay, read());
         }
 
@@ -445,7 +445,7 @@ public sealed class AbsentNumber330Tests
             }
 
             tree.Add("OriginalOverlay", new IntegerNode(1, signed: true, value: number));
-            ConversionException refused = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, objectValue: Ground(kind, overlay: null).Object, factory: Factory));
+            ConversionException refused = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, persistable: Ground(kind, overlay: null).Object, factory: Factory));
             Assert.Contains($"OriginalOverlay {number} of {kind} is outside -1 to 11.", refused.Message, comparisonType: StringComparison.Ordinal);
         }
     }

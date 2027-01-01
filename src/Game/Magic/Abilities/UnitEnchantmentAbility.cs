@@ -35,10 +35,10 @@ public class UnitEnchantmentAbility : AdjustableAbility
                 case DurationMode.CombatTurn:
                     // Every enchantment that counts turns has a duration. For a save without one the label shows
                     // the stored number, as in the original.
-                    int duration2 = CountDomain.WholeOrByte(GetDuration(owner) ?? CountDomain.StoredForEver);
-                    int totalDuration2 = TotalDuration ?? CountDomain.StoredForEver;
-                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.DurationCombatTurnFormat), arguments: [duration2.ToString(CultureInfo.InvariantCulture), totalDuration2.ToString(CultureInfo.InvariantCulture)]);
-                    return $"{base.GetName(owner)} {formattedText}";
+                    int turnCount = CountDomain.WholeOrByte(GetDuration(owner) ?? CountDomain.StoredForEver);
+                    int totalTurnCount = TotalDuration ?? CountDomain.StoredForEver;
+                    string durationText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.DurationCombatTurnFormat), arguments: [turnCount.ToString(CultureInfo.InvariantCulture), totalTurnCount.ToString(CultureInfo.InvariantCulture)]);
+                    return $"{base.GetName(owner)} {durationText}";
                 case DurationMode.EntireCombat:
                     string name = base.GetName(owner);
                     string durationEntireCombat = AbilityRules.TranslateResourceString(Engine, text: GameText.DurationEntireCombatText);

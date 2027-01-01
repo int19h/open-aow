@@ -48,7 +48,7 @@ public class ItemExplorationSite : ExplorationSite
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Items", objectValue: _items!);
+        persister.Object("Items", persistable: _items!);
         _itemCount = persister.RawByte("ItemCount", value: _itemCount.TruncateToByte());
     }
 
@@ -103,8 +103,8 @@ public class ItemExplorationSite : ExplorationSite
             // { Original parses the formatted text as CSV. }
             string itemsExplored = AbilityRules.TranslateResourceString(Engine, text: s_itemsExploredFormat);
             string resourceEditName = Resource.ResourceEditName();
-            string format = Format(itemsExplored, args: [resourceEditName]);
-            log.Messages.CommaText = format;
+            string exploredText = Format(itemsExplored, args: [resourceEditName]);
+            log.Messages.CommaText = exploredText;
             _ = log.Execute(false, trigger: ExecuteTrigger.Event, done: null);
             Update();
         }

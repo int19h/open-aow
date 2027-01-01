@@ -42,7 +42,7 @@ public partial class ExplorationSite : Structure
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Defenders", objectValue: Defenders);
+        persister.Object("Defenders", persistable: Defenders);
         _defendersMode = persister.Enum("DefendersMode", value: _defendersMode);
     }
 
@@ -128,17 +128,8 @@ public partial class ExplorationSite : Structure
     public virtual void SetupCombat(Battle combat, ArmyHexSprite armyHexSprite)
     {
         combat.SetExecutedHandler(CombatExecuted);
-        int hexY = armyHexSprite.HexY;
-        int hexLevel = armyHexSprite.HexLevel;
-        int hexX = HexX;
-        int hexY2 = HexY;
-        int hexLevel2 = HexLevel;
-        int armyHexX = armyHexSprite.HexX;
-        _ = combat.Setup(armyHexSprite.Army.Player, attackerRelation: ((sbyte)armyHexSprite.Army.IndependentRelation).TruncateToByte(), armyHexX, hexY, attackerMapLevel: hexLevel, defenderPlayer: Defenders.Player, defenderRelation: Defenders.IndependentRelation.TruncateToByte(), hexX, hexY2, mapLevel: hexLevel2, logActions: true);
-        int hexY3 = HexY;
-        int hexLevel3 = HexLevel;
-        int hexX2 = HexX;
-        _ = combat.AddArmy(armyHexSprite.Army, side: CombatSideIndex.Attacker, hexX2, hexY3, mapLevel: hexLevel3);
+        _ = combat.Setup(armyHexSprite.Army.Player, attackerRelation: ((sbyte)armyHexSprite.Army.IndependentRelation).TruncateToByte(), armyHexSprite.HexX, armyHexSprite.HexY, attackerMapLevel: armyHexSprite.HexLevel, defenderPlayer: Defenders.Player, defenderRelation: Defenders.IndependentRelation.TruncateToByte(), HexX, HexY, mapLevel: HexLevel, logActions: true);
+        _ = combat.AddArmy(armyHexSprite.Army, side: CombatSideIndex.Attacker, HexX, HexY, mapLevel: HexLevel);
         _ = combat.AddArmy(Defenders, side: CombatSideIndex.Defender, MapCoordinate.None.X, MapCoordinate.None.Y, mapLevel: MapCoordinate.None.MapLevel, position: 1);
         combat.ExplorationSite = ExplorationSiteKind.Site;
     }
@@ -162,7 +153,7 @@ public partial class ExplorationSite : Structure
             else
             {
                 Battle combat;
-                CombatEventLog eventValue;
+                CombatEventLog eventLog;
                 if (combatType == CombatType.Fast)
                 {
                     StrategicMap combatStartMap = Engine.StrategicMap;
@@ -182,15 +173,15 @@ public partial class ExplorationSite : Structure
                                 combat.Finalize();
                                 string name = GetName();
                                 combat.Logbook.FinalData.Header = $"{name} {combat.Logbook.FinalData.Header}";
-                                eventValue = new CombatEventLog(null, holder: CreationHolder());
+                                eventLog = new CombatEventLog(null, holder: CreationHolder());
                                 StrategicMap eventLogMap = Engine.StrategicMap;
-                                eventValue.SetCombatLogbook(combat.Logbook);
+                                eventLog.SetCombatLogbook(combat.Logbook);
                                 // The log reads the day and player of its creator engine, so it lands on that engine's map too.
                                 EventLogbook eventValueControl = eventLogMap.Players[player].EventLogbook;
-                                eventValueControl.AddEvent(eventValue);
+                                eventValueControl.AddEvent(eventLog);
                                 if (PlayerIdExtensions.ToOriginal(eventLogMap.SeatedPlayer) == player && eventLogMap.Players[player].PlayerType == PlayerType.Human)
                                 {
-                                    _ = eventValue.Execute(false, trigger: ExecuteTrigger.Event, done: null);
+                                    _ = eventLog.Execute(false, trigger: ExecuteTrigger.Event, done: null);
                                 }
                             }
                             finally
@@ -222,15 +213,15 @@ public partial class ExplorationSite : Structure
                             combat.Finalize();
                             string name = GetName();
                             combat.Logbook.FinalData.Header = $"{name} {combat.Logbook.FinalData.Header}";
-                            eventValue = new CombatEventLog(null, holder: CreationHolder());
+                            eventLog = new CombatEventLog(null, holder: CreationHolder());
                             StrategicMap strategicMap = Engine.StrategicMap;
-                            eventValue.SetCombatLogbook(combat.Logbook);
+                            eventLog.SetCombatLogbook(combat.Logbook);
                             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
                             EventLogbook eventValueControl = strategicMap.Players[player].EventLogbook;
-                            eventValueControl.AddEvent(eventValue);
+                            eventValueControl.AddEvent(eventLog);
                             if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == player && strategicMap.Players[player].PlayerType == PlayerType.Human)
                             {
-                                _ = eventValue.Execute(false, trigger: ExecuteTrigger.Event, done: null);
+                                _ = eventLog.Execute(false, trigger: ExecuteTrigger.Event, done: null);
                             }
 
                             Engine.StrategicMap.DestroyCombat();
@@ -304,8 +295,8 @@ public partial class ExplorationSite : Structure
         TeardownSequence search = new();
         for (int i = 0, last = data.Count - 1; i <= last; i++)
         {
-            CombatObject? objectValue = data[i];
-            if (objectValue is CombatUnit combatUnit && objectValue.Player == PlayerId.Independent)
+            CombatObject? combatObject = data[i];
+            if (combatObject is CombatUnit combatUnit && combatObject.Player == PlayerId.Independent)
             {
                 search.Step("take a defender back", step: () => TakeDefenderBack(combatUnit));
             }

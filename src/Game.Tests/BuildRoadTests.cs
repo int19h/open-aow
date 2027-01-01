@@ -360,13 +360,13 @@ public sealed class BuildRoadTests
     private static void SaveAndLoad(MapLevel level, MapCoordinate coordinate, int resourceId, int transitions)
     {
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get("MapLevel");
+        SchemaClass schemaClass = schema.Get("MapLevel");
         EnginePersistableFactory factory = new(EngineFixture.Engine);
         ObjectNode node = TreeWriter.Write(level, factory: factory);
-        byte[] image = OriginalBackend.Write(node, classValue: classValue, schema: schema, engine: "game");
-        JsonObject document = DocumentBackend.Write(node, classValue: classValue, schema: schema, engine: "game");
-        Load(OriginalBackend.Read(image, classValue: classValue, schema: schema, engine: "game"), coordinate: coordinate, resourceId: resourceId, transitions: transitions);
-        Load(DocumentBackend.Read(document, classValue: classValue, schema: schema, engine: "game"), coordinate: coordinate, resourceId: resourceId, transitions: transitions);
+        byte[] image = OriginalBackend.Write(node, schemaClass: schemaClass, schema: schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(node, schemaClass: schemaClass, schema: schema, engine: "game");
+        Load(OriginalBackend.Read(image, schemaClass: schemaClass, schema: schema, engine: "game"), coordinate: coordinate, resourceId: resourceId, transitions: transitions);
+        Load(DocumentBackend.Read(document, schemaClass: schemaClass, schema: schema, engine: "game"), coordinate: coordinate, resourceId: resourceId, transitions: transitions);
     }
 
     private static void Load(ObjectNode node, MapCoordinate coordinate, int resourceId, int transitions)
@@ -377,7 +377,7 @@ public sealed class BuildRoadTests
         MapLevel level = new(container);
         try
         {
-            TreeReader.Read(node, objectValue: level, factory: new EnginePersistableFactory(EngineFixture.Engine));
+            TreeReader.Read(node, persistable: level, factory: new EnginePersistableFactory(EngineFixture.Engine));
             level.Loaded();
             level.UpdateTerrain();
             level.Activate();

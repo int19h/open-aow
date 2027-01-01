@@ -131,9 +131,9 @@ internal partial class StringsCodec
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
     {
-        if (value is JsonObject objectValue)
+        if (value is JsonObject jsonObject)
         {
-            CheckOnly(site.Context, objectValue, site.Path, "$text");
+            CheckOnly(site.Context, jsonObject, site.Path, "$text");
         }
 
         (string text, _) = TextOf(site.Context, value, site.Path);
@@ -188,12 +188,12 @@ internal sealed partial class StringsWithValuesCodec
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
     {
-        if (value is not JsonObject objectValue)
+        if (value is not JsonObject jsonObject)
         {
             throw site.Mismatch($"{site.MemberName ?? "The value"} is an object with lines or $text, and objects.", at: value);
         }
 
-        (string? text, List<int>? ids) = ReadMembers(site.Context, objectValue, site.Path);
+        (string? text, List<int>? ids) = ReadMembers(site.Context, jsonObject, site.Path);
         site.RequireText(text, at: value);
         return LinesWithValuesNode.FromText(text, objects: ids);
     }
@@ -240,11 +240,11 @@ internal sealed partial class FixedObjectCodec
             throw context.Fail(Codes.Type, message: $"{frame.Property.Name} is an object.", at: null, frame.Path);
         }
 
-        ImageTree.WriteBody(node, classValue: context.Schema.Get(ClassName), context, data, frame.Path, allowIdentity: false);
+        ImageTree.WriteBody(node, schemaClass: context.Schema.Get(ClassName), context, data, frame.Path, allowIdentity: false);
     }
 
     internal override TreeValue ReadImage(DecodeContext context, int start, int end, ImageFrame frame)
-        => ImageTree.ReadBody(context, start, end, classValue: context.Schema.Get(ClassName), frame.Path, className: null, slot: null);
+        => ImageTree.ReadBody(context, start, end, schemaClass: context.Schema.Get(ClassName), frame.Path, className: null, slot: null);
 
     internal override JsonValue? DefaultDocument(DocumentSite site) => site.Schema.Get(ClassName) is { IsPlainList: true, Slots.IsTable: false } ? EmptyList : EmptyObject;
 
@@ -258,25 +258,25 @@ internal sealed partial class FixedObjectCodec
             throw site.Mismatch($"{site.MemberName ?? "The value"} is an object.");
         }
 
-        SchemaClass classValue = site.Schema.Get(ClassName);
-        JsonObject json = DocumentBackend.WriteObject(node, classValue, site: classValue.IsPlainList ? site.AsPlainList() : site, created: false);
-        return !classValue.IsPlainList ? json
+        SchemaClass schemaClass = site.Schema.Get(ClassName);
+        JsonObject json = DocumentBackend.WriteObject(node, schemaClass, site: schemaClass.IsPlainList ? site.AsPlainList() : site, created: false);
+        return !schemaClass.IsPlainList ? json
             : json.Members.Count == 0 ? DefaultDocument(site)
-            : json.Members is [{ } only] && only.Name == classValue.ListName ? only.Value : json;
+            : json.Members is [{ } only] && only.Name == schemaClass.ListName ? only.Value : json;
     }
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
     {
-        SchemaClass classValue = site.Schema.Get(ClassName);
-        if (classValue.IsPlainList && !(value is JsonObject around && (around.Find(Residue.Member) is not null || around.Find(classValue.ListName) is not null)))
+        SchemaClass schemaClass = site.Schema.Get(ClassName);
+        if (schemaClass.IsPlainList && !(value is JsonObject around && (around.Find(Residue.Member) is not null || around.Find(schemaClass.ListName) is not null)))
         {
-            JsonObject wrapper = new JsonObject { Span = value.Span }.Add(classValue.ListName, value);
-            return DocumentBackend.ReadObject(wrapper, classValue, site: site.AsPlainList(), created: false);
+            JsonObject wrapper = new JsonObject { Span = value.Span }.Add(schemaClass.ListName, value);
+            return DocumentBackend.ReadObject(wrapper, schemaClass, site: site.AsPlainList(), created: false);
         }
 
-        return value is not JsonObject objectValue
+        return value is not JsonObject jsonObject
             ? throw site.Mismatch($"{site.MemberName ?? "The value"} is an object.", at: value)
-            : (TreeValue)DocumentBackend.ReadObject(objectValue, classValue, site, created: false);
+            : (TreeValue)DocumentBackend.ReadObject(jsonObject, schemaClass, site, created: false);
     }
 
     // A fixed dynamic member (TAbilityControl, TSpellControl) stores each object at its slot plus the
@@ -299,7 +299,7 @@ internal sealed partial class FixedObjectCodec
             throw context.Fail(Codes.Limit, message: "A collection has too many items.", at: null, path: frame.Path, value: null, constraint: $"at most {context.Limits.CollectionItems} items");
         }
 
-        SchemaClass classValue = context.Schema.Get(ClassName);
+        SchemaClass schemaClass = context.Schema.Get(ClassName);
         HashSet<int> used = [];
         for (int index = 0; index < node.Entries.Count; index++)
         {
@@ -322,7 +322,7 @@ internal sealed partial class FixedObjectCodec
             }
 
             writer.Begin((int)id, prop: frame.Property, elementIndex: index);
-            ImageTree.WriteBody(objectNode, classValue, context, writer.Data, path: itemPath, allowIdentity: true);
+            ImageTree.WriteBody(objectNode, schemaClass, context, writer.Data, path: itemPath, allowIdentity: true);
             writer.End();
         }
     }
@@ -335,29 +335,29 @@ internal sealed partial class FixedObjectCodec
         }
 
         context.CheckItems(entries.Count, offset: entries[0].Start, frame.Path);
-        SchemaClass classValue = context.Schema.Get(ClassName);
+        SchemaClass schemaClass = context.Schema.Get(ClassName);
         SlotListNode node = new();
         for (int index = 0; index < entries.Count; index++)
         {
             (int id, int start, int end) = entries[index];
             context.CheckSlot(id - slotBase, offset: start, path: frame.Path.Item(index));
-            node.Add(id - slotBase, value: ImageTree.ReadBody(context, start, end, classValue, path: frame.Path.Item(index), className: null, slot: id - slotBase));
+            node.Add(id - slotBase, value: ImageTree.ReadBody(context, start, end, schemaClass, path: frame.Path.Item(index), className: null, slot: id - slotBase));
         }
         return node;
     }
 
     internal override JsonValue WriteSlotsTree(TreeValue value, DocumentSite site)
     {
-        SchemaClass classValue = site.Schema.Get(ClassName);
+        SchemaClass schemaClass = site.Schema.Get(ClassName);
         return SlotDocument.Write(value, site, writeItem: (item, at, mark) => item is ObjectNode { ClassName: null } node
-            ? DocumentBackend.WriteObject(node, classValue, site: at, created: false, mark)
+            ? DocumentBackend.WriteObject(node, schemaClass, site: at, created: false, mark)
             : throw at.Mismatch($"An item of {site.Property!.Name} is a fixed object at its slot."));
     }
 
     internal override TreeValue ReadSlotsTree(JsonValue value, DocumentSite site)
     {
-        SchemaClass classValue = site.Schema.Get(ClassName);
-        return SlotDocument.Read(value, site, readItem: (item, at, slot) => DocumentBackend.ReadObject(item, classValue, site: at, created: false, slot, site.Property!.Slots.KeyName));
+        SchemaClass schemaClass = site.Schema.Get(ClassName);
+        return SlotDocument.Read(value, site, readItem: (item, at, slot) => DocumentBackend.ReadObject(item, schemaClass, site: at, created: false, slot, site.Property!.Slots.KeyName));
     }
 }
 
@@ -375,10 +375,10 @@ internal sealed partial class CreatedObjectCodec
             throw context.Fail(Codes.Type, message: $"{frame.Property.Name} is an object or null.", at: null, frame.Path);
         }
 
-        SchemaClass classValue = Resolve(context, name, frame);
-        (string Rule, SchemaClass Shape)? shape = context.Schema.LegacyShape($"{frame.Property.Owner.Name}.{frame.Property.Name}", className: classValue.Name);
-        data.Int32(classValue.Id!.Value);
-        ImageTree.WriteBody(node, classValue: shape?.Shape ?? classValue, context, data, frame.Path, allowIdentity: true);
+        SchemaClass schemaClass = Resolve(context, name, frame);
+        (string Rule, SchemaClass Shape)? shape = context.Schema.LegacyShape($"{frame.Property.Owner.Name}.{frame.Property.Name}", className: schemaClass.Name);
+        data.Int32(schemaClass.Id!.Value);
+        ImageTree.WriteBody(node, schemaClass: shape?.Shape ?? schemaClass, context, data, frame.Path, allowIdentity: true);
     }
 
     internal override TreeValue ReadImage(DecodeContext context, int start, int end, ImageFrame frame)
@@ -454,7 +454,7 @@ internal sealed partial class CreatedObjectCodec
         {
             if (item is ObjectNode { ClassName: string className } node)
             {
-                return DocumentBackend.WriteObject(node, classValue: DocumentBackend.RequireClass(at, name: className, Family, at: null), site: at, created: true, mark);
+                return DocumentBackend.WriteObject(node, schemaClass: DocumentBackend.RequireClass(at, name: className, Family, at: null), site: at, created: true, mark);
             }
 
             if (item is not NullNode)
@@ -480,7 +480,7 @@ internal sealed partial class CreatedObjectCodec
             }
 
             JsonString className = item["$class"] as JsonString ?? throw at.Fail(Codes.MissingMember, message: "A created object needs $class.", at: item);
-            return DocumentBackend.ReadObject(item, classValue: DocumentBackend.RequireClass(at, name: className.Value, Family, at: className), site: at, created: true, slot, keyName);
+            return DocumentBackend.ReadObject(item, schemaClass: DocumentBackend.RequireClass(at, name: className.Value, Family, at: className), site: at, created: true, slot, keyName);
         });
     }
 
@@ -571,7 +571,7 @@ internal sealed partial class CreatedObjectCodec
     {
         if (item is ObjectNode { ClassName: string className, Slot: null } node)
         {
-            return DocumentBackend.WriteObject(node, classValue: Shape(site, classValue: DocumentBackend.RequireClass(site, name: className, family: LegacyFamily(site, className), at: null)), site: site, created: true, mark: (key, null));
+            return DocumentBackend.WriteObject(node, schemaClass: Shape(site, schemaClass: DocumentBackend.RequireClass(site, name: className, family: LegacyFamily(site, className), at: null)), site: site, created: true, mark: (key, null));
         }
 
         if (item is not NullNode)
@@ -617,14 +617,14 @@ internal sealed partial class CreatedObjectCodec
         }
 
         JsonString className = stated as JsonString ?? throw site.Fail(Codes.MissingMember, message: "A created object needs $class.", at: item);
-        SchemaClass classValue = Shape(site, classValue: DocumentBackend.RequireClass(site, name: className.Value, family: LegacyFamily(site, className: className.Value), at: className));
-        return DocumentBackend.ReadObject(item, classValue, site, created: true, slot: null, keyName);
+        SchemaClass schemaClass = Shape(site, schemaClass: DocumentBackend.RequireClass(site, name: className.Value, family: LegacyFamily(site, className: className.Value), at: className));
+        return DocumentBackend.ReadObject(item, schemaClass, site, created: true, slot: null, keyName);
     }
 
     // A legacy shape (schema legacyShapes) stores a class under another property set where its
     // context names it, as the image side reads it. The document keeps the class name.
-    private static SchemaClass Shape(DocumentSite site, SchemaClass classValue)
-        => site.Property is { } property ? site.Schema.LegacyShape($"{property.Owner.Name}.{property.Name}", className: classValue.Name)?.Shape ?? classValue : classValue;
+    private static SchemaClass Shape(DocumentSite site, SchemaClass schemaClass)
+        => site.Property is { } property ? site.Schema.LegacyShape($"{property.Owner.Name}.{property.Name}", className: schemaClass.Name)?.Shape ?? schemaClass : schemaClass;
 
     // The family check does not apply to a class the legacy shape names, as on the image side.
     private string? LegacyFamily(DocumentSite site, string className)
@@ -640,12 +640,12 @@ internal sealed partial class CreatedObjectCodec
                 ? throw context.Fail(Codes.Corrupt, message: "Bytes follow a nil object.", offset: start + 4, frame.Path)
                 : (TreeValue)NullNode.Instance;
         }
-        SchemaClass classValue = context.Schema.Resolve(context.Engine, classId)
+        SchemaClass schemaClass = context.Schema.Resolve(context.Engine, classId)
             ?? throw context.Fail(Codes.UnknownClass, message: string.Create(System.Globalization.CultureInfo.InvariantCulture, handler: $"Class id {classId} is not in the {context.Engine} engine table."), offset: start, frame.Path, value: classId.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        (string Rule, SchemaClass Shape)? shape = context.Schema.LegacyShape($"{frame.Property.Owner.Name}.{frame.Property.Name}", className: classValue.Name);
-        if (shape is null && Family is not null && !classValue.InheritsFrom(Family))
+        (string Rule, SchemaClass Shape)? shape = context.Schema.LegacyShape($"{frame.Property.Owner.Name}.{frame.Property.Name}", className: schemaClass.Name);
+        if (shape is null && Family is not null && !schemaClass.InheritsFrom(Family))
         {
-            throw context.Fail(Codes.ClassFamily, message: $"Class {classValue.Name} is not a {Family}.", offset: start, frame.Path, value: classValue.Name, constraint: Family);
+            throw context.Fail(Codes.ClassFamily, message: $"Class {schemaClass.Name} is not a {Family}.", offset: start, frame.Path, value: schemaClass.Name, constraint: Family);
         }
 
         if (shape is { } legacy)
@@ -653,18 +653,18 @@ internal sealed partial class CreatedObjectCodec
             context.LegacyRules[legacy.Rule] = context.LegacyRules.GetValueOrDefault(legacy.Rule) + 1;
         }
 
-        return ImageTree.ReadBody(context, start: start + 4, end, classValue: shape?.Shape ?? classValue, frame.Path, className: classValue.Name, slot);
+        return ImageTree.ReadBody(context, start: start + 4, end, schemaClass: shape?.Shape ?? schemaClass, frame.Path, className: schemaClass.Name, slot);
     }
 
     private SchemaClass Resolve(EncodeContext context, string name, ImageFrame frame)
     {
-        SchemaClass classValue = context.Schema.Find(name)
+        SchemaClass schemaClass = context.Schema.Find(name)
             ?? throw context.Fail(Codes.UnknownClass, message: $"Unknown class {name}.", at: null, frame.Path, value: name);
-        return classValue.Id is not int id || context.Schema.Resolve(context.Engine, classId: id) != classValue
-            ? throw context.Fail(Codes.UnknownClass, message: $"Class {classValue.Name} is not in the {context.Engine} engine table.", at: null, frame.Path, value: classValue.Name)
-            : Family is not null && context.Schema.LegacyShape($"{frame.Property.Owner.Name}.{frame.Property.Name}", className: classValue.Name) is null && !classValue.InheritsFrom(Family)
-            ? throw context.Fail(Codes.ClassFamily, message: $"Class {classValue.Name} is not a {Family}.", at: null, frame.Path, value: classValue.Name, constraint: Family)
-            : classValue;
+        return schemaClass.Id is not int id || context.Schema.Resolve(context.Engine, classId: id) != schemaClass
+            ? throw context.Fail(Codes.UnknownClass, message: $"Class {schemaClass.Name} is not in the {context.Engine} engine table.", at: null, frame.Path, value: schemaClass.Name)
+            : Family is not null && context.Schema.LegacyShape($"{frame.Property.Owner.Name}.{frame.Property.Name}", className: schemaClass.Name) is null && !schemaClass.InheritsFrom(Family)
+            ? throw context.Fail(Codes.ClassFamily, message: $"Class {schemaClass.Name} is not a {Family}.", at: null, frame.Path, value: schemaClass.Name, constraint: Family)
+            : schemaClass;
     }
 
     private static readonly JsonValue s_null = new JsonNull();
@@ -677,18 +677,18 @@ internal sealed partial class CreatedObjectCodec
             ? new JsonNull()
             : value is not ObjectNode node || node.ClassName is not string name
             ? throw site.Mismatch($"{site.MemberName ?? "The value"} is an object or null.")
-            : (JsonValue)DocumentBackend.WriteObject(classValue: DocumentBackend.RequireClass(site, name, Family, at: null), node: node, site: site, created: true);
+            : (JsonValue)DocumentBackend.WriteObject(schemaClass: DocumentBackend.RequireClass(site, name, Family, at: null), node: node, site: site, created: true);
     }
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
     {
         return value is JsonNull
             ? NullNode.Instance
-            : value is not JsonObject objectValue
+            : value is not JsonObject jsonObject
             ? throw site.Mismatch($"{site.MemberName ?? "The value"} is an object or null.", at: value)
-            : objectValue["$class"] is not JsonString name
-            ? throw site.Fail(Codes.MissingMember, message: "A created object needs $class.", at: objectValue)
-            : (TreeValue)DocumentBackend.ReadObject(classValue: DocumentBackend.RequireClass(site, name: name.Value, Family, at: name), document: objectValue, site: site, created: true);
+            : jsonObject["$class"] is not JsonString name
+            ? throw site.Fail(Codes.MissingMember, message: "A created object needs $class.", at: jsonObject)
+            : (TreeValue)DocumentBackend.ReadObject(schemaClass: DocumentBackend.RequireClass(site, name: name.Value, Family, at: name), document: jsonObject, site: site, created: true);
     }
 }
 
@@ -728,17 +728,17 @@ internal sealed partial class ChildrenCodec
                 throw context.Fail(Codes.MissingMember, message: "A child needs a class.", at: null, path: itemPath);
             }
 
-            SchemaClass classValue = context.Schema.Find(name)
+            SchemaClass schemaClass = context.Schema.Find(name)
                 ?? throw context.Fail(Codes.UnknownClass, message: $"Unknown class {name}.", at: null, path: itemPath, value: name);
-            if (classValue.Id is not int id || context.Schema.Resolve(context.Engine, classId: id) != classValue)
+            if (schemaClass.Id is not int id || context.Schema.Resolve(context.Engine, classId: id) != schemaClass)
             {
-                throw context.Fail(Codes.UnknownClass, message: $"Class {classValue.Name} is not in the {context.Engine} engine table.", at: null, path: itemPath, value: classValue.Name);
+                throw context.Fail(Codes.UnknownClass, message: $"Class {schemaClass.Name} is not in the {context.Engine} engine table.", at: null, path: itemPath, value: schemaClass.Name);
             }
 
-            (string Rule, SchemaClass Shape)? shape = context.Schema.LegacyShape($"{frame.Property.Owner.Name}.{frame.Property.Name}", className: classValue.Name);
+            (string Rule, SchemaClass Shape)? shape = context.Schema.LegacyShape($"{frame.Property.Owner.Name}.{frame.Property.Name}", className: schemaClass.Name);
             writer.Begin(slot, prop: frame.Property, elementIndex: index);
             writer.Data.Int32(id);
-            ImageTree.WriteBody(child, classValue: shape?.Shape ?? classValue, context, writer.Data, path: itemPath, allowIdentity: true);
+            ImageTree.WriteBody(child, schemaClass: shape?.Shape ?? schemaClass, context, writer.Data, path: itemPath, allowIdentity: true);
             writer.End();
         }
         ObjectImage.Place(context, writer, frame.Path, output: data);
@@ -787,16 +787,16 @@ internal sealed partial class ChildrenCodec
                 throw context.Fail(Codes.Type, message: "A stored child is never nil.", offset: childStart, path: itemPath);
             }
 
-            SchemaClass classValue = context.Schema.Resolve(context.Engine, classId)
+            SchemaClass schemaClass = context.Schema.Resolve(context.Engine, classId)
                 ?? throw context.Fail(Codes.UnknownClass, message: string.Create(System.Globalization.CultureInfo.InvariantCulture, handler: $"Class id {classId} is not in the {context.Engine} engine table."), offset: childStart, path: itemPath, value: classId.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            (string Rule, SchemaClass Shape)? shape = context.Schema.LegacyShape($"{frame.Property.Owner.Name}.{frame.Property.Name}", className: classValue.Name);
+            (string Rule, SchemaClass Shape)? shape = context.Schema.LegacyShape($"{frame.Property.Owner.Name}.{frame.Property.Name}", className: schemaClass.Name);
             if (shape is { } legacy)
             {
                 context.LegacyRules[legacy.Rule] = context.LegacyRules.GetValueOrDefault(legacy.Rule) + 1;
             }
 
             context.CheckSlot(entry.Id, offset: childStart, path: itemPath);
-            children.Add(ImageTree.ReadBody(path: itemPath, context: context, start: childStart + 4, end: childEnd, classValue: shape?.Shape ?? classValue, className: classValue.Name, slot: entry.Id));
+            children.Add(ImageTree.ReadBody(path: itemPath, context: context, start: childStart + 4, end: childEnd, schemaClass: shape?.Shape ?? schemaClass, className: schemaClass.Name, slot: entry.Id));
         }
         return children.Count > context.Limits.CollectionItems
             ? throw context.Fail(Codes.Limit, message: "A collection has too many items.", offset: start, frame.Path, value: null, constraint: $"at most {context.Limits.CollectionItems} items")
@@ -824,7 +824,7 @@ internal sealed partial class ChildrenCodec
         }
 
         return SlotDocument.Write(children, slots: Slots(site), site, writeItem: (child, at, mark) => child is ObjectNode { ClassName: string name } childNode
-            ? DocumentBackend.WriteObject(childNode, classValue: DocumentBackend.RequireClass(at, name, family: null, at: null), site: at, created: true, mark, defaultClass: site.OwnerClass?.ChildClass)
+            ? DocumentBackend.WriteObject(childNode, schemaClass: DocumentBackend.RequireClass(at, name, family: null, at: null), site: at, created: true, mark, defaultClass: site.OwnerClass?.ChildClass)
             : throw at.Fail(Codes.MissingMember, message: "A child needs a class."));
     }
 
@@ -842,7 +842,7 @@ internal sealed partial class ChildrenCodec
                 null when defaultClass is not null => defaultClass,
                 _ => throw child.Site.Fail(Codes.MissingMember, message: "A child needs a class.", at: child.Item),
             };
-            return DocumentBackend.ReadObject(child.Item, classValue: DocumentBackend.RequireClass(child.Site, name, family: null, at: stated), site: child.Site, created: true, child.Slot, slots.KeyName, defaultClass);
+            return DocumentBackend.ReadObject(child.Item, schemaClass: DocumentBackend.RequireClass(child.Site, name, family: null, at: stated), site: child.Site, created: true, child.Slot, slots.KeyName, defaultClass);
         })]);
     }
 }
@@ -968,13 +968,13 @@ internal sealed class RecordCodec(JsonObject source, FormatSchema schema, string
             throw site.Fail(Codes.Type, message: "Version 1 does not store a record.", at: value);
         }
 
-        if (value is not JsonObject objectValue)
+        if (value is not JsonObject jsonObject)
         {
             throw site.Mismatch($"{site.MemberName ?? "The value"} is a record.", at: value);
         }
 
         HashSet<string> known = _fields.Select(field => field.Name).ToHashSet(StringComparer.Ordinal);
-        foreach (JsonMember member in objectValue.Members)
+        foreach (JsonMember member in jsonObject.Members)
         {
             if (member.Name.StartsWith('$') && member.Name != "$text")
             {
@@ -991,7 +991,7 @@ internal sealed class RecordCodec(JsonObject source, FormatSchema schema, string
         RecordNode node = new();
         foreach ((string? name, PropertyCodec? codec) in _fields)
         {
-            JsonMember? member = objectValue.Find(name);
+            JsonMember? member = jsonObject.Find(name);
             if (member is null)
             {
                 continue;

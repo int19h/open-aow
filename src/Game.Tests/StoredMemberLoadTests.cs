@@ -33,7 +33,7 @@ public sealed class StoredMemberLoadTests
         Assert.Equal(3UL, status.Mask);
         Assert.Null(tree.Find("UnitOrder"));
         using AIGroup loaded = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(tree, objectValue: loaded, factory: Factory());
+        TreeReader.Read(tree, persistable: loaded, factory: Factory());
         Assert.Equal(AIGroupStatuses.None, loaded.Status);
         loaded.ApplyStoredLoad();
         Assert.Equal(AIGroupStatuses.Activated | AIGroupStatuses.Done, loaded.Status);
@@ -54,7 +54,7 @@ public sealed class StoredMemberLoadTests
         // A bare read does not complete the unit children. Activation puts the units back, and the
         // fixup then applies the stored order. The read leaves that order pending.
         AIGroup loaded = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(tree, objectValue: loaded, factory: Factory());
+        TreeReader.Read(tree, persistable: loaded, factory: Factory());
         Assert.Equal(AIGroupStatuses.None, loaded.Status);
         Assert.Empty(Ids(loaded));
         Assert.True(loaded.AddUnit(UnitOf(9)));
@@ -97,7 +97,7 @@ public sealed class StoredMemberLoadTests
         Assert.Null(omitted.Find("UnitOrder"));
         ObjectNode stored = TreeWriter.Write(group, factory: Factory());
         AIGroup loaded = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(stored, objectValue: loaded, factory: emulating);
+        TreeReader.Read(stored, persistable: loaded, factory: emulating);
         loaded.ApplyStoredLoad();
         Assert.Equal(AIGroupStatuses.None, loaded.Status);
     }
@@ -114,7 +114,7 @@ public sealed class StoredMemberLoadTests
         DefaultListNode order = Assert.IsType<DefaultListNode>(tree.Find("HeroOrder"));
         Assert.Equal([4L, 9L], order.Items);
         using HeroControl loaded = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(tree, objectValue: loaded, factory: Factory());
+        TreeReader.Read(tree, persistable: loaded, factory: Factory());
         loaded.ApplyStoredLoad();
         Assert.Equal(4, loaded[0].UnitId);
         Assert.Equal(9, loaded[1].UnitId);
@@ -174,7 +174,7 @@ public sealed class StoredMemberLoadTests
         ObjectNode tree = TreeWriter.Write(independent, factory: Factory());
         Assert.Empty(Assert.IsType<DefaultListNode>(tree.Find("HeroesOrder")).Items);
         using Player loaded = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(tree, objectValue: loaded, factory: Factory());
+        TreeReader.Read(tree, persistable: loaded, factory: Factory());
         Hero hero = HeroOf(252);
         int sources = loaded.MagicControl.PowerSources.Count;
         _ = loaded.Heroes.AddChild(hero);
@@ -198,7 +198,7 @@ public sealed class StoredMemberLoadTests
         ObjectNode tree = TreeWriter.Write(independent, factory: Factory());
         Assert.Equal([252L], Assert.IsType<DefaultListNode>(tree.Find("HeroesOrder")).Items);
         using Player loaded = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(tree, objectValue: loaded, factory: Factory());
+        TreeReader.Read(tree, persistable: loaded, factory: Factory());
         Hero rebuilt = HeroOf(252);
         int sources = loaded.MagicControl.PowerSources.Count;
         _ = loaded.Heroes.AddChild(rebuilt);
@@ -251,7 +251,7 @@ public sealed class StoredMemberLoadTests
         ObjectNode tree = TreeWriter.Write(control, factory: Factory());
         Assert.Equal([4L, 9L], Assert.IsType<DefaultListNode>(tree.Find("UnitOrder")).Items);
         using UnitControl loaded = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(tree, objectValue: loaded, factory: Factory());
+        TreeReader.Read(tree, persistable: loaded, factory: Factory());
         loaded.RegisterUnit(UnitOf(9));
         loaded.RegisterUnit(UnitOf(4));
         loaded.ApplyStoredLoad();
@@ -339,7 +339,7 @@ public sealed class StoredMemberLoadTests
         ObjectNode tree = TreeWriter.Write(army, factory: Factory());
         Assert.Equal(6, Assert.IsType<IntegerNode>(tree.Find("IndependentRelation")).Value);
         Army loaded = ArmyOf(84);
-        TreeReader.Read(tree, objectValue: loaded, factory: Factory());
+        TreeReader.Read(tree, persistable: loaded, factory: Factory());
         loaded.ApplyStoredLoad();
         Assert.Equal(6, loaded.IndependentRelation);
         Assert.Equal(6, army.Copy<Army>(EngineFixture.Engine).IndependentRelation);
@@ -350,7 +350,7 @@ public sealed class StoredMemberLoadTests
         ObjectNode emulated = TreeWriter.Write(army, factory: Emulating());
         Assert.Null(emulated.Find("IndependentRelation"));
         Army skipped = ArmyOf(84);
-        TreeReader.Read(tree, objectValue: skipped, factory: Emulating());
+        TreeReader.Read(tree, persistable: skipped, factory: Emulating());
         skipped.ApplyStoredLoad();
         Assert.Equal(-1, skipped.IndependentRelation);
     }
@@ -367,10 +367,10 @@ public sealed class StoredMemberLoadTests
         Army army = ArmyOf(84);
         typeof(Army).GetField("<IndependentRelation>k__BackingField", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(army, value: relation);
 
-        JsonObject document = DocumentBackend.Write(TreeWriter.Write(army, factory: Factory()), classValue: schema.Get("Army"), schema, engine: "game");
-        ObjectNode tree = DocumentBackend.Read(document, classValue: schema.Get("Army"), schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(TreeWriter.Write(army, factory: Factory()), schemaClass: schema.Get("Army"), schema, engine: "game");
+        ObjectNode tree = DocumentBackend.Read(document, schemaClass: schema.Get("Army"), schema, engine: "game");
         Army loaded = ArmyOf(84);
-        TreeReader.Read(tree, objectValue: loaded, factory: Factory());
+        TreeReader.Read(tree, persistable: loaded, factory: Factory());
         loaded.ApplyStoredLoad();
 
         Assert.Equal(name, Assert.IsType<JsonString>(document["IndependentRelation"]).Value);
@@ -390,7 +390,7 @@ public sealed class StoredMemberLoadTests
         Assert.Equal("ExecuteTrigger", stored.TypeName);
         Assert.Equal(2UL, stored.Mask);
         ArmyInfoEventLog loaded = new(null, holder: EngineFixture.Engine);
-        TreeReader.Read(tree, objectValue: loaded, factory: Factory());
+        TreeReader.Read(tree, persistable: loaded, factory: Factory());
         Assert.Equal(ExecuteTriggers.User, loaded.Triggers);
         ArmyInfoEventLog copy = log.Copy<ArmyInfoEventLog>(EngineFixture.Engine);
         Assert.Equal(ExecuteTriggers.User, copy.Triggers);
@@ -398,11 +398,11 @@ public sealed class StoredMemberLoadTests
         ArmyInfoEventLog plain = new(null, holder: EngineFixture.Engine);
         ObjectNode plainTree = TreeWriter.Write(plain, factory: Factory());
         Assert.Null(plainTree.Find("Triggers"));
-        TreeReader.Read(plainTree, objectValue: loaded, factory: Factory());
+        TreeReader.Read(plainTree, persistable: loaded, factory: Factory());
         Assert.Equal(All, loaded.Triggers);
 
         Assert.Null(TreeWriter.Write(log, factory: Emulating()).Find("Triggers"));
-        TreeReader.Read(tree, objectValue: copy, factory: Emulating());
+        TreeReader.Read(tree, persistable: copy, factory: Emulating());
         Assert.Equal(All, copy.Triggers);
     }
 

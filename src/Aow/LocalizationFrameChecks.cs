@@ -113,7 +113,7 @@ internal static class LocalizationFrameChecks
             undead_equal = undeadEqual,
             map_caption = mapCaption,
             file_dialog_title = dialogTitle,
-            file_dialog_title_bytes = Cp1252.Encode(dialogTitle).ToArray().Select(static b => (int)b).ToArray(),
+            file_dialog_title_bytes = Cp1252.Encode(dialogTitle).ToArray().Select(static character => (int)character).ToArray(),
             fixture_glyphs_equal = true,
             required_glyphs = required,
             absent_glyphs = absent,
@@ -131,14 +131,14 @@ internal static class LocalizationFrameChecks
             Dib16Surface right = new(120, 40, pixelFormatId: PixelFormat.Rgb555);
             _ = left.Clear(Color.Black);
             _ = right.Clear(Color.Black);
-            LockedSurface l = left.Lock().SurfaceOrDefault;
-            LockedSurface r = right.Lock().SurfaceOrDefault;
+            LockedSurface leftLocked = left.Lock().SurfaceOrDefault;
+            LockedSurface rightLocked = right.Lock().SurfaceOrDefault;
             try
             {
-                ui.Fonts.Age8.SetText(0, 0, text: undead, lockedSurface: l);
-                ui.Fonts.Age8.SetText(0, 0, text: "Undead", lockedSurface: r);
-                Span<byte> pixels = l.Data.AsSpan(l.DataIndex, length: l.Pitch * 40);
-                if (!pixels.SequenceEqual(r.Data.AsSpan(r.DataIndex, length: r.Pitch * 40)) || !pixels.ToArray().Any(b => b != 0))
+                ui.Fonts.Age8.SetText(0, 0, text: undead, lockedSurface: leftLocked);
+                ui.Fonts.Age8.SetText(0, 0, text: "Undead", lockedSurface: rightLocked);
+                Span<byte> pixels = leftLocked.Data.AsSpan(leftLocked.DataIndex, length: leftLocked.Pitch * 40);
+                if (!pixels.SequenceEqual(rightLocked.Data.AsSpan(rightLocked.DataIndex, length: rightLocked.Pitch * 40)) || !pixels.ToArray().Any(value => value != 0))
                 {
                     throw new InvalidOperationException("English Undead rendering differs");
                 }

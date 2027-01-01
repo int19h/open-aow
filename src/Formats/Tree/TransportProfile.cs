@@ -38,7 +38,7 @@ public static class TransportProfile
     /// profile carries returns false. A drop projection on a lossy export is recorded and returns
     /// true. Every other reserved member throws.
     /// </summary>
-    internal static bool Dropped(EncodeContext context, SchemaClass classValue, SchemaProperty property, DocumentNodePath path)
+    internal static bool Dropped(EncodeContext context, SchemaClass schemaClass, SchemaProperty property, DocumentNodePath path)
     {
         if (Carries(context.Profile, property: property))
         {
@@ -47,23 +47,23 @@ public static class TransportProfile
 
         if (context.AllowLossy && property.Projection == "drop")
         {
-            context.Losses.Add($"{classValue.Name}.{property.Name}");
+            context.Losses.Add($"{schemaClass.Name}.{property.Name}");
             return true;
         }
 
-        context.Refuse(Unrepresentable(context, classValue, property: property, path: path));
+        context.Refuse(Unrepresentable(context, schemaClass, property: property, path: path));
         return true;
     }
 
     /// <summary>
     /// The refusal of a present member <see cref="Carries"/> rejects. The value is the reserved id.
     /// </summary>
-    public static ConversionException Unrepresentable(EncodeContext context, SchemaClass classValue, SchemaProperty property, DocumentNodePath path)
+    public static ConversionException Unrepresentable(EncodeContext context, SchemaClass schemaClass, SchemaProperty property, DocumentNodePath path)
     {
         int id = ReservedId(property) ?? PortMinimum;
         return context.Fail(
             Codes.Unrepresentable,
-            message: $"The original image cannot carry {classValue.Name}.{property.Name}.",
+            message: $"The original image cannot carry {schemaClass.Name}.{property.Name}.",
             at: null,
             path: path,
             value: id.ToString(CultureInfo.InvariantCulture),

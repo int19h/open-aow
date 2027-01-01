@@ -47,10 +47,7 @@ public class BloodShrine(CustomNode? owner) : Structure(owner)
         bool isWatched = armyHexSprite.Army.Player == watchMap.SeatedPlayer;
         if (!isWatched)
         {
-            int hexLevel = HexLevel;
-            int hexY = HexY;
-            int hexX = HexX;
-            isWatched = watchMap.Watching(hexX, hexY, mapLevel: hexLevel, radius: 0);
+            isWatched = watchMap.Watching(HexX, HexY, mapLevel: HexLevel, radius: 0);
         }
 
         if (isWatched)
@@ -58,11 +55,8 @@ public class BloodShrine(CustomNode? owner) : Structure(owner)
             _ = AudioPlayback.PlaySample("SFX\\ATTACK\\ENCHP02.WAV");
         }
 
-        int hexLevel2 = HexLevel;
-        int hexY2 = HexY;
-        int hexX2 = HexX;
         StrategicMap animationMap = Engine.StrategicMap;
-        if (animationMap.Visible(hexX2, hexY2, mapLevel: hexLevel2, radius: 0))
+        if (animationMap.Visible(HexX, HexY, mapLevel: HexLevel, radius: 0))
         {
             BloodShrineAnimation animation = new(null, show: ShowBlessingAnimation) { Holder = CreationHolder() };
             Rect dimensions = new(-16, -8, 32, 40);

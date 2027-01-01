@@ -93,7 +93,7 @@ public sealed class ColdRecordCodecTests : FormatsTest
     private static void ConvertDocument(FormatSchema schema)
     {
         JsonObject document = new JsonObject().Add("Value", value: Fields());
-        ObjectNode root = DocumentBackend.Read(document, classValue: schema.Get("THolder"), schema, engine: "game");
+        ObjectNode root = DocumentBackend.Read(document, schemaClass: schema.Get("THolder"), schema, engine: "game");
         RecordNode node = Assert.IsType<RecordNode>(root.Find("Value"));
         Expect(node);
     }

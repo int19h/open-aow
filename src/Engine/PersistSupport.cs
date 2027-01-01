@@ -440,7 +440,7 @@ public static class PersistSupport
 
         ObjectNode node = TreeWriter.Write(new MemberGroup(following), factory: persister.Factory);
         FormatSchema schema = FormatSchema.Current;
-        byte[] data = OriginalBackend.WriteData(node, classValue: schema.Get(NameTable.Stored(owner.GetType())), schema: schema, engine: "game");
+        byte[] data = OriginalBackend.WriteData(node, schemaClass: schema.Get(NameTable.Stored(owner.GetType())), schema: schema, engine: "game");
         int taken = Math.Min(extra, data.Length);
         if (taken > 0)
         {

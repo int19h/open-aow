@@ -28,15 +28,15 @@ internal sealed class GameContentValidator : IDocumentValidator
     {
         switch (value)
         {
-            case JsonObject objectValue:
+            case JsonObject jsonObject:
                 // A nested document (a campaign's Map) is a map of its own: its references
                 // resolve inside its root.
-                if (objectValue["$container"] is JsonObject && objectValue["root"] is JsonObject nested && objectValue["$class"] is null)
+                if (jsonObject["$container"] is JsonObject && jsonObject["root"] is JsonObject nested && jsonObject["$class"] is null)
                 {
                     Visit(new ContentScope(scope.Context, root: nested, rootPath: path.Member("root")), value: nested, schemaClass: null, path: path.Member("root"), findings);
                     break;
                 }
-                if (objectValue["$class"] is JsonString name)
+                if (jsonObject["$class"] is JsonString name)
                 {
                     schemaClass = GameFiles.Schema.Find(name.Value);
                 }
@@ -47,7 +47,7 @@ internal sealed class GameContentValidator : IDocumentValidator
                     {
                         foreach (ContentRule rule in rules)
                         {
-                            findings.AddRange(rule.Check(scope, value: objectValue, path));
+                            findings.AddRange(rule.Check(scope, value: jsonObject, path));
                         }
                     }
                 }
@@ -60,12 +60,12 @@ internal sealed class GameContentValidator : IDocumentValidator
 
                 // The list of a node can give the class of its children.
                 string children = DocumentChildren.NameIn(schemaClass);
-                foreach ((JsonObject child, SchemaClass? childClass, DocumentNodePath childPath) in DocumentChildren.Of(objectValue, classValue: schemaClass, path))
+                foreach ((JsonObject child, SchemaClass? childClass, DocumentNodePath childPath) in DocumentChildren.Of(jsonObject, schemaClass: schemaClass, path))
                 {
                     Visit(scope, value: child, schemaClass: childClass, path: childPath, findings);
                 }
 
-                foreach (JsonMember member in objectValue.Members)
+                foreach (JsonMember member in jsonObject.Members)
                 {
                     if (member.Value is JsonObject or JsonArray && member.Name != children)
                     {

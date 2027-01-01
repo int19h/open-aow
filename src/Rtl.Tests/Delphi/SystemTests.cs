@@ -190,9 +190,9 @@ public sealed class SystemTests
     public void ClassCastAbortHaltAndAssertKeepTheirReports()
     {
         Assert.Null(As<object>(null));
-        object objectValue = new();
-        Assert.Same(objectValue, As<object>(objectValue));
-        Assert.Equal("Invalid class typecast", Assert.Throws<InvalidCastException>(() => As<Sample>(objectValue)).Message);
+        object itemObject = new();
+        Assert.Same(itemObject, As<object>(itemObject));
+        Assert.Equal("Invalid class typecast", Assert.Throws<InvalidCastException>(() => As<Sample>(itemObject)).Message);
         _ = Assert.Throws<AbortException>(Abort);
         Assert.Equal(0, Assert.Throws<HaltException>(() => Halt()).ExitCode);
         Assert.Equal(-1, Assert.Throws<HaltException>(() => Halt(-1)).ExitCode);

@@ -37,11 +37,11 @@ public sealed class TransportProfileTests : FormatsTest
     public void ATokenEventWithPortStateIsRefusedOnTheLegacyPacketAndKeptOnTheDocument()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TokenEvent");
+        SchemaClass schemaClass = schema.Get("TokenEvent");
         ObjectNode node = Event(counter: 4);
         node.Add("PortState", new IntegerNode(4, signed: true, value: 9));
 
-        JsonObject document = DocumentBackend.Write(node, classValue: classValue, schema: schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(node, schemaClass: schemaClass, schema: schema, engine: "game");
         Assert.Equal(4L, ((JsonInteger)document["TokenCounter"]!).Value);
         Assert.Equal(9L, ((JsonInteger)document["PortState"]!).Value);
 
@@ -57,13 +57,13 @@ public sealed class TransportProfileTests : FormatsTest
     public void ANestedPortMemberIsRefusedWithItsPath()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TokenEvent");
+        SchemaClass schemaClass = schema.Get("TokenEvent");
         ObjectNode detail = new(null, slot: null);
         detail.Add("Note", new IntegerNode(4, signed: true, value: 9));
         ObjectNode node = Event(counter: 1);
         node.Add("Detail", detail);
 
-        JsonObject document = DocumentBackend.Write(node, classValue: classValue, schema: schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(node, schemaClass: schemaClass, schema: schema, engine: "game");
         JsonObject stored = (JsonObject)document["Detail"]!;
         Assert.Equal(9L, ((JsonInteger)stored["Note"]!).Value);
 
@@ -77,11 +77,11 @@ public sealed class TransportProfileTests : FormatsTest
     public void AModificationRangeMemberIsRefusedWithItsPath()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TokenEvent");
+        SchemaClass schemaClass = schema.Get("TokenEvent");
         ObjectNode node = Event(counter: 1);
         node.Add("ModState", new IntegerNode(4, signed: true, value: 3));
 
-        JsonObject document = DocumentBackend.Write(node, classValue: classValue, schema: schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(node, schemaClass: schemaClass, schema: schema, engine: "game");
         Assert.Equal(3L, ((JsonInteger)document["ModState"]!).Value);
 
         ConversionException error = Assert.Throws<ConversionException>(() => Packet(node, schema));
@@ -94,7 +94,7 @@ public sealed class TransportProfileTests : FormatsTest
     public void AWiderArrayIsRefusedOnThePacketAndKeptOnTheDocument()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TokenEvent");
+        SchemaClass schemaClass = schema.Get("TokenEvent");
         ListNode scores = new();
         scores.Items.Add(new IntegerNode(4, signed: true, value: 1));
         scores.Items.Add(new IntegerNode(4, signed: true, value: 2));
@@ -102,7 +102,7 @@ public sealed class TransportProfileTests : FormatsTest
         ObjectNode node = Event(counter: 1);
         node.Add("Scores", scores);
 
-        JsonObject document = DocumentBackend.Write(node, classValue: classValue, schema: schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(node, schemaClass: schemaClass, schema: schema, engine: "game");
         Assert.Equal(3, ((JsonArray)document["Scores"]!).Items.Count);
 
         ConversionException error = Assert.Throws<ConversionException>(() => Packet(node, schema));
@@ -116,13 +116,13 @@ public sealed class TransportProfileTests : FormatsTest
     public void ATokenEventWithPortStateIsRefusedOnTheDiskImage()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TokenEvent");
+        SchemaClass schemaClass = schema.Get("TokenEvent");
         ObjectNode node = Event(counter: 4);
         node.Add("PortState", new IntegerNode(4, signed: true, value: 9));
-        ObjectNode read = DocumentBackend.Read(DocumentBackend.Write(node, classValue: classValue, schema: schema, engine: "game"), classValue: classValue, schema: schema, engine: "game");
+        ObjectNode read = DocumentBackend.Read(DocumentBackend.Write(node, schemaClass: schemaClass, schema: schema, engine: "game"), schemaClass: schemaClass, schema: schema, engine: "game");
         Assert.Equal(9L, ((IntegerNode)read.Find("PortState")!).Value);
 
-        ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(node, classValue: classValue, schema: schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(node, schemaClass: schemaClass, schema: schema, engine: "game"));
         Assert.Equal(Codes.Unrepresentable, error.Diagnostic.Code);
         Assert.Equal("root.PortState", error.Diagnostic.Path);
         Assert.Equal(PortId.ToString(System.Globalization.CultureInfo.InvariantCulture), error.Diagnostic.Value);
@@ -133,21 +133,21 @@ public sealed class TransportProfileTests : FormatsTest
     public void AWiderArrayReloadsFromTheOwnDocumentAndTheDiskImageRefusesIt()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TokenEvent");
+        SchemaClass schemaClass = schema.Get("TokenEvent");
         ListNode scores = new();
         scores.Items.Add(new IntegerNode(4, signed: true, value: 1));
         scores.Items.Add(new IntegerNode(4, signed: true, value: 2));
         scores.Items.Add(new IntegerNode(4, signed: true, value: 3));
         ObjectNode node = Event(counter: 1);
         node.Add("Scores", scores);
-        ObjectNode read = DocumentBackend.Read(DocumentBackend.Write(node, classValue: classValue, schema: schema, engine: "game"), classValue: classValue, schema: schema, engine: "game");
+        ObjectNode read = DocumentBackend.Read(DocumentBackend.Write(node, schemaClass: schemaClass, schema: schema, engine: "game"), schemaClass: schemaClass, schema: schema, engine: "game");
         ListNode stored = (ListNode)read.Find("Scores")!;
         Assert.Equal(3, stored.Items.Count);
         Assert.Equal(1L, ((IntegerNode)stored.Items[0]).Value);
         Assert.Equal(2L, ((IntegerNode)stored.Items[1]).Value);
         Assert.Equal(3L, ((IntegerNode)stored.Items[2]).Value);
 
-        ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(node, classValue: classValue, schema: schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(node, schemaClass: schemaClass, schema: schema, engine: "game"));
         Assert.Equal(Codes.Range, error.Diagnostic.Code);
         Assert.Equal("root.Scores", error.Diagnostic.Path);
         Assert.Contains("holds at most 2", error.Diagnostic.Message);
@@ -158,10 +158,10 @@ public sealed class TransportProfileTests : FormatsTest
     public void ACarriedTokenEventKeepsTheDiskImageBytes()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TokenEvent");
+        SchemaClass schemaClass = schema.Get("TokenEvent");
         ObjectNode node = Event(counter: 4);
-        byte[] disk = OriginalBackend.Write(node, classValue: classValue, schema: schema, engine: "game");
-        Assert.Equal(actual: OriginalBackend.Write(node, classValue: classValue, schema: schema, engine: "game", profile: TransportProfile.Name), expected: disk);
+        byte[] disk = OriginalBackend.Write(node, schemaClass: schemaClass, schema: schema, engine: "game");
+        Assert.Equal(actual: OriginalBackend.Write(node, schemaClass: schemaClass, schema: schema, engine: "game", profile: TransportProfile.Name), expected: disk);
 
         byte[] packet = Packet(node, schema);
         Assert.Equal(1_361, GameBoundary.ReadPacketClassId(packet));

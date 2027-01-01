@@ -236,16 +236,16 @@ internal sealed class CoordinateCodec : PropertyCodec
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
     {
-        if (value is not JsonObject objectValue)
+        if (value is not JsonObject jsonObject)
         {
             throw site.Mismatch($"{site.MemberName ?? "The value"} is a coordinate.", at: value);
         }
 
-        RejectUnknown(objectValue, (member, code, message) => site.At(site.Path.Member(member.Name), element: false).Fail(code, message, at: member.Value, value: member.Name));
+        RejectUnknown(jsonObject, (member, code, message) => site.At(site.Path.Member(member.Name), element: false).Fail(code, message, at: member.Value, value: member.Name));
         RecordNode node = new();
         foreach ((string? name, int _) in _parts)
         {
-            JsonMember? member = objectValue.Find(name);
+            JsonMember? member = jsonObject.Find(name);
             if (member is null)
             {
                 continue;
@@ -315,9 +315,9 @@ internal sealed class CoordinateCodec : PropertyCodec
         throw fail(number);
     }
 
-    private static void RejectUnknown(JsonObject objectValue, Func<JsonMember, string, string, ConversionException> fail)
+    private static void RejectUnknown(JsonObject jsonObject, Func<JsonMember, string, string, ConversionException> fail)
     {
-        foreach (JsonMember member in objectValue.Members)
+        foreach (JsonMember member in jsonObject.Members)
         {
             if (member.Name is "X" or "Y" or "MapLevel")
             {

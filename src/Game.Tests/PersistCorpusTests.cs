@@ -143,8 +143,8 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
 
                 ImportResult imported = GameFiles.Import(bytes, found.Profile, found.Kind, fileName: relative);
                 Assert.Equal(OwnFormat.CurrentVersion, ((JsonInteger)imported.Document["$version"]!).Value);
-                (ObjectNode root, SchemaClass classValue) = RootOf(imported.Document, family: found.Profile.RootFamily, engine: found.Profile.Engine, schema);
-                Walk(root, classValue, found.Profile.Engine, file: relative, schema, factory, counts);
+                (ObjectNode root, SchemaClass schemaClass) = RootOf(imported.Document, family: found.Profile.RootFamily, engine: found.Profile.Engine, schema);
+                Walk(root, schemaClass, found.Profile.Engine, file: relative, schema, factory, counts);
             }
             foreach ((string relative, string rootClass, string engine) in s_gameSetFiles)
             {
@@ -163,8 +163,8 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
                 byte[] bytes = File.ReadAllBytes(path);
                 WrittenObjectProfile profile = new("pfs", kinds: ["pfs"], rootClass, engine);
                 ImportResult imported = GameFiles.Import(bytes[4..^4], profile, kind: "pfs", fileName: relative);
-                (ObjectNode root, SchemaClass classValue) = RootOf(imported.Document, family: rootClass, engine, schema);
-                Walk(root, classValue, engine, file: relative, schema, factory, counts);
+                (ObjectNode root, SchemaClass schemaClass) = RootOf(imported.Document, family: rootClass, engine, schema);
+                Walk(root, schemaClass, engine, file: relative, schema, factory, counts);
             }
             SortedSet<string> printed = [with(StringComparer.Ordinal)];
             foreach (KeyValuePair<string, int> pair in counts)
@@ -249,7 +249,7 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
     {
         UnitResourceList list = new(null) { Holder = EngineFixture.Engine };
         byte[] bytes = File.ReadAllBytes(Path.Combine(Root, "Release", "Unitres.pfs"));
-        EngineFixture.Engine.ReadObjectImage(bytes[4..^4], objectValue: list, progress: null, classTable: "game");
+        EngineFixture.Engine.ReadObjectImage(bytes[4..^4], engineObject: list, progress: null, classTable: "game");
         return list;
     }
 
@@ -257,10 +257,10 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
     private static (ObjectNode Root, SchemaClass Class) RootOf(JsonObject document, string family, string engine, FormatSchema schema)
     {
         JsonObject stored = (JsonObject)document["root"]!;
-        SchemaClass classValue = schema.Get(stored["$class"] is JsonString name ? name.Value : family);
+        SchemaClass schemaClass = schema.Get(stored["$class"] is JsonString name ? name.Value : family);
         JsonObject body = new();
         body.Members.AddRange(stored.Members.Where(static member => member.Name != "$class"));
-        return (DocumentBackend.Read(body, classValue, schema, engine), classValue);
+        return (DocumentBackend.Read(body, schemaClass, schema, engine), schemaClass);
     }
 
     private static ObjectNode WithoutPlace(ObjectNode item)
@@ -274,108 +274,108 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
         return node;
     }
 
-    private static void Walk(ObjectNode item, SchemaClass classValue, string engine, string file, FormatSchema schema, EnginePersistableFactory factory, Dictionary<string, int> counts)
+    private static void Walk(ObjectNode item, SchemaClass schemaClass, string engine, string file, FormatSchema schema, EnginePersistableFactory factory, Dictionary<string, int> counts)
     {
-        ObjectNode objectValue = WithoutPlace(item);
-        if (IsMapLevel(classValue))
+        ObjectNode objectNode = WithoutPlace(item);
+        if (IsMapLevel(schemaClass))
         {
-            ProveLevel(objectValue, classValue, engine, file, schema);
+            ProveLevel(objectNode, schemaClass, engine, file, schema);
         }
-        else if (classValue.Name != "MapField" && s_engineTypes.TryGetValue(classValue.Name, out Type? type) && EngineObject.TreePersistenceRefusal(type) is null)
+        else if (schemaClass.Name != "MapField" && s_engineTypes.TryGetValue(schemaClass.Name, out Type? type) && EngineObject.TreePersistenceRefusal(type) is null)
         {
-            _ = counts.TryGetValue(classValue.Name, out int seen);
-            counts[classValue.Name] = seen + 1;
-            if (Prove(objectValue, classValue, engine, file, schema, factory))
+            _ = counts.TryGetValue(schemaClass.Name, out int seen);
+            counts[schemaClass.Name] = seen + 1;
+            if (Prove(objectNode, schemaClass, engine, file, schema, factory))
             {
-                _ = s_proved.TryGetValue(classValue.Name, out int ok);
-                s_proved[classValue.Name] = ok + 1;
+                _ = s_proved.TryGetValue(schemaClass.Name, out int ok);
+                s_proved[schemaClass.Name] = ok + 1;
             }
         }
-        foreach (SchemaProperty prop in classValue.Properties)
+        foreach (SchemaProperty prop in schemaClass.Properties)
         {
-            if (objectValue.Find(prop.Name) is { } value)
+            if (objectNode.Find(prop.Name) is { } value)
             {
-                Visit(classValue, prop, value, engine, file, schema, factory, counts);
+                Visit(schemaClass, prop, value, engine, file, schema, factory, counts);
             }
         }
     }
 
-    private static void Visit(SchemaClass classValue, SchemaProperty prop, TreeValue value, string engine, string file, FormatSchema schema, EnginePersistableFactory factory, Dictionary<string, int> counts)
+    private static void Visit(SchemaClass schemaClass, SchemaProperty prop, TreeValue value, string engine, string file, FormatSchema schema, EnginePersistableFactory factory, Dictionary<string, int> counts)
     {
         switch (value)
         {
             case ObjectNode { ClassName: string name } created:
-                Walk(created, classValue: schema.Get(name), engine, file, schema, factory, counts);
+                Walk(created, schemaClass: schema.Get(name), engine, file, schema, factory, counts);
                 break;
             case ObjectNode nested when prop.Codec is FixedObjectCodec fixedObject:
-                Walk(nested, classValue: schema.Get(fixedObject.ClassName), engine, file, schema, factory, counts);
+                Walk(nested, schemaClass: schema.Get(fixedObject.ClassName), engine, file, schema, factory, counts);
                 break;
             case SlotListNode slots:
                 foreach (SlotEntry entry in slots.Entries)
                 {
-                    Visit(classValue, prop, value: entry.Value, engine, file, schema, factory, counts);
+                    Visit(schemaClass, prop, value: entry.Value, engine, file, schema, factory, counts);
                 }
 
                 break;
             case SequenceNode sequence:
                 foreach (TreeValue item in sequence.Items)
                 {
-                    Visit(classValue, prop, value: item, engine, file, schema, factory, counts);
+                    Visit(schemaClass, prop, value: item, engine, file, schema, factory, counts);
                 }
 
                 break;
             case ChildListNode children:
                 foreach (ObjectNode child in children.Children)
                 {
-                    Visit(classValue, prop, value: child, engine, file, schema, factory, counts);
+                    Visit(schemaClass, prop, value: child, engine, file, schema, factory, counts);
                 }
 
                 break;
             case GridNode grid:
-                SchemaClass fieldClass = schema.Get(classValue.FieldClass ?? "MapField");
+                SchemaClass fieldClass = schema.Get(schemaClass.FieldClass ?? "MapField");
                 foreach (ObjectNode field in grid.Fields)
                 {
-                    Walk(field, classValue: fieldClass, engine, file, schema, factory, counts);
+                    Walk(field, schemaClass: fieldClass, engine, file, schema, factory, counts);
                 }
 
                 break;
             case NestedDocumentNode map:
-                Walk(map.Root, classValue: schema.Get(map.ClassName), engine, file, schema, factory, counts);
+                Walk(map.Root, schemaClass: schema.Get(map.ClassName), engine, file, schema, factory, counts);
                 break;
             default:
                 break;
         }
     }
 
-    private static bool Prove(ObjectNode objectValue, SchemaClass classValue, string engine, string file, FormatSchema schema, EnginePersistableFactory factory)
+    private static bool Prove(ObjectNode objectNode, SchemaClass schemaClass, string engine, string file, FormatSchema schema, EnginePersistableFactory factory)
     {
         // MapContainer.ReadWrite makes its owner's map hold it, so a blank container with no map
         // cannot load. Its levels are proved on the direct path, and a constructed test proves it.
-        if (classValue.Name == "MapContainer")
+        if (schemaClass.Name == "MapContainer")
         {
-            Block(classValue.Name, label: "fixture: a map container loads only into its map");
+            Block(schemaClass.Name, label: "fixture: a map container loads only into its map");
             return false;
         }
 
         try
         {
-            byte[] image = OriginalBackend.Write(objectValue, classValue, schema, engine);
+            byte[] image = OriginalBackend.Write(objectNode, schemaClass, schema, engine);
             // An image sequence draws its frame index from the picture generator when it loads, so every
             // load of the instance starts from the same game seed and the same picture seed.
             int seed = EngineFixture.Engine.Random.Seed;
-            EngineObject loaded = Blank(classValue.Name);
+            EngineObject loaded = Blank(schemaClass.Name);
             try
             {
                 try
                 {
                     BeginLoad(seed);
-                    Load(loaded, image, classValue: classValue, engine: engine, factory: factory);
+                    Load(loaded, image, schemaClass: schemaClass, engine: engine, factory: factory);
                 }
                 catch (Exception error) when (PortedExceptions.Is(error))
                 {
                     // The fixture loads no game resources, so a part that needs one (a unit's
                     // resource) cannot load. Such an instance proves nothing either way.
-                    Block(classValue.Name, label: $"fixture: {FixtureLabel(error)}");
+                    Block(schemaClass.Name, label: $"fixture: {FixtureLabel(error)}");
                     return false;
                 }
                 catch (NullReferenceException error)
@@ -383,52 +383,52 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
                     // A hexagon sprite whose resource does not link reads that resource anyway
                     // (HexBridge.LinkToResource), and the fixture has no map for a sprite to
                     // place itself on. The stream load fails before the tree is involved.
-                    Block(classValue.Name, label: $"fixture: null reference in {error.TargetSite?.DeclaringType?.Name}.{error.TargetSite?.Name}");
+                    Block(schemaClass.Name, label: $"fixture: null reference in {error.TargetSite?.DeclaringType?.Name}.{error.TargetSite?.Name}");
                     return false;
                 }
                 byte[] rewritten = Image(loaded, engine: engine);
-                JsonObject expected = PilotImage.Decode(rewritten, className: classValue.Name, engine);
+                JsonObject expected = PilotImage.Decode(rewritten, className: schemaClass.Name, engine);
                 ObjectNode tree = TreeWriter.Write(loaded, factory);
-                ProjectedMembers.Omit(tree, classValue, schema);
-                EqualJson(actual: DocumentBackend.Write(tree, classValue, schema, engine), expected: expected, label: $"{file} {classValue.Name} write");
+                ProjectedMembers.Omit(tree, schemaClass, schema);
+                EqualJson(actual: DocumentBackend.Write(tree, schemaClass, schema, engine), expected: expected, label: $"{file} {schemaClass.Name} write");
                 byte[] direct;
                 try
                 {
-                    direct = OriginalBackend.Write(tree, classValue, schema, engine);
+                    direct = OriginalBackend.Write(tree, schemaClass, schema, engine);
                 }
                 catch (ConversionException error) when (IsDirectRefusal(error))
                 {
-                    Block(classValue.Name, label: error.Diagnostic.Message);
+                    Block(schemaClass.Name, label: error.Diagnostic.Message);
                     return false;
                 }
-                EqualBytes(rewritten, direct, label: $"{file} {classValue.Name} original");
-                EngineObject again = Blank(classValue.Name);
+                EqualBytes(rewritten, direct, label: $"{file} {schemaClass.Name} original");
+                EngineObject again = Blank(schemaClass.Name);
                 try
                 {
                     BeginLoad(seed);
-                    TreeReader.Read(DocumentBackend.Read(expected, classValue, schema, engine), objectValue: again, factory, onError: Stop);
-                    EqualBytes(PilotImage.Encode(expected, className: classValue.Name, engine), Image(again, engine: engine), label: $"{file} {classValue.Name} read");
+                    TreeReader.Read(DocumentBackend.Read(expected, schemaClass, schema, engine), persistable: again, factory, onError: Stop);
+                    EqualBytes(PilotImage.Encode(expected, className: schemaClass.Name, engine), Image(again, engine: engine), label: $"{file} {schemaClass.Name} read");
                 }
                 finally
                 {
                     Release(again);
                 }
-                EngineObject fromImage = Blank(classValue.Name);
+                EngineObject fromImage = Blank(schemaClass.Name);
                 try
                 {
                     ObjectNode read;
                     try
                     {
-                        read = OriginalBackend.Read(image, classValue, schema, engine);
+                        read = OriginalBackend.Read(image, schemaClass, schema, engine);
                     }
                     catch (ConversionException error) when (IsDirectRefusal(error))
                     {
-                        Block(classValue.Name, label: error.Diagnostic.Message);
+                        Block(schemaClass.Name, label: error.Diagnostic.Message);
                         return false;
                     }
                     BeginLoad(seed);
-                    TreeReader.Read(read, objectValue: fromImage, factory, onError: Stop);
-                    EqualBytes(Image(loaded, engine: engine), actual: Image(fromImage, engine: engine), label: $"{file} {classValue.Name} read");
+                    TreeReader.Read(read, persistable: fromImage, factory, onError: Stop);
+                    EqualBytes(Image(loaded, engine: engine), actual: Image(fromImage, engine: engine), label: $"{file} {schemaClass.Name} read");
                 }
                 finally
                 {
@@ -444,12 +444,12 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
                 // instance loaded (WriteEObject, then ReadEObject into a new object).
                 BeginLoad(seed);
                 EngineObject copied = loaded.Copy(EngineFixture.Engine);
-                EngineObject streamCopied = Blank(classValue.Name);
+                EngineObject streamCopied = Blank(schemaClass.Name);
                 try
                 {
                     BeginLoad(seed);
-                    Load(streamCopied, image: Image(loaded, engine: engine), classValue: classValue, engine: engine, factory: factory);
-                    EqualBytes(Image(streamCopied, engine: engine), actual: Image(copied, engine: engine), label: $"{file} {classValue.Name} copy");
+                    Load(streamCopied, image: Image(loaded, engine: engine), schemaClass: schemaClass, engine: engine, factory: factory);
+                    EqualBytes(Image(streamCopied, engine: engine), actual: Image(copied, engine: engine), label: $"{file} {schemaClass.Name} copy");
                 }
                 finally
                 {
@@ -465,12 +465,12 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
         }
         catch (InvalidOperationException error) when (IsTreeRefusal(error))
         {
-            Block(classValue.Name, label: RefusalName(error));
+            Block(schemaClass.Name, label: RefusalName(error));
             return false;
         }
         catch (Exception error) when (error is not XunitException)
         {
-            throw new InvalidOperationException($"{file} {classValue.Name} failed. {error.Message}", innerException: error);
+            throw new InvalidOperationException($"{file} {schemaClass.Name} failed. {error.Message}", innerException: error);
         }
     }
 
@@ -485,18 +485,18 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
     private static readonly Dictionary<string, (int Levels, long Fields, long Sprites)> s_levels = [with(StringComparer.Ordinal)];
     private static readonly Dictionary<string, int> s_levelBlocks = [with(StringComparer.Ordinal)];
 
-    private static bool IsMapLevel(SchemaClass classValue) => classValue.Properties.Any(prop => prop.Codec is MapFieldsCodec);
+    private static bool IsMapLevel(SchemaClass schemaClass) => schemaClass.Properties.Any(prop => prop.Codec is MapFieldsCodec);
 
-    private static void ProveLevel(ObjectNode level, SchemaClass classValue, string engine, string file, FormatSchema schema)
+    private static void ProveLevel(ObjectNode level, SchemaClass schemaClass, string engine, string file, FormatSchema schema)
     {
-        string label = $"{file} {classValue.Name}";
-        byte[] image = OriginalBackend.Write(level, classValue, schema, engine);
+        string label = $"{file} {schemaClass.Name}";
+        byte[] image = OriginalBackend.Write(level, schemaClass, schema, engine);
         ObjectNode tree;
         byte[] direct;
         try
         {
-            tree = OriginalBackend.Read(image, classValue, schema, engine);
-            direct = OriginalBackend.Write(tree, classValue, schema, engine);
+            tree = OriginalBackend.Read(image, schemaClass, schema, engine);
+            direct = OriginalBackend.Write(tree, schemaClass, schema, engine);
         }
         catch (ConversionException error) when (IsDirectRefusal(error))
         {
@@ -504,11 +504,11 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
             s_levelBlocks[error.Diagnostic.Message] = seen + 1;
             return;
         }
-        JsonObject expected = PilotImage.Decode(direct, className: classValue.Name, engine);
-        EqualJson(PilotImage.Decode(image, className: classValue.Name, engine), expected, label: $"{label} direct read");
-        EqualBytes(direct, PilotImage.Encode(expected, className: classValue.Name, engine), label: $"{label} direct canonical");
-        EqualJson(expected, DocumentBackend.Write(tree, classValue, schema, engine), label: $"{label} direct document");
-        EqualBytes(direct, OriginalBackend.Write(DocumentBackend.Read(expected, classValue, schema, engine), classValue, schema, engine), label: $"{label} direct document read");
+        JsonObject expected = PilotImage.Decode(direct, className: schemaClass.Name, engine);
+        EqualJson(PilotImage.Decode(image, className: schemaClass.Name, engine), expected, label: $"{label} direct read");
+        EqualBytes(direct, PilotImage.Encode(expected, className: schemaClass.Name, engine), label: $"{label} direct canonical");
+        EqualJson(expected, DocumentBackend.Write(tree, schemaClass, schema, engine), label: $"{label} direct document");
+        EqualBytes(direct, OriginalBackend.Write(DocumentBackend.Read(expected, schemaClass, schema, engine), schemaClass, schema, engine), label: $"{label} direct document read");
         GridNode grid = (GridNode)tree.Find("Fields")!;
         long sprites = 0;
         foreach (ObjectNode field in grid.Fields)
@@ -519,8 +519,8 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
             }
         }
 
-        _ = s_levels.TryGetValue(classValue.Name, out (int Levels, long Fields, long Sprites) total);
-        s_levels[classValue.Name] = (total.Levels + 1, total.Fields + grid.Fields.Count, total.Sprites + sprites);
+        _ = s_levels.TryGetValue(schemaClass.Name, out (int Levels, long Fields, long Sprites) total);
+        s_levels[schemaClass.Name] = (total.Levels + 1, total.Fields + grid.Fields.Count, total.Sprites + sprites);
     }
 
     private void PrintLevels()
@@ -648,13 +648,13 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
         return s_engineTypes.TryGetValue(name, out Type? type) && EngineObject.TreePersistenceRefusal(type) == message;
     }
 
-    private static void Release(EngineObject objectValue)
+    private static void Release(EngineObject engineObject)
     {
         IDisposable previousScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         EngineFixture.SetMap(s_reaper);
         try
         {
-            objectValue.Dispose();
+            engineObject.Dispose();
         }
         finally
         {
@@ -695,15 +695,15 @@ public abstract class PersistCorpusTests(ITestOutputHelper output)
     // vanishing from both sides.
     private static bool Stop(string message) => false;
 
-    private static void Load(EngineObject objectValue, byte[] image, SchemaClass classValue, string engine, EnginePersistableFactory factory) => TreeReader.Read(OriginalBackend.Read(image, classValue: classValue, schema: FormatSchema.Current, engine: engine), objectValue: objectValue, factory: factory, onError: Stop);
+    private static void Load(EngineObject engineObject, byte[] image, SchemaClass schemaClass, string engine, EnginePersistableFactory factory) => TreeReader.Read(OriginalBackend.Read(image, schemaClass: schemaClass, schema: FormatSchema.Current, engine: engine), persistable: engineObject, factory: factory, onError: Stop);
 
-    private static byte[] Image(EngineObject objectValue, string engine)
+    private static byte[] Image(EngineObject engineObject, string engine)
     {
         EnginePersistableFactory factory = new(EngineFixture.Engine);
-        ObjectNode root = TreeWriter.Write(objectValue, factory: factory);
-        SchemaClass classValue = FormatSchema.Current.Get(factory.ClassName(objectValue));
-        ProjectedMembers.Omit(root, classValue, schema: FormatSchema.Current);
-        return OriginalBackend.Write(root, classValue: classValue, schema: FormatSchema.Current, engine: engine);
+        ObjectNode root = TreeWriter.Write(engineObject, factory: factory);
+        SchemaClass schemaClass = FormatSchema.Current.Get(factory.ClassName(engineObject));
+        ProjectedMembers.Omit(root, schemaClass, schema: FormatSchema.Current);
+        return OriginalBackend.Write(root, schemaClass: schemaClass, schema: FormatSchema.Current, engine: engine);
     }
 
     private static void EqualJson(JsonObject expected, JsonObject actual, string label)

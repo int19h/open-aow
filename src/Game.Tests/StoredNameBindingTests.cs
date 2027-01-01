@@ -85,37 +85,37 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
         List<string> failures = [];
         HashSet<(string, string)> used = [];
         int checkedNames = 0;
-        foreach (SchemaClass classValue in schema.Classes)
+        foreach (SchemaClass schemaClass in schema.Classes)
         {
-            if (classValue.Own.Count == 0)
+            if (schemaClass.Own.Count == 0)
             {
                 continue;
             }
 
-            Type? type = TypeOf(classValue.Name);
+            Type? type = TypeOf(schemaClass.Name);
             if (type is null)
             {
-                failures.Add($"{classValue.Name} names no C# type");
+                failures.Add($"{schemaClass.Name} names no C# type");
                 continue;
             }
-            foreach (SchemaProperty property in classValue.Own)
+            foreach (SchemaProperty property in schemaClass.Own)
             {
                 checkedNames++;
                 bool bound = Member(type, property.Name) is not null;
-                bool listed = s_unboundNames.ContainsKey((classValue.Name, property.Name));
+                bool listed = s_unboundNames.ContainsKey((schemaClass.Name, property.Name));
                 if (listed)
                 {
-                    _ = used.Add((classValue.Name, property.Name));
+                    _ = used.Add((schemaClass.Name, property.Name));
                 }
 
                 if (bound && listed)
                 {
-                    failures.Add($"{classValue.Name}.{property.Name} is listed as unbound and binds {type.Name}.{property.Name}");
+                    failures.Add($"{schemaClass.Name}.{property.Name} is listed as unbound and binds {type.Name}.{property.Name}");
                 }
 
                 if (!bound && !listed)
                 {
-                    failures.Add($"{classValue.Name}.{property.Name} names no member of {type.FullName}");
+                    failures.Add($"{schemaClass.Name}.{property.Name} names no member of {type.FullName}");
                 }
             }
         }
@@ -144,23 +144,23 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
         IDisposable combatMapScope = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
         foreach (EngineClass? engineClass in EngineClass.All)
         {
-            SchemaClass? classValue = schema.Find(engineClass.StorageKey);
-            if (classValue is null || classValue.Properties.Count == 0)
+            SchemaClass? schemaClass = schema.Find(engineClass.StorageKey);
+            if (schemaClass is null || schemaClass.Properties.Count == 0)
             {
                 continue;
             }
 
-            EngineObject? objectValue = null;
+            EngineObject? engineObject = null;
             try
             {
-                objectValue = engineClass.CreateInstance(null, holder: EngineFixture.Engine);
-                List<(string Name, long Value)> filled = Fill(objectValue, classValue);
+                engineObject = engineClass.CreateInstance(null, holder: EngineFixture.Engine);
+                List<(string Name, long Value)> filled = Fill(engineObject, schemaClass);
                 if (filled.Count == 0)
                 {
                     continue;
                 }
 
-                JsonObject document = PilotImage.Decode(Image(objectValue), className: classValue.Name);
+                JsonObject document = PilotImage.Decode(Image(engineObject), className: schemaClass.Name);
                 objects++;
                 foreach ((string? name, long expected) in filled)
                 {
@@ -172,17 +172,17 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
                     values++;
                     if (stored.Value != expected)
                     {
-                        failures.Add($"{classValue.Name}.{name} stores {stored.Value}, the member holds {expected}");
+                        failures.Add($"{schemaClass.Name}.{name} stores {stored.Value}, the member holds {expected}");
                     }
                 }
             }
             catch (Exception error) when (error is not Xunit.Sdk.XunitException)
             {
-                skipped.Add($"{classValue.Name}: {error.GetType().Name} {error.Message}");
+                skipped.Add($"{schemaClass.Name}: {error.GetType().Name} {error.Message}");
             }
             finally
             {
-                Release(objectValue);
+                Release(engineObject);
                 combatMapScope.Dispose();
             }
         }
@@ -310,18 +310,18 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
 
     // Gives each integer field that a schema member names a value no other one has, from first on,
     // and returns the values by stored name. The members of skip keep their values.
-    internal static List<(string Name, long Value)> Fill(EngineObject objectValue, SchemaClass classValue, int first = 11, IReadOnlySet<string>? skip = null)
+    internal static List<(string Name, long Value)> Fill(EngineObject engineObject, SchemaClass schemaClass, int first = 11, IReadOnlySet<string>? skip = null)
     {
         List<(string, long)> filled = [];
         int next = first;
-        foreach (SchemaProperty property in classValue.Properties)
+        foreach (SchemaProperty property in schemaClass.Properties)
         {
             if (skip?.Contains(property.Name) == true)
             {
                 continue;
             }
 
-            if (Member(objectValue.GetType(), property.Name) is not FieldInfo field || field.IsInitOnly)
+            if (Member(engineObject.GetType(), property.Name) is not FieldInfo field || field.IsInitOnly)
             {
                 continue;
             }
@@ -342,7 +342,7 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
                 continue;
             }
 
-            field.SetValue(objectValue, value);
+            field.SetValue(engineObject, value);
             filled.Add((property.Name, next));
             next++;
             if (next > first + 109)
@@ -354,24 +354,24 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
     }
 
     // A blank object of some classes cannot be destroyed outside a map. The test only drops it.
-    private static void Release(EngineObject? objectValue)
+    private static void Release(EngineObject? engineObject)
     {
         try
         {
-            objectValue?.Dispose();
+            engineObject?.Dispose();
         }
         catch (Exception error) when (error is NullReferenceException or AbstractErrorException or InvalidCastException)
         {
         }
     }
 
-    private static byte[] Image(EngineObject objectValue)
+    private static byte[] Image(EngineObject engineObject)
     {
         EnginePersistableFactory factory = new(EngineFixture.Engine);
-        ObjectNode root = TreeWriter.Write(objectValue, factory: factory);
+        ObjectNode root = TreeWriter.Write(engineObject, factory: factory);
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get(factory.ClassName(objectValue));
-        return OriginalBackend.Write(root, classValue: classValue, schema: schema, engine: GameBoundary.PacketClassTable(classValue));
+        SchemaClass schemaClass = schema.Get(factory.ClassName(engineObject));
+        return OriginalBackend.Write(root, schemaClass: schemaClass, schema: schema, engine: GameBoundary.PacketClassTable(schemaClass));
     }
 
     private static JsonObject SchemaSource()
@@ -386,8 +386,8 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
     {
         switch (value)
         {
-            case JsonObject objectValue:
-                foreach (JsonMember member in objectValue.Members)
+            case JsonObject jsonObject:
+                foreach (JsonMember member in jsonObject.Members)
                 {
                     if (member.Value is JsonString { Value: var name })
                     {

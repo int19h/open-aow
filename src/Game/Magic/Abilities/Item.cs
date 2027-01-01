@@ -315,8 +315,8 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
                     {
                         _ = AudioPlayback.PlaySample("SFX\\ATTACK\\MAGICB01.WAV");
                         Spell spell = Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(_spellId))];
-                        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ResearchedFormat), arguments: [spell.SpellName]);
-                        Engine.StrategicMap.ShowMessage(format);
+                        string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ResearchedFormat), arguments: [spell.SpellName]);
+                        Engine.StrategicMap.ShowMessage(message);
                     }
 
                     Dispose();

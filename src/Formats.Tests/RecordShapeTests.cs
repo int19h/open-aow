@@ -46,7 +46,7 @@ public sealed class RecordShapeTests : FormatsTest
     public void ARecordABitArrayAndRawValuesRoundTrip()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("THolder");
+        SchemaClass schemaClass = schema.Get("THolder");
         Holder source = new()
         {
             Behavior = new SampleBehavior { PlayerType = 2, Flags = 9 },
@@ -65,7 +65,7 @@ public sealed class RecordShapeTests : FormatsTest
         Poke(ref pokedTwice, offset: 3, stored: 2);
         source.Behavior = pokedTwice;
         ObjectNode node = TreeWriter.Write(source, s_factory);
-        JsonObject document = DocumentBackend.Write(node, classValue, schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(node, schemaClass, schema, engine: "game");
         JsonObject behavior = (JsonObject)document["Behavior"]!;
         Assert.Equal(["PlayerType", "Flags"], behavior.Members.Select(member => member.Name).ToList());
         Assert.Equal(2, ((JsonInteger)behavior["PlayerType"]!).Value);
@@ -80,11 +80,11 @@ public sealed class RecordShapeTests : FormatsTest
         Assert.Null(document.Find("Flag"));
         Assert.Null(document.Find("$original"));
 
-        byte[] image = OriginalBackend.Write(node, classValue, schema, engine: "game");
-        JsonObject back = DocumentBackend.Write(OriginalBackend.Read(image, classValue, schema, engine: "game"), classValue, schema, engine: "game");
+        byte[] image = OriginalBackend.Write(node, schemaClass, schema, engine: "game");
+        JsonObject back = DocumentBackend.Write(OriginalBackend.Read(image, schemaClass, schema, engine: "game"), schemaClass, schema, engine: "game");
         Assert.Equal(JsonWriter.ToUtf8(document), JsonWriter.ToUtf8(back));
         Holder loaded = new();
-        TreeReader.Read(OriginalBackend.Read(image, classValue, schema, engine: "game"), objectValue: loaded, s_factory);
+        TreeReader.Read(OriginalBackend.Read(image, schemaClass, schema, engine: "game"), persistable: loaded, s_factory);
         Assert.Equal(2, loaded.Behavior.PlayerType);
         Assert.Equal(9, loaded.Behavior.Flags);
         Assert.Equal(0, At(loaded.Behavior, offset: 1));
@@ -103,8 +103,8 @@ public sealed class RecordShapeTests : FormatsTest
     public void PaddingBytesAreIgnoredOnReadAndWrittenAsZero()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("THolder");
-        SchemaProperty property = classValue.PropertyByName("Behavior")!;
+        SchemaClass schemaClass = schema.Get("THolder");
+        SchemaProperty property = schemaClass.PropertyByName("Behavior")!;
         byte[] raw = [2, 0x11, 0x22, 0x33, 9, 0, 0, 0];
         DecodeContext decode = new(raw, schema, engine: "game", profile: "game", file: null, limits: FormatLimits.Default);
         JsonObject decoded = (JsonObject)OneValue.Decode(decode, property);
@@ -129,13 +129,13 @@ public sealed class RecordShapeTests : FormatsTest
     public void ZeroPaddingAndAZeroBitArrayStayExact()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("THolder");
+        SchemaClass schemaClass = schema.Get("THolder");
         Holder source = new() { AbilityCount = 8, Bits = new byte[1], Marks = new SamplePacked { Value = SampleRanks.None } };
-        JsonObject document = DocumentBackend.Write(TreeWriter.Write(source, s_factory), classValue, schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(TreeWriter.Write(source, s_factory), schemaClass, schema, engine: "game");
         Assert.Equal(["AbCount"], document.Members.Select(static member => member.Name));
-        byte[] image = OriginalBackend.Write(TreeWriter.Write(source, s_factory), classValue, schema, engine: "game");
+        byte[] image = OriginalBackend.Write(TreeWriter.Write(source, s_factory), schemaClass, schema, engine: "game");
         Holder loaded = new();
-        TreeReader.Read(OriginalBackend.Read(image, classValue, schema, engine: "game"), objectValue: loaded, s_factory);
+        TreeReader.Read(OriginalBackend.Read(image, schemaClass, schema, engine: "game"), persistable: loaded, s_factory);
         Assert.Equal(0, loaded.Behavior.PlayerType);
         Assert.Equal(0, loaded.Behavior.Flags);
         Assert.Equal(8, loaded.AbilityCount);
@@ -153,7 +153,7 @@ public sealed class RecordShapeTests : FormatsTest
         SampleBehavior behavior = loaded.Behavior;
         Poke(ref behavior, offset: 1, stored: 7);
         loaded.Behavior = behavior;
-        TreeReader.Read(DocumentBackend.Read(document, classValue: schema.Get("THolder"), schema, engine: "game"), objectValue: loaded, s_factory);
+        TreeReader.Read(DocumentBackend.Read(document, schemaClass: schema.Get("THolder"), schema, engine: "game"), persistable: loaded, s_factory);
         Assert.Equal(2, loaded.Behavior.PlayerType);
         Assert.Equal(0, loaded.Behavior.Flags);
         Assert.Equal(0, At(loaded.Behavior, offset: 1));
@@ -193,10 +193,10 @@ public sealed class RecordShapeTests : FormatsTest
         RecordNode behavior = new();
         behavior.Add("$reserved", new BytesNode([1, 0, 2]));
         node.Add("Behavior", behavior);
-        ConversionException image = Assert.Throws<ConversionException>(() => OriginalBackend.Write(node, classValue: schema.Get("THolder"), schema, engine: "game"));
+        ConversionException image = Assert.Throws<ConversionException>(() => OriginalBackend.Write(node, schemaClass: schema.Get("THolder"), schema, engine: "game"));
         Assert.Equal(Codes.UnknownMember, image.Diagnostic.Code);
         Assert.Equal("root.Behavior.$reserved", image.Diagnostic.Path);
-        ConversionException document = Assert.Throws<ConversionException>(() => DocumentBackend.Write(node, classValue: schema.Get("THolder"), schema, engine: "game"));
+        ConversionException document = Assert.Throws<ConversionException>(() => DocumentBackend.Write(node, schemaClass: schema.Get("THolder"), schema, engine: "game"));
         Assert.Equal(Codes.UnknownMember, document.Diagnostic.Code);
         Assert.Equal("root.Behavior.$reserved", document.Diagnostic.Path);
     }
@@ -246,12 +246,12 @@ public sealed class RecordShapeTests : FormatsTest
         Assert.Equal("root.Behavior.Extra", extra.Diagnostic.Path);
 
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("THolder");
-        SchemaProperty behavior = classValue.PropertyByName("Behavior")!;
+        SchemaClass schemaClass = schema.Get("THolder");
+        SchemaProperty behavior = schemaClass.PropertyByName("Behavior")!;
         DecodeContext shortRecord = new(new byte[7], schema, engine: "game", profile: "game", file: null, limits: FormatLimits.Default);
         ConversionException size = Assert.Throws<ConversionException>(() => OneValue.Decode(shortRecord, property: behavior));
         Assert.Equal(Codes.Corrupt, size.Diagnostic.Code);
-        SchemaProperty bits = classValue.PropertyByName("Bits")!;
+        SchemaProperty bits = schemaClass.PropertyByName("Bits")!;
         JsonObject owner = new JsonObject().Add("AbCount", new JsonInteger(8));
         DecodeContext shortBits = new(new byte[2], schema, engine: "game", profile: "game", file: null, limits: FormatLimits.Default);
         ConversionException length = Assert.Throws<ConversionException>(() => OneValue.Decode(shortBits, property: bits, owner));
@@ -262,12 +262,12 @@ public sealed class RecordShapeTests : FormatsTest
     public void ARawBooleanKeepsAByteOtherThanZeroOrOne()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("THolder");
+        SchemaClass schemaClass = schema.Get("THolder");
         ObjectNode node = new(null, slot: null);
         node.Add("Flag", new IntegerNode(1, signed: false, value: 2));
-        JsonObject document = DocumentBackend.Write(node, classValue, schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(node, schemaClass, schema, engine: "game");
         Assert.Equal(2, ((JsonInteger)document["Flag"]!).Value);
-        ObjectNode back = OriginalBackend.Read(OriginalBackend.Write(node, classValue, schema, engine: "game"), classValue: classValue, schema: schema, engine: "game");
+        ObjectNode back = OriginalBackend.Read(OriginalBackend.Write(node, schemaClass, schema, engine: "game"), schemaClass: schemaClass, schema: schema, engine: "game");
         Assert.Equal(2, ((IntegerNode)back.Find("Flag")!).Value);
 
         Holder source = new();
@@ -277,13 +277,13 @@ public sealed class RecordShapeTests : FormatsTest
         ObjectNode stored = TreeWriter.Write(source, s_factory);
         Assert.Equal(2, ((IntegerNode)stored.Find("Flag")!).Value);
         Holder loaded = new();
-        TreeReader.Read(stored, objectValue: loaded, s_factory);
+        TreeReader.Read(stored, persistable: loaded, s_factory);
         bool loadedFlag = loaded.Flag;
         Assert.Equal(2, Unsafe.As<bool, byte>(ref loadedFlag));
         loaded.Flag = loadedFlag;
-        ObjectNode round = OriginalBackend.Read(OriginalBackend.Write(stored, classValue, schema, engine: "game"), classValue, schema, engine: "game");
+        ObjectNode round = OriginalBackend.Read(OriginalBackend.Write(stored, schemaClass, schema, engine: "game"), schemaClass, schema, engine: "game");
         Holder again = new();
-        TreeReader.Read(round, objectValue: again, s_factory);
+        TreeReader.Read(round, persistable: again, s_factory);
         bool reloadedFlag = again.Flag;
         Assert.Equal(2, Unsafe.As<bool, byte>(ref reloadedFlag));
         again.Flag = reloadedFlag;
@@ -293,8 +293,8 @@ public sealed class RecordShapeTests : FormatsTest
     public void AnUnsigned32BitRecordFieldRoundTripsAboveTheSignedRange()
     {
         FormatSchema schema = Sample;
-        SchemaClass classValue = schema.Get("TWide");
-        SchemaProperty property = classValue.PropertyByName("Value")!;
+        SchemaClass schemaClass = schema.Get("TWide");
+        SchemaProperty property = schemaClass.PropertyByName("Value")!;
         IntegerCodec codec = new(4, signed: false);
         foreach (uint number in new uint[] { 0x80000000, 0xFFFFFFFF })
         {
@@ -315,12 +315,12 @@ public sealed class RecordShapeTests : FormatsTest
             record.Add("U32", new IntegerNode(4, signed: false, value: number));
             ObjectNode node = new(null, slot: null);
             node.Add("Value", record);
-            byte[] image = OriginalBackend.Write(node, classValue, schema, engine: "game");
-            ObjectNode back = OriginalBackend.Read(image, classValue, schema, engine: "game");
+            byte[] image = OriginalBackend.Write(node, schemaClass, schema, engine: "game");
+            ObjectNode back = OriginalBackend.Read(image, schemaClass, schema, engine: "game");
             Assert.Equal(number, ((IntegerNode)((RecordNode)back.Find("Value")!).Find("U32")!).Value);
-            JsonObject document = DocumentBackend.Write(back, classValue, schema, engine: "game");
+            JsonObject document = DocumentBackend.Write(back, schemaClass, schema, engine: "game");
             Assert.Equal(number, ((JsonInteger)((JsonObject)document["Value"]!)["U32"]!).Value);
-            Assert.Equal(image, OriginalBackend.Write(DocumentBackend.Read(document, classValue, schema, engine: "game"), classValue: classValue, schema: schema, engine: "game"));
+            Assert.Equal(image, OriginalBackend.Write(DocumentBackend.Read(document, schemaClass, schema, engine: "game"), schemaClass: schemaClass, schema: schema, engine: "game"));
         }
     }
 
@@ -340,7 +340,7 @@ public sealed class RecordShapeTests : FormatsTest
         Assert.Equal(uint.MaxValue, ((IntegerNode)record.Find("U32")!).Value);
         Assert.Equal(int.MinValue, ((IntegerNode)record.Find("I32")!).Value);
         WidthHolder loaded = new();
-        TreeReader.Read(node, objectValue: loaded, s_factory);
+        TreeReader.Read(node, persistable: loaded, s_factory);
         Assert.Equal(source.Value.U8, loaded.Value.U8);
         Assert.Equal(source.Value.I8, loaded.Value.I8);
         Assert.Equal(source.Value.U16, loaded.Value.U16);
@@ -357,7 +357,7 @@ public sealed class RecordShapeTests : FormatsTest
         RecordNode pair = new();
         pair.Add("A", new IntegerNode(4, signed: true, value: 1));
         node.Add("Pair", pair);
-        ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(node, classValue: schema.Get("TPlain"), schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(node, schemaClass: schema.Get("TPlain"), schema, engine: "game"));
         Assert.Equal(Codes.Type, error.Diagnostic.Code);
         Assert.Equal("root.Pair", error.Diagnostic.Path);
         Assert.Contains("A record has no image.", error.Diagnostic.Message);
@@ -404,10 +404,10 @@ public sealed class RecordShapeTests : FormatsTest
         Assert.Equal(2, ((JsonInteger)championDocument["Champion"]!).Value);
     }
 
-    private static JsonObject RoundTrip(SchemaClass classValue, FormatSchema schema, ObjectNode node)
+    private static JsonObject RoundTrip(SchemaClass schemaClass, FormatSchema schema, ObjectNode node)
     {
-        JsonObject document = DocumentBackend.Write(node, classValue, schema, engine: "game");
-        JsonObject back = DocumentBackend.Write(OriginalBackend.Read(OriginalBackend.Write(node, classValue, schema, engine: "game"), classValue: classValue, schema: schema, engine: "game"), classValue, schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(node, schemaClass, schema, engine: "game");
+        JsonObject back = DocumentBackend.Write(OriginalBackend.Read(OriginalBackend.Write(node, schemaClass, schema, engine: "game"), schemaClass: schemaClass, schema: schema, engine: "game"), schemaClass, schema, engine: "game");
         Assert.Equal(JsonWriter.ToUtf8(document), JsonWriter.ToUtf8(back));
         return document;
     }
@@ -416,7 +416,7 @@ public sealed class RecordShapeTests : FormatsTest
     {
         FormatSchema schema = Sample;
         return Assert.Throws<ConversionException>(() => OriginalBackend.Write(
-            DocumentBackend.Read(document, classValue: schema.Get("THolder"), schema, engine: "game"), classValue: schema.Get("THolder"), schema, engine: "game"));
+            DocumentBackend.Read(document, schemaClass: schema.Get("THolder"), schema, engine: "game"), schemaClass: schema.Get("THolder"), schema, engine: "game"));
     }
 
     private static JsonObject Bits(int count, params int[] indices)
@@ -462,7 +462,7 @@ public sealed class RecordShapeTests : FormatsTest
 
     private sealed class NamedFactory : IPersistableFactory
     {
-        public string ClassName(IPersistable objectValue) => NameTable.Stored(objectValue.GetType());
+        public string ClassName(IPersistable persistable) => NameTable.Stored(persistable.GetType());
         public IPersistable Create(string className) => throw new InvalidOperationException(className);
     }
 

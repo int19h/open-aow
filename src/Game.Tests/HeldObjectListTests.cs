@@ -65,7 +65,7 @@ public sealed class HeldObjectListTests
         byte[] image = Image(group);
 
         using HuntAIGroup loaded = new(null) { Holder = EngineFixture.Engine };
-        EngineFixture.Engine.ReadObjectImage(image, objectValue: loaded, progress: null, classTable: "game");
+        EngineFixture.Engine.ReadObjectImage(image, engineObject: loaded, progress: null, classTable: "game");
         Assert.Equal([12, 30, 12], TargetIds(loaded));
         Assert.Equal(image, Image(loaded));
 

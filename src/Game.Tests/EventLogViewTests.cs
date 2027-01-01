@@ -46,29 +46,29 @@ public sealed class EventLogViewTests(ITestOutputHelper output)
     ];
 
     // aowMapEvents.pas:198 TheMapExecuteEventLog, past the transient windows.
-    private static string OldView(EventLog eventValue)
+    private static string OldView(EventLog eventLog)
     {
-        if (eventValue is CombatEventLog)
+        if (eventLog is CombatEventLog)
         {
             return "Combat";
         }
 
-        if (eventValue is ArmyEventLog)
+        if (eventLog is ArmyEventLog)
         {
             return "ArmyEvent";
         }
 
-        if (eventValue is CityRebellionEventLog)
+        if (eventLog is CityRebellionEventLog)
         {
             return "CityRebellion";
         }
 
-        if (eventValue is DiplomaticActionEventLog)
+        if (eventLog is DiplomaticActionEventLog)
         {
             return "DiplomaticAction";
         }
 
-        if (eventValue is NegotiateRequestEventLog negotiateRequestEventLog)
+        if (eventLog is NegotiateRequestEventLog negotiateRequestEventLog)
         {
             if (negotiateRequestEventLog.Object == NegotiateObject.City)
             {
@@ -86,27 +86,27 @@ public sealed class EventLogViewTests(ITestOutputHelper output)
             }
             return "None";
         }
-        if (eventValue is GameOverEventLog)
+        if (eventLog is GameOverEventLog)
         {
-            return EngineFixture.Engine.StrategicMap.SeatedPlayer == eventValue.Player ? "GameOver" : "ReceivedMessage";
+            return EngineFixture.Engine.StrategicMap.SeatedPlayer == eventLog.Player ? "GameOver" : "ReceivedMessage";
         }
 
-        if (eventValue is NewTurnEventLog)
+        if (eventLog is NewTurnEventLog)
         {
             return "NewTurn";
         }
 
-        if (eventValue is CombatTypeRequestEventLog)
+        if (eventLog is CombatTypeRequestEventLog)
         {
             return "CombatType";
         }
 
-        if (eventValue is ShowBookEventLog)
+        if (eventLog is ShowBookEventLog)
         {
             return "InformationBook";
         }
 
-        if (eventValue is PlayerMagicEventLog playerMagicEventLog)
+        if (eventLog is PlayerMagicEventLog playerMagicEventLog)
         {
             return playerMagicEventLog.Mode switch
             {
@@ -116,50 +116,50 @@ public sealed class EventLogViewTests(ITestOutputHelper output)
                 _ => "None",
             };
         }
-        if (eventValue is HeroUpgradeEventLog)
+        if (eventLog is HeroUpgradeEventLog)
         {
             return "HeroUpgrade";
         }
 
-        if (eventValue is HeroJoinEventLog)
+        if (eventLog is HeroJoinEventLog)
         {
             return "HeroJoin";
         }
 
-        if (eventValue is ArmyInfoEventLog armyInfoEventLog)
+        if (eventLog is ArmyInfoEventLog armyInfoEventLog)
         {
             return armyInfoEventLog.ArmyView.Hero(armyInfoEventLog.SelectedUnits, types: RosterTables.AllHeroTypes) is null ? "ArmyInfo" : "HeroInfo";
         }
-        if (eventValue is PrisonersJoinEventLog prisonersJoinEventLog)
+        if (eventLog is PrisonersJoinEventLog prisonersJoinEventLog)
         {
             Troop? troopObject = EngineFixture.Engine.StrategicMap.UnitControl.FindUnit(prisonersJoinEventLog.FirstUnitId);
             return troopObject is Hero ? "PrisonerHero" : "PrisonersJoin";
         }
-        return eventValue is EnterWizardsTowerEventLog
+        return eventLog is EnterWizardsTowerEventLog
             ? "WizardsTower"
-            : eventValue is EnterArenaEventLog
+            : eventLog is EnterArenaEventLog
             ? "Arena"
-            : eventValue is MessageEventLog
+            : eventLog is MessageEventLog
             ? "Message"
-            : eventValue is TutorialMessageEventLog
+            : eventLog is TutorialMessageEventLog
             ? "Tutorial"
-            : eventValue is FlagMessageEventLog
+            : eventLog is FlagMessageEventLog
             ? "FlagMessage"
-            : eventValue is HelpMessageEventLog
+            : eventLog is HelpMessageEventLog
             ? "Help"
-            : eventValue is SaveGameEventLog
+            : eventLog is SaveGameEventLog
             ? "SaveGame"
-            : eventValue is SendEmailGameEventLog
+            : eventLog is SendEmailGameEventLog
             ? "SendEmailGame"
-            : eventValue is SmtpEventLog
+            : eventLog is SmtpEventLog
             ? "SMTP"
-            : eventValue is PasswordEventLog
+            : eventLog is PasswordEventLog
             ? "Password"
-            : eventValue is ItemExplorationSiteEventLog
+            : eventLog is ItemExplorationSiteEventLog
             ? "ItemsFound"
-            : eventValue is CityProductionEventLog
+            : eventLog is CityProductionEventLog
             ? "CityProduction"
-            : eventValue is ProductionPlaceEventLog ? "ProductionPlace" : eventValue is UserEventLog ? "Acknowledge" : "None";
+            : eventLog is ProductionPlaceEventLog ? "ProductionPlace" : eventLog is UserEventLog ? "Acknowledge" : "None";
     }
 
     // AI.pas:1626 TProcessEventlogAIPA.Process, the call for one log.

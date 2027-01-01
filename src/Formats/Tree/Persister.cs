@@ -16,12 +16,12 @@ public interface IPersistable
 /// </summary>
 public interface IPersistableFactory
 {
-    string ClassName(IPersistable objectValue);
+    string ClassName(IPersistable persistable);
 
     IPersistable Create(string className);
 
     /// <summary>Frees an object the load created and then dropped. The default leaves it to the caller.</summary>
-    void Release(IPersistable objectValue) { }
+    void Release(IPersistable persistable) { }
 }
 
 /// <summary>
@@ -228,11 +228,11 @@ public interface IPersister
     /// </summary>
     void ImageSequences(string name, IList<IReadOnlyList<SequenceLayer>?> entries);
 
-    void Object(string name, IPersistable objectValue);
+    void Object(string name, IPersistable persistable);
 
-    IPersistable? Created(string name, IPersistable? objectValue);
+    IPersistable? Created(string name, IPersistable? persistable);
 
-    T? Created<T>(string name, T? objectValue) where T : class, IPersistable;
+    T? Created<T>(string name, T? persistable) where T : class, IPersistable;
 
     /// <summary>
     /// One created object of a keyed dynamic member, stored at <paramref name="slot"/>. On save the
@@ -241,9 +241,9 @@ public interface IPersister
     /// or null when the slot is absent or holds the stored null. A slot the load does not ask for
     /// is left unread, as <c>ReadWrite</c> leaves an id it does not ask for.
     /// </summary>
-    IPersistable? CreatedSlot(string name, int slot, IPersistable? objectValue);
+    IPersistable? CreatedSlot(string name, int slot, IPersistable? persistable);
 
-    T? CreatedSlot<T>(string name, int slot, T? objectValue) where T : class, IPersistable;
+    T? CreatedSlot<T>(string name, int slot, T? persistable) where T : class, IPersistable;
 
     /// <summary>
     /// One fixed object of a keyed dynamic member (Delphi <c>TAbilityControl</c> and
@@ -253,7 +253,7 @@ public interface IPersister
     /// with the <see cref="Object"/> error rule, and an absent slot leaves it. A slot the load does
     /// not ask for is left unread, as <c>ReadWrite</c> leaves an id it does not ask for.
     /// </summary>
-    void ObjectSlot(string name, int slot, IPersistable objectValue);
+    void ObjectSlot(string name, int slot, IPersistable persistable);
 
     /// <summary>
     /// On load, consumes a member without reading it, the way <c>ReadWrite</c> leaves a stored

@@ -27,7 +27,7 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        Action = persister.Created("Action", objectValue: Action);
+        Action = persister.Created("Action", persistable: Action);
         Operation = (DiplomaticOperation)persister.Int32("Operation", value: (int)Operation);
     }
 

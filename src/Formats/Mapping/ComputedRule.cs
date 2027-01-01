@@ -57,7 +57,7 @@ internal abstract class ComputedRule
     /// Whether a document states this value because the rest of the object does not give it. Such a
     /// value is no copy.
     /// </summary>
-    internal virtual bool IsOwnValue(JsonValue stated, JsonObject document, SchemaClass classValue) => false;
+    internal virtual bool IsOwnValue(JsonValue stated, JsonObject document, SchemaClass schemaClass) => false;
 
     /// <summary>
     /// Checks the stored value of a member and writes to the residue what the rule does not give.
@@ -232,7 +232,7 @@ internal sealed class ChildCountRule : ComputedRule
 {
     internal override string Source => "the length of the list";
 
-    private protected override JsonValue Compute(DocumentSite at) => new JsonInteger(TreeChildren.Of(at.Parent!, classValue: at.OwnerClass!).Count);
+    private protected override JsonValue Compute(DocumentSite at) => new JsonInteger(TreeChildren.Of(at.Parent!, schemaClass: at.OwnerClass!).Count);
 }
 
 /// <summary>The number of cities is counted over the cells of the map.</summary>
@@ -245,14 +245,14 @@ internal sealed class CityCountRule : ComputedRule
     private protected override JsonValue Compute(DocumentSite at)
     {
         SchemaClass city = at.Schema.Get("City");
-        IEnumerable<ObjectNode> levels = Objects(at.Holder!.Parent!, classValue: at.Holder.OwnerClass!).SelectMany(map => Objects(map, classValue: at.Schema.Get(map.ClassName!)));
+        IEnumerable<ObjectNode> levels = Objects(at.Holder!.Parent!, schemaClass: at.Holder.OwnerClass!).SelectMany(map => Objects(map, schemaClass: at.Schema.Get(map.ClassName!)));
         return new JsonInteger(levels.SelectMany(static level => (level.Find("Fields") as GridNode)?.Fields ?? [])
             .SelectMany(static cell => (cell.Find("HexSpriteList") as SequenceNode)?.Items ?? [])
             .Count(item => item is ObjectNode { ClassName: string name } && at.Schema.Get(name).InheritsFrom(city)));
     }
 
-    private static IEnumerable<ObjectNode> Objects(ObjectNode node, SchemaClass classValue)
-        => TreeChildren.Of(node, classValue);
+    private static IEnumerable<ObjectNode> Objects(ObjectNode node, SchemaClass schemaClass)
+        => TreeChildren.Of(node, schemaClass);
 }
 
 /// <summary>The hero control that the original stores a second time.</summary>
@@ -323,10 +323,10 @@ internal sealed class AbilityCountRule : ComputedRule
 
     internal override string Source => "the highest ability";
 
-    internal override bool IsOwnValue(JsonValue stated, JsonObject document, SchemaClass classValue)
+    internal override bool IsOwnValue(JsonValue stated, JsonObject document, SchemaClass schemaClass)
         => stated is JsonInteger { Value: >= 0 } count
-            && classValue.PropertyByName(Bits) is { Names: { } names } bits
-            && document[classValue.DocumentName(bits)] is JsonArray list
+            && schemaClass.PropertyByName(Bits) is { Names: { } names } bits
+            && document[schemaClass.DocumentName(bits)] is JsonArray list
             && names.Known(list).Any(number => number >= count.Value);
 
     internal override JsonValue? Write(TreeValue? value, Residue residue, DocumentSite at)
@@ -375,6 +375,6 @@ internal sealed class EnchantedUnitRule : ComputedRule
 /// <summary>The stored children of a tree object.</summary>
 internal static class TreeChildren
 {
-    internal static IReadOnlyList<ObjectNode> Of(ObjectNode node, SchemaClass classValue)
-        => classValue.Properties.FirstOrDefault(static property => property.IsChildrenPhase) is { } children && node.Find(children.Name) is ChildListNode list ? list.Children : [];
+    internal static IReadOnlyList<ObjectNode> Of(ObjectNode node, SchemaClass schemaClass)
+        => schemaClass.Properties.FirstOrDefault(static property => property.IsChildrenPhase) is { } children && node.Find(children.Name) is ChildListNode list ? list.Children : [];
 }

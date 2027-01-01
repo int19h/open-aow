@@ -80,12 +80,8 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
                                 index = ((Width * walk.Y) + walk.X) * 2;
                                 if (OriginalTerrain[index] == 0 && OriginalTerrain[index + 1] == 0 && mapField.FindNoneTransparentHexSprite(typeof(Structure)) is null)
                                 {
-                                    sbyte[] originalTerrain = OriginalTerrain;
-                                    originalTerrain[index] = mapField.TerrainNumber;
-                                    OriginalTerrain = originalTerrain;
-                                    sbyte[] originalTerrain2 = OriginalTerrain;
-                                    originalTerrain2[index + 1] = mapField.OverlayType.ToOriginal();
-                                    OriginalTerrain = originalTerrain2;
+                                    OriginalTerrain[index] = mapField.TerrainNumber;
+                                    OriginalTerrain[index + 1] = mapField.OverlayType.ToOriginal();
                                 }
 
                                 if (mapField.OverlayType is OverlayType.Road or OverlayType.Bridge)

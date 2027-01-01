@@ -24,7 +24,7 @@ public sealed partial class PersistEquivalenceTests
             Army army = new(null) { Holder = EngineFixture.Engine };
             Unit unit = new(null) { Holder = EngineFixture.Engine, UnitResource = resource, UnitId = 7, GroupId = 2, MoraleValue = -3, Player = PlayerId.Player1 };
             unit.SetOwner(army);
-            Check("Army", army);
+            Check("Army", engineObject: army);
         }));
     }
 
@@ -34,17 +34,17 @@ public sealed partial class PersistEquivalenceTests
     public void AUnitWithoutAResourceStoresMinusOneAndBothLoadsRefuseIt()
     {
         using Unit unit = new(null) { Holder = EngineFixture.Engine };
-        SchemaClass classValue = s_schema.Get("Unit");
+        SchemaClass schemaClass = s_schema.Get("Unit");
         byte[] image = Image(unit);
         ObjectNode tree = TreeWriter.Write(unit, Factory);
-        EqualBytes(image, OriginalBackend.Write(tree, classValue, s_schema, engine: "game"), label: "Unit original");
-        JsonObject document = DocumentBackend.Write(tree, classValue, s_schema, engine: "game");
+        EqualBytes(image, OriginalBackend.Write(tree, schemaClass, s_schema, engine: "game"), label: "Unit original");
+        JsonObject document = DocumentBackend.Write(tree, schemaClass, s_schema, engine: "game");
         Assert.Equal("UnitKind[-1]", ((JsonString)document["Kind"]!).Value);
         EqualJson(PilotImage.Decode(image, className: "Unit"), document, label: "Unit write");
         using Unit viaReadWrite = new(null) { Holder = EngineFixture.Engine };
         using Unit viaPersist = new(null) { Holder = EngineFixture.Engine };
         KeyNotFoundException streamError = Assert.Throws<KeyNotFoundException>(() => Load(viaReadWrite, image));
-        KeyNotFoundException treeError = Assert.Throws<KeyNotFoundException>(() => TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: viaPersist, Factory));
+        KeyNotFoundException treeError = Assert.Throws<KeyNotFoundException>(() => TreeReader.Read(OriginalBackend.Read(image, schemaClass, s_schema, engine: "game"), persistable: viaPersist, Factory));
         Assert.Equal("unit resource missing (-1)", streamError.Message);
         Assert.Equal(streamError.Message, treeError.Message);
     }
@@ -56,28 +56,28 @@ public sealed partial class PersistEquivalenceTests
     {
         WithUnitResource(resource => WithDestroyingMap(_ =>
         {
-            SchemaClass classValue = s_schema.Get("Unit");
+            SchemaClass schemaClass = s_schema.Get("Unit");
             (JsonObject document, byte[] image) = UnitImageWithStaleStats(resource, hitPoints: 10, movePoints: 30);
             Assert.False(Factory.EmulateOriginalBugs);
 
             using Unit fromOriginal = new(null) { Holder = EngineFixture.Engine };
-            TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: fromOriginal, Factory);
+            TreeReader.Read(OriginalBackend.Read(image, schemaClass, s_schema, engine: "game"), persistable: fromOriginal, Factory);
             Assert.Equal(resource.Hits, fromOriginal.GetHitPoints());
             Assert.Equal(resource.Moves, fromOriginal.MovePoints);
 
             using Unit fromDocument = new(null) { Holder = EngineFixture.Engine };
-            TreeReader.Read(DocumentBackend.Read(document, classValue, s_schema, engine: "game"), objectValue: fromDocument, Factory);
+            TreeReader.Read(DocumentBackend.Read(document, schemaClass, s_schema, engine: "game"), persistable: fromDocument, Factory);
             Assert.Equal(resource.Hits, fromDocument.GetHitPoints());
             Assert.Equal(resource.Moves, fromDocument.MovePoints);
 
             // Rank bonus raises Hits above UnitResource.Hits. A normal load clamps to Hits.
             (JsonObject silverDocument, byte[] silverImage) = UnitImageWithStaleStats(resource, hitPoints: 10, movePoints: 30, experience: 2);
             using Unit silver = new(null) { Holder = EngineFixture.Engine };
-            TreeReader.Read(OriginalBackend.Read(silverImage, classValue, s_schema, engine: "game"), objectValue: silver, Factory);
+            TreeReader.Read(OriginalBackend.Read(silverImage, schemaClass, s_schema, engine: "game"), persistable: silver, Factory);
             Assert.Equal(Unit.Rank.Silver, silver.GetRank());
             Assert.Equal(resource.Hits + RankTables.RankHits[(int)Unit.Rank.Silver], silver.GetHitPoints());
             using Unit silverFromDocument = new(null) { Holder = EngineFixture.Engine };
-            TreeReader.Read(DocumentBackend.Read(silverDocument, classValue, s_schema, engine: "game"), objectValue: silverFromDocument, Factory);
+            TreeReader.Read(DocumentBackend.Read(silverDocument, schemaClass, s_schema, engine: "game"), persistable: silverFromDocument, Factory);
             Assert.Equal(silver.GetHitPoints(), silverFromDocument.GetHitPoints());
         }));
     }
@@ -89,17 +89,17 @@ public sealed partial class PersistEquivalenceTests
     {
         WithUnitResource(resource => WithDestroyingMap(_ =>
         {
-            SchemaClass classValue = s_schema.Get("Unit");
+            SchemaClass schemaClass = s_schema.Get("Unit");
             (JsonObject document, byte[] image) = UnitImageWithStaleStats(resource, hitPoints: 10, movePoints: 30);
             Assert.True(EmulatingFactory.EmulateOriginalBugs);
 
             using Unit fromOriginal = new(null) { Holder = EngineFixture.Engine };
-            TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: fromOriginal, factory: EmulatingFactory);
+            TreeReader.Read(OriginalBackend.Read(image, schemaClass, s_schema, engine: "game"), persistable: fromOriginal, factory: EmulatingFactory);
             Assert.Equal(10, fromOriginal.GetHitPoints());
             Assert.Equal(30, fromOriginal.MovePoints);
 
             using Unit fromDocument = new(null) { Holder = EngineFixture.Engine };
-            TreeReader.Read(DocumentBackend.Read(document, classValue, s_schema, engine: "game"), objectValue: fromDocument, factory: EmulatingFactory);
+            TreeReader.Read(DocumentBackend.Read(document, schemaClass, s_schema, engine: "game"), persistable: fromDocument, factory: EmulatingFactory);
             Assert.Equal(10, fromDocument.GetHitPoints());
             Assert.Equal(30, fromDocument.MovePoints);
         }));
@@ -135,8 +135,8 @@ public sealed partial class PersistEquivalenceTests
     {
         WithDestroyingMap(_ =>
         {
-            SchemaClass classValue = s_schema.Get("Hero");
-            Check("Hero", new Hero(null) { Holder = EngineFixture.Engine, HeroName = "Plain", Player = PlayerId.Player2, LibraryId = new(4) });
+            SchemaClass schemaClass = s_schema.Get("Hero");
+            Check("Hero", engineObject: new Hero(null) { Holder = EngineFixture.Engine, HeroName = "Plain", Player = PlayerId.Player2, LibraryId = new(4) });
             Hero updating = new(null)
             {
                 Holder = EngineFixture.Engine,
@@ -144,11 +144,11 @@ public sealed partial class PersistEquivalenceTests
                 Player = PlayerId.Player2,
                 Mode = HeroModes.UpdatingFromLibrary
             };
-            JsonObject written = DocumentBackend.Write(TreeWriter.Write(updating, Factory), classValue, s_schema, engine: "game");
+            JsonObject written = DocumentBackend.Write(TreeWriter.Write(updating, Factory), schemaClass, s_schema, engine: "game");
             Assert.Null(written.Find("Inventory"));
             Assert.Null(written.Find("HeroItems"));
             // A blank load is not updating, so it writes the items the converter's image lacks.
-            Check("Hero", updating, converterRead: false);
+            Check("Hero", engineObject: updating, converterRead: false);
 
             using Hero source = new(null) { Holder = EngineFixture.Engine, HeroName = "Source", Player = PlayerId.Player2 };
             new Item(null) { Holder = EngineFixture.Engine, ItemId = 9, Name = "Ring" }.SetOwner(source.Inventory);
@@ -156,7 +156,7 @@ public sealed partial class PersistEquivalenceTests
             using Hero viaReadWrite = Updating(player: 5);
             using Hero viaPersist = Updating(player: 5);
             Load(viaReadWrite, image);
-            TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: viaPersist, Factory);
+            TreeReader.Read(OriginalBackend.Read(image, schemaClass, s_schema, engine: "game"), persistable: viaPersist, Factory);
             Assert.Equal(5, PlayerIdExtensions.ToOriginal(viaReadWrite.Player));
             Assert.Equal(5, PlayerIdExtensions.ToOriginal(viaPersist.Player));
             Assert.Equal("Source", viaPersist.HeroName);
@@ -165,7 +165,7 @@ public sealed partial class PersistEquivalenceTests
             EqualBytes(Image(viaReadWrite), Image(viaPersist), label: "Hero updating load");
 
             using Hero plain = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player5 };
-            TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: plain, Factory);
+            TreeReader.Read(OriginalBackend.Read(image, schemaClass, s_schema, engine: "game"), persistable: plain, Factory);
             Assert.Equal(2, PlayerIdExtensions.ToOriginal(plain.Player));
             Assert.Equal(9, plain.Inventory.Items[0].ItemId);
         });
@@ -189,7 +189,7 @@ public sealed partial class PersistEquivalenceTests
     {
         WithDestroyingMap(_ =>
         {
-            SchemaClass classValue = s_schema.Get("Hero");
+            SchemaClass schemaClass = s_schema.Get("Hero");
             using Hero source = new(null) { Holder = EngineFixture.Engine, HeroName = "Old", Experience = 0 };
             JsonObject document = PilotImage.Decode(Image(source), className: "Hero");
             int at = document.Members.FindIndex(member => member.Name == "HeroName");
@@ -198,33 +198,33 @@ public sealed partial class PersistEquivalenceTests
             using Hero viaReadWrite = new(null) { Holder = EngineFixture.Engine };
             using Hero viaPersist = new(null) { Holder = EngineFixture.Engine };
             Load(viaReadWrite, image);
-            TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: viaPersist, Factory);
+            TreeReader.Read(OriginalBackend.Read(image, schemaClass, s_schema, engine: "game"), persistable: viaPersist, Factory);
             Assert.Equal(source.LevelToExperience(4), viaReadWrite.Experience);
             Assert.Equal(viaReadWrite.Experience, viaPersist.Experience);
             EqualBytes(Image(viaReadWrite), Image(viaPersist), label: "Hero old experience");
-            Assert.Null(DocumentBackend.Write(TreeWriter.Write(viaPersist, Factory), classValue, s_schema, engine: "game").Find("OldExperience"));
+            Assert.Null(DocumentBackend.Write(TreeWriter.Write(viaPersist, Factory), schemaClass, s_schema, engine: "game").Find("OldExperience"));
         });
     }
 
     [Fact]
     public void ArmyIdMatchesTheConverter()
     {
-        Check("ArmyId", new ArmyId(null) { Holder = EngineFixture.Engine });
+        Check("ArmyId", engineObject: new ArmyId(null) { Holder = EngineFixture.Engine });
         ArmyId full = new(null) { Holder = EngineFixture.Engine, Player = null, Location = new MapCoordinate(sbyte.MinValue, sbyte.MaxValue, 1) };
         full.UnitIds.Add(int.MinValue);
         full.UnitIds.Add(0);
         full.UnitIds.Add(int.MaxValue);
-        Check("ArmyId", full);
+        Check("ArmyId", engineObject: full);
     }
 
     [Fact]
     public void ItemLibraryMatchesTheConverter()
     {
-        Check("ItemLibrary", new ItemLibrary(null) { Holder = EngineFixture.Engine });
+        Check("ItemLibrary", engineObject: new ItemLibrary(null) { Holder = EngineFixture.Engine });
         ItemLibrary library = new(null) { Holder = EngineFixture.Engine, Name = "Mine" };
         PlainItem(itemId: 1, name: "Sword").SetOwner(library);
         PlainItem(itemId: 2, name: "Shield").SetOwner(library);
-        Check("ItemLibrary", library);
+        Check("ItemLibrary", engineObject: library);
     }
 
     // A unit graphics resource with its five sound libraries. The sound libraries hold no
@@ -233,9 +233,9 @@ public sealed partial class PersistEquivalenceTests
     [Fact]
     public void UnitGraphicsResourceMatchesTheConverter()
     {
-        Check("UnitGraphicsResource", new UnitGraphicsResource(null) { Holder = EngineFixture.Engine });
+        Check("UnitGraphicsResource", engineObject: new UnitGraphicsResource(null) { Holder = EngineFixture.Engine });
         UnitGraphicsResource full = new(null) { Holder = EngineFixture.Engine, Name = "Archer", MoveAnimationSpeed = 255 };
-        Check("UnitGraphicsResource", full);
+        Check("UnitGraphicsResource", engineObject: full);
     }
 
     // The library managers store nothing of their own: ReadWrite and PersistFields read and write
@@ -250,11 +250,11 @@ public sealed partial class PersistEquivalenceTests
         {
             HeroLibraryManager heroManager = new(null) { Holder = EngineFixture.Engine };
             heroManager.SystemLibrary.LibraryName = "System";
-            Check("HeroLibraryManager", heroManager);
+            Check("HeroLibraryManager", engineObject: heroManager);
             byte[] heroBytes = File.ReadAllBytes(heroes);
             using (HeroLibraryManager viaPersist = new(null) { Holder = EngineFixture.Engine })
             {
-                TreeReader.Read(DocumentBackend.Read(new JsonObject(), classValue: s_schema.Get("HeroLibraryManager"), s_schema, engine: "game"), objectValue: viaPersist, Factory);
+                TreeReader.Read(DocumentBackend.Read(new JsonObject(), schemaClass: s_schema.Get("HeroLibraryManager"), s_schema, engine: "game"), persistable: viaPersist, Factory);
                 Assert.Equal("System", viaPersist.SystemLibrary.LibraryName);
             }
             using (HeroLibraryManager writer = new(null) { Holder = EngineFixture.Engine })
@@ -267,10 +267,10 @@ public sealed partial class PersistEquivalenceTests
             ItemLibraryManager itemManager = new(null) { Holder = EngineFixture.Engine };
             itemManager.SystemLibrary.Name = "System";
             PlainItem(itemId: 5, name: "Staff").SetOwner(itemManager.SystemLibrary);
-            Check("ItemLibraryManager", itemManager);
+            Check("ItemLibraryManager", engineObject: itemManager);
             using (ItemLibraryManager viaPersist = new(null) { Holder = EngineFixture.Engine })
             {
-                TreeReader.Read(DocumentBackend.Read(new JsonObject(), classValue: s_schema.Get("ItemLibraryManager"), s_schema, engine: "game"), objectValue: viaPersist, Factory);
+                TreeReader.Read(DocumentBackend.Read(new JsonObject(), schemaClass: s_schema.Get("ItemLibraryManager"), s_schema, engine: "game"), persistable: viaPersist, Factory);
                 Assert.Equal("System", viaPersist.SystemLibrary.Name);
                 Assert.Equal("Staff", viaPersist.SystemLibrary.Items[0].Name);
             }
@@ -356,10 +356,10 @@ public sealed partial class PersistEquivalenceTests
         // The classes of the objects the stream visits, in order.
         public List<string> Objects { get; } = [];
 
-        public override void Object(EngineObject objectValue, int id)
+        public override void Object(EngineObject engineObject, int id)
         {
-            Objects.Add(objectValue.GetType().Name);
-            base.Object(objectValue, id);
+            Objects.Add(engineObject.GetType().Name);
+            base.Object(engineObject, id);
         }
 
         public override void TranslateString(ref string value)

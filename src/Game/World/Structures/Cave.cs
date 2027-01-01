@@ -316,28 +316,26 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
             int enterMovePoints = EnterMovePoints(armyHexSprite.Army, units: selection);
             path.List[0] = path.List[0] with { MoveCost = (sbyte)enterMovePoints };
             _ = path.AddMapCoordinate(mapLevel: HexLevel, y: HexY, x: HexX);
-            int hexY3 = HexY;
-            int hexX = HexX;
-            MapField field = Engine.StrategicMap.MapContainer.GetField(hexX, hexY3, destinationMapLevel);
-            bool condition = field.GetMoveAction(armyHexSprite.Army.Player) != MoveAction.Attack || PlayerIdExtensions.ToOriginal(field.GetPlayer()) <= 0;
-            if (!condition)
+            MapField field = Engine.StrategicMap.MapContainer.GetField(HexX, HexY, destinationMapLevel);
+            bool canEnter = field.GetMoveAction(armyHexSprite.Army.Player) != MoveAction.Attack || PlayerIdExtensions.ToOriginal(field.GetPlayer()) <= 0;
+            if (!canEnter)
             {
                 sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
                 DiplomaticRelation diplomaticRelation = Engine.StrategicMap.Players.GetDiplomaticRelation(armyHexSprite.Army.Player, otherPlayer: PlayerId.FromOriginal(player));
-                condition = diplomaticRelation.AllowsAttack;
+                canEnter = diplomaticRelation.AllowsAttack;
             }
 
-            if (condition)
+            if (canEnter)
             {
                 if (PlayerIdExtensions.ToOriginal(field.GetPlayer()) > -1 && field.GetPlayer() != armyHexSprite.Army.Player)
                 {
                     if (!Engine.StrategicMap.Players[armyHexSprite.Army.Player].IsBusy)
                     {
                         // { Original passes action before mode. }
-                        TokenEvent? eventValue = ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, units: selection, path, action: MoveAction.Attack, mode: ArmyMoveModes.None);
-                        if (eventValue is not null)
+                        TokenEvent? tokenEvent = ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, units: selection, path, action: MoveAction.Attack, mode: ArmyMoveModes.None);
+                        if (tokenEvent is not null)
                         {
-                            Engine.StrategicMap.TokenManager.GetTokenControl(armyHexSprite.Army.Player).AddEvent(eventValue);
+                            Engine.StrategicMap.TokenManager.GetTokenControl(armyHexSprite.Army.Player).AddEvent(tokenEvent);
                             result = true;
                         }
                         else

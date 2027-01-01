@@ -84,11 +84,11 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
 
         _faceIndex = persister.Int32("FaceIndex", value: _faceIndex);
         MoveAnimationSpeed = persister.RawByte("MoveAnimationSpeed", value: MoveAnimationSpeed.TruncateToByte());
-        persister.Object("SelectSfxLibrary", objectValue: SfxLibraries[SelectSound]);
-        persister.Object("MoveSfxLibrary", objectValue: SfxLibraries[MoveSound]);
-        persister.Object("MeleeSfxLibrary", objectValue: SfxLibraries[MeleeSound]);
-        persister.Object("HitSfxLibrary", objectValue: SfxLibraries[HitSound]);
-        persister.Object("DeathSfxLibrary", objectValue: SfxLibraries[DeathSound]);
+        persister.Object("SelectSfxLibrary", persistable: SfxLibraries[SelectSound]);
+        persister.Object("MoveSfxLibrary", persistable: SfxLibraries[MoveSound]);
+        persister.Object("MeleeSfxLibrary", persistable: SfxLibraries[MeleeSound]);
+        persister.Object("HitSfxLibrary", persistable: SfxLibraries[HitSound]);
+        persister.Object("DeathSfxLibrary", persistable: SfxLibraries[DeathSound]);
     }
 
     // UnitHS.PAS:31

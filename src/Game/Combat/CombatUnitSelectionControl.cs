@@ -221,16 +221,12 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                                         {
                                             if (TacticalBattleUnitHexSprite.SelectedAbility == AbilityId.SpellCasting.Value)
                                             {
-                                                TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite = TacticalBattleUnitHexSprite;
-                                                TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite2 = TacticalBattleUnitHexSprite;
-                                                SpellCombatInfo spellInfo = Creator.Engine.GamePack.SpellControl[SpellId.FromRawOrNull(tacticalBattleUnitHexSprite2.SelectedSpell)].GetCombatInfo(tacticalBattleUnitHexSprite.Unit.Troop);
+                                                SpellCombatInfo spellInfo = Creator.Engine.GamePack.SpellControl[SpellId.FromRawOrNull(TacticalBattleUnitHexSprite.SelectedSpell)].GetCombatInfo(TacticalBattleUnitHexSprite.Unit.Troop);
                                                 targets = spellInfo.TargetTypes;
                                             }
                                             else
                                             {
-                                                TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite = TacticalBattleUnitHexSprite;
-                                                TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite2 = TacticalBattleUnitHexSprite;
-                                                AbilityCombatInfo abilityInfo = Creator.Engine.GamePack.AbilityControl[AbilityId.FromInt32(tacticalBattleUnitHexSprite2.SelectedAbility)].GetCombatInfo(tacticalBattleUnitHexSprite.Unit.Troop, info: default);
+                                                AbilityCombatInfo abilityInfo = Creator.Engine.GamePack.AbilityControl[AbilityId.FromInt32(TacticalBattleUnitHexSprite.SelectedAbility)].GetCombatInfo(TacticalBattleUnitHexSprite.Unit.Troop, info: default);
                                                 targets = abilityInfo.TargetTypes;
                                             }
                                         }
@@ -742,19 +738,8 @@ public sealed class CombatUnitSelectionControl : MoveSelector
             else
             {
                 // The test at the start of the method found the current unit, and it stays the current one.
-                TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite = TacticalBattleUnitHexSprite!;
-                GamePack gamePack = Creator.Engine.GamePack;
-                if (gamePack.AbilityControl[AbilityId.FromInt32(unitHexSprite.SelectedAbility)].GetCombatMode(tacticalBattleUnitHexSprite.Unit.Troop) == CombatMode.LongRange)
-                {
-                    range = 12;
-                }
-                else
-                {
-                    TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite2 = TacticalBattleUnitHexSprite!;
-                    range = gamePack.AbilityControl[AbilityId.FromInt32(unitHexSprite.SelectedAbility)].GetCombatMode(tacticalBattleUnitHexSprite2.Unit.Troop) == CombatMode.MediumRange
-                        ? 8
-                        : 4;
-                }
+                CombatMode combatMode = Creator.Engine.GamePack.AbilityControl[AbilityId.FromInt32(unitHexSprite.SelectedAbility)].GetCombatMode(TacticalBattleUnitHexSprite!.Unit.Troop);
+                range = combatMode == CombatMode.LongRange ? 12 : combatMode == CombatMode.MediumRange ? 8 : 4;
             }
 
             bool isInRange = unitHexSprite.Unit.Moves == unitHexSprite.Unit.MovePoints && x > 0;
@@ -960,8 +945,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                                 int otherDistance = HexGeometry.DeltaHexToRadius(combatMap.Mouse.HexX, mouseHexY, hexX, hexY);
                                 int ownHexY = ((HexSprite)MoveSettingsList[index].MoveObject!).HexY;
                                 int ownHexX = ((HexSprite)MoveSettingsList[index].MoveObject!).HexX;
-                                int hexY3 = combatMap.Mouse.HexY;
-                                if (otherDistance < HexGeometry.DeltaHexToRadius(combatMap.Mouse.HexX, hexY3, ownHexX, ownHexY))
+                                if (otherDistance < HexGeometry.DeltaHexToRadius(combatMap.Mouse.HexX, combatMap.Mouse.HexY, ownHexX, ownHexY))
                                 {
                                     MoveSettingsList.ExchangeChildren(index, second: otherIndex);
                                 }

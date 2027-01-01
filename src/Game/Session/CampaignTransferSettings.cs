@@ -124,9 +124,9 @@ public sealed class CampaignTransferSettings : EngineObject
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Heroes", objectValue: Heroes);
-        persister.Object("Items", objectValue: Items);
-        persister.Object("Units", objectValue: Units);
+        persister.Object("Heroes", persistable: Heroes);
+        persister.Object("Items", persistable: Items);
+        persister.Object("Units", persistable: Units);
         _spellsDefault = persister.IdList(name: "Spells", list: _spells, defaultValue: _spellsDefault);
         _researchSpellId = persister.OptionalId("ResearchSpellId", value: _researchSpellId, width: IdWidth.Int32, fallback: 0);
         _researchPointsLeft = persister.Int32("ResearchPointsLeft", value: _researchPointsLeft);
@@ -144,13 +144,13 @@ public sealed class CampaignTransferSettings : EngineObject
             }
 
             Leader? leader = null;
-            leader = persister.Created("Leader", objectValue: leader);
+            leader = persister.Created("Leader", persistable: leader);
             leader?.MarkScopeTemporary();
             SetLeader(leader);
         }
         else
         {
-            Leader = persister.Created("Leader", objectValue: Leader);
+            Leader = persister.Created("Leader", persistable: Leader);
         }
     }
 
@@ -591,10 +591,8 @@ public sealed class CampaignTransferSettings : EngineObject
                 spells.AddRange(_spells);
                 // Assign copied the stored spell default with the items.
                 strategicMap.Players[player].MagicControl.SpellsDefault = _spellsDefault;
-                Player? players = strategicMap.Players[player];
-                players.InitialGold += SelectedTransferGold;
-                Player? fPlayersPlayers = strategicMap.Players[player];
-                fPlayersPlayers.MagicControl.ExternalMana += SelectedTransferMana;
+                strategicMap.Players[player].InitialGold += SelectedTransferGold;
+                strategicMap.Players[player].MagicControl.ExternalMana += SelectedTransferMana;
                 Leader? leader = strategicMap.Players[player].Leader;
                 // ValidateLeader gave the player a leader when the map started.
                 MapCoordinate leaderLocation = leader!.Location;
@@ -614,12 +612,11 @@ public sealed class CampaignTransferSettings : EngineObject
 
                     for (int j = SelectedItems.Count - 1; j >= 0; j--)
                     {
-                        int item = SelectedItems[j];
-                        itemItem = Items.ItemOrNull(item)!;
+                        int itemIndex = SelectedItems[j];
+                        itemItem = Items.ItemOrNull(itemIndex)!;
                         if (leader.UnitId == itemItem.ItemId)
                         {
-                            int fSelectedItemsItem = SelectedItems[j];
-                            itemItem = Items[fSelectedItemsItem]!.Copy<Item>(Engine);
+                            itemItem = Items[itemIndex]!.Copy<Item>(Engine);
                             if (leader.AutoPlaceItem(itemItem))
                             {
                                 SelectedItems.RemoveAt(j);
@@ -636,8 +633,8 @@ public sealed class CampaignTransferSettings : EngineObject
 
                 for (int i = SelectedUnits.Count - 1; i >= 0; i--)
                 {
-                    int item = SelectedUnits[i];
-                    Troop troop = Units[item].Copy<Troop>(Engine);
+                    int unitIndex = SelectedUnits[i];
+                    Troop troop = Units[unitIndex].Copy<Troop>(Engine);
                     troop.UnitId = -1;
                     _ = troop.Place(x, y, mapLevel, player: PlayerId.FromOriginal(player), mode: UnitPlaceModes.ScanArea);
                     troop.EndCreationHold();
@@ -645,16 +642,15 @@ public sealed class CampaignTransferSettings : EngineObject
 
                 for (int i = SelectedHeroes.Count - 1; i >= 0; i--)
                 {
-                    int item = SelectedHeroes[i];
-                    Hero hero = Heroes[item].Copy<Hero>(Engine);
+                    int heroIndex = SelectedHeroes[i];
+                    Hero hero = Heroes[heroIndex].Copy<Hero>(Engine);
                     for (int j = SelectedItems.Count - 1; j >= 0; j--)
                     {
-                        int fSelectedItemsItem = SelectedItems[j];
-                        itemItem = Items.ItemOrNull(fSelectedItemsItem)!;
+                        int itemIndex = SelectedItems[j];
+                        itemItem = Items.ItemOrNull(itemIndex)!;
                         if (hero.UnitId == itemItem.ItemId)
                         {
-                            int item2 = SelectedItems[j];
-                            itemItem = Items[item2]!.Copy<Item>(Engine);
+                            itemItem = Items[itemIndex]!.Copy<Item>(Engine);
                             if (hero.AutoPlaceItem(itemItem))
                             {
                                 SelectedItems.RemoveAt(j);
@@ -680,8 +676,7 @@ public sealed class CampaignTransferSettings : EngineObject
 
                 for (int i = SelectedItems.Count - 1; i >= 0; i--)
                 {
-                    int item = SelectedItems[i];
-                    itemItem = Items[item]!.Copy<Item>(Engine);
+                    itemItem = Items[SelectedItems[i]]!.Copy<Item>(Engine);
                     Engine.StrategicMap.ItemControl.RegisterItem(itemItem);
                     if (!itemItem.IsDisposed)
                     {

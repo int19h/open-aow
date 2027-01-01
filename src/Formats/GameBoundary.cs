@@ -346,8 +346,8 @@ public static class GameBoundary
         {
             FileProfile profile = use.Profile;
             // The validation resolved the class.
-            SchemaClass classValue = FormatSchema.Current.Get(profile.RootHasClass ? ((JsonString)((JsonObject)result.Document!["root"]!)["$class"]!).Value : profile.RootFamily);
-            return new GameFileTree(Root: root, ClassName: classValue.Name, ClassId: classValue.Id ?? 0, Own: result.Own);
+            SchemaClass schemaClass = FormatSchema.Current.Get(profile.RootHasClass ? ((JsonString)((JsonObject)result.Document!["root"]!)["$class"]!).Value : profile.RootFamily);
+            return new GameFileTree(Root: root, ClassName: schemaClass.Name, ClassId: schemaClass.Id ?? 0, Own: result.Own);
         }
         return result.HasImage && result.Bytes is not null
             ? ReadImageTree(result.Bytes, use: use)
@@ -364,10 +364,10 @@ public static class GameBoundary
         FormatSchema schema = FormatSchema.Current;
         FileProfile profile = use.Profile;
         DecodeContext context = new(image, schema: schema, engine: profile.Engine, profile: profile.Name, file: null, limits: FormatLimits.Default);
-        (SchemaClass? classValue, int start, int end) = profile.RootImage(context);
-        ObjectNode root = ImageTree.Read(context, start: start, end: end, classValue: classValue);
-        LogFindings(LevelRenumbering.Apply(root, classValue, schema), fileName: null);
-        return new GameFileTree(root, ClassName: classValue.Name, ClassId: classValue.Id ?? 0, Own: false);
+        (SchemaClass? schemaClass, int start, int end) = profile.RootImage(context);
+        ObjectNode root = ImageTree.Read(context, start: start, end: end, schemaClass: schemaClass);
+        LogFindings(LevelRenumbering.Apply(root, schemaClass, schema), fileName: null);
+        return new GameFileTree(root, ClassName: schemaClass.Name, ClassId: schemaClass.Id ?? 0, Own: false);
     }
 
     /// <summary>The highest id of a unit up to <paramref name="limit"/> that the tree names, of a living or a dead unit, or 0.</summary>
@@ -375,7 +375,7 @@ public static class GameBoundary
     {
         ArgumentNullException.ThrowIfNull(tree);
         UnitIdVisitor visitor = new(FormatSchema.Current, limit);
-        visitor.VisitObject(tree.Root, classValue: FormatSchema.Current.Get(tree.ClassName));
+        visitor.VisitObject(tree.Root, schemaClass: FormatSchema.Current.Get(tree.ClassName));
         return visitor.Highest;
     }
 
@@ -395,8 +395,8 @@ public static class GameBoundary
     public static GameFileTree ReadNested(NestedDocumentNode document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        SchemaClass classValue = FormatSchema.Current.Get(document.ClassName);
-        return new GameFileTree(document.Root, ClassName: classValue.Name, ClassId: classValue.Id ?? 0, Own: document.Own);
+        SchemaClass schemaClass = FormatSchema.Current.Get(document.ClassName);
+        return new GameFileTree(document.Root, ClassName: schemaClass.Name, ClassId: schemaClass.Id ?? 0, Own: document.Own);
     }
 
     /// <summary>
@@ -407,18 +407,18 @@ public static class GameBoundary
     {
         FormatSchema schema = FormatSchema.Current;
         FileProfile profile = use.Profile;
-        SchemaClass classValue = profile.RootHasClass ? schema.Get(className) : schema.Get(profile.RootFamily);
-        return profile.WrapRootImage(context: new EncodeContext(schema, engine: profile.Engine, profile: profile.Name, file: null, limits: FormatLimits.Default), rootImage: OriginalBackend.Write(root, classValue: classValue, schema: schema, engine: profile.Engine), classValue: classValue);
+        SchemaClass schemaClass = profile.RootHasClass ? schema.Get(className) : schema.Get(profile.RootFamily);
+        return profile.WrapRootImage(context: new EncodeContext(schema, engine: profile.Engine, profile: profile.Name, file: null, limits: FormatLimits.Default), rootImage: OriginalBackend.Write(root, schemaClass: schemaClass, schema: schema, engine: profile.Engine), schemaClass: schemaClass);
     }
 
     public static ImageProbe ProbeImage(ObjectNode root, string className, GameProfile use)
     {
         FormatSchema schema = FormatSchema.Current;
         FileProfile profile = use.Profile;
-        SchemaClass classValue = profile.RootHasClass ? schema.Get(className) : schema.Get(profile.RootFamily);
-        ImageProbe probe = OriginalBackend.WriteProbe(root, classValue: classValue, schema: schema, engine: profile.Engine);
+        SchemaClass schemaClass = profile.RootHasClass ? schema.Get(className) : schema.Get(profile.RootFamily);
+        ImageProbe probe = OriginalBackend.WriteProbe(root, schemaClass: schemaClass, schema: schema, engine: profile.Engine);
         return probe.Refusal is null
-            ? new ImageProbe(profile.WrapRootImage(context: new EncodeContext(schema, engine: profile.Engine, profile: profile.Name, file: null, limits: FormatLimits.Default, probe: true), rootImage: probe.Bytes, classValue: classValue), Refusal: null)
+            ? new ImageProbe(profile.WrapRootImage(context: new EncodeContext(schema, engine: profile.Engine, profile: profile.Name, file: null, limits: FormatLimits.Default, probe: true), rootImage: probe.Bytes, schemaClass: schemaClass), Refusal: null)
             : new ImageProbe([], probe.Refusal);
     }
 
@@ -431,8 +431,8 @@ public static class GameBoundary
     {
         FormatSchema schema = FormatSchema.Current;
         FileProfile profile = use.Profile;
-        SchemaClass classValue = profile.RootHasClass ? schema.Get(className) : schema.Get(profile.RootFamily);
-        return ProjectedMembers.HoldsDrop(root, classValue, schema);
+        SchemaClass schemaClass = profile.RootHasClass ? schema.Get(className) : schema.Get(profile.RootFamily);
+        return ProjectedMembers.HoldsDrop(root, schemaClass, schema);
     }
 
     /// <summary>
@@ -448,8 +448,8 @@ public static class GameBoundary
         FormatSchema schema = FormatSchema.Current;
         WrittenObjectProfile profile = WrittenObject(className, classTable: classTable);
         DecodeContext context = new(image, schema: schema, engine: classTable, profile: profile.Name, file: null, limits: FormatLimits.Default);
-        (SchemaClass? classValue, int start, int end) = profile.RootImage(context);
-        return ImageTree.Read(context, start: start, end: end, classValue: classValue);
+        (SchemaClass? schemaClass, int start, int end) = profile.RootImage(context);
+        return ImageTree.Read(context, start: start, end: end, schemaClass: schemaClass);
     }
 
     /// <summary>
@@ -460,11 +460,11 @@ public static class GameBoundary
     {
         FormatSchema schema = FormatSchema.Current;
         WrittenObjectProfile profile = WrittenObject(className, classTable: classTable);
-        SchemaClass classValue = schema.Get(className);
+        SchemaClass schemaClass = schema.Get(className);
         // The original image cannot carry a member whose projection is drop. The engine copy
         // writes that image, so those members are left out here. File export stays a strict refusal.
-        ProjectedMembers.Omit(root, classValue, schema);
-        return profile.WrapRootImage(context: new EncodeContext(schema, engine: classTable, profile: profile.Name, file: null, limits: FormatLimits.Default), rootImage: OriginalBackend.Write(root, classValue: classValue, schema: schema, engine: classTable), classValue: classValue);
+        ProjectedMembers.Omit(root, schemaClass, schema);
+        return profile.WrapRootImage(context: new EncodeContext(schema, engine: classTable, profile: profile.Name, file: null, limits: FormatLimits.Default), rootImage: OriginalBackend.Write(root, schemaClass: schemaClass, schema: schema, engine: classTable), schemaClass: schemaClass);
     }
 
     private static WrittenObjectProfile WrittenObject(string className, string classTable)
@@ -497,9 +497,9 @@ public static class GameBoundary
                 throw new ArgumentException("A packet with a class id stores its object.");
             }
 
-            SchemaClass classValue = schema.Get(className);
-            classTable = PacketClassTable(classValue);
-            body.Bytes(OriginalBackend.Write(root, classValue: classValue, schema: schema, engine: classTable, profile: TransportProfile.Name));
+            SchemaClass schemaClass = schema.Get(className);
+            classTable = PacketClassTable(schemaClass);
+            body.Bytes(OriginalBackend.Write(root, schemaClass: schemaClass, schema: schema, engine: classTable, profile: TransportProfile.Name));
         }
         EncodeContext context = new(schema, engine: classTable, profile: TransportProfile.Name, file: null, limits: FormatLimits.Default);
         ByteBuffer output = new(body.Length + 16);
@@ -532,13 +532,13 @@ public static class GameBoundary
     public static ObjectNode ReadPacket(byte[] image, string className)
     {
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get(className);
-        DecodeContext context = new(engine: PacketClassTable(classValue), data: image, schema: schema, profile: TransportProfile.Name, file: null, limits: FormatLimits.Default);
+        SchemaClass schemaClass = schema.Get(className);
+        DecodeContext context = new(engine: PacketClassTable(schemaClass), data: image, schema: schema, profile: TransportProfile.Name, file: null, limits: FormatLimits.Default);
         int start = FileProfile.ReadTop(context, start: 0, end: image.Length);
         context.Need(start, count: 4, end: image.Length, path: DocumentNodePath.Root, what: "class id");
         return context.Int32(start) == 0
             ? throw new InvalidOperationException("A nil packet has no object.")
-            : ImageTree.Read(context, start: start + 4, end: image.Length, classValue: classValue);
+            : ImageTree.Read(context, start: start + 4, end: image.Length, schemaClass: schemaClass);
     }
 
     /// <summary>
@@ -548,10 +548,10 @@ public static class GameBoundary
     /// ids. A class enlisted in the tactical table uses it. A class enlisted in none uses the
     /// strategic table. Any other class uses the first table it lists.
     /// </summary>
-    public static string PacketClassTable(SchemaClass classValue)
-        => classValue.Engines.Contains("tactical") ? "tactical"
-        : classValue.Engines.Count == 0 ? "game"
-        : classValue.Engines[0];
+    public static string PacketClassTable(SchemaClass schemaClass)
+        => schemaClass.Engines.Contains("tactical") ? "tactical"
+        : schemaClass.Engines.Count == 0 ? "game"
+        : schemaClass.Engines[0];
 
     /// <summary>
     /// Converts a tree the game wrote to the canonical document bytes (own-formats.md 4.2): the
@@ -575,9 +575,9 @@ public static class GameBoundary
         {
             FormatSchema schema = FormatSchema.Current;
             FileProfile profile = use.Profile;
-            SchemaClass classValue = profile.RootHasClass ? schema.Get(className) : schema.Get(profile.RootFamily);
+            SchemaClass schemaClass = profile.RootHasClass ? schema.Get(className) : schema.Get(profile.RootFamily);
             EncodeContext context = new(schema, profile.Engine, profile: profile.Name, file: null, limits: FormatLimits.Default) { RepairsCopies = true };
-            JsonObject rootDocument = profile.WriteRoot(root, classValue, context);
+            JsonObject rootDocument = profile.WriteRoot(root, schemaClass, context);
             JsonObject document = GameFiles.NewDocument(use.WriteKind, container: profile.SaveContainer(headerName), root: rootDocument);
             _ = Validate(document, fileName: fileName, validators: validators, report: report);
             return new GameFileResult { Bytes = GameFiles.Write(document), Document = document, Report = report };

@@ -49,7 +49,7 @@ public sealed class ItemLibraryManager : EngineObject
         // in place and touches no file.
         if (persister.Translating())
         {
-            persister.Object("SystemLibrary", objectValue: SystemLibrary);
+            persister.Object("SystemLibrary", persistable: SystemLibrary);
             return;
         }
 
@@ -59,18 +59,18 @@ public sealed class ItemLibraryManager : EngineObject
             ReadUserLibraries();
             if (persister.Has("SystemLibrary"))
             {
-                persister.Object("SystemLibrary", objectValue: SystemLibrary);
+                persister.Object("SystemLibrary", persistable: SystemLibrary);
             }
             else
             {
-                Engine.ReadFromFile($"{directory}ITEMS.PFS", SystemLibrary, progress: null);
+                Engine.ReadFromFile($"{directory}ITEMS.PFS", engineObject: SystemLibrary, progress: null);
             }
         }
         else
         {
-            if (!Engine.WriteToFile($"{directory}ITEMS.PFS", SystemLibrary, progress: null))
+            if (!Engine.WriteToFile($"{directory}ITEMS.PFS", engineObject: SystemLibrary, progress: null))
             {
-                persister.Object("SystemLibrary", objectValue: SystemLibrary);
+                persister.Object("SystemLibrary", persistable: SystemLibrary);
             }
 
             WriteUserLibraries();

@@ -558,16 +558,16 @@ public sealed class QuantityWrapTests
     private static void ReadLevel(JsonObject json, string className, string member, int level, EngineObject target)
     {
         FormatSchema schema = FormatSchema.Current;
-        ObjectNode node = DocumentBackend.Read(json, classValue: schema.Get(className), schema: schema, engine: "game");
+        ObjectNode node = DocumentBackend.Read(json, schemaClass: schema.Get(className), schema: schema, engine: "game");
         node.Add(member, new IntegerNode(1, signed: false, value: level));
-        TreeReader.Read(node, objectValue: target, factory: new EnginePersistableFactory(EngineFixture.Engine));
+        TreeReader.Read(node, persistable: target, factory: new EnginePersistableFactory(EngineFixture.Engine));
     }
 
     private static void Read(JsonObject json, string className, EngineObject target)
     {
         FormatSchema schema = FormatSchema.Current;
-        ObjectNode node = DocumentBackend.Read(json, classValue: schema.Get(className), schema: schema, engine: "game");
-        TreeReader.Read(node, objectValue: target, factory: new EnginePersistableFactory(EngineFixture.Engine));
+        ObjectNode node = DocumentBackend.Read(json, schemaClass: schema.Get(className), schema: schema, engine: "game");
+        TreeReader.Read(node, persistable: target, factory: new EnginePersistableFactory(EngineFixture.Engine));
     }
 
     private static JsonObject ListEnvelope(string kind, string profile, JsonObject child)

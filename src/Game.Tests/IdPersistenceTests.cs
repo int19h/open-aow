@@ -114,7 +114,7 @@ public sealed class IdPersistenceTests
         ObjectNode tree = TreeWriter.Write(before, factory: Factory);
         Assert.Null(tree.Find("Value"));
         OptionalProbe<PlayerId> after = new(null, width: IdWidth.Byte, fallback: 7);
-        TreeReader.Read(tree, objectValue: after, factory: Factory);
+        TreeReader.Read(tree, persistable: after, factory: Factory);
         Assert.Equal(PlayerId.FromInt32(7), after.Value);
     }
 
@@ -138,7 +138,7 @@ public sealed class IdPersistenceTests
         RequiredProbe<PlayerId> before = new(PlayerId.FromInt32(-1), width: IdWidth.Byte);
         ObjectNode tree = TreeWriter.Write(before, factory: Factory);
         RequiredProbe<PlayerId> after = new(default, width: IdWidth.Byte);
-        _ = Assert.Throws<InvalidOperationException>(() => TreeReader.Read(tree, objectValue: after, factory: Factory));
+        _ = Assert.Throws<InvalidOperationException>(() => TreeReader.Read(tree, persistable: after, factory: Factory));
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class IdPersistenceTests
     {
         ObjectNode tree = TreeWriter.Write(new Int32Probe(255), factory: Factory);
         RequiredProbe<PlayerId> after = new(default, width: IdWidth.Int32);
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, objectValue: after, factory: Factory));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, persistable: after, factory: Factory));
         Assert.Contains("Value", error.Message, comparisonType: StringComparison.Ordinal);
         Assert.Contains("255", error.Message, comparisonType: StringComparison.Ordinal);
     }
@@ -159,7 +159,7 @@ public sealed class IdPersistenceTests
         ObjectNode tree = new(null, slot: null);
         tree.Add("Value", new IntegerNode(1, signed: true, value: stored, mapping: IntegerMapping.TwosComplement));
         OptionalProbe<PlayerId> after = new(null, width: IdWidth.UnsignedByte);
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, objectValue: after, factory: Factory));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, persistable: after, factory: Factory));
         Assert.Equal("root.Value", error.Diagnostic.Path);
         Assert.Equal(stored.ToString(System.Globalization.CultureInfo.InvariantCulture), error.Diagnostic.Value);
         if (stored == byte.MaxValue)
@@ -174,7 +174,7 @@ public sealed class IdPersistenceTests
         RequiredProbe<AbilityId> before = new(AbilityId.FromInt32(65_535), width: IdWidth.UInt16);
         ObjectNode tree = TreeWriter.Write(before, factory: Factory);
         RequiredProbe<AbilityId> after = new(default, width: IdWidth.UInt16);
-        _ = Assert.Throws<InvalidOperationException>(() => TreeReader.Read(tree, objectValue: after, factory: Factory));
+        _ = Assert.Throws<InvalidOperationException>(() => TreeReader.Read(tree, persistable: after, factory: Factory));
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed class IdPersistenceTests
             Assert.Equal(65_535, stored.Value);
         }
         OptionalProbe<AbilityId> after = new(default, width: IdWidth.UInt16);
-        TreeReader.Read(tree, objectValue: after, factory: Factory);
+        TreeReader.Read(tree, persistable: after, factory: Factory);
         Assert.Null(after.Value);
     }
 
@@ -209,19 +209,19 @@ public sealed class IdPersistenceTests
         IntegerNode storedZero = Assert.IsType<IntegerNode>(zeroTree.Find("Value"));
         Assert.Equal(0, storedZero.Value);
         RawRequiredProbe<AbilityId> zeroAfter = new(AbilityId.Archery, width: IdWidth.Int32);
-        TreeReader.Read(zeroTree, objectValue: zeroAfter, factory: Factory);
+        TreeReader.Read(zeroTree, persistable: zeroAfter, factory: Factory);
         Assert.Equal(AbilityId.Walking, zeroAfter.Value);
 
         RawRequiredProbe<AbilityId> positiveBefore = new(AbilityId.Archery, width: IdWidth.Int32);
         ObjectNode positiveTree = TreeWriter.Write(positiveBefore, factory: Factory);
         RawRequiredProbe<AbilityId> positiveAfter = new(default, width: IdWidth.Int32);
-        TreeReader.Read(positiveTree, objectValue: positiveAfter, factory: Factory);
+        TreeReader.Read(positiveTree, persistable: positiveAfter, factory: Factory);
         Assert.Equal(AbilityId.Archery, positiveAfter.Value);
 
         RawRequiredProbe<AbilityId> noneBefore = new(AbilityId.FromInt32(-1), width: IdWidth.Int32);
         ObjectNode noneTree = TreeWriter.Write(noneBefore, factory: Factory);
         RawRequiredProbe<AbilityId> noneAfter = new(default, width: IdWidth.Int32);
-        _ = Assert.Throws<InvalidOperationException>(() => TreeReader.Read(noneTree, objectValue: noneAfter, factory: Factory));
+        _ = Assert.Throws<InvalidOperationException>(() => TreeReader.Read(noneTree, persistable: noneAfter, factory: Factory));
     }
 
     [Fact]
@@ -232,13 +232,13 @@ public sealed class IdPersistenceTests
         IntegerNode storedZero = Assert.IsType<IntegerNode>(nullTree.Find("Value"));
         Assert.Equal(0, storedZero.Value);
         RawOptionalProbe<SpellId> nullAfter = new(SpellId.Terror, width: IdWidth.Int32);
-        TreeReader.Read(nullTree, objectValue: nullAfter, factory: Factory);
+        TreeReader.Read(nullTree, persistable: nullAfter, factory: Factory);
         Assert.Null(nullAfter.Value);
 
         RawOptionalProbe<SpellId> presentBefore = new(SpellId.Terror, width: IdWidth.Int32);
         ObjectNode presentTree = TreeWriter.Write(presentBefore, factory: Factory);
         RawOptionalProbe<SpellId> presentAfter = new(null, width: IdWidth.Int32);
-        TreeReader.Read(presentTree, objectValue: presentAfter, factory: Factory);
+        TreeReader.Read(presentTree, persistable: presentAfter, factory: Factory);
         Assert.Equal(SpellId.Terror, presentAfter.Value);
     }
 
@@ -253,7 +253,7 @@ public sealed class IdPersistenceTests
             Assert.Equal(legacyTree.Find("Value") is IntegerNode left ? left.Value : null, optionalTree.Find("Value") is IntegerNode right ? right.Value : (long?)null);
 
             OptionalProbe<AbilityId> loaded = new(AbilityId.NaturesBlessing, width: IdWidth.Int32, fallback: 0);
-            TreeReader.Read(optionalTree, objectValue: loaded, factory: Factory);
+            TreeReader.Read(optionalTree, persistable: loaded, factory: Factory);
             Assert.Equal(AbilityId.FromOriginal(stored), loaded.Value);
         }
     }
@@ -265,7 +265,7 @@ public sealed class IdPersistenceTests
         if (expected is null && tree.Find("Value") is null)
         {
             OptionalProbe<T> missing = new(default, width);
-            TreeReader.Read(tree, objectValue: missing, factory: Factory);
+            TreeReader.Read(tree, persistable: missing, factory: Factory);
             Assert.Equal(expected, missing.Value);
             return;
         }
@@ -283,7 +283,7 @@ public sealed class IdPersistenceTests
         };
         Assert.Equal(expectedStored, stored.Value);
         OptionalProbe<T> after = new(default, width);
-        TreeReader.Read(tree, objectValue: after, factory: Factory);
+        TreeReader.Read(tree, persistable: after, factory: Factory);
         Assert.Equal(expected, after.Value);
     }
 
@@ -294,7 +294,7 @@ public sealed class IdPersistenceTests
         if (expected.OriginalValue == 0 && tree.Find("Value") is null)
         {
             RequiredProbe<T> zero = new(default, width);
-            TreeReader.Read(tree, objectValue: zero, factory: Factory);
+            TreeReader.Read(tree, persistable: zero, factory: Factory);
             Assert.Equal(expected, zero.Value);
             return;
         }
@@ -310,7 +310,7 @@ public sealed class IdPersistenceTests
         };
         Assert.Equal(expectedStored, stored.Value);
         RequiredProbe<T> after = new(default, width);
-        TreeReader.Read(tree, objectValue: after, factory: Factory);
+        TreeReader.Read(tree, persistable: after, factory: Factory);
         Assert.Equal(expected, after.Value);
     }
 

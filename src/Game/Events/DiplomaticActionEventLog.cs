@@ -30,7 +30,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        Action = persister.Created("Action", objectValue: Action);
+        Action = persister.Created("Action", persistable: Action);
     }
 
     // Diplomacy.pas:1182

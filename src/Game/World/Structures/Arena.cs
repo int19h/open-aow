@@ -56,8 +56,8 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
                     }
                     else
                     {
-                        string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsTrainedFormat), args: [arenaTokenEvent.UnitIds.Count.ToString(CultureInfo.InvariantCulture)]);
-                        Engine.StrategicMap.ShowMessage(format);
+                        string message = Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsTrainedFormat), args: [arenaTokenEvent.UnitIds.Count.ToString(CultureInfo.InvariantCulture)]);
+                        Engine.StrategicMap.ShowMessage(message);
                     }
                 }
             }

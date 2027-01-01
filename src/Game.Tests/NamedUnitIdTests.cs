@@ -77,7 +77,7 @@ public sealed class NamedUnitIdTests
     public void TheListHasEveryMemberOfTheSchema()
     {
         IEnumerable<string> declared = s_schema.Classes
-            .SelectMany(static classValue => classValue.Properties)
+            .SelectMany(static schemaClass => schemaClass.Properties)
             .Where(static property => property.Names?.Kind == "Unit" && !property.IsPortOnly)
             .Select(static property => property.ToString())
             .Distinct();

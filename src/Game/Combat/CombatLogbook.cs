@@ -29,9 +29,9 @@ public sealed class CombatLogbook : EngineObject
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("InitialData", objectValue: InitialData);
-        persister.Object("FinalData", objectValue: FinalData);
-        persister.Object("Actions", objectValue: Actions);
+        persister.Object("InitialData", persistable: InitialData);
+        persister.Object("FinalData", persistable: FinalData);
+        persister.Object("Actions", persistable: Actions);
         PlayerEliminated = persister.Boolean("PlayerEliminated", value: PlayerEliminated);
     }
 

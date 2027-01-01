@@ -47,9 +47,9 @@ internal sealed class ObjectWriter
 internal static class ObjectImage
 {
     /// <summary>Checks the members of an object against its class and the allowed reserved names.</summary>
-    public static void CheckMembers(EncodeContext context, JsonObject objectValue, SchemaClass classValue, DocumentNodePath path, params ReadOnlySpan<string> reserved)
+    public static void CheckMembers(EncodeContext context, JsonObject jsonObject, SchemaClass schemaClass, DocumentNodePath path, params ReadOnlySpan<string> reserved)
     {
-        foreach (JsonMember member in objectValue.Members)
+        foreach (JsonMember member in jsonObject.Members)
         {
             if (reserved.Contains(member.Name))
             {
@@ -67,9 +67,9 @@ internal static class ObjectImage
                     Value = member.Name,
                 });
             }
-            if (classValue.PropertyByDocumentName(member.Name) is null)
+            if (schemaClass.PropertyByDocumentName(member.Name) is null)
             {
-                throw new ConversionException(new FormatDiagnostic(Codes.UnknownMember, Message: $"Class {classValue.Name} has no member \"{member.Name}\".{NearestNames.Sentence(member.Name, names: classValue.DocumentNames)}")
+                throw new ConversionException(new FormatDiagnostic(Codes.UnknownMember, Message: $"Class {schemaClass.Name} has no member \"{member.Name}\".{NearestNames.Sentence(member.Name, names: schemaClass.DocumentNames)}")
                 {
                     File = context.File,
                     Span = member.NameSpan,

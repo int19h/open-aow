@@ -21,10 +21,10 @@ public sealed class EditorClass
     public string StorageKey => Class.StorageKey;
     public int EditorClassId { get; }
 
-    public void Edit(EngineObject objectValue, GameEngine engine, Action<EditResult, EngineObject> done) => _edit(objectValue, engine, done);
+    public void Edit(EngineObject engineObject, GameEngine engine, Action<EditResult, EngineObject> done) => _edit(engineObject, engine, done);
 
     public static EditorClass Register<T>() where T : EngineObjectEditor, IEngineObjectEditorClass
-        => s_catalog.Add(typeof(T), new EditorClass(EngineClass.Of<T>(), T.EditorClassId, static (objectValue, engine, done) => T.Edit(objectValue, engine, done)));
+        => s_catalog.Add(typeof(T), new EditorClass(EngineClass.Of<T>(), T.EditorClassId, static (engineObject, engine, done) => T.Edit(engineObject, engine, done)));
 
     public static EditorClass Of<T>() where T : EngineObjectEditor, IEngineObjectEditorClass => s_catalog[typeof(T)];
     public static EditorClass Of(Type type) => s_catalog[type];

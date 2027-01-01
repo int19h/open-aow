@@ -126,7 +126,7 @@ public sealed class LiveReferenceTests
         _ = saved.DeleteUnit(ship);
 
         using AIGroup loaded = new(null) { Holder = EngineFixture.Engine };
-        EngineFixture.Engine.ReadObjectImage(image, objectValue: loaded, progress: null, classTable: "game");
+        EngineFixture.Engine.ReadObjectImage(image, engineObject: loaded, progress: null, classTable: "game");
         Assert.Null(loaded.Transporter);
         Assert.Equal((11, ShipId), actual: (loaded.StoredLeaderId, loaded.StoredTransporterId));
         if (joins)
@@ -280,7 +280,7 @@ public sealed class LiveReferenceTests
         byte[] independentImage = EngineFixture.Engine.WriteObjectImage(independent, progress: null, classTable: "game");
 
         using CombatPlayer loaded = new(null) { Holder = EngineFixture.Engine };
-        EngineFixture.Engine.ReadObjectImage(image, objectValue: loaded, progress: null, classTable: "game");
+        EngineFixture.Engine.ReadObjectImage(image, engineObject: loaded, progress: null, classTable: "game");
 
         Assert.Null(loaded.Player);
         Assert.Contains((byte)255, collection: image);
@@ -290,7 +290,7 @@ public sealed class LiveReferenceTests
     private static AIGroup Reloaded(AIGroup group)
     {
         AIGroup loaded = new(null) { Holder = EngineFixture.Engine };
-        EngineFixture.Engine.ReadObjectImage(Image(group), objectValue: loaded, progress: null, classTable: "game");
+        EngineFixture.Engine.ReadObjectImage(Image(group), engineObject: loaded, progress: null, classTable: "game");
         return loaded;
     }
 

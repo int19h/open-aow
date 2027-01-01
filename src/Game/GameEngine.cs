@@ -520,7 +520,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
             try
             {
                 Campaign.Map = StrategicMapOrNull is null ? null : WriteNestedMap(progress: null);
-                StoreInFile(fileName, Campaign, progress: null, profile: GameProfile.Campaign);
+                StoreInFile(fileName, engineObject: Campaign, progress: null, profile: GameProfile.Campaign);
             }
             catch
             {
@@ -546,7 +546,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         try
         {
             Campaign.Map = map is null ? held : WriteNestedMap(progress: null);
-            StoreInFile(fileName, objectValue: Campaign, progress: null, profile: GameProfile.Campaign);
+            StoreInFile(fileName, engineObject: Campaign, progress: null, profile: GameProfile.Campaign);
         }
         finally
         {

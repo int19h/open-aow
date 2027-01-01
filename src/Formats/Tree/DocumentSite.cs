@@ -128,11 +128,11 @@ internal sealed class DocumentSite
     /// <summary>The site of an object of a class that holds copies.</summary>
     public DocumentSite AsCopies() => new(this) { Form = IdentityForm.Copy };
 
-    /// <summary>The site of an object of <paramref name="classValue"/>, whose class can say what the numbers of the objects in it are.</summary>
-    public DocumentSite InClass(SchemaClass classValue)
+    /// <summary>The site of an object of <paramref name="schemaClass"/>, whose class can say what the numbers of the objects in it are.</summary>
+    public DocumentSite InClass(SchemaClass schemaClass)
         => Form != IdentityForm.Own ? this
-            : classValue.HoldsCopies ? AsCopies()
-            : classValue.IsLibrary ? new(this) { Form = IdentityForm.Listed }
+            : schemaClass.HoldsCopies ? AsCopies()
+            : schemaClass.IsLibrary ? new(this) { Form = IdentityForm.Listed }
             : this;
 
     /// <summary>The site of an object whose children stand on a level of the map.</summary>

@@ -103,17 +103,17 @@ public sealed partial class CombatUnitInfo(UIContext ui) : UIModule(ui)
         {
             if (button == MouseButton.Left)
             {
-                object? objectValue = UnitAbilityList.Items.Objects[UnitAbilityList.Selected];
+                object? itemObject = UnitAbilityList.Items.Objects[UnitAbilityList.Selected];
                 // The combat unit window is open only while a unit is selected.
-                int selectAbility = UI.General.CombatUnit!.SelectAbility(ObjectToInt(objectValue));
+                int selectAbility = UI.General.CombatUnit!.SelectAbility(ObjectToInt(itemObject));
                 UnitAbilityList.Selected = selectAbility;
             }
             else
             {
                 if (button == MouseButton.Right && UI.General.CombatUnit is not null)
                 {
-                    object? objectValue = UnitAbilityList.Items.Objects[UnitAbilityList.Selected];
-                    Ability? ability = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(objectValue)));
+                    object? itemObject = UnitAbilityList.Items.Objects[UnitAbilityList.Selected];
+                    Ability? ability = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(itemObject)));
                     if (ability is not null)
                     {
                         UI.InfoBanner.ShowInfo(ability.GetName(UI.General.CombatUnit.Unit.Troop), description: ability.Description);

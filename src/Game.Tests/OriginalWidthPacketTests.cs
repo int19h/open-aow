@@ -17,7 +17,7 @@ public sealed class OriginalWidthPacketTests
         FileBoundary.Log = records.Add;
         try
         {
-            Assert.False(EngineFixture.Engine.StoreEngineObject(stream, objectValue: token, progress: null));
+            Assert.False(EngineFixture.Engine.StoreEngineObject(stream, engineObject: token, progress: null));
 
             Assert.Equal(0, stream.Length);
             FileLogRecord failure = Assert.Single(records);

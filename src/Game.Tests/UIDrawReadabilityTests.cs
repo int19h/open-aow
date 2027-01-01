@@ -115,39 +115,6 @@ public sealed class UIDrawReadabilityTests
         }
     }
 
-    [Fact]
-    public void ADrawnMemoAssignsTheBackSurface()
-    {
-        Window window = new(null);
-        HtmlMemo memo = new(null)
-        {
-            Font = new ImageLibraryFont(null),
-        };
-        memo.SetOwner(window);
-        memo.SetWinWidthWithoutInvalidate(100);
-        memo.SetWinHeightWithoutInvalidate(30);
-        memo.SetVisibleWithoutUpdate(true);
-        _ = memo.Items.Add("hello");
-        memo.SetSize();
-        // SetOwner clears Valid. Draw reads the back surface only while the memo is valid.
-        memo.Valid = true;
-        // Plain text leaves the change list empty, and Draw reads the first change.
-        memo.Changes.Add(new HtmlMemo.ChangeInfo());
-        DataSurface canvas = new(width: 64, height: 32, pixelFormatId: PixelFormat.Rgb565, palette: null);
-        LockedSurface locked = canvas.Lock().SurfaceOrDefault;
-        try
-        {
-            memo.Draw(locked);
-            Assert.NotNull(memo.BackSurface);
-        }
-        finally
-        {
-            _ = canvas.Unlock();
-            memo.Dispose();
-            window.Dispose();
-        }
-    }
-
     private static void Raise(MapControl control, StrategicMap map, TargetSelectionModes mode)
     {
         map.TargetSelection.TargetMode = mode;

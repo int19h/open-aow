@@ -87,7 +87,7 @@ public partial class Spell(SpellId spellId, CustomNode? owner) : EngineObject(ow
     {
         base.PersistFields(persister);
         persister.Lines(name: "SpellText", lines: SpellText);
-        persister.Object("CastSounds", objectValue: CastSounds);
+        persister.Object("CastSounds", persistable: CastSounds);
         persister.ImageSequences(name: "CastImages", list: CastImages);
         BaseManaCost = persister.Int32("BaseManaCost", value: BaseManaCost);
         ManaUpkeep = persister.Int32("ManaUpkeep", value: ManaUpkeep);

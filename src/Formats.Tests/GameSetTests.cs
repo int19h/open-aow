@@ -47,7 +47,7 @@ public sealed class GameSetTests : FormatsTest
         byte[] exported = profile.Export(context: new EncodeContext(FormatSchema.Current, engine, profile: profile.Name, file: relative, limits: FormatLimits.Default), container: container, root: root);
         OriginalComparisonResult comparison = GameFiles.CompareG1(body, exported: exported, profile: profile, document: imported.Document, kind: "pfs");
         Assert.NotEqual(OriginalMatchKind.Mismatch, comparison.Kind);
-        Prove(root, classValue: FormatSchema.Current.Get(rootClass), engine, label: relative);
+        Prove(root, schemaClass: FormatSchema.Current.Get(rootClass), engine, label: relative);
     }
 
     [GameFact("Release/Release.hss")]
@@ -60,19 +60,19 @@ public sealed class GameSetTests : FormatsTest
         ExportResult exported = GameFiles.Export(GameFiles.Read(GameFiles.Write(imported.Document), fileName: relative).Document, fileName: relative);
         OriginalComparisonResult comparison = GameFiles.CompareG1(bytes, exported: exported.Bytes, profile: profile, document: imported.Document, kind: "scenario-set");
         Assert.Equal(OriginalMatchKind.Masked, comparison.Kind);
-        Prove((JsonObject)imported.Document["root"]!, classValue: FormatSchema.Current.Get(profile.RootFamily), profile.Engine, label: relative);
+        Prove((JsonObject)imported.Document["root"]!, schemaClass: FormatSchema.Current.Get(profile.RootFamily), profile.Engine, label: relative);
     }
 
-    private static void Prove(JsonObject root, SchemaClass classValue, string engine, string label)
+    private static void Prove(JsonObject root, SchemaClass schemaClass, string engine, string label)
     {
         FormatSchema schema = FormatSchema.Current;
-        byte[] image = PilotImage.Encode(root, className: classValue.Name, engine);
-        ObjectNode tree = OriginalBackend.Read(image, classValue, schema, engine);
-        byte[] direct = OriginalBackend.Write(tree, classValue, schema, engine);
-        JsonObject expected = PilotImage.Decode(direct, className: classValue.Name, engine);
-        Assert.True(Same(PilotImage.Decode(image, className: classValue.Name, engine), expected), userMessage: $"{label} direct read");
-        Assert.True(direct.AsSpan().SequenceEqual(PilotImage.Encode(expected, className: classValue.Name, engine)), userMessage: $"{label} direct canonical");
-        Assert.True(Same(expected, DocumentBackend.Write(tree, classValue, schema, engine)), userMessage: $"{label} direct document");
+        byte[] image = PilotImage.Encode(root, className: schemaClass.Name, engine);
+        ObjectNode tree = OriginalBackend.Read(image, schemaClass, schema, engine);
+        byte[] direct = OriginalBackend.Write(tree, schemaClass, schema, engine);
+        JsonObject expected = PilotImage.Decode(direct, className: schemaClass.Name, engine);
+        Assert.True(Same(PilotImage.Decode(image, className: schemaClass.Name, engine), expected), userMessage: $"{label} direct read");
+        Assert.True(direct.AsSpan().SequenceEqual(PilotImage.Encode(expected, className: schemaClass.Name, engine)), userMessage: $"{label} direct canonical");
+        Assert.True(Same(expected, DocumentBackend.Write(tree, schemaClass, schema, engine)), userMessage: $"{label} direct document");
     }
 
     private static bool Same(JsonObject left, JsonObject right) => JsonWriter.ToUtf8(left).AsSpan().SequenceEqual(JsonWriter.ToUtf8(right));

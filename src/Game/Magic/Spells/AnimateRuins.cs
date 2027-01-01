@@ -46,10 +46,7 @@ public class AnimateRuins : CityTargetSpell
                 animation.SetImageSequence(sequence);
                 animation.SetPixelXOffset(animation.PixelXOffset - 16);
                 animation.SetPixelYOffset(animation.PixelYOffset - 16);
-                int hexLevel2 = targetCity.HexLevel;
-                int hexY2 = targetCity.HexY;
-                int targetCityHexX = targetCity.HexX;
-                _ = Engine.StrategicMap.PlaceHex(animation, targetCityHexX, hexY2, mapLevel: hexLevel2);
+                _ = Engine.StrategicMap.PlaceHex(animation, targetCity.HexX, targetCity.HexY, mapLevel: targetCity.HexLevel);
             }
 
             return true;

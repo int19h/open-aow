@@ -84,7 +84,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("ProductionControl", objectValue: ProductionControl);
+        persister.Object("ProductionControl", persistable: ProductionControl);
         _defenderLevel = (ProductionPlaceDefendersMode)persister.RawByte("DefenderLevel", value: (byte)_defenderLevel);
         RazedState = persister.RawByte("RazedState", value: RazedState.TruncateToByte());
     }
@@ -535,9 +535,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                     {
                         ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
                         animation.SetImageSequence(Engine.GamePack.SpellControl[SpellId.SummonFireElemental].CastImages.ItemOrNull(0));
-                        int hexY2 = HexY;
-                        int hexX2 = HexX;
-                        _ = strategicMap.PlaceHex(animation, hexX2, hexY2, mapLevel: HexLevel);
+                        _ = strategicMap.PlaceHex(animation, HexX, HexY, mapLevel: HexLevel);
                     }
                 }
 

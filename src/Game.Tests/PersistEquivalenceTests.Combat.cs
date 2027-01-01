@@ -19,18 +19,18 @@ public sealed partial class PersistEquivalenceTests
     [Fact]
     public void ALoadedCombatObjectIsNotActivatedOnBothPaths()
     {
-        SchemaClass classValue = s_schema.Get("CombatWall");
+        SchemaClass schemaClass = s_schema.Get("CombatWall");
         using CombatWall source = new(null) { Holder = EngineFixture.Engine, Id = 4, Position = 2 };
         source.Status = CombatObjectStatuses.Activated | CombatObjectStatuses.Destroyed;
         byte[] image = Image(source);
         ObjectNode tree = TreeWriter.Write(source, factory: Factory);
         source.Status = CombatObjectStatuses.Destroyed;
-        EqualJson(PilotImage.Decode(image, className: "CombatWall"), actual: DocumentBackend.Write(tree, classValue: classValue, schema: s_schema, engine: "game"), label: "CombatWall write");
-        EqualBytes(image, actual: OriginalBackend.Write(tree, classValue: classValue, schema: s_schema, engine: "game"), label: "CombatWall original");
+        EqualJson(PilotImage.Decode(image, className: "CombatWall"), actual: DocumentBackend.Write(tree, schemaClass: schemaClass, schema: s_schema, engine: "game"), label: "CombatWall write");
+        EqualBytes(image, actual: OriginalBackend.Write(tree, schemaClass: schemaClass, schema: s_schema, engine: "game"), label: "CombatWall original");
         using CombatWall viaReadWrite = new(null) { Holder = EngineFixture.Engine };
         using CombatWall viaPersist = new(null) { Holder = EngineFixture.Engine };
         Load(viaReadWrite, image);
-        TreeReader.Read(OriginalBackend.Read(image, classValue: classValue, schema: s_schema, engine: "game"), objectValue: viaPersist, factory: Factory);
+        TreeReader.Read(OriginalBackend.Read(image, schemaClass: schemaClass, schema: s_schema, engine: "game"), persistable: viaPersist, factory: Factory);
         Assert.Equal(CombatObjectStatuses.Destroyed, viaReadWrite.Status);
         Assert.Equal(viaReadWrite.Status, viaPersist.Status);
         EqualBytes(Image(viaReadWrite), actual: Image(viaPersist), label: "CombatWall read");
@@ -41,16 +41,16 @@ public sealed partial class PersistEquivalenceTests
     [Fact]
     public void ACombatUnitTakesItsStoredTroopOnBothLoads()
     {
-        SchemaClass classValue = s_schema.Get("CombatUnit");
+        SchemaClass schemaClass = s_schema.Get("CombatUnit");
         Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Fighter", Player = PlayerId.Player2 };
         CombatUnit source = new(null) { Holder = EngineFixture.Engine, Id = 3, Position = 1, Disabled = true };
         source.SetUnit(hero);
         byte[] image = Image(source);
-        Check("CombatUnit", objectValue: source);
+        Check("CombatUnit", engineObject: source);
         using CombatUnit viaReadWrite = new(null) { Holder = EngineFixture.Engine };
         using CombatUnit viaPersist = new(null) { Holder = EngineFixture.Engine };
         Load(viaReadWrite, image);
-        TreeReader.Read(OriginalBackend.Read(image, classValue: classValue, schema: s_schema, engine: "game"), objectValue: viaPersist, factory: Factory);
+        TreeReader.Read(OriginalBackend.Read(image, schemaClass: schemaClass, schema: s_schema, engine: "game"), persistable: viaPersist, factory: Factory);
         Hero stream = Assert.IsType<Hero>(viaReadWrite.Troop);
         Hero persisted = Assert.IsType<Hero>(viaPersist.Troop);
         Assert.Equal("Fighter", persisted.HeroName);
@@ -132,7 +132,7 @@ public sealed partial class PersistEquivalenceTests
             UpdateHeaderCombatAction action = new(null) { Holder = EngineFixture.Engine, Header = "Ambush" };
             _ = logbook.Actions.AddChild(action);
             using MemoryStream memory = new();
-            _ = EngineFixture.Engine.StoreEngineObject(memory, objectValue: logbook, progress: null);
+            _ = EngineFixture.Engine.StoreEngineObject(memory, engineObject: logbook, progress: null);
             byte[] sent = memory.ToArray();
             memory.Position = 0;
             CombatLogbook received = Assert.IsType<CombatLogbook>(EngineFixture.Engine.RetrieveEngineObject(memory, progress: null));
@@ -145,7 +145,7 @@ public sealed partial class PersistEquivalenceTests
             Assert.Equal("Ambush", Assert.IsType<UpdateHeaderCombatAction>(received.Actions[0]).Header);
             Assert.True(logbook.Compare(received, engine: EngineFixture.Engine));
             using MemoryStream again = new();
-            _ = EngineFixture.Engine.StoreEngineObject(again, objectValue: received, progress: null);
+            _ = EngineFixture.Engine.StoreEngineObject(again, engineObject: received, progress: null);
             EqualBytes(sent, actual: again.ToArray(), label: "combat logbook resent");
         }
         finally

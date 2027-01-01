@@ -42,7 +42,7 @@ public sealed partial class PersistEquivalenceTests
 
     [Theory]
     [MemberData(nameof(PacketClasses))]
-    public void ATokenEventOrPacketWritesAndLoadsAlike(string className) => WithDestroyingMap(_ => Alike(className, objectValue: Blank(className)));
+    public void ATokenEventOrPacketWritesAndLoadsAlike(string className) => WithDestroyingMap(_ => Alike(className, engineObject: Blank(className)));
 
     [Fact]
     public void AMovePathPacketMatchesReadWrite()
@@ -66,7 +66,7 @@ public sealed partial class PersistEquivalenceTests
 
         MoveArmyTokenEvent move = new(null) { Holder = EngineFixture.Engine };
         move.Path.Assign(path);
-        Alike("MoveArmyTokenEvent", objectValue: move);
+        Alike("MoveArmyTokenEvent", engineObject: move);
     }
 
     [Fact]
@@ -78,14 +78,14 @@ public sealed partial class PersistEquivalenceTests
         spell.SpellData[0] = 11;
         spell.SpellData[1] = -4;
         spell.TargetPlayer = PlayerId.Player2;
-        Alike("UnitSpellTokenEvent", objectValue: spell);
+        Alike("UnitSpellTokenEvent", engineObject: spell);
     }
 
     [Fact]
     public void ADataPackageWithPartiesMatchesReadWrite()
     {
         DataPackage package = new(null) { Holder = EngineFixture.Engine, Sender = 4, Receiver = 7 };
-        Alike("DataPackage", objectValue: package);
+        Alike("DataPackage", engineObject: package);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public sealed partial class PersistEquivalenceTests
     {
         byte[] packet = GameBoundary.WritePacket(root: null, classId: 0, className: null);
         using MemoryStream stored = new();
-        _ = EngineFixture.Engine.StoreEngineObject(stored, objectValue: null, progress: null);
+        _ = EngineFixture.Engine.StoreEngineObject(stored, engineObject: null, progress: null);
         EqualBytes(packet, actual: stored.ToArray(), label: "nil store");
         Assert.Equal(0, GameBoundary.ReadPacketClassId(packet));
         Assert.Null(EngineFixture.Engine.RetrieveEngineObject(new MemoryStream(packet), progress: null));
@@ -118,14 +118,14 @@ public sealed partial class PersistEquivalenceTests
             using TokenPackage package = new(null) { Holder = EngineFixture.Engine };
             package.TokenEvents.Add(move);
             using MemoryStream memory = new();
-            _ = EngineFixture.Engine.StoreEngineObject(memory, objectValue: package, progress: null);
+            _ = EngineFixture.Engine.StoreEngineObject(memory, engineObject: package, progress: null);
             byte[] sent = memory.ToArray();
             memory.Position = 0;
             using TokenPackage received = Assert.IsType<TokenPackage>(EngineFixture.Engine.RetrieveEngineObject(memory, progress: null));
             CombatMoveTokenEvent child = Assert.IsType<CombatMoveTokenEvent>(received.TokenEvents[0]);
             Assert.Equal(4, child.TokenCounter);
             using MemoryStream again = new();
-            _ = EngineFixture.Engine.StoreEngineObject(again, objectValue: received, progress: null);
+            _ = EngineFixture.Engine.StoreEngineObject(again, engineObject: received, progress: null);
             EqualBytes(sent, actual: again.ToArray(), label: "combat token package resent");
         }
         finally
@@ -137,38 +137,38 @@ public sealed partial class PersistEquivalenceTests
         }
     }
 
-    private static void Alike(string className, EngineObject objectValue)
+    private static void Alike(string className, EngineObject engineObject)
     {
         EngineObject? viaPersist = null;
         EngineObject? loaded = null;
         try
         {
-            SchemaClass classValue = s_schema.Get(className);
-            string engine = GameBoundary.PacketClassTable(classValue);
-            byte[] image = Image(objectValue);
-            ObjectNode tree = TreeWriter.Write(objectValue, factory: Factory);
-            ProjectedMembers.Omit(tree, classValue, s_schema);
-            EqualBytes(image, actual: OriginalBackend.Write(tree, classValue: classValue, schema: s_schema, engine: engine), label: $"{className} original");
-            EqualJson(PilotImage.Decode(image, className: className, engine: engine), actual: DocumentBackend.Write(tree, classValue: classValue, schema: s_schema, engine: engine), label: $"{className} write");
-            byte[] packet = GameBoundary.WritePacket(tree, classId: objectValue.EngineClass.ClassId, className: Factory.ClassName(objectValue));
+            SchemaClass schemaClass = s_schema.Get(className);
+            string engine = GameBoundary.PacketClassTable(schemaClass);
+            byte[] image = Image(engineObject);
+            ObjectNode tree = TreeWriter.Write(engineObject, factory: Factory);
+            ProjectedMembers.Omit(tree, schemaClass, s_schema);
+            EqualBytes(image, actual: OriginalBackend.Write(tree, schemaClass: schemaClass, schema: s_schema, engine: engine), label: $"{className} original");
+            EqualJson(PilotImage.Decode(image, className: className, engine: engine), actual: DocumentBackend.Write(tree, schemaClass: schemaClass, schema: s_schema, engine: engine), label: $"{className} write");
+            byte[] packet = GameBoundary.WritePacket(tree, classId: engineObject.EngineClass.ClassId, className: Factory.ClassName(engineObject));
             using (MemoryStream stored = new())
             {
-                _ = EngineFixture.Engine.StoreEngineObject(stored, objectValue: objectValue, progress: null);
+                _ = EngineFixture.Engine.StoreEngineObject(stored, engineObject: engineObject, progress: null);
                 EqualBytes(packet, actual: stored.ToArray(), label: $"{className} store");
             }
             viaPersist = Blank(className);
             Load(viaPersist, image: image);
             EqualBytes(image, actual: Image(viaPersist), label: $"{className} read");
-            bool registered = EngineFixture.Engine.ClassTable.TryGetValue(objectValue.EngineClass.ClassId, out EngineClass? registeredClass)
+            bool registered = EngineFixture.Engine.ClassTable.TryGetValue(engineObject.EngineClass.ClassId, out EngineClass? registeredClass)
                 && registeredClass is not null
-                && registeredClass.Type == objectValue.GetType();
+                && registeredClass.Type == engineObject.GetType();
             if (!registered)
             {
                 return;
             }
 
             loaded = EngineFixture.Engine.RetrieveEngineObject(new MemoryStream(packet), progress: null);
-            Assert.Equal(objectValue.GetType(), loaded?.GetType());
+            Assert.Equal(engineObject.GetType(), loaded?.GetType());
             if (loaded is null)
             {
                 return;
@@ -180,7 +180,7 @@ public sealed partial class PersistEquivalenceTests
         {
             Discard(loaded);
             Discard(viaPersist);
-            Discard(objectValue);
+            Discard(engineObject);
         }
     }
 

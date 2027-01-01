@@ -281,8 +281,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     {
         if (drawItem < PlayerList.Items.Count)
         {
-            object? objectValue = PlayerList.Items.Objects[drawItem];
-            int remotePlayerIndex = SetupControl.Settings.RemotePlayers.IndexOfRemoteId(ObjectToInt(objectValue));
+            object? itemObject = PlayerList.Items.Objects[drawItem];
+            int remotePlayerIndex = SetupControl.Settings.RemotePlayers.IndexOfRemoteId(ObjectToInt(itemObject));
             if (remotePlayerIndex != -1)
             {
                 if (SetupControl.Settings.RemotePlayers[remotePlayerIndex].MapValidation == MapValidationInfo.Invalid)
@@ -314,8 +314,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     {
         if (PreferredRaceComboBox.Selected >= 0)
         {
-            object? objectValue = PreferredRaceComboBox.Items.Objects[PreferredRaceComboBox.Selected];
-            SetupControl.SetPreferredRace(ObjectToInt(objectValue).TruncateToByte());
+            object? itemObject = PreferredRaceComboBox.Items.Objects[PreferredRaceComboBox.Selected];
+            SetupControl.SetPreferredRace(ObjectToInt(itemObject).TruncateToByte());
         }
     }
 
@@ -339,8 +339,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         UI.General.PlayButtonSound(ButtonSound.Click);
         if (PlayerList.Selected > -1)
         {
-            object? objectValue = PlayerList.Items.Objects[PlayerList.Selected];
-            SetupControl.EjectPlayer(ObjectToInt(objectValue));
+            object? itemObject = PlayerList.Items.Objects[PlayerList.Selected];
+            SetupControl.EjectPlayer(ObjectToInt(itemObject));
         }
     }
 
@@ -350,8 +350,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         UI.General.PlayButtonSound(ButtonSound.Click);
         if (PlayerList.Selected > -1)
         {
-            object? objectValue = PlayerList.Items.Objects[PlayerList.Selected];
-            SetupControl.SetHostRemoteId(ObjectToInt(objectValue));
+            object? itemObject = PlayerList.Items.Objects[PlayerList.Selected];
+            SetupControl.SetHostRemoteId(ObjectToInt(itemObject));
         }
     }
 
@@ -391,9 +391,9 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     // AoWScenSetup.pas:422
     public void PlayModeCBChange()
     {
-        object? objectValue = PlayModeComboBox.Items.Objects[PlayModeComboBox.Selected];
+        object? itemObject = PlayModeComboBox.Items.Objects[PlayModeComboBox.Selected];
         // Execute puts these two modes and no other into the box.
-        SetupControl.SetPlayMode(ObjectToInt(objectValue) switch
+        SetupControl.SetPlayMode(ObjectToInt(itemObject) switch
         {
             (int)PlayMode.Turn => PlayMode.Turn,
             (int)PlayMode.Simultaneous => PlayMode.Simultaneous,
@@ -497,8 +497,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     // AoWScenSetup.pas:492
     public void TacticalCombatCBChange()
     {
-        object? objectValue = TacticalCombatComboBox.Items.Objects[TacticalCombatComboBox.Selected];
-        SetupControl.SetTacticalBattleAvailability(ObjectToInt(objectValue) switch
+        object? itemObject = TacticalCombatComboBox.Items.Objects[TacticalCombatComboBox.Selected];
+        SetupControl.SetTacticalBattleAvailability(ObjectToInt(itemObject) switch
         {
             0 => TacticalCombatAvailability.Never,
             1 => TacticalCombatAvailability.BetweenHumans,
@@ -550,8 +550,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             PreferredRaceList.Selected = index;
             bool canEject = SetupControl.IsHost && ObjectToInt(PlayerList.Items.Objects[PlayerList.Selected]) != SetupControl.RemotePlayer.RemoteId;
             EjectButton.Visible = canEject;
-            object? objectValue = PlayerList.Items.Objects[PlayerList.Selected];
-            bool canSetHostRemoteId = SetupControl.CanSetHostRemoteId(ObjectToInt(objectValue));
+            object? itemObject = PlayerList.Items.Objects[PlayerList.Selected];
+            bool canSetHostRemoteId = SetupControl.CanSetHostRemoteId(ObjectToInt(itemObject));
             MakeHostButton.Visible = canSetHostRemoteId;
         }
         else

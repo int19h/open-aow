@@ -55,7 +55,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Army", objectValue: Army);
+        persister.Object("Army", persistable: Army);
     }
 
     // Army.PAS:2648
@@ -552,10 +552,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
                         (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(direction);
                         animation.SetPixelXOffset(deltaX / 2);
                         animation.SetPixelYOffset(deltaY / 2);
-                        int hexLevel = HexLevel;
-                        int hexY2 = HexY;
-                        int hexX = HexX;
-                        _ = strategicMap.PlaceHex(animation, hexX, hexY2, mapLevel: hexLevel);
+                        _ = strategicMap.PlaceHex(animation, HexX, HexY, mapLevel: HexLevel);
                     }
                 }
             }

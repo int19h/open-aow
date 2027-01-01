@@ -17,9 +17,9 @@ public sealed class StringsTests
     {
         // CLASSES.PAS:2125..2163 and :2263..2354.
         DelphiStringList list = [];
-        TrackObject objectValue = new();
+        TrackObject trackObject = new();
         TrackObject other = new();
-        Assert.Equal(0, list.AddObject("First=one", item: objectValue));
+        Assert.Equal(0, list.AddObject("First=one", item: trackObject));
         list.InsertObject(1, value: "blank", item: other);
         _ = list.Add("FIRST=two");
         _ = list.Add("=emptyname");
@@ -34,7 +34,7 @@ public sealed class StringsTests
         Assert.Equal("", list.Values["missing"]);
         list.Values["FIRST"] = "updated";
         Assert.Equal("FIRST=updated", list.Strings[0]);
-        Assert.Same(objectValue, list.Objects[0]);
+        Assert.Same(trackObject, list.Objects[0]);
         list.Values["added"] = "new";
         Assert.Equal("new", list.Values["added"]);
         list.Values["added"] = "";
@@ -42,25 +42,25 @@ public sealed class StringsTests
         list.Values["absent"] = "";
         list.Strings[1] = "changed";
         Assert.Equal("changed", list[1]);
-        list.Objects[1] = objectValue;
-        Assert.Same(objectValue, list.Objects[1]);
+        list.Objects[1] = trackObject;
+        Assert.Same(trackObject, list.Objects[1]);
         DelphiStringList copy = [];
         copy.Assign(list);
         Assert.Equal(list.Text, copy.Text);
-        Assert.Same(objectValue, copy.Objects[0]);
+        Assert.Same(trackObject, copy.Objects[0]);
         copy.AddStrings(list);
         Assert.Equal(list.Count * 2, copy.Count);
         list.Move(0, target: 2);
         Assert.Equal("FIRST=updated", list[2]);
-        Assert.Same(objectValue, list.Objects[2]);
+        Assert.Same(trackObject, list.Objects[2]);
         list.Exchange(0, second: 2);
         Assert.Equal("FIRST=updated", list[0]);
-        Assert.Same(objectValue, list.Objects[0]);
+        Assert.Same(trackObject, list.Objects[0]);
         list.Move(-1, target: -1);
         _ = Assert.Throws<FormatException>(() => copy.Assign(new Persistent()));
         copy.Assign(copy);
         Assert.Equal(0, copy.Count);
-        Assert.False(objectValue.Destroyed);
+        Assert.False(trackObject.Destroyed);
         Assert.False(other.Destroyed);
     }
 

@@ -261,14 +261,14 @@ internal static class OriginalComparison
                 return;
             }
 
-            SchemaClass? classValue = state.Schema.Resolve(stored.Engine, classId: originalClassId);
-            if (classValue is null)
+            SchemaClass? schemaClass = state.Schema.Resolve(stored.Engine, classId: originalClassId);
+            if (schemaClass is null)
             {
                 state.Fail(originalRoot, detail: "Unknown root class id.");
                 return;
             }
 
-            CompareObject(state, engine: stored.Engine, classValue: classValue, originalStart: originalRoot + 4, originalEnd: originalEnd, exportedStart: exportedRoot + 4, exportedEnd: exportedEnd);
+            CompareObject(state, engine: stored.Engine, schemaClass: schemaClass, originalStart: originalRoot + 4, originalEnd: originalEnd, exportedStart: exportedRoot + 4, exportedEnd: exportedEnd);
             return;
         }
 
@@ -279,7 +279,7 @@ internal static class OriginalComparison
                 return;
             }
 
-            CompareObject(state, engine: written.Engine, classValue: state.Schema.Get(written.RootFamily), originalStart: originalRoot, originalEnd: originalEnd, exportedStart: exportedRoot, exportedEnd: exportedEnd);
+            CompareObject(state, engine: written.Engine, schemaClass: state.Schema.Get(written.RootFamily), originalStart: originalRoot, originalEnd: originalEnd, exportedStart: exportedRoot, exportedEnd: exportedEnd);
             return;
         }
 
@@ -366,8 +366,8 @@ internal static class OriginalComparison
             state.Mask(RuleHsmHeaderExtension, bytes: originalHeaderLength - 16);
         }
 
-        SchemaClass? classValue = state.Schema.Resolve(profile.Engine, classId: originalClassId);
-        if (classValue is null)
+        SchemaClass? schemaClass = state.Schema.Resolve(profile.Engine, classId: originalClassId);
+        if (schemaClass is null)
         {
             state.Fail(originalStart + 12, detail: "Unknown HSM root class id.");
             return;
@@ -378,7 +378,7 @@ internal static class OriginalComparison
             return;
         }
 
-        CompareObject(state, engine: profile.Engine, classValue: classValue, originalStart: originalRoot, originalEnd: originalEnd, exportedStart: exportedRoot, exportedEnd: exportedEnd);
+        CompareObject(state, engine: profile.Engine, schemaClass: schemaClass, originalStart: originalRoot, originalEnd: originalEnd, exportedStart: exportedRoot, exportedEnd: exportedEnd);
     }
 
     private static void CompareHss(State state, int originalStart, int originalEnd, int exportedStart, int exportedEnd)
@@ -449,7 +449,7 @@ internal static class OriginalComparison
             return;
         }
 
-        CompareObject(state, engine: "game", classValue: state.Schema.Get("GamePack"), originalStart: originalRoot, originalEnd: originalBodyEnd, exportedStart: exportedRoot, exportedEnd: exportedBodyEnd);
+        CompareObject(state, engine: "game", schemaClass: state.Schema.Get("GamePack"), originalStart: originalRoot, originalEnd: originalBodyEnd, exportedStart: exportedRoot, exportedEnd: exportedBodyEnd);
         if (state.Stopped)
         {
             return;
@@ -523,7 +523,7 @@ internal static class OriginalComparison
     private static void CompareObject(
         State state,
         string engine,
-        SchemaClass classValue,
+        SchemaClass schemaClass,
         int originalStart,
         int originalEnd,
         int exportedStart,
@@ -547,16 +547,16 @@ internal static class OriginalComparison
         HashSet<int> originalValuedOffsets = [];
         foreach (TableEntry entry in originalTable.Entries)
         {
-            if (classValue.IsSkippedId(entry.Id))
+            if (schemaClass.IsSkippedId(entry.Id))
             {
                 originalSkipped.Add(new EntrySlice(entry, Property: null, Start: originalBase + entry.Offset, End: originalBase + entry.Offset));
                 continue;
             }
 
-            SchemaProperty? prop = classValue.PropertyById(entry.Id);
+            SchemaProperty? prop = schemaClass.PropertyById(entry.Id);
             if (prop is null)
             {
-                state.Fail(originalBase + entry.Offset, detail: $"Class {classValue.Name} has no property {entry.Id}.");
+                state.Fail(originalBase + entry.Offset, detail: $"Class {schemaClass.Name} has no property {entry.Id}.");
                 return;
             }
 
@@ -612,10 +612,10 @@ internal static class OriginalComparison
         List<EntrySlice> exportedSlots = [with(exportedTable.Entries.Count)];
         foreach (TableEntry entry in exportedTable.Entries)
         {
-            SchemaProperty? prop = classValue.PropertyById(entry.Id);
+            SchemaProperty? prop = schemaClass.PropertyById(entry.Id);
             if (prop is null)
             {
-                state.FailLeaf(originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, detail: $"Exported class {classValue.Name} has unknown property {entry.Id}.");
+                state.FailLeaf(originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, detail: $"Exported class {schemaClass.Name} has unknown property {entry.Id}.");
                 return;
             }
 
@@ -632,7 +632,7 @@ internal static class OriginalComparison
 
         if (originalSlots.Count != exportedSlots.Count)
         {
-            state.FailLeaf(originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, detail: $"Property count differs on {classValue.Name}.");
+            state.FailLeaf(originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, detail: $"Property count differs on {schemaClass.Name}.");
             return;
         }
 
@@ -663,7 +663,7 @@ internal static class OriginalComparison
                 return;
             }
 
-            state.FailLeaf(originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, detail: $"Property set differs on {classValue.Name}.");
+            state.FailLeaf(originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd, detail: $"Property set differs on {schemaClass.Name}.");
             return;
         }
 
@@ -676,7 +676,7 @@ internal static class OriginalComparison
             CompareValue(
                 state,
                 engine: engine,
-                ownerClass: classValue,
+                ownerClass: schemaClass,
                 property: prop,
                 entryId: originalSlice.Entry.Id,
                 originalStart: originalSlice.Start,
@@ -709,7 +709,7 @@ internal static class OriginalComparison
         }
 
         // Check whether the remaining non-skipped table entries differ in form, order, empty-long-marker, or sequential ids.
-        List<TableEntry> originalNonSkippedTable = [.. originalTable.Entries.Where(entry => !classValue.IsSkippedId(entry.Id))];
+        List<TableEntry> originalNonSkippedTable = [.. originalTable.Entries.Where(entry => !schemaClass.IsSkippedId(entry.Id))];
         long tableRuleBytes = CountTableRuleDifference(originalNonSkippedTable, originalEmptyLong: originalTable.EmptyLongMarker, exportedTableEntries: exportedTable.Entries, exportedEmptyLong: exportedTable.EmptyLongMarker, originalOrdered, exportedOrdered);
         if (tableRuleBytes > 0)
         {
@@ -815,7 +815,7 @@ internal static class OriginalComparison
                 return;
 
             case FixedObjectCodec fixedObject:
-                CompareObject(state, engine: engine, classValue: state.Schema.Get(fixedObject.ClassName), originalStart: originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd);
+                CompareObject(state, engine: engine, schemaClass: state.Schema.Get(fixedObject.ClassName), originalStart: originalStart, originalEnd: originalEnd, exportedStart: exportedStart, exportedEnd: exportedEnd);
                 return;
 
             case CreatedObjectCodec:
@@ -963,15 +963,15 @@ internal static class OriginalComparison
             return;
         }
 
-        SchemaClass? classValue = state.Schema.Resolve(engine, classId: originalClassId);
-        if (classValue is null)
+        SchemaClass? schemaClass = state.Schema.Resolve(engine, classId: originalClassId);
+        if (schemaClass is null)
         {
             state.Fail(originalStart, detail: "Unknown created object class id.");
             return;
         }
 
-        (string Rule, SchemaClass Shape)? legacy = state.Schema.LegacyShape($"{property.Owner.Name}.{property.Name}", className: classValue.Name);
-        CompareObject(state, engine: engine, classValue: legacy?.Shape ?? classValue, originalStart: originalStart + 4, originalEnd: originalEnd, exportedStart: exportedStart + 4, exportedEnd: exportedEnd);
+        (string Rule, SchemaClass Shape)? legacy = state.Schema.LegacyShape($"{property.Owner.Name}.{property.Name}", className: schemaClass.Name);
+        CompareObject(state, engine: engine, schemaClass: legacy?.Shape ?? schemaClass, originalStart: originalStart + 4, originalEnd: originalEnd, exportedStart: exportedStart + 4, exportedEnd: exportedEnd);
     }
 
     private static void CompareChildren(
@@ -1095,7 +1095,7 @@ internal static class OriginalComparison
             CompareObject(
                 state,
                 engine: engine,
-                classValue: fieldClass,
+                schemaClass: fieldClass,
                 originalStart: originalOffset + 4,
                 originalEnd: originalOffset + 4 + originalLength,
                 exportedStart: exportedOffset + 4,

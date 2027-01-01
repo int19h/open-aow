@@ -25,7 +25,7 @@ public sealed class PbemPlayerSettings : EngineObject
     {
         base.PersistFields(persister);
         Status = persister.Set("Status", value: Status);
-        persister.Object("EmailGame", objectValue: EmailGame);
+        persister.Object("EmailGame", persistable: EmailGame);
     }
 
     // Player.PAS:256

@@ -31,7 +31,7 @@ public class GlobalEnchantmentSpellTokenEvent(CustomNode? owner) : SpellTokenEve
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        Enchantment = persister.Created("Enchantment", objectValue: Enchantment);
+        Enchantment = persister.Created("Enchantment", persistable: Enchantment);
     }
 
     // GlobalEnchantmentSpells.pas:400

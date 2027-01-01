@@ -73,8 +73,8 @@ public class DisjunctionTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
             if (Engine.StrategicMap.SeatedPlayer == source.Player)
             {
                 string name = enchantment.GetName();
-                string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_successfullyDispelledFormat), args: [name]);
-                Engine.StrategicMap.ShowMessage(format);
+                string message = Format(AbilityRules.TranslateResourceString(Engine, text: s_successfullyDispelledFormat), args: [name]);
+                Engine.StrategicMap.ShowMessage(message);
             }
 
             _ = Engine.StrategicMap.GlobalMagicControl.ExecuteDispelEnchantment(source.Player, EnchantmentId);
@@ -85,8 +85,8 @@ public class DisjunctionTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
             {
                 // { Original formats this message with an unused enchantment-name argument. }
                 string name = enchantment.GetName();
-                string format = Format(AbilityRules.TranslateResourceString(Engine, text: GameText.DispelMagicFailedText), args: [name]);
-                Engine.StrategicMap.ShowMessage(format);
+                string message = Format(AbilityRules.TranslateResourceString(Engine, text: GameText.DispelMagicFailedText), args: [name]);
+                Engine.StrategicMap.ShowMessage(message);
             }
         }
 

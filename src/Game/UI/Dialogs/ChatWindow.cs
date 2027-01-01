@@ -73,9 +73,9 @@ public sealed partial class ChatWindow(UIContext ui) : UIModule(ui)
     {
         if (drawItem != 0)
         {
-            object? objectValue = PlayerList.Items.Objects[drawItem];
+            object? itemObject = PlayerList.Items.Objects[drawItem];
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            sbyte playerIndex = (sbyte)strategicMap.PlayerCommunicator.PlayerCommunicationControl.IndexOfSystemId(ObjectToInt(objectValue));
+            sbyte playerIndex = (sbyte)strategicMap.PlayerCommunicator.PlayerCommunicationControl.IndexOfSystemId(ObjectToInt(itemObject));
             // { Original leaves player zero without a race color. }
             if (playerIndex > 0 && playerIndex < strategicMap.Players.Count)
             {

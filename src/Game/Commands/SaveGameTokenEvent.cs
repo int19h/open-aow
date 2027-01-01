@@ -33,15 +33,15 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
             if (executor.ExecuteCount == 0)
             {
                 string fileName = ExtractFileName(FileName);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_savingGameFormat), arguments: [fileName]);
-                Engine.StrategicMap.ShowMessage(format);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_savingGameFormat), arguments: [fileName]);
+                Engine.StrategicMap.ShowMessage(message);
                 return ExecuteResult.Retry;
             }
             else
             {
                 string fileName = ExtractFileName(FileName);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.GameSavedFormat), arguments: [fileName]);
-                Engine.StrategicMap.ShowMessage(format);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.GameSavedFormat), arguments: [fileName]);
+                Engine.StrategicMap.ShowMessage(message);
                 try
                 {
                     Engine.StrategicMap.DisableTurnTimer();
@@ -60,8 +60,8 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 catch (Exception error)
                 {
                     HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_errorSavingFormat), arguments: [RtlHost.Files.HostPath(FileName)]);
-                    Engine.StrategicMap.ShowMessage(formattedText);
+                    string errorMessage = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_errorSavingFormat), arguments: [RtlHost.Files.HostPath(FileName)]);
+                    Engine.StrategicMap.ShowMessage(errorMessage);
                 }
                 finally
                 {

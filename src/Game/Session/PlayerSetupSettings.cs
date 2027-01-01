@@ -48,7 +48,7 @@ public sealed class PlayerSetupSettings : EngineObject
         Behavior = persister.Record<SetupPlayerBehaviorImage, SetupPlayerBehavior>(name: "Behavior", value: Behavior);
         Race = persister.UnsignedByte(name: "Race", value: Race);
         BehaviorMode = persister.RawByte("BehaviorMode", value: BehaviorMode);
-        persister.Object("Leader", objectValue: Leader);
+        persister.Object("Leader", persistable: Leader);
         Status = persister.Set("Status", value: Status);
         OriginalBehavior = persister.Record<SetupPlayerBehaviorImage, SetupPlayerBehavior>(name: "OriginalBehavior", value: OriginalBehavior);
     }

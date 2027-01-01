@@ -23,24 +23,24 @@ public static class OriginalBackend
     /// legacy packet. Every original image refuses a member whose stored id sits in the port
     /// range or the mod range.
     /// </summary>
-    public static byte[] Write(ObjectNode node, SchemaClass classValue, FormatSchema schema, string engine, string? profile = null)
-        => ImageTree.Write(node, classValue: classValue, schema: schema, engine: engine, profile: profile);
+    public static byte[] Write(ObjectNode node, SchemaClass schemaClass, FormatSchema schema, string engine, string? profile = null)
+        => ImageTree.Write(node, schemaClass: schemaClass, schema: schema, engine: engine, profile: profile);
 
-    public static ImageProbe WriteProbe(ObjectNode node, SchemaClass classValue, FormatSchema schema, string engine, string? profile = null)
+    public static ImageProbe WriteProbe(ObjectNode node, SchemaClass schemaClass, FormatSchema schema, string engine, string? profile = null)
     {
         EncodeContext context = new(schema, engine: engine, profile: profile ?? engine, file: null, limits: FormatLimits.Default, probe: true);
-        byte[] bytes = ImageTree.Write(node, classValue: classValue, schema: schema, engine: engine, profile: profile, context);
+        byte[] bytes = ImageTree.Write(node, schemaClass: schemaClass, schema: schema, engine: engine, profile: profile, context);
         return new ImageProbe(context.FirstRefusal is null ? bytes : [], Refusal: context.FirstRefusal?.Diagnostic);
     }
 
-    public static ObjectNode Read(byte[] image, SchemaClass classValue, FormatSchema schema, string engine)
-        => ImageTree.Read(image, classValue, schema, engine);
+    public static ObjectNode Read(byte[] image, SchemaClass schemaClass, FormatSchema schema, string engine)
+        => ImageTree.Read(image, schemaClass, schema, engine);
 
     /// <summary>
     /// The data of the object image <see cref="Write"/> writes, without its property table: the
     /// values of the members the tree holds, in the order the image stores them. A load that
     /// reads past one stored value reads these bytes (<c>TBitList.LoadFromStream</c>).
     /// </summary>
-    public static byte[] WriteData(ObjectNode node, SchemaClass classValue, FormatSchema schema, string engine)
-        => ImageTree.WriteData(node, classValue: classValue, schema: schema, engine: engine);
+    public static byte[] WriteData(ObjectNode node, SchemaClass schemaClass, FormatSchema schema, string engine)
+        => ImageTree.WriteData(node, schemaClass: schemaClass, schema: schema, engine: engine);
 }

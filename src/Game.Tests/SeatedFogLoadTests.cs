@@ -39,7 +39,7 @@ public sealed class SeatedFogLoadTests
         }
 
         using FogMap loaded = new();
-        EngineFixture.Engine.ReadObjectImage(image, objectValue: loaded.Map, progress: null, classTable: "game");
+        EngineFixture.Engine.ReadObjectImage(image, engineObject: loaded.Map, progress: null, classTable: "game");
         loaded.Map.ExplorationEnabled = false;
         Assert.Equal(PlayerId.Player1, loaded.Map.SeatedPlayer);
         ArmyHexSprite loadedSprite = loaded.Field(8, 8).FindArmyHexSprite()
@@ -77,7 +77,7 @@ public sealed class SeatedFogLoadTests
         }
 
         using FogMap loaded = new();
-        EngineFixture.Engine.ReadObjectImage(image, objectValue: loaded.Map, progress: null, classTable: "game");
+        EngineFixture.Engine.ReadObjectImage(image, engineObject: loaded.Map, progress: null, classTable: "game");
         loaded.Map.ExplorationEnabled = false;
         Army loadedArmy = (loaded.Field(8, 8).FindArmyHexSprite()
             ?? throw new InvalidOperationException("The loaded field has no army.")).Army
@@ -108,7 +108,7 @@ public sealed class SeatedFogLoadTests
         }
 
         using FogMap loaded = new();
-        EngineFixture.Engine.ReadObjectImage(image, objectValue: loaded.Map, progress: null, classTable: "game");
+        EngineFixture.Engine.ReadObjectImage(image, engineObject: loaded.Map, progress: null, classTable: "game");
         loaded.Map.ExplorationEnabled = false;
         Army loadedArmy = (loaded.Field(8, 8).FindArmyHexSprite()
             ?? throw new InvalidOperationException("The loaded field has no army.")).Army

@@ -2599,14 +2599,14 @@ public sealed class FiveSiteTroopDisposalTests
                 // Non-owned slot in list is omitted on save while waiting on list's holder pin.
                 ObjectNode listTree = TreeWriter.Write(list, factory: factory);
                 using UnitUserList reloadedList = new(null) { Holder = EngineFixture.Engine };
-                TreeReader.Read(listTree, objectValue: reloadedList, factory: factory);
+                TreeReader.Read(listTree, persistable: reloadedList, factory: factory);
                 Assert.Equal(0, reloadedList.Count);
 
                 // Writing and reading listOwned itself while the outer pin holds preserves the real
                 // post-RemoveAbility fields and resets runtime-only UnitStatus and Retired state.
                 ObjectNode unitTree = TreeWriter.Write(listOwned, factory: factory);
                 using Unit reloadedUnit = new(null) { Holder = EngineFixture.Engine };
-                TreeReader.Read(unitTree, objectValue: reloadedUnit, factory: factory);
+                TreeReader.Read(unitTree, persistable: reloadedUnit, factory: factory);
                 Assert.Equal(999, reloadedUnit.UnitId);
                 Assert.Null(reloadedUnit.Player);
                 Assert.False(reloadedUnit.GetAbilityEnabled(AbilityId.Summoned));
@@ -2674,7 +2674,7 @@ public sealed class FiveSiteTroopDisposalTests
         EnginePersistableFactory factory = new(EngineFixture.Engine);
         ObjectNode combatDataTree = TreeWriter.Write(battle.CombatData, factory: factory);
         using CombatData copiedData = new(null!) { Holder = EngineFixture.Engine };
-        TreeReader.Read(combatDataTree, objectValue: copiedData, factory: factory);
+        TreeReader.Read(combatDataTree, persistable: copiedData, factory: factory);
 
         CombatUnit? copiedDefender = copiedData.FindId<CombatUnit>(defenderUnit.Id);
         Assert.NotNull(copiedDefender);
@@ -4856,7 +4856,7 @@ public sealed class FiveSiteTroopDisposalTests
         {
             TreeReader.ReadObject(
                 new ObjectNode(className: null, slot: null),
-                objectValue: control.Heroes,
+                persistable: control.Heroes,
                 factory: new EnginePersistableFactory(EngineFixture.Engine));
         }
         finally

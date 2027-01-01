@@ -50,7 +50,7 @@ public sealed class TacticalBattleEndTurnTokenEventTests
 
             EnginePersistableFactory factory = new(EngineFixture.Engine);
             ObjectNode node = TreeWriter.Write(battle.CombatData, factory: factory);
-            TreeReader.Read(WithStoredTurnOrder(node, storedDefault: 2), objectValue: battle.CombatData, factory: factory);
+            TreeReader.Read(WithStoredTurnOrder(node, storedDefault: 2), persistable: battle.CombatData, factory: factory);
 
             Assert.Empty(battle.CombatData.TurnOrder);
             Assert.Equal((byte)2, actual: battle.CombatData.TurnOrderDefault);

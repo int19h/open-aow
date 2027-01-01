@@ -39171,26 +39171,6 @@
       "owner:0"
     ]
   },
-  "Aow.Game.UI.Windows.HtmlMemo\u002BChangeInfo.owner0route0": {
-    "$lines": [
-      {
-        "$prefix": "success:",
-        "$value": {
-          "$jsonText": {
-            "$type": "Aow.Game.UI.Windows.HtmlMemo\u002BChangeInfo",
-            "ChangeInfo.Align": 0,
-            "ChangeInfo.Color": 0,
-            "ChangeInfo.Font": "",
-            "ChangeInfo.Height": 0,
-            "ChangeInfo.Line": 0,
-            "ChangeInfo.Position": 0,
-            "ChangeInfo.Spacing": 0
-          }
-        }
-      },
-      "owner:0"
-    ]
-  },
   "Aow.Game.Units.ExplorationSiteItemList.owner0route0": {
     "$lines": [
       {

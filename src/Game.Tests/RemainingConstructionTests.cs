@@ -169,7 +169,6 @@ public sealed class RemainingConstructionTests
         "Aow.Game.UI.Controls.DirtyRectangle",
         "Aow.Game.Draw.Point3D",
         "Aow.Game.Draw.Point3DList",
-        "Aow.Game.UI.Windows.HtmlMemo+ChangeInfo",
         "Aow.Game.UI.Controls.ColorChange",
         "Aow.Game.Session.SetupPackage",
         "Aow.Game.Session.RemotePlayer",

@@ -141,14 +141,14 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
         for (int i = 0, last = armyLocal.Units.Count - 1; i <= last; i++)
         {
             Troop? troop = armyLocal.Units[i];
-            bool condition = troop.GetAlignment() != Alignment.Unaligned;
-            if (condition)
+            bool isHarmed = troop.GetAlignment() != Alignment.Unaligned;
+            if (isHarmed)
             {
                 Alignment alignment = troop.GetAlignment();
-                condition = AlignmentTables.PureEvilAlignments.Contains(alignment.ToFlag());
+                isHarmed = AlignmentTables.PureEvilAlignments.Contains(alignment.ToFlag());
             }
 
-            if (condition && !troop.GetAbilityEnabled(AbilityId.Flying))
+            if (isHarmed && !troop.GetAbilityEnabled(AbilityId.Flying))
             {
                 int damage = troop.ExecuteDamageRole(3, damage: 4, damageTypes: DamageTypes.Holy);
                 if (damage > troop.GetHitPoints())
@@ -240,16 +240,13 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
         MapField field = strategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
         if (this == field.FindOwnedChild(ClassId) && Engine.AnimationDetail != 0 && animation.FrameCounter == 0)
         {
-            bool condition = PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == animation.Tag;
-            if (!condition)
+            bool isWatched = PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == animation.Tag;
+            if (!isWatched)
             {
-                int hexLevel2 = HexLevel;
-                int hexY2 = HexY;
-                int hexX2 = HexX;
-                condition = strategicMap.WatchingTerrain(hexX2, hexY2, mapLevel: hexLevel2, radius: 0);
+                isWatched = strategicMap.WatchingTerrain(HexX, HexY, mapLevel: HexLevel, radius: 0);
             }
 
-            if (condition)
+            if (isWatched)
             {
                 _ = Engine.GamePack.SpellControl[SpellId.HolyWoods].CastSounds.Play(0);
             }

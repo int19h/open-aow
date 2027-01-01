@@ -97,10 +97,7 @@ public class RaisedMountain(CustomNode? owner) : ImageLibraryTerrainMapObject(ow
             bool isWatched = PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == animation.Tag;
             if (!isWatched)
             {
-                int hexLevel2 = HexLevel;
-                int hexY2 = HexY;
-                int hexX2 = HexX;
-                isWatched = strategicMap.WatchingTerrain(hexX2, hexY2, mapLevel: hexLevel2, radius: 0);
+                isWatched = strategicMap.WatchingTerrain(HexX, HexY, mapLevel: HexLevel, radius: 0);
             }
 
             if (isWatched)

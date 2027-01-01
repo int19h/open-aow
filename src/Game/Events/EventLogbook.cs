@@ -24,7 +24,7 @@ public sealed class EventLogbook : EngineObject
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Events", objectValue: _events);
+        persister.Object("Events", persistable: _events);
         _nextId = persister.Int32("NextId", value: _nextId);
     }
 

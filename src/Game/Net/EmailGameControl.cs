@@ -65,7 +65,7 @@ public sealed class EmailGameControl : EngineObject
                 return;
             }
 
-            Engine.ReadFromFile(fileName, _games, progress: null);
+            Engine.ReadFromFile(fileName, engineObject: _games, progress: null);
         }
         catch (Exception error) when (error is ConversionException or IOException or UnauthorizedAccessException)
         {
@@ -80,7 +80,7 @@ public sealed class EmailGameControl : EngineObject
         try
         {
             string fileName = $"{Engine.StartupDirectory}EmailIn\\egames.pfs";
-            if (!Engine.WriteToFile($"{Engine.StartupDirectory}EmailIn\\egames.pfs", _games, progress: null))
+            if (!Engine.WriteToFile($"{Engine.StartupDirectory}EmailIn\\egames.pfs", engineObject: _games, progress: null))
             {
                 return;
             }

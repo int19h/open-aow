@@ -18,10 +18,10 @@ public sealed class NumberedObjectTests
     private static SchemaClass Class(string name) => FormatSchema.Current.Get(name);
 
     private static ObjectNode Read(string className, string json)
-        => DocumentBackend.Read((JsonObject)JsonReader.Parse(json), classValue: Class(className), schema: FormatSchema.Current, engine: "game");
+        => DocumentBackend.Read((JsonObject)JsonReader.Parse(json), schemaClass: Class(className), schema: FormatSchema.Current, engine: "game");
 
     private static string Write(string className, ObjectNode node)
-        => JsonWriter.ToMinimalText(DocumentBackend.Write(node, classValue: Class(className), schema: FormatSchema.Current, engine: "game"));
+        => JsonWriter.ToMinimalText(DocumentBackend.Write(node, schemaClass: Class(className), schema: FormatSchema.Current, engine: "game"));
 
     private static FormatDiagnostic Refusal(string className, string json)
         => Assert.Throws<ConversionException>(() => Read(className, json)).Diagnostic;

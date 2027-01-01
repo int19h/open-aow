@@ -11,16 +11,16 @@ namespace Aow.Formats.Tests;
 public sealed class DocumentFormTests
 {
     private static ObjectNode Read(string className, string json)
-        => DocumentBackend.Read((JsonObject)JsonReader.Parse(json), classValue: FormatSchema.Current.Get(className), schema: FormatSchema.Current, engine: "game");
+        => DocumentBackend.Read((JsonObject)JsonReader.Parse(json), schemaClass: FormatSchema.Current.Get(className), schema: FormatSchema.Current, engine: "game");
 
     private static string Write(string className, ObjectNode node)
-        => JsonWriter.ToMinimalText(DocumentBackend.Write(node, classValue: FormatSchema.Current.Get(className), schema: FormatSchema.Current, engine: "game"));
+        => JsonWriter.ToMinimalText(DocumentBackend.Write(node, schemaClass: FormatSchema.Current.Get(className), schema: FormatSchema.Current, engine: "game"));
 
     private static string Again(string className, string json)
     {
         ObjectNode node = Read(className, json);
-        byte[] image = OriginalBackend.Write(node, classValue: FormatSchema.Current.Get(className), schema: FormatSchema.Current, engine: "game");
-        ObjectNode stored = OriginalBackend.Read(image, classValue: FormatSchema.Current.Get(className), schema: FormatSchema.Current, engine: "game");
+        byte[] image = OriginalBackend.Write(node, schemaClass: FormatSchema.Current.Get(className), schema: FormatSchema.Current, engine: "game");
+        ObjectNode stored = OriginalBackend.Read(image, schemaClass: FormatSchema.Current.Get(className), schema: FormatSchema.Current, engine: "game");
         Assert.Equal(Write(className, node), Write(className, node: stored));
         return Write(className, node);
     }

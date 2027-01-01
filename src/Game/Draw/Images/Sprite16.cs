@@ -164,12 +164,12 @@ public sealed class Sprite16(CustomImageLibrary? owner) : Image16(owner), ILibra
             switch (pixelFormatId)
             {
                 case PixelFormat.Rgb565:
-                    Blit.RemapSurface555To565(View, d: View, w: _spriteWidth, h: _spriteHeight);
+                    Blit.RemapSurface555To565(View, destinationView: View, width: _spriteWidth, height: _spriteHeight);
                     _colorKey = PixelRemap.RemapPixelInfo(_colorKey, sourcePixelFormatId: PixelFormat.Rgb555, sourcePalette: null, destinationPixelFormatId: PixelFormat.Rgb565, destinationPalette: null);
                     PixelFormatId = PixelFormat.Rgb565;
                     break;
                 case PixelFormat.Rgb555:
-                    Blit.RemapSurface565To555(View, d: View, w: _spriteWidth, h: _spriteHeight);
+                    Blit.RemapSurface565To555(View, destinationView: View, width: _spriteWidth, height: _spriteHeight);
                     _colorKey = PixelRemap.RemapPixelInfo(_colorKey, sourcePixelFormatId: PixelFormat.Rgb565, sourcePalette: null, destinationPixelFormatId: PixelFormat.Rgb555, destinationPalette: null);
                     PixelFormatId = PixelFormat.Rgb555;
                     break;
@@ -249,7 +249,7 @@ public sealed class Sprite16(CustomImageLibrary? owner) : Image16(owner), ILibra
                     destination = lockedSurface.View((destinationX << 1) + (lockedSurface.Pitch * destinationY));
                     if (lockedSurface.PixelFormatId == PixelFormatId)
                     {
-                        Blit.BlitColorKey16(source, d: destination, w: width, h: height, key: _colorKey);
+                        Blit.BlitColorKey16(source, destinationView: destination, width: width, height: height, key: _colorKey);
                     }
                     else
                     {
@@ -258,7 +258,7 @@ public sealed class Sprite16(CustomImageLibrary? owner) : Image16(owner), ILibra
                             throw new NotSupportedException("Surface pixel format not supported!");
                         }
 
-                        Blit.BlitColorKey16(source, d: destination, w: width, h: height, key: _colorKey);
+                        Blit.BlitColorKey16(source, destinationView: destination, width: width, height: height, key: _colorKey);
                     }
 
                     ReleaseAfterDraw();
@@ -269,7 +269,7 @@ public sealed class Sprite16(CustomImageLibrary? owner) : Image16(owner), ILibra
                     destination = lockedSurface.View((destinationX << 1) + (lockedSurface.Pitch * destinationY));
                     if (lockedSurface.PixelFormatId == PixelFormatId)
                     {
-                        Blit.BlitColorKey16(source, d: destination, w: width, h: height, key: _colorKey);
+                        Blit.BlitColorKey16(source, destinationView: destination, width: width, height: height, key: _colorKey);
                     }
                     else
                     {
@@ -278,7 +278,7 @@ public sealed class Sprite16(CustomImageLibrary? owner) : Image16(owner), ILibra
                             throw new NotSupportedException("Surface pixel format not supported!");
                         }
 
-                        Blit.BlitColorKey16(source, d: destination, w: width, h: height, key: _colorKey);
+                        Blit.BlitColorKey16(source, destinationView: destination, width: width, height: height, key: _colorKey);
                     }
                 }
             }
@@ -522,8 +522,8 @@ public sealed class Sprite16(CustomImageLibrary? owner) : Image16(owner), ILibra
         return true;
     }
 
-    private static void BlendColorKey555(SurfaceView source, SurfaceView destination, int width, int height, int colorKey, ReadOnlySpan<byte> table) => Blit.BlendColorKey555(source, d: destination, width: width, height: height, k: colorKey, t: table);
+    private static void BlendColorKey555(SurfaceView source, SurfaceView destination, int width, int height, int colorKey, ReadOnlySpan<byte> table) => Blit.BlendColorKey555(source, destinationView: destination, width: width, height: height, k: colorKey, table: table);
 
-    private static void BlendColorKey565(SurfaceView source, SurfaceView destination, int width, int height, int colorKey, ReadOnlySpan<byte> table) => Blit.BlendColorKey565(source, d: destination, width: width, height: height, k: colorKey, t: table);
+    private static void BlendColorKey565(SurfaceView source, SurfaceView destination, int width, int height, int colorKey, ReadOnlySpan<byte> table) => Blit.BlendColorKey565(source, destinationView: destination, width: width, height: height, k: colorKey, table: table);
 
 }
