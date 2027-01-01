@@ -2,7 +2,6 @@ using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
-using Aow.Rtl;
 using Aow.Rtl.Host;
 
 namespace Aow.Game.World.Structures;
@@ -32,7 +31,7 @@ public sealed record Fortify : ProductionOrder
 
         // A finished wall has no price. The old -1 compared as enough gold and then paid -1.
         return city.FortifyCost() is not { } fortifyCost
-            ? new Verdict.Refused(AbilityRules.TranslatePortText(control.Engine, text: City.MaxFortifyLevelReachedText))
+            ? new Verdict.Refused(AbilityRules.TranslateAddedRefusal(control.Engine, text: City.MaxFortifyLevelReachedText))
             : control.Engine.StrategicMap.Players[control.GetPlayer()].Gems >= fortifyCost
                 ? Verdict.Allow
                 : new Verdict.Refused(AbilityRules.TranslateResourceString(control.Engine, text: GameText.NotEnoughGoldText));
@@ -90,7 +89,7 @@ public sealed record Fortify : ProductionOrder
                 break;
         }
 
-        Log(control, city, text: DelphiFormat.Format(AbilityRules.TranslateResourceString(control.Engine, text: s_cityFortifiedFormat), args: [city.GetName()]));
+        Log(control, city, text: AbilityRules.Format(AbilityRules.TranslateResourceString(control.Engine, text: s_cityFortifiedFormat), arguments: [city.GetName()]));
         city.UpdateImages();
         ChangeRelation(control, city, change: 5);
         control.ProductionDone();

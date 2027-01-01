@@ -33,7 +33,7 @@ public sealed class StoredNameTests
         Assert.Null(resource.PropertyByName("ResourceID"));
         Assert.Equal("ResourceId", resource.PropertyById(1)!.Name);
         ConversionException error = Assert.Throws<ConversionException>(() =>
-            DocumentBackend.Read(new JsonObject().Add("ResourceID", new JsonInteger(5)), classValue: resource, schema, engine: "game"));
+            DocumentBackend.Read(new JsonObject().Add("ResourceID", new JsonInteger(5)), schemaClass: resource, schema, engine: "game"));
         Assert.Equal(Codes.UnknownMember, error.Diagnostic.Code);
         Assert.Equal("root.ResourceID", error.Diagnostic.Path);
     }

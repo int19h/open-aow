@@ -265,8 +265,8 @@ public sealed class EqualPrioritySpriteOrderTests
         EnginePersistableFactory factory = new(EngineFixture.Engine);
         ObjectNode node = TreeWriter.Write(field, factory: factory);
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get("MapField");
-        JsonObject document = DocumentBackend.Write(node, classValue, schema: schema, engine: "game");
+        SchemaClass schemaClass = schema.Get("MapField");
+        JsonObject document = DocumentBackend.Write(node, schemaClass, schema: schema, engine: "game");
         byte[] image = GameBoundary.WriteWrittenObject(node, className: "MapField", classTable: "game");
         return (document, image);
     }
@@ -275,8 +275,8 @@ public sealed class EqualPrioritySpriteOrderTests
     {
         using EmulatedOriginalBugs emulation = new(isOn: emulate);
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get("MapField");
-        ObjectNode node = DocumentBackend.Read(document, classValue, schema: schema, engine: "game");
+        SchemaClass schemaClass = schema.Get("MapField");
+        ObjectNode node = DocumentBackend.Read(document, schemaClass, schema: schema, engine: "game");
         return Read(new GameFileTree(node, ClassName: "MapField", ClassId: MapField.ClassId, Own: own));
     }
 
@@ -292,7 +292,7 @@ public sealed class EqualPrioritySpriteOrderTests
         MapField loaded = new(null) { Holder = EngineFixture.Engine };
         try
         {
-            EngineFixture.Engine.ReadTree(tree, objectValue: loaded, progress: null);
+            EngineFixture.Engine.ReadTree(tree, engineObject: loaded, progress: null);
             int[] days = new int[loaded.Count];
             for (int index = 0; index < days.Length; index++)
             {

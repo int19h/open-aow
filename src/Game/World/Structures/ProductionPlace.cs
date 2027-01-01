@@ -13,6 +13,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Abilities.Passive;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
@@ -83,7 +84,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("ProductionControl", objectValue: ProductionControl);
+        persister.Object("ProductionControl", persistable: ProductionControl);
         _defenderLevel = (ProductionPlaceDefendersMode)persister.RawByte("DefenderLevel", value: (byte)_defenderLevel);
         RazedState = persister.RawByte("RazedState", value: RazedState.TruncateToByte());
     }
@@ -534,9 +535,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                     {
                         ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
                         animation.SetImageSequence(Engine.GamePack.SpellControl[SpellId.SummonFireElemental].CastImages.ItemOrNull(0));
-                        int hexY2 = HexY;
-                        int hexX2 = HexX;
-                        _ = strategicMap.PlaceHex(animation, hexX2, hexY2, mapLevel: HexLevel);
+                        _ = strategicMap.PlaceHex(animation, HexX, HexY, mapLevel: HexLevel);
                     }
                 }
 
@@ -563,7 +562,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         MagicSphere magicSphere = MagicSphere;
         if (magicSphere == MagicSphere.None)
         {
-            return BaseIncome != 0 ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.PlaceProducesNoMerchandiseText));
+            return BaseIncome != 0 ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(PortText.PlaceProducesNoMerchandise));
         }
 
         // The owner asks this for its own node, and an owner has a leader.

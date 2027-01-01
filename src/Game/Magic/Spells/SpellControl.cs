@@ -31,7 +31,7 @@ public sealed class SpellControl(CustomNode? owner) : EngineObject(owner)
         {
             if (row.Entry is not null)
             {
-                persister.ObjectSlot("RegisteredSpells", slot: row.Slot, objectValue: row.Entry);
+                persister.ObjectSlot("RegisteredSpells", slot: row.Slot, persistable: row.Entry);
             }
         }
 

@@ -489,12 +489,12 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         TurnOrderDefault = PlayerId.FromInt32(persister.ByteIdList(name: "TurnOrder", list: TurnOrder, defaultValue: unchecked((byte)TurnOrderDefault.Value)));
         Day = persister.Int32("Day", value: Day);
         _sessionName = persister.String("SessionName", value: _sessionName);
-        persister.Object("Players", objectValue: Players);
-        persister.Object("Races", objectValue: Races);
+        persister.Object("Players", persistable: Players);
+        persister.Object("Races", persistable: Races);
         ExplorationEnabled = persister.Boolean("ExplorationEnabled", value: ExplorationEnabled);
         if (!persister.Preview)
         {
-            persister.Object("HeroControl", objectValue: HeroControl);
+            persister.Object("HeroControl", persistable: HeroControl);
         }
         else
         {
@@ -508,42 +508,42 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         // The original leaves the songs out under text only, which the translate stream's mode holds.
         if (!persister.Preview && !translating)
         {
-            persister.Object("StartupSongs", objectValue: StartupSongs);
+            persister.Object("StartupSongs", persistable: StartupSongs);
         }
         else
         {
             persister.Skip("StartupSongs");
         }
 
-        persister.Object("ItemControl", objectValue: ItemControl);
+        persister.Object("ItemControl", persistable: ItemControl);
         GameStatus = persister.Enum("GameStatus", value: GameStatus);
         GameResult = persister.Enum("GameResult", value: GameResult);
         InitialRandomSeed = persister.Int32("InitialRandomSeed", value: InitialRandomSeed);
         GameType = persister.Enum("GameType", value: GameType);
-        persister.Object("UnitControl", objectValue: UnitControl);
+        persister.Object("UnitControl", persistable: UnitControl);
         PlayMode = persister.Enum("PlayMode", value: PlayMode);
-        persister.Object("GlobalMagicControl", objectValue: GlobalMagicControl);
+        persister.Object("GlobalMagicControl", persistable: GlobalMagicControl);
         SphereCount = persister.Int32("SphereCount", value: SphereCount, fallback: 5);
-        persister.Object("TextControl", objectValue: TextControl);
-        persister.Object("CampaignSettings", objectValue: CampaignSettings);
+        persister.Object("TextControl", persistable: TextControl);
+        persister.Object("CampaignSettings", persistable: CampaignSettings);
         // The original stores the hero control twice.
-        persister.Object("HeroControlCopy", objectValue: HeroControl);
+        persister.Object("HeroControlCopy", persistable: HeroControl);
         VictoryCondition = persister.Enum("VictoryCondition", value: VictoryCondition);
         VictoryMana = persister.Int32("VictoryMana", value: VictoryMana);
         VictoryGold = persister.Int32("VictoryGold", value: VictoryGold);
         FixedLeaders = persister.Boolean("FixedLeaders", value: FixedLeaders);
         AlliedVictory = persister.Boolean("AlliedVictory", value: AlliedVictory);
-        persister.Object("AIGroupManager", objectValue: AIGroupManager);
+        persister.Object("AIGroupManager", persistable: AIGroupManager);
         DayLimit = persister.Int32("DayLimit", value: DayLimit);
         TurnTime = persister.Int32("TurnTime", value: TurnTime);
         UnlimitedMoves = persister.Boolean("UnlimitedMoves", value: UnlimitedMoves);
-        persister.Object("StructureControl", objectValue: StructureControl);
+        persister.Object("StructureControl", persistable: StructureControl);
         if (persister.Loading || ConnectionType != PlayerConnectionType.Network)
         {
             _turnTimeElapsed = persister.Int32("TurnTimeElapsed", value: _turnTimeElapsed);
         }
 
-        persister.Object("TutorialControl", objectValue: TutorialControl);
+        persister.Object("TutorialControl", persistable: TutorialControl);
         if (persister.Loading || ConnectionType != PlayerConnectionType.Network)
         {
             _turnTimeBeep = persister.Int32("TurnTimeBeep", value: _turnTimeBeep);
@@ -552,7 +552,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         LeadersFixed = persister.Boolean("LeadersFixed", value: LeadersFixed);
         if (!persister.Preview && !translating && ConnectionType != PlayerConnectionType.Network)
         {
-            persister.Object("GameSongs", objectValue: GameSongs);
+            persister.Object("GameSongs", persistable: GameSongs);
         }
         else
         {
@@ -582,10 +582,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                 ? $"{Engine.StartupDirectory}Dict\\CampMaps.mld"
                 : $"{Engine.StartupDirectory}Dict\\CustMaps.mld";
 
-            if (RtlHost.Files.FileExists(fileName))
-            {
-                Engine.TranslateEngineObjectFromFile(this, fileName);
-            }
+            Engine.TranslateEngineObjectFromFile(this, fileName);
         }
     }
 
@@ -1101,6 +1098,12 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
     }
 
+    /// <summary>
+    /// A frame in which the game waits for the orders of a seat (deviations.md section 363). Only the cursor
+    /// changes. A message of the map stays until the game goes on, so the player reads it however long the wait is.
+    /// </summary>
+    internal void WaitFrame() => UpdateCursor();
+
     // AoWHSMap.PAS:1554
     public override void SetSeatedPlayer(PlayerId? player) => PlayerControl.SetSeatedPlayer(player);
 
@@ -1188,9 +1191,13 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
     }
 
+    /// <summary>Whether this game goes on from a save. A map that starts on its first day does not.</summary>
+    internal bool IsContinued { get; private set; }
+
     // AoWHSMap.PAS:2615
     public void StartLoadedMap()
     {
+        IsContinued = true;
         Engine.Hooks.BeforeStartLoadedMap?.Invoke(this);
         if (!GateSwitches.EmulateOriginalBugs)
         {
@@ -1303,9 +1310,9 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             throw new GameFileErrorException(FileBoundary.RecordRefusedWrite(fileName, profile: GameProfile.WorldMap, error: error));
         }
 
-        SaveGameTokenEvent eventValue = new(null) { Holder = CreationHolder(), FileName = expanded };
+        SaveGameTokenEvent tokenEvent = new(null) { Holder = CreationHolder(), FileName = expanded };
         TokenControl eventValueControl = strategicMap.TokenManager.GetTokenControl(strategicMap.SeatedPlayer);
-        eventValueControl.AddEvent(eventValue);
+        eventValueControl.AddEvent(tokenEvent);
         return true;
     }
 
@@ -1834,14 +1841,14 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     public void GameOverEventHandled(PlayerId? player) => PlayerControl.GameOverEventHandled(player);
 
     // AoWHSMap.PAS:2024
-    public void ExecuteGameOverEvent(GameOverEventLog eventValue)
+    public void ExecuteGameOverEvent(GameOverEventLog eventLog)
     {
         for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
             Player? player = Engine.StrategicMap.Players[playerNumber];
-            if (playerNumber == PlayerIdExtensions.ToOriginal(eventValue.Player) || player.GameOverStatus == GameOverStatus.None)
+            if (playerNumber == PlayerIdExtensions.ToOriginal(eventLog.Player) || player.GameOverStatus == GameOverStatus.None)
             {
-                GameOverEventLog log = eventValue.Copy<GameOverEventLog>(Engine);
+                GameOverEventLog log = eventLog.Copy<GameOverEventLog>(Engine);
                 if (_gameOverLockCount == 0)
                 {
                     player.EventLogbook.AddEvent(log);
@@ -2882,7 +2889,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         StrategicMap strategicMap = Engine.StrategicMap;
         if (!strategicMap.Players[player].IsBusy && strategicMap.Players[player].SingleProcessCycle)
         {
-            EndTurnTokenEvent eventValue = new(null)
+            EndTurnTokenEvent tokenEvent = new(null)
             {
                 Holder = CreationHolder(),
                 Player = player,
@@ -2890,7 +2897,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                 Mode = EndTurnTokenEventMode.CancelEndTurn,
             };
             TokenControl eventValueControl = strategicMap.TokenManager.GetTokenControl(player);
-            eventValueControl.AddEvent(eventValue);
+            eventValueControl.AddEvent(tokenEvent);
             return true;
         }
         else

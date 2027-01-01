@@ -58,7 +58,7 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
             AbilityData? previous = null;
             for (int i = 0; i < ids.Count; i++)
             {
-                AbilityData? data = persister.CreatedSlot<AbilityData>("AbilityData", slot: ids[i].Value, objectValue: null);
+                AbilityData? data = persister.CreatedSlot<AbilityData>("AbilityData", slot: ids[i].Value, persistable: null);
                 if (data is not null)
                 {
                     int abilityId = AbilityIdExtensions.ToOriginal(data.GetAbilityId());
@@ -97,7 +97,7 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
         _ = persister.IdList(name: "AbilityDataIds", list: stored, defaultValue: 0);
         for (AbilityData? data = AbilityData; data is not null; data = data.Next)
         {
-            _ = persister.CreatedSlot("AbilityData", slot: AbilityIdExtensions.ToOriginal(data.GetAbilityId()), objectValue: data);
+            _ = persister.CreatedSlot("AbilityData", slot: AbilityIdExtensions.ToOriginal(data.GetAbilityId()), persistable: data);
         }
     }
 

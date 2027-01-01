@@ -466,15 +466,9 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
         if (MoveStep is { } step)
         {
             int moveSteps = GetMoveSteps();
-            if (step < moveSteps)
-            {
-                int moveSteps2 = GetMoveSteps();
-                return Round((double)(step * 100) / moveSteps2).TruncateToSByte();
-            }
-            else
-            {
-                return 100;
-            }
+            return step < moveSteps
+                ? Round((double)(step * 100) / moveSteps).TruncateToSByte()
+                : 100;
         }
         else
         {
@@ -508,13 +502,11 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
         if (MoveStep is { } step)
         {
             Status &= PauseMoveClear;
-            int moveSteps = GetMoveSteps();
-            if (step < moveSteps)
+            if (step < GetMoveSteps())
             {
                 int next = (step + 1).TruncateToSByte();
                 MoveStep = next;
-                int moveSteps2 = GetMoveSteps();
-                return (sbyte)Round((double)(next * 100) / moveSteps2);
+                return (sbyte)Round((double)(next * 100) / GetMoveSteps());
             }
             else
             {

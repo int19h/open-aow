@@ -263,8 +263,8 @@ public sealed class UnitSelectionPersistenceTests
 
     private static JsonObject Document(EngineObject log)
     {
-        SchemaClass classValue = s_schema.Get(log.EngineClass.StorageKey);
-        return DocumentBackend.Write(TreeWriter.Write(log, factory: new EnginePersistableFactory(EngineFixture.Engine)), classValue: classValue, schema: s_schema, engine: "game");
+        SchemaClass schemaClass = s_schema.Get(log.EngineClass.StorageKey);
+        return DocumentBackend.Write(TreeWriter.Write(log, factory: new EnginePersistableFactory(EngineFixture.Engine)), schemaClass: schemaClass, schema: s_schema, engine: "game");
     }
 
     private static string[] Names(JsonObject document) => document["SelectedUnits"] is JsonArray selected
@@ -273,21 +273,21 @@ public sealed class UnitSelectionPersistenceTests
 
     private static byte[] ExportedImage(EngineObject log)
     {
-        SchemaClass classValue = s_schema.Get(log.EngineClass.StorageKey);
-        ObjectNode tree = DocumentBackend.Read(Document(log), classValue: classValue, schema: s_schema, engine: "game");
-        return OriginalBackend.Write(tree, classValue: classValue, schema: s_schema, engine: "game");
+        SchemaClass schemaClass = s_schema.Get(log.EngineClass.StorageKey);
+        ObjectNode tree = DocumentBackend.Read(Document(log), schemaClass: schemaClass, schema: s_schema, engine: "game");
+        return OriginalBackend.Write(tree, schemaClass: schemaClass, schema: s_schema, engine: "game");
     }
 
     private static byte[] Image(EngineObject log)
     {
-        SchemaClass classValue = s_schema.Get(log.EngineClass.StorageKey);
-        return OriginalBackend.Write(TreeWriter.Write(log, factory: new EnginePersistableFactory(EngineFixture.Engine)), classValue: classValue, schema: s_schema, engine: "game");
+        SchemaClass schemaClass = s_schema.Get(log.EngineClass.StorageKey);
+        return OriginalBackend.Write(TreeWriter.Write(log, factory: new EnginePersistableFactory(EngineFixture.Engine)), schemaClass: schemaClass, schema: s_schema, engine: "game");
     }
 
     private static T Load<T>(T log, byte[] image) where T : EngineObject
     {
-        SchemaClass classValue = s_schema.Get(log.EngineClass.StorageKey);
-        TreeReader.Read(OriginalBackend.Read(image, classValue: classValue, schema: s_schema, engine: "game"), objectValue: log, factory: new EnginePersistableFactory(EngineFixture.Engine));
+        SchemaClass schemaClass = s_schema.Get(log.EngineClass.StorageKey);
+        TreeReader.Read(OriginalBackend.Read(image, schemaClass: schemaClass, schema: s_schema, engine: "game"), persistable: log, factory: new EnginePersistableFactory(EngineFixture.Engine));
         return log;
     }
 }

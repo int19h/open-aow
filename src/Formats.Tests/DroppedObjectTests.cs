@@ -19,9 +19,9 @@ public sealed class DroppedObjectTests : FormatsTest
         ObjectNode tree = TreeWriter.Write(Holder.WithFailures(), factory: new PartFactory());
         List<DroppedObject> dropped = [];
         Holder recorded = new();
-        TreeReader.ReadObject(tree, objectValue: recorded, factory: new PartFactory(), dropped: dropped);
+        TreeReader.ReadObject(tree, persistable: recorded, factory: new PartFactory(), dropped: dropped);
         Holder unrecorded = new();
-        TreeReader.ReadObject(tree, objectValue: unrecorded, factory: new PartFactory());
+        TreeReader.ReadObject(tree, persistable: unrecorded, factory: new PartFactory());
 
         // The holder reads its slots, its grid, its sequence and then its list.
         Assert.Equal(["root.Slots[2]", "root.Fields[1][1]", "root.Sequence[1]", "root.Items[1]"], dropped.Select(static item => item.Path));
@@ -44,7 +44,7 @@ public sealed class DroppedObjectTests : FormatsTest
         bool ContinueOnce(string _) => ++callCount == 1;
 
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() =>
-            TreeReader.ReadObject(tree, objectValue: new Holder(), factory: new PartFactory(), onError: ContinueOnce, dropped: dropped));
+            TreeReader.ReadObject(tree, persistable: new Holder(), factory: new PartFactory(), onError: ContinueOnce, dropped: dropped));
 
         Assert.Equal("bad part -1", error.Message);
         Assert.Equal(2, callCount);
@@ -58,10 +58,10 @@ public sealed class DroppedObjectTests : FormatsTest
         ObjectNode tree = TreeWriter.Write(new Part { Number = -1 }, factory: new PartFactory());
         List<DroppedObject> fromReadObject = [];
         Part readObject = new();
-        TreeReader.ReadObject(tree, objectValue: readObject, factory: new PartFactory(), dropped: fromReadObject);
+        TreeReader.ReadObject(tree, persistable: readObject, factory: new PartFactory(), dropped: fromReadObject);
         List<DroppedObject> fromRead = [];
         Part read = new();
-        TreeReader.Read(tree, objectValue: read, factory: new PartFactory(), dropped: fromRead);
+        TreeReader.Read(tree, persistable: read, factory: new PartFactory(), dropped: fromRead);
 
         foreach (List<DroppedObject> list in (List<DroppedObject>[])[fromReadObject, fromRead])
         {
@@ -74,7 +74,7 @@ public sealed class DroppedObjectTests : FormatsTest
         Assert.Equal(-1, readObject.Number);
         Assert.Equal(-1, read.Number);
         // Without a list Read stays strict at the root, as before issue 384.
-        _ = Assert.Throws<InvalidOperationException>(() => TreeReader.Read(tree, objectValue: new Part(), factory: new PartFactory()));
+        _ = Assert.Throws<InvalidOperationException>(() => TreeReader.Read(tree, persistable: new Part(), factory: new PartFactory()));
     }
 
     [Fact]
@@ -83,9 +83,9 @@ public sealed class DroppedObjectTests : FormatsTest
         ObjectNode tree = TreeWriter.Write(Holder.WithFailures(), factory: new PartFactory());
         List<DroppedObject> dropped = [];
         Holder recorded = new();
-        TreeReader.ReadObject(tree, objectValue: recorded, factory: new UnnamingFactory(), dropped: dropped);
+        TreeReader.ReadObject(tree, persistable: recorded, factory: new UnnamingFactory(), dropped: dropped);
         Holder unrecorded = new();
-        TreeReader.ReadObject(tree, objectValue: unrecorded, factory: new UnnamingFactory());
+        TreeReader.ReadObject(tree, persistable: unrecorded, factory: new UnnamingFactory());
 
         Assert.Equal(["root.Slots[2]", "root.Fields[1][1]", "root.Sequence[1]", "root.Items[1]"], dropped.Select(static item => item.Path));
         // A fixed object takes its class from the factory. A created one takes it from the tree.
@@ -102,8 +102,8 @@ public sealed class DroppedObjectTests : FormatsTest
         Holder expected = new();
         using CollectingLoggerFactory logs = new();
         using IDisposable isolated = RtlHost.IsolateLoggerFactory(logs);
-        TreeReader.ReadObject(tree, objectValue: expected, factory: new PartFactory());
-        TreeReader.ReadObject(tree, objectValue: recorded, factory: new ThrowingReleaseFactory(), dropped: dropped);
+        TreeReader.ReadObject(tree, persistable: expected, factory: new PartFactory());
+        TreeReader.ReadObject(tree, persistable: recorded, factory: new ThrowingReleaseFactory(), dropped: dropped);
 
         AssertSame(expected, recorded);
         Assert.Equal(4, dropped.Count);
@@ -144,9 +144,9 @@ public sealed class DroppedObjectTests : FormatsTest
     {
         ObjectNode tree = TreeWriter.Write(Holder.WithFailures(), factory: new PartFactory());
         Holder recorded = new();
-        TreeReader.ReadObject(tree, objectValue: recorded, factory: new PartFactory(), dropped: new RefusingList());
+        TreeReader.ReadObject(tree, persistable: recorded, factory: new PartFactory(), dropped: new RefusingList());
         Holder unrecorded = new();
-        TreeReader.ReadObject(tree, objectValue: unrecorded, factory: new PartFactory());
+        TreeReader.ReadObject(tree, persistable: unrecorded, factory: new PartFactory());
 
         AssertSame(unrecorded, recorded);
     }
@@ -219,7 +219,7 @@ public sealed class DroppedObjectTests : FormatsTest
 
             for (int slotIndex = 0; slotIndex < Slots.Length; slotIndex++)
             {
-                persister.ObjectSlot("Slots", slot: slotIndex, objectValue: Slots[slotIndex]);
+                persister.ObjectSlot("Slots", slot: slotIndex, persistable: Slots[slotIndex]);
             }
 
             persister.Grid("Fields", width: 2, height: 2, fields: Fields);
@@ -250,25 +250,25 @@ public sealed class DroppedObjectTests : FormatsTest
 
     private class PartFactory : IPersistableFactory
     {
-        public virtual string ClassName(IPersistable objectValue) => NameTable.Stored(objectValue.GetType());
+        public virtual string ClassName(IPersistable persistable) => NameTable.Stored(persistable.GetType());
 
         public IPersistable Create(string className)
             => NameTable.Names(typeof(Part), name: className) ? new Part() : throw new InvalidOperationException($"The test factory has no class {className}.");
 
-        public virtual void Release(IPersistable objectValue)
+        public virtual void Release(IPersistable persistable)
         {
         }
     }
 
     private sealed class ThrowingReleaseFactory : PartFactory
     {
-        public override void Release(IPersistable objectValue) => throw new InvalidOperationException("release failed");
+        public override void Release(IPersistable persistable) => throw new InvalidOperationException("release failed");
     }
 
     // Reads as the part factory does, and cannot name an object.
     private sealed class UnnamingFactory : PartFactory
     {
-        public override string ClassName(IPersistable objectValue) => throw new InvalidOperationException("no name");
+        public override string ClassName(IPersistable persistable) => throw new InvalidOperationException("no name");
     }
 
     private sealed class RefusingList : Collection<DroppedObject>

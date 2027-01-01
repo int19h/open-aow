@@ -8,8 +8,10 @@ using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 
 using Aow.Game.Saves;
+using Aow.Game.Text;
 
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
@@ -47,7 +49,7 @@ public sealed class ItemLibraryManager : EngineObject
         // in place and touches no file.
         if (persister.Translating())
         {
-            persister.Object("SystemLibrary", objectValue: SystemLibrary);
+            persister.Object("SystemLibrary", persistable: SystemLibrary);
             return;
         }
 
@@ -57,18 +59,18 @@ public sealed class ItemLibraryManager : EngineObject
             ReadUserLibraries();
             if (persister.Has("SystemLibrary"))
             {
-                persister.Object("SystemLibrary", objectValue: SystemLibrary);
+                persister.Object("SystemLibrary", persistable: SystemLibrary);
             }
             else
             {
-                Engine.ReadFromFile($"{directory}ITEMS.PFS", SystemLibrary, progress: null);
+                Engine.ReadFromFile($"{directory}ITEMS.PFS", engineObject: SystemLibrary, progress: null);
             }
         }
         else
         {
-            if (!Engine.WriteToFile($"{directory}ITEMS.PFS", SystemLibrary, progress: null))
+            if (!Engine.WriteToFile($"{directory}ITEMS.PFS", engineObject: SystemLibrary, progress: null))
             {
-                persister.Object("SystemLibrary", objectValue: SystemLibrary);
+                persister.Object("SystemLibrary", persistable: SystemLibrary);
             }
 
             WriteUserLibraries();
@@ -100,7 +102,9 @@ public sealed class ItemLibraryManager : EngineObject
                 if (dropped.Count != 0)
                 {
                     _writeRefusals.Add(itemLibrary);
-                    Engine.DeferUserMessage($"The item list {listed} loaded without {dropped.Count} objects. Its file will not be written again.");
+                    // The player sees this sentence in the language of the game. The log line is English.
+                    HostLog.Warning(RtlHost.Logger, text: PortMessage.FormatEnglish(PortText.ItemListIncomplete, arguments: [listed, dropped.Count]));
+                    Engine.DeferUserMessage(PortMessage.Format(PortText.ItemListIncomplete, arguments: [listed, dropped.Count]));
                 }
 
                 itemLibrary.SetOwner(Libraries);
@@ -108,8 +112,8 @@ public sealed class ItemLibraryManager : EngineObject
             catch (GameFileErrorException error)
             {
                 HostLog.Error(RtlHost.Logger, text: error.Record.ToString());
-                string sentence = error.Record.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : "The list was not read.";
-                Engine.DeferUserMessage($"The item list {listed} was not loaded: {sentence}");
+                string sentence = error.Record.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : PortMessage.Translate(PortText.ListNotRead);
+                Engine.DeferUserMessage(PortMessage.Format(PortText.ItemListNotLoaded, arguments: [listed, sentence]));
                 itemLibrary.Dispose();
             }
             catch
@@ -130,10 +134,10 @@ public sealed class ItemLibraryManager : EngineObject
             string fileName = $"{name}{extension}";
             if (_writeRefusals.Contains(itemLibrary))
             {
-                InvalidDataException error = new($"The item list {fileName} has dropped objects and was not written over its old file.");
-                // The player sees this sentence. The record is the log line.
+                InvalidDataException error = new(PortMessage.FormatEnglish(PortText.ItemListNotWritten, arguments: [fileName]));
+                // The player sees this sentence in the language of the game. The record is the English log line.
                 _ = FileBoundary.RecordRefusedWrite(fileName, profile: GameProfile.ItemList, error);
-                LegacyApplication.ShowMessage(error.Message);
+                LegacyApplication.ShowMessage(PortMessage.Format(PortText.ItemListNotWritten, arguments: [fileName]));
                 continue;
             }
 

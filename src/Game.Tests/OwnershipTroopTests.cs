@@ -33,21 +33,21 @@ public sealed class OwnershipTroopTests
         null => "none",
     };
 
-    private static byte[] Image(EngineObject objectValue)
+    private static byte[] Image(EngineObject engineObject)
     {
         EnginePersistableFactory factory = new(EngineFixture.Engine);
-        ObjectNode root = TreeWriter.Write(objectValue, factory: factory);
+        ObjectNode root = TreeWriter.Write(engineObject, factory: factory);
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get(factory.ClassName(objectValue));
-        return OriginalBackend.Write(root, classValue: classValue, schema: schema, engine: GameBoundary.PacketClassTable(classValue));
+        SchemaClass schemaClass = schema.Get(factory.ClassName(engineObject));
+        return OriginalBackend.Write(root, schemaClass: schemaClass, schema: schema, engine: GameBoundary.PacketClassTable(schemaClass));
     }
 
-    private static void Load(EngineObject objectValue, byte[] image)
+    private static void Load(EngineObject engineObject, byte[] image)
     {
         EnginePersistableFactory factory = new(EngineFixture.Engine);
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get(factory.ClassName(objectValue));
-        TreeReader.Read(OriginalBackend.Read(image, classValue: classValue, schema: schema, engine: GameBoundary.PacketClassTable(classValue)), objectValue: objectValue, factory: factory);
+        SchemaClass schemaClass = schema.Get(factory.ClassName(engineObject));
+        TreeReader.Read(OriginalBackend.Read(image, schemaClass: schemaClass, schema: schema, engine: GameBoundary.PacketClassTable(schemaClass)), persistable: engineObject, factory: factory);
     }
 
     [Fact]

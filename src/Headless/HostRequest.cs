@@ -2,6 +2,7 @@ using System.Globalization;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Recording;
 using Aow.Game.Session;
+using Aow.Platform;
 using Aow.Rtl.Host;
 
 namespace Aow.Headless;
@@ -128,8 +129,18 @@ internal sealed record HostRequest
     /// <summary>Cast Terror once as the player and once as the battle AI, and print who panicked (issue 617).</summary>
     public bool TerrorCheck { get; init; }
 
+    /// <summary>The seat that another program plays through two files (SeatRun). Null without one.</summary>
+    public SeatRequest? ModelSeat { get; init; }
+
+    /// <summary>The journal, or the companion of a save, whose recorded decisions play the seat in place of a program. Null without one.</summary>
+    public string? ModelReplayPath { get; init; }
+
+    /// <summary>The day at whose first decision the seat run writes a save with its companion. Null writes none.</summary>
+    public int? ModelSaveDay { get; init; }
+
     public static HostRequest Parse(string[] arguments)
     {
+        string? modelSeat = null, modelFiles = null, modelWait = null;
         HostRequest request = new()
         {
             Input = "",
@@ -336,15 +347,36 @@ internal sealed record HostRequest
 
                     request = request with { NextScenario = nextScenario };
                     break;
+                case SeatRequest.SeatSwitch:
+                    modelSeat = Value();
+                    break;
+                case SeatRequest.WaitSwitch:
+                    modelWait = Value();
+                    break;
+                case "--model-replay":
+                    request = request with { ModelReplayPath = Path.GetFullPath(Value()) };
+                    break;
+                case "--model-save-day":
+                    request = request with { ModelSaveDay = int.Parse(Value(), provider: CultureInfo.InvariantCulture) };
+                    break;
+                case SeatRequest.FilesSwitch:
+                    modelFiles = Value();
+                    break;
                 default:
                     throw new ArgumentException($"unknown option: {arguments[i]}");
             }
         }
 
-        return request.PbemSend is not null && !request.Pbem
+        request = request with { ModelSeat = SeatRequest.From(modelSeat, directory: modelFiles, waitSeconds: modelWait, defaultWaitLimit: null) };
+        bool playsSeat = request.ModelSeat is not null || request.ModelReplayPath is not null;
+        return (request.ModelSeat is not null && request.ModelReplayPath is not null) || (request.ModelSaveDay is not null && !playsSeat)
+            ? throw new ArgumentException($"{SeatRequest.SeatSwitch} and --model-replay exclude each other, and --model-save-day needs one of them.")
+            : playsSeat && (request.CpuHumans || request.Pbem || request.ReplayTokensPath is not null || request.ResumeSegmentPath is not null)
+            ? throw new ArgumentException($"{SeatRequest.SeatSwitch} and --model-replay play a seat of a new run. They do not go with --cpu-humans, --pbem, --replay-tokens or --resume-segment.")
+            : request.PbemSend is not null && !request.Pbem
             ? throw new ArgumentException("--pbem-send needs --pbem")
             : request.Input.Length == 0 || request.Output.Length == 0 || request.Turns < 0
-            ? throw new ArgumentException("--load <save> --seed <n> --turns <n> --out <dir> [--game-root <dir>] [--cpu-humans] [--next-scenario <node>] [--tactical] [--global-spell <id>] [--dispel 51] [--end-enchantment remove|upkeep] [--leader-attack <player>:<unit>[:army]] [--campaign-seat-type <cpu type>] [--campaign-victory] [--capture-locations <player>] [--pbem [--pbem-attack <unit>:<target>] [--pbem-send exit|manual|automated]] [--file-log <path>] [--record-tokens] [--record-sites] [--record-hash-samples] [--replay-tokens <events.jsonl> [--replay-mode injected|live-ai] [--replay-step <n>]] [--resume-segment <segment.json>] [--no-invariant-checks] [--spell-sweep [--spell-from <index>]] [--terror-check]")
+            ? throw new ArgumentException("--load <save> --seed <n> --turns <n> --out <dir> [--game-root <dir>] [--cpu-humans] [--next-scenario <node>] [--tactical] [--global-spell <id>] [--dispel 51] [--end-enchantment remove|upkeep] [--leader-attack <player>:<unit>[:army]] [--campaign-seat-type <cpu type>] [--campaign-victory] [--capture-locations <player>] [--pbem [--pbem-attack <unit>:<target>] [--pbem-send exit|manual|automated]] [--file-log <path>] [--record-tokens] [--record-sites] [--record-hash-samples] [--replay-tokens <events.jsonl> [--replay-mode injected|live-ai] [--replay-step <n>]] [--resume-segment <segment.json>] [--no-invariant-checks] [--spell-sweep [--spell-from <index>]] [--terror-check] [--model-seat <player> --model-files <dir> [--model-wait <seconds>] | --model-replay <journal.jsonl or save companion>] [--model-save-day <day>]")
             : request.Root.Length == 0
                 ? throw new ArgumentException(ConfiguredPaths.MissingGameRootOptionMessage)
                 : request;

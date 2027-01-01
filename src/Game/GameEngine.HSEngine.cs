@@ -11,10 +11,12 @@ using Aow.Formats.Tree;
 using Aow.Game.Draw;
 using Aow.Game.Saves;
 
+using Aow.Game.Text;
 using Aow.Game.World.Map;
 
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiTextCompare;
 using static Aow.Rtl.RtlHost;
@@ -249,7 +251,7 @@ public partial class GameEngine : OwningNode
             Status |= HexSpriteEngineStatuses.LoadingHsm;
             try
             {
-                ReadTree(tree, objectValue: result, progress: null, preview: true, dropped: drops);
+                ReadTree(tree, engineObject: result, progress: null, preview: true, dropped: drops);
                 FailPreviewRead?.Invoke(result);
                 recorded = RecordOwnedDrop(fullName, profile, operation: "preview", owned: owned);
             }
@@ -317,6 +319,8 @@ public partial class GameEngine : OwningNode
             {
                 Status &= ~HexSpriteEngineStatuses.SavingHsm;
             }
+
+            Hooks.RaiseGameSaved(fileName);
         }
     }
 
@@ -350,8 +354,8 @@ public partial class GameEngine : OwningNode
                         HostLog.Error(Logger, text: diagnostic.ToString());
                     }
 
-                    string sentence = failure.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : "The set was not read.";
-                    DeferUserMessage($"The scenario set {entry.Name} was not loaded: {sentence}");
+                    string sentence = failure.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : PortMessage.Translate(PortText.ScenarioSetNotRead);
+                    DeferUserMessage(PortMessage.Format(PortText.ScenarioSetNotLoaded, arguments: [entry.Name, sentence]));
                 }
 
                 if (head.Length == 52)
@@ -408,7 +412,7 @@ public partial class GameEngine : OwningNode
                 List<DroppedObject> owned = [];
                 try
                 {
-                    ReadTree(tree, objectValue: GamePack, progress: progress, dropped: owned);
+                    ReadTree(tree, engineObject: GamePack, progress: progress, dropped: owned);
                 }
                 catch (ConversionException error)
                 {
@@ -504,7 +508,7 @@ public partial class GameEngine : OwningNode
             try
             {
                 result.SetProgressHandler(progress);
-                ReadTree(tree, objectValue: result, progress: progress, onError: EditorErrorHandler(result), dropped: drops);
+                ReadTree(tree, engineObject: result, progress: progress, onError: EditorErrorHandler(result), dropped: drops);
                 FailMapActivation?.Invoke(result);
                 ActivateEngineObject(result);
                 result.SetProgressHandler(null);
@@ -608,7 +612,7 @@ public partial class GameEngine : OwningNode
 
     private static GameFileTree OpenNestedMap(NestedDocumentNode? document)
         => document is null
-            ? throw new ConversionException(new FormatDiagnostic(Codes.MissingMember, Message: "The campaign holds no map."))
+            ? throw new ConversionException(new FormatDiagnostic(Codes.MissingMember, Message: PortText.CampaignWithoutMap))
             : GameBoundary.ReadNested(document);
 
     private static GameFileTree OpenStreamMap(Stream stream)
@@ -617,7 +621,8 @@ public partial class GameEngine : OwningNode
         stream.Position = 0;
         compressed.LoadFromStream(stream, byteLimit: FormatLimits.Default.DecompressedBytes);
         byte[] payload = compressed.ToArray();
-        return IsOwnMapDocument(payload)
+        // An own document is not an HSM image. CompressStream leaves those bytes unchanged.
+        return GameFiles.IsOwnDocument(payload)
             ? ReadOwnMap(payload)
             : GameBoundary.ReadImageTree(payload, use: GameProfile.WorldMap);
     }
@@ -681,7 +686,7 @@ public partial class GameEngine : OwningNode
             try
             {
                 result.SetProgressHandler(progress);
-                ReadTree(tree, objectValue: result, progress: progress, onError: EditorErrorHandler(result), dropped: dropped);
+                ReadTree(tree, engineObject: result, progress: progress, onError: EditorErrorHandler(result), dropped: dropped);
                 FailMapActivation?.Invoke(result);
                 ActivateEngineObject(result);
                 if (fileUse)
@@ -808,15 +813,11 @@ public partial class GameEngine : OwningNode
         }
     }
 
-    // An own document is not an HSM image. CompressStream leaves those bytes unchanged.
-    private static bool IsOwnMapDocument(byte[] payload)
-        => GameFiles.IsGzip(payload) || GameFiles.IsJsonCandidate(payload);
-
     private static GameFileTree ReadOwnMap(byte[] payload)
     {
         GameFileResult prepared = GameBoundary.PrepareLoad(payload, fileName: null, use: GameProfile.WorldMap, validators: FormatMapping.Validators);
         return !prepared.Succeeded
-            ? throw new ConversionException(prepared.Report.Error ?? new FormatDiagnostic(Codes.Format, Message: "The campaign map document was refused."))
+            ? throw new ConversionException(prepared.Report.Error ?? new FormatDiagnostic(Codes.Format, Message: PortText.CampaignMapRefused))
             : GameBoundary.ReadTree(prepared, use: GameProfile.WorldMap);
     }
 

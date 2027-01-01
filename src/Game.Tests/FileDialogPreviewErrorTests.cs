@@ -16,6 +16,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Grids;
@@ -24,6 +25,7 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Platform;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Tests;
 
@@ -362,6 +364,39 @@ public sealed class FileDialogPreviewErrorTests
         Assert.NotSame(prior, loaded);
         Assert.Equal(4, loaded.Day);
         Assert.Equal(shownBefore, run.Shown.Count);
+    }
+
+    // Issue 797. A save of a phone.
+    [Fact]
+    public void ACompressedSaveFillsTheStatsAndLoads()
+    {
+        using DialogRun run = new();
+        StrategicMap prior = run.InstallGame();
+        run.PrepareLoadSurface();
+        File.WriteAllBytes(Path.Combine(run.User, "Save", "phone.oasg"), bytes: PackedDocument.Pack(GameFiles.Write(SaveDocument())));
+        run.List("phone.oasg");
+        run.Dialog.FileLBChange(run.Dialog.FileList);
+        Assert.Equal("1", run.Dialog.SavedPlayersLabel.Text);
+        Assert.Equal("4", run.Dialog.SavedTurnsLabel.Text);
+
+        run.Dialog.OpenbutClick();
+        Assert.Empty(run.Shown);
+        Assert.NotSame(prior, EngineFixture.Engine.StrategicMap);
+        Assert.Equal(4, EngineFixture.Engine.StrategicMap?.Day);
+    }
+
+    [Fact]
+    public void ACutCompressedSaveShowsTheErrorInTheWindowAndOnOpen()
+    {
+        using DialogRun run = new();
+        StrategicMap map = run.InstallGame();
+        File.WriteAllBytes(Path.Combine(run.User, "Save", "cut.oasg"), bytes: PackedDocument.Pack(GameFiles.Write(SaveDocument()))[..^9]);
+        run.List("cut.oasg");
+        run.Dialog.FileLBChange(run.Dialog.FileList);
+        AssertInline(run, fileName: "cut.oasg", code: "E_COMPRESSION");
+        run.Dialog.OpenbutClick();
+        Assert.Contains("The Zstandard document is corrupt", run.Shown[^1], comparisonType: StringComparison.Ordinal);
+        Assert.Same(map, EngineFixture.Engine.StrategicMap);
     }
 
     [Theory]
@@ -846,6 +881,10 @@ public sealed class FileDialogPreviewErrorTests
         Assert.Equal("kept\\", run.Dialog.Directory);
         Assert.True(run.Dialog.Window.Visible);
         Assert.Equal(name, run.Dialog.SaveFileNameEdit.Text);
+        using SavedLanguage german = new(GameSettings.Language.German);
+        run.Dialog.OpenbutClick();
+        Assert.Equal(PortMessage.Translate(PortText.SaveNameRefused), run.Shown[^1]);
+        Assert.NotEqual(PortText.SaveNameRefused, run.Shown[^1]);
         if (saveEvent)
         {
             FieldInfo field = typeof(FileDialogWindow).GetField("_saveEvent", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
@@ -912,7 +951,7 @@ public sealed class FileDialogPreviewErrorTests
         using HeroLibrary template = new(null) { Holder = EngineFixture.Engine };
         _ = new Hero(template) { Holder = EngineFixture.Engine };
         JsonObject library = DocumentBackend.Write(TreeWriter.Write(template, factory: new EnginePersistableFactory(EngineFixture.Engine)),
-            classValue: FormatSchema.Current.Get("HeroLibrary"), schema: FormatSchema.Current, engine: "game");
+            schemaClass: FormatSchema.Current.Get("HeroLibrary"), schema: FormatSchema.Current, engine: "game");
         JsonObject hero = (JsonObject)((JsonArray)library["Heroes"]!).Items[0];
         _ = transfer.Remove("Heroes");
         _ = transfer.Add("Heroes", new JsonArray().Add(hero));
@@ -1902,9 +1941,10 @@ public sealed class FileDialogPreviewErrorTests
     }
 
     [Fact]
-    public void AFactionStartWithoutAHumanPlayerReportsTheScenarioAndStartsNothing()
+    public void AFactionStartWithoutAHumanPlayerReportsTheScenarioInGermanAndStartsNothing()
     {
         using DialogRun run = new();
+        using SavedLanguage german = new(GameSettings.Language.German);
         _ = run.InstallGame();
         string saveDirectory = RtlHost.Files.CurrentDirectory;
         string previousStartup = EngineFixture.Engine.StartupDirectory;
@@ -1943,7 +1983,7 @@ public sealed class FileDialogPreviewErrorTests
             string shown = string.Join(separator: "\n", values: run.Shown);
             Assert.True(run.Shown.Count > shownBefore, userMessage: shown);
             Assert.Contains("nohuman.ohsm", shown, comparisonType: StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("no human player", shown, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Das Programm konnte die Datei nicht lesen: Das erste Szenario der Kampagne hat keinen menschlichen Spieler.", shown, comparisonType: StringComparison.Ordinal);
             Assert.Equal(CampaignJoinStage.Introduction, dialog.Stage);
             Assert.Equal("", dialog.Leader.HeroName);
             Assert.Equal(1, previewDisposals);
@@ -2837,6 +2877,7 @@ public sealed class FileDialogPreviewErrorTests
             RealmWindow realm = Ui.Add(new RealmWindow(Ui));
             SetMember(realm, nameof(RealmWindow.Window), new Window(Owner));
             _ = Ui.Add(new MapEvents(Ui));
+            SetMember(Ui.Add(new TargetSelectionDialog(Ui)), nameof(TargetSelectionDialog.Window), new Window(Owner));
             PlayerInfoWindow playerInfo = Ui.Add(new PlayerInfoWindow(Ui));
             SetMember(playerInfo, nameof(PlayerInfoWindow.MainWindow), new Window(Owner));
             SetMember(playerInfo, nameof(PlayerInfoWindow.PlayerLabel), new Label(Owner));

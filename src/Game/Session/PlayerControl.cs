@@ -136,8 +136,8 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             StrategicMap engineStrategicMap = Engine.StrategicMap;
             if (engineStrategicMap.DayLimit != 0 && engineStrategicMap.DayLimit - engineStrategicMap.Day <= DayLimitWarningDays)
             {
-                string formatDaysLeftString = DurationText.FormatDaysLeftString(Engine, days: engineStrategicMap.DayLimit - engineStrategicMap.Day);
-                log.Text = $"{log.Text} ({formatDaysLeftString})";
+                string daysLeftText = DurationText.FormatDaysLeftString(Engine, days: engineStrategicMap.DayLimit - engineStrategicMap.Day);
+                log.Text = $"{log.Text} ({daysLeftText})";
             }
 
             log.Player = PlayerId.FromOriginal((sbyte)playerNumber);
@@ -333,8 +333,8 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             catch (Exception error)
             {
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [fileName]);
-                Engine.StrategicMap.ShowWarning(format);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [fileName]);
+                Engine.StrategicMap.ShowWarning(message);
             }
         }
         else
@@ -347,8 +347,8 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             catch (Exception error)
             {
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [fileName]);
-                Engine.StrategicMap.ShowWarning(format);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [fileName]);
+                Engine.StrategicMap.ShowWarning(message);
             }
         }
     }
@@ -578,8 +578,8 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                             if (namedFile is not null)
                             {
                                 // The message names the file the save writes (own-formats.md 4.2).
-                                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_saveGameFormat), arguments: [namedFile]);
-                                _ = log.Message.Add(format);
+                                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_saveGameFormat), arguments: [namedFile]);
+                                _ = log.Message.Add(message);
                             }
                             else
                             {
@@ -795,8 +795,8 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             catch (Exception error)
             {
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
-                Engine.StrategicMap.ShowWarning(format);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
+                Engine.StrategicMap.ShowWarning(message);
             }
         }
 
@@ -853,8 +853,8 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 catch (Exception error)
                 {
                     HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(savedName)]);
-                    engine.StrategicMap.ShowWarning(format);
+                    string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(savedName)]);
+                    engine.StrategicMap.ShowWarning(message);
                 }
 
                 InvokeExitCallback(hasExited);

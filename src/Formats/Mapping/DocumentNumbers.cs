@@ -10,13 +10,13 @@ namespace Aow.Formats.Mapping;
 public static class DocumentNumbers
 {
     /// <summary>The number of a value of a member, or null when the value is no number and no name of one. The reader of the document refuses such a value.</summary>
-    public static long? Of(SchemaClass classValue, string member, JsonValue? value)
+    public static long? Of(SchemaClass schemaClass, string member, JsonValue? value)
     {
-        ArgumentNullException.ThrowIfNull(classValue);
+        ArgumentNullException.ThrowIfNull(schemaClass);
         return value switch
         {
             JsonInteger number => number.Value,
-            JsonString name => classValue.PropertyByName(member)?.Names?.NumberOf(name.Value),
+            JsonString name => schemaClass.PropertyByName(member)?.Names?.NumberOf(name.Value),
             _ => null,
         };
     }

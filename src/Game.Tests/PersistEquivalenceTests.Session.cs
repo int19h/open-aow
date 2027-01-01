@@ -38,13 +38,13 @@ public sealed partial class PersistEquivalenceTests
     public void ADiplomaticActionStoresItsCaseOnBothPaths(int kind, int gold, int mana)
     {
         DiplomaticProposal proposal = DiplomaticProposal.FromFields(kind.TruncateToByte(), gold: gold, mana: mana) with { Message = ["Hail", "Neighbor"] };
-        SchemaClass classValue = s_schema.Get("DiplomaticAction");
+        SchemaClass schemaClass = s_schema.Get("DiplomaticAction");
         DiplomaticAction action = new(null) { Holder = EngineFixture.Engine, Proposal = proposal, Source = PlayerId.Player1, Target = PlayerId.Player2, OtherPlayer = PlayerId.Player3, Day = 9 };
-        JsonObject document = DocumentBackend.Write(TreeWriter.Write(action, factory: Factory), classValue: classValue, schema: s_schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(TreeWriter.Write(action, factory: Factory), schemaClass: schemaClass, schema: s_schema, engine: "game");
         _ = Assert.IsType<JsonString>(document["$case"]);
-        Check("DiplomaticAction", objectValue: action);
+        Check("DiplomaticAction", engineObject: action);
         using DiplomaticAction loaded = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(DocumentBackend.Read(document, classValue: classValue, schema: s_schema, engine: "game"), objectValue: loaded, factory: Factory);
+        TreeReader.Read(DocumentBackend.Read(document, schemaClass: schemaClass, schema: s_schema, engine: "game"), persistable: loaded, factory: Factory);
         Assert.Equal(proposal, loaded.Proposal);
     }
 
@@ -56,20 +56,20 @@ public sealed partial class PersistEquivalenceTests
     {
         WithDestroyingMap(map =>
         {
-            SchemaClass classValue = s_schema.Get("Player");
+            SchemaClass schemaClass = s_schema.Get("Player");
             HexSpriteMapStatuses editing = map.Status | HexSpriteMapStatuses.Editting;
             HexSpriteMapStatuses plain = map.Status;
             map.Status = editing;
             Player edited = NewPlayer(index: 1);
             Leader leader = new(null) { Holder = EngineFixture.Engine, HeroName = "Chosen" };
             edited.Leader = leader;
-            JsonObject editedDocument = DocumentBackend.Write(TreeWriter.Write(edited, factory: Factory), classValue: classValue, schema: s_schema, engine: "game");
-            Check("Player", objectValue: edited, converterRead: false);
+            JsonObject editedDocument = DocumentBackend.Write(TreeWriter.Write(edited, factory: Factory), schemaClass: schemaClass, schema: s_schema, engine: "game");
+            Check("Player", engineObject: edited, converterRead: false);
             map.Status = plain;
             Player stored = NewPlayer(index: 1);
             stored.Leader = leader;
-            JsonObject storedDocument = DocumentBackend.Write(TreeWriter.Write(stored, factory: Factory), classValue: classValue, schema: s_schema, engine: "game");
-            Check("Player", objectValue: stored, converterRead: false);
+            JsonObject storedDocument = DocumentBackend.Write(TreeWriter.Write(stored, factory: Factory), schemaClass: schemaClass, schema: s_schema, engine: "game");
+            Check("Player", engineObject: stored, converterRead: false);
             Assert.NotEqual(JsonWriter.ToUtf8(editedDocument["LeaderSetup"]!), JsonWriter.ToUtf8(storedDocument["LeaderSetup"]!));
             leader.Dispose();
         });
@@ -87,26 +87,26 @@ public sealed partial class PersistEquivalenceTests
     {
         WithDestroyingMap(_ =>
         {
-            SchemaClass classValue = s_schema.Get("Player");
+            SchemaClass schemaClass = s_schema.Get("Player");
             EnginePersistableFactory emulating = new(EngineFixture.Engine) { EmulateOriginalBugs = true };
             using Player source = NewPlayer(index: 1);
             source.SetValidAttackPlayer(PlayerId.FromOriginal(12), attacks: true);
             Assert.Equal(13, source.AIValidAttackPlayersCount);
-            ObjectNode tree = OriginalBackend.Read(Image(source), classValue: classValue, schema: s_schema, engine: "game");
+            ObjectNode tree = OriginalBackend.Read(Image(source), schemaClass: schemaClass, schema: s_schema, engine: "game");
             byte[] readPast = ((BitListNode)tree.Find("AIValidAttackPlayers")!).ReadPast!.Value.ToArray();
             Assert.Equal(2, readPast.Length);
             Assert.NotEqual(new byte[2], readPast);
-            ObjectNode documentTree = DocumentBackend.Read(DocumentBackend.Write(tree, classValue: classValue, schema: s_schema, engine: "game"), classValue: classValue, schema: s_schema, engine: "game");
+            ObjectNode documentTree = DocumentBackend.Read(DocumentBackend.Write(tree, schemaClass: schemaClass, schema: s_schema, engine: "game"), schemaClass: schemaClass, schema: s_schema, engine: "game");
             foreach (ObjectNode read in new[] { tree, documentTree })
             {
                 using Player normal = NewPlayer(index: 1);
-                TreeReader.Read(read, objectValue: normal, factory: Factory);
+                TreeReader.Read(read, persistable: normal, factory: Factory);
                 BitListNode normalBits = AttackPlayers(normal);
                 Assert.Equal(13, normalBits.Count);
                 Assert.Contains(12, collection: normalBits.Indices);
                 Assert.DoesNotContain(16, collection: normalBits.Indices);
                 using Player emulated = NewPlayer(index: 1);
-                TreeReader.Read(read, objectValue: emulated, factory: emulating);
+                TreeReader.Read(read, persistable: emulated, factory: emulating);
                 BitListNode emulatedBits = AttackPlayers(emulated);
                 Assert.Equal(32, emulatedBits.Count);
                 Assert.Equal(readPast, TailBytes(emulatedBits));
@@ -121,7 +121,7 @@ public sealed partial class PersistEquivalenceTests
             }
 
             using Player viaAltered = NewPlayer(index: 1);
-            TreeReader.Read(altered, objectValue: viaAltered, factory: emulating);
+            TreeReader.Read(altered, persistable: viaAltered, factory: emulating);
             Assert.Equal([0xAA, 0xBB], TailBytes(AttackPlayers(viaAltered)));
         });
     }
@@ -161,7 +161,7 @@ public sealed partial class PersistEquivalenceTests
             using Player viaReadWrite = NewPlayer(index: -1);
             using Player viaPersist = NewPlayer(index: -1);
             Load(viaReadWrite, image: image);
-            TreeReader.Read(OriginalBackend.Read(image, classValue: s_schema.Get("Player"), schema: s_schema, engine: "game"), objectValue: viaPersist, factory: Factory);
+            TreeReader.Read(OriginalBackend.Read(image, schemaClass: s_schema.Get("Player"), schema: s_schema, engine: "game"), persistable: viaPersist, factory: Factory);
             Assert.Equal(0, PlayerIdExtensions.ToOriginal(viaPersist.PlayerIndex));
             Assert.NotEqual("Setup", viaPersist.LeaderSetup.HeroName);
             EqualBytes(Image(viaReadWrite), actual: Image(viaPersist), label: "Player 0 read");
@@ -188,7 +188,7 @@ public sealed partial class PersistEquivalenceTests
             ObjectNode stored = TreeWriter.Write(player, factory: Factory);
             Assert.Equal(network, actual: stored.Find("View") is null);
             Assert.Equal(network, actual: stored.Find("BaseHeroJoinDay") is null);
-            Check("Player", objectValue: player, converterRead: false);
+            Check("Player", engineObject: player, converterRead: false);
         });
     }
 
@@ -203,7 +203,7 @@ public sealed partial class PersistEquivalenceTests
             using Player viaReadWrite = NewPlayer(index: -1);
             using Player viaPersist = NewPlayer(index: -1);
             LoadPreview(viaReadWrite, image: image);
-            TreeReader.Read(OriginalBackend.Read(image, classValue: s_schema.Get("Player"), schema: s_schema, engine: "game"), objectValue: viaPersist, factory: Factory, preview: true);
+            TreeReader.Read(OriginalBackend.Read(image, schemaClass: s_schema.Get("Player"), schema: s_schema, engine: "game"), persistable: viaPersist, factory: Factory, preview: true);
             EqualBytes(Image(viaReadWrite), actual: Image(viaPersist), label: "Player preview read");
         });
     }
@@ -233,7 +233,7 @@ public sealed partial class PersistEquivalenceTests
             WithEngineStatus(loadingMap ? HexSpriteEngineStatuses.LoadingHsm : default, body: () =>
             {
                 LoadPreview(viaReadWrite, image: image);
-                TreeReader.Read(OriginalBackend.Read(image, classValue: s_schema.Get("Player"), schema: s_schema, engine: "game"), objectValue: viaPersist, factory: Factory, preview: true);
+                TreeReader.Read(OriginalBackend.Read(image, schemaClass: s_schema.Get("Player"), schema: s_schema, engine: "game"), persistable: viaPersist, factory: Factory, preview: true);
             });
             Assert.Equal(loadingMap, actual: viaReadWrite.Leader is not null);
             Assert.Equal(viaReadWrite.Leader?.HeroName, viaPersist.Leader?.HeroName);
@@ -251,7 +251,7 @@ public sealed partial class PersistEquivalenceTests
         CampaignTransferSettings settings = new(null) { Holder = EngineFixture.Engine };
         Leader leader = new(null) { Holder = EngineFixture.Engine, HeroName = "Carried" };
         settings.SetLeader(leader);
-        Check("CampaignTransferSettings", objectValue: settings);
+        Check("CampaignTransferSettings", engineObject: settings);
     }
 
     // The original Race.ReadWrite sets the enabled flag through SetEnabled on a load, and an empty
@@ -263,7 +263,7 @@ public sealed partial class PersistEquivalenceTests
     public void ARaceMatchesTheConverter(bool enabled)
     {
         Race race = new(null) { Holder = EngineFixture.Engine, RaceIndex = 3, Enabled = enabled };
-        Check("Race", objectValue: race, converterRead: false);
+        Check("Race", engineObject: race, converterRead: false);
     }
 
     // A campaign with no map stores no map member on either path, and its load gives each
@@ -273,7 +273,7 @@ public sealed partial class PersistEquivalenceTests
     {
         Campaign campaign = new(null) { Holder = EngineFixture.Engine, CurrentScenarioId = 2, ScenarioStarted = true };
         campaign.CompletedScenarios.Add(1);
-        Check("Campaign", objectValue: campaign);
+        Check("Campaign", engineObject: campaign);
     }
 
     // The event log list releases each loaded log once, on both loads.
@@ -283,7 +283,7 @@ public sealed partial class PersistEquivalenceTests
         EventLogList list = new(null) { Holder = EngineFixture.Engine };
         new TextEventLog(null, holder: EngineFixture.Engine) { Text = "First" }.SetOwner(list);
         new TextEventLog(null, holder: EngineFixture.Engine) { Text = "Second" }.SetOwner(list);
-        Check("EventLogList", objectValue: list);
+        Check("EventLogList", engineObject: list);
     }
 
     // Every class of the family on the tree, blank: the tree write matches the converter's
@@ -308,9 +308,9 @@ public sealed partial class PersistEquivalenceTests
     {
         WithDestroyingMap(destroyingMap =>
         {
-            SchemaClass classValue = s_schema.Get(className);
+            SchemaClass schemaClass = s_schema.Get(className);
             // The campaign classes belong to the campaign engine's table only.
-            string engine = classValue.Engines.Count == 0 || classValue.Engines.Contains("game") ? "game" : classValue.Engines[0];
+            string engine = schemaClass.Engines.Count == 0 || schemaClass.Engines.Contains("game") ? "game" : schemaClass.Engines[0];
             EngineObject source = Blank(className);
             if (source is PlayerCollection players)
             {
@@ -333,12 +333,12 @@ public sealed partial class PersistEquivalenceTests
                     return;
                 }
 
-                ProjectedMembers.Omit(tree, classValue, s_schema);
-                EqualJson(PilotImage.Decode(image, className: className, engine: engine), actual: DocumentBackend.Write(tree, classValue: classValue, schema: s_schema, engine: engine), label: $"{className} write");
-                EqualBytes(image, actual: OriginalBackend.Write(tree, classValue: classValue, schema: s_schema, engine: engine), label: $"{className} original");
+                ProjectedMembers.Omit(tree, schemaClass, s_schema);
+                EqualJson(PilotImage.Decode(image, className: className, engine: engine), actual: DocumentBackend.Write(tree, schemaClass: schemaClass, schema: s_schema, engine: engine), label: $"{className} write");
+                EqualBytes(image, actual: OriginalBackend.Write(tree, schemaClass: schemaClass, schema: s_schema, engine: engine), label: $"{className} original");
                 EngineObject stream = viaReadWrite = Blank(className);
                 EngineObject persisted = viaPersist = Blank(className);
-                bool loaded = AlikeOutcome(() => Load(stream, image: image), viaPersist: () => TreeReader.Read(OriginalBackend.Read(image, classValue: classValue, schema: s_schema, engine: engine), objectValue: persisted, factory: Factory), label: $"{className} load");
+                bool loaded = AlikeOutcome(() => Load(stream, image: image), viaPersist: () => TreeReader.Read(OriginalBackend.Read(image, schemaClass: schemaClass, schema: s_schema, engine: engine), persistable: persisted, factory: Factory), label: $"{className} load");
                 if (loaded)
                 {
                     EqualBytes(Image(stream), actual: Image(persisted), label: $"{className} read");
@@ -524,7 +524,7 @@ public sealed partial class PersistEquivalenceTests
             using SetupPackage package = new(null) { Holder = EngineFixture.Engine, MessageId = 5, Param1 = 2, Param2 = 9 };
             package.Data = settings.Copy(EngineFixture.Engine);
             using MemoryStream memory = new();
-            _ = EngineFixture.Engine.StoreEngineObject(memory, objectValue: package, progress: null);
+            _ = EngineFixture.Engine.StoreEngineObject(memory, engineObject: package, progress: null);
             byte[] sent = memory.ToArray();
             memory.Position = 0;
             using SetupPackage received = Assert.IsType<SetupPackage>(EngineFixture.Engine.RetrieveEngineObject(memory, progress: null));
@@ -535,7 +535,7 @@ public sealed partial class PersistEquivalenceTests
             Assert.Equal((byte)1, (byte)PlayerIdExtensions.ToOriginal(((PlayerSetupSettings)data.GetChild(0)!).PlayerId));
             Assert.True(package.Compare(received, engine: EngineFixture.Engine));
             using MemoryStream again = new();
-            _ = EngineFixture.Engine.StoreEngineObject(again, objectValue: received, progress: null);
+            _ = EngineFixture.Engine.StoreEngineObject(again, engineObject: received, progress: null);
             EqualBytes(sent, actual: again.ToArray(), label: "setup package resent");
         }
         finally
@@ -568,7 +568,7 @@ public sealed partial class PersistEquivalenceTests
                 Day = 9,
             };
             using MemoryStream memory = new();
-            _ = EngineFixture.Engine.StoreEngineObject(memory, objectValue: tokenEvent, progress: null);
+            _ = EngineFixture.Engine.StoreEngineObject(memory, engineObject: tokenEvent, progress: null);
             memory.Position = 0;
             using DiplomaticActionTokenEvent received = Assert.IsType<DiplomaticActionTokenEvent>(EngineFixture.Engine.RetrieveEngineObject(memory, progress: null));
             Assert.Equal(DiplomaticOperation.Accept, received.Operation);
@@ -614,7 +614,7 @@ public sealed partial class PersistEquivalenceTests
             Assert.True(tree.Remove("Operation"));
             tree.Add("Operation", new IntegerNode(operation.Width, signed: operation.Signed, value: 3, mapping: operation.Mapping));
             using DiplomaticActionTokenEvent loaded = new(null) { Holder = EngineFixture.Engine };
-            TreeReader.Read(tree, objectValue: loaded, factory: factory);
+            TreeReader.Read(tree, persistable: loaded, factory: factory);
             Assert.Equal(3, (int)loaded.Operation);
             Assert.Equal(tokenEvent.Action.Proposal, loaded.Action!.Proposal);
             using TokenExecutor executor = new(null);
@@ -635,7 +635,7 @@ public sealed partial class PersistEquivalenceTests
         => new(null) { Holder = EngineFixture.Engine, PlayerIndex = PlayerId.FromOriginal((sbyte)index) };
 
     // A preview load, as a preview reads a map.
-    private static void LoadPreview(EngineObject objectValue, byte[] image) => TreeReader.Read(node: OriginalBackend.Read(classValue: s_schema.Get(Factory.ClassName(objectValue)), image: image, schema: s_schema, engine: "game"), objectValue: objectValue, factory: Factory, preview: true);
+    private static void LoadPreview(EngineObject engineObject, byte[] image) => TreeReader.Read(node: OriginalBackend.Read(schemaClass: s_schema.Get(Factory.ClassName(engineObject)), image: image, schema: s_schema, engine: "game"), persistable: engineObject, factory: Factory, preview: true);
 
     // The engine status is private state of the engine's map loads. The test sets it around the
     // body and puts the previous status back.

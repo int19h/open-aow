@@ -446,7 +446,7 @@ public sealed class GlobalEnchantmentLifetimeTests
             _ = reloadedScope.AddGrid(3, 3);
             TreeReader.Read(
                 savedControl,
-                objectValue: reloadedScope.Map.GlobalMagicControl,
+                persistable: reloadedScope.Map.GlobalMagicControl,
                 factory: factory,
                 onError: static _ => false);
 

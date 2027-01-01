@@ -13,7 +13,7 @@ public partial class EngineObjectEditor(CustomNode? owner) : EngineObject(owner)
     public static int EditorClassId => 0;
 
     // Engine.pas:3041
-    public static void Edit(EngineObject objectValue, GameEngine engine, Action<EditResult, EngineObject> done) => done(EditResult.Cancel, objectValue);
+    public static void Edit(EngineObject engineObject, GameEngine engine, Action<EditResult, EngineObject> done) => done(EditResult.Cancel, engineObject);
 
     [Flags]
     public enum EditModes : byte

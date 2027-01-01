@@ -225,7 +225,7 @@ public static partial class Fixtures
                         _ => null,
                     };
                     return number is null
-                        ? stored is JsonObject objectValue && objectValue["$bits"] is JsonString { } storedBits && storedBits.Value == bits ? null : "the bits changed"
+                        ? stored is JsonObject jsonObject && jsonObject["$bits"] is JsonString { } storedBits && storedBits.Value == bits ? null : "the bits changed"
                         : text == number ? null : $"the number is {text ?? stored?.KindName}, not {number}";
                 });
             });

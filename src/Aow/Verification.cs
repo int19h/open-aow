@@ -68,19 +68,19 @@ internal static class Verification
 
     private static void InputTests()
     {
-        for (int c = 'a'; c <= 'z'; c++)
+        for (int character = 'a'; character <= 'z'; character++)
         {
-            Equal((ushort)(c - 32), InputMapper.VirtualKey(c, scancode: 4 + c - 'a'), label: "letter virtual key");
+            Equal((ushort)(character - 32), InputMapper.VirtualKey(character, scancode: 4 + character - 'a'), label: "letter virtual key");
         }
 
-        for (int c = 'A'; c <= 'Z'; c++)
+        for (int character = 'A'; character <= 'Z'; character++)
         {
-            Equal((ushort)c, InputMapper.VirtualKey(c, scancode: 0), label: "uppercase virtual key");
+            Equal((ushort)character, InputMapper.VirtualKey(character, scancode: 0), label: "uppercase virtual key");
         }
 
-        for (int c = '0'; c <= '9'; c++)
+        for (int character = '0'; character <= '9'; character++)
         {
-            Equal((ushort)c, InputMapper.VirtualKey(c, scancode: 0), label: "digit virtual key");
+            Equal((ushort)character, InputMapper.VirtualKey(character, scancode: 0), label: "digit virtual key");
         }
 
         (int Scan, ushort Key)[] keys = [(40,13),(41,27),(42,8),(43,9),(44,32),(73,45),(74,36),(75,33),(76,46),(77,35),(78,34),(79,39),(80,37),(81,40),(82,38),
@@ -94,19 +94,19 @@ internal static class Verification
             Equal(key, InputMapper.VirtualKey(0, scancode: scan), label: $"scancode {scan}");
         }
 
-        for (int n = 0; n < 12; n++)
+        for (int keyIndex = 0; keyIndex < 12; keyIndex++)
         {
-            Equal((ushort)(112 + n), InputMapper.VirtualKey(0, scancode: 58 + n), label: "F1-F12");
+            Equal((ushort)(112 + keyIndex), InputMapper.VirtualKey(0, scancode: 58 + keyIndex), label: "F1-F12");
         }
 
-        for (int n = 0; n < 12; n++)
+        for (int keyIndex = 0; keyIndex < 12; keyIndex++)
         {
-            Equal((ushort)(124 + n), InputMapper.VirtualKey(0, scancode: 104 + n), label: "F13-F24");
+            Equal((ushort)(124 + keyIndex), InputMapper.VirtualKey(0, scancode: 104 + keyIndex), label: "F13-F24");
         }
 
-        for (int n = 0; n < 9; n++)
+        for (int keyIndex = 0; keyIndex < 9; keyIndex++)
         {
-            Equal((ushort)(97 + n), InputMapper.VirtualKey(0, scancode: 89 + n), label: "numpad");
+            Equal((ushort)(97 + keyIndex), InputMapper.VirtualKey(0, scancode: 89 + keyIndex), label: "numpad");
         }
 
         Equal((ushort)0, InputMapper.VirtualKey(0, scancode: 0), label: "unknown key");
@@ -208,7 +208,7 @@ internal static class Verification
             [
                 ("General","boolean",["Debug Mode","Skip Intro","Auto Save","Auto Debug Save","Fast Movement Enabled","Log Token Events"]),
                 ("General","integer",["Language"]),
-                ("General","string",["Root Directory","Startup Directory","Serial number","D"]),
+                ("General","string",["Language Tag","Root Directory","Startup Directory","Serial number","D"]),
                 ("General","bytes",["Classic Window Popup Events","Simultaneous Window Popup Events","Combat Resolve Mode","Movement Speed"]),
                 ("Video","integer",["Display Mode","Display Width","Display Height"]),
                 ("Video","boolean",["Allow Resolution Switches","Shadows Enabled","Surface In VMem"]),
@@ -440,7 +440,7 @@ internal static class Verification
         Console.WriteLine("Clock PASS: monotonic waits, yield and pacing without catch up");
     }
 
-    private static string FlipCase(string text) => new([.. text.Select(c => char.IsUpper(c) ? char.ToLowerInvariant(c) : char.ToUpperInvariant(c))]);
+    private static string FlipCase(string text) => new([.. text.Select(character => char.IsUpper(character) ? char.ToLowerInvariant(character) : char.ToUpperInvariant(character))]);
 
     private static void InstallTests(string gameRoot, string? sourceRoot)
     {
@@ -479,7 +479,7 @@ internal static class Verification
                     continue;
                 }
 
-                string[] matches = [.. all.Where(p => Path.GetRelativePath(gameRoot, path: p).Equals(part, comparisonType: StringComparison.OrdinalIgnoreCase) || p.EndsWith(Path.DirectorySeparatorChar + part, comparisonType: StringComparison.OrdinalIgnoreCase))];
+                string[] matches = [.. all.Where(path => Path.GetRelativePath(gameRoot, path: path).Equals(part, comparisonType: StringComparison.OrdinalIgnoreCase) || path.EndsWith(Path.DirectorySeparatorChar + part, comparisonType: StringComparison.OrdinalIgnoreCase))];
                 if (matches.Length == 0)
                 {
                     Console.WriteLine($"P4 absent or contextual literal: {literal}");

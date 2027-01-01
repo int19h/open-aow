@@ -30,6 +30,6 @@ public sealed class SetupPackage(CustomNode? owner) : EngineObject(owner)
         MessageId = persister.Int32("MessageId", value: MessageId);
         Param2 = persister.Int32("Param2", value: Param2);
         Param1 = persister.Int32("Param1", value: Param1);
-        Data = persister.Created("Data", objectValue: Data);
+        Data = persister.Created("Data", persistable: Data);
     }
 }

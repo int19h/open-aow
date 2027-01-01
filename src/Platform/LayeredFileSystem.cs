@@ -21,12 +21,16 @@ public sealed class LayeredFileSystem : IFileSystem
     /// <summary>The reserved folder of the user layer that holds the markers of deleted installed files.</summary>
     public const string DeletedFolderName = ".openaow-deleted";
 
+    // The folder of the languages (docs/specs/texts.md).
+    private const string LanguageFolder = "Text";
+
     private readonly Dictionary<string, string> _rootTree = [with(HostNameComparer.OrdinalIgnoreCase)];
     private string _current = "";
     private string? _currentExternal;
     private readonly string[] _userOnly;
     private readonly string _canonicalGameRoot;
     private readonly string _canonicalUserDirectory;
+    private readonly HashSet<string> _notedRefusals = [];
 
     public LayeredFileSystem(string gameRoot, string userDirectory, IEnumerable<string>? userOnlyDirectories = null)
     {
@@ -99,9 +103,11 @@ public sealed class LayeredFileSystem : IFileSystem
     {
         if (IsLink(path))
         {
-            throw new UnauthorizedAccessException($"Links are outside the virtual drive: {path}");
+            throw new UnauthorizedAccessException(LinkRefusal(path));
         }
     }
+
+    private static string LinkRefusal(string path) => $"Links are outside the virtual drive: {path}";
 
     // Windows reads the reparse bit with GetFileAttributesW. That one call
     // returns the bit of the name itself, including a dangling link, and it
@@ -167,6 +173,42 @@ public sealed class LayeredFileSystem : IFileSystem
         => SameHost(path, GameRoot) || WithinHost(GameRoot, child: path)
             || SameHost(path, UserDirectory) || WithinHost(UserDirectory, child: path);
 
+    // A folder or a file that the host refuses to read is missing from a list, and this line says why. The message of the
+    // error has the path. A name that vanished while it was listed is no refusal. Each message comes once.
+    private void NoteRefusal(Exception error)
+    {
+        if (error is not (FileNotFoundException or DirectoryNotFoundException or ArgumentOutOfRangeException))
+        {
+            NoteRefusal(error.Message);
+        }
+    }
+
+    private void NoteRefusal(string reason)
+    {
+        lock (_notedRefusals)
+        {
+            if (!_notedRefusals.Add(reason))
+            {
+                return;
+            }
+        }
+
+        HostLog.Warning(RtlHost.Logger, text: $"A folder or a file cannot be read, and the game goes on without it. {reason}");
+    }
+
+    // The host lists the name and does not find it. It vanished, or the folder allows a list and nothing more.
+    private void NoteMissing(string path)
+    {
+        try
+        {
+            _ = File.GetAttributes(path);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or OverflowException)
+        {
+            NoteRefusal(error);
+        }
+    }
+
     private void Snapshot(string directory, string relative)
     {
         _rootTree[relative] = directory;
@@ -174,6 +216,7 @@ public sealed class LayeredFileSystem : IFileSystem
         {
             if (IsLink(entry))
             {
+                NoteRefusal(LinkRefusal(entry));
                 continue;
             }
 
@@ -190,7 +233,15 @@ public sealed class LayeredFileSystem : IFileSystem
 
             if (Directory.Exists(entry))
             {
-                Snapshot(entry, relative: key);
+                try
+                {
+                    Snapshot(entry, relative: key);
+                }
+                catch (UnauthorizedAccessException error) when (Same(key.Split(Path.DirectorySeparatorChar)[0], LanguageFolder))
+                {
+                    // The game starts without a language. Any other folder of the game is needed.
+                    NoteRefusal(error);
+                }
             }
         }
     }
@@ -963,6 +1014,7 @@ public sealed class LayeredFileSystem : IFileSystem
         }
         catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException or OverflowException)
         {
+            NoteRefusal(error);
             return false;
         }
     }
@@ -985,6 +1037,7 @@ public sealed class LayeredFileSystem : IFileSystem
         }
         catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException or OverflowException)
         {
+            NoteRefusal(error);
             return false;
         }
     }
@@ -1418,7 +1471,7 @@ public sealed class LayeredFileSystem : IFileSystem
         }
     }
 
-    private static IEnumerable<RtlFileEntry> EnumerateExternal(string directory)
+    private IEnumerable<RtlFileEntry> EnumerateExternal(string directory)
     {
         if (!Directory.Exists(directory))
         {
@@ -1432,6 +1485,7 @@ public sealed class LayeredFileSystem : IFileSystem
                 bool isDirectory = Directory.Exists(path);
                 if (!isDirectory && !File.Exists(path))
                 {
+                    NoteMissing(path);
                     continue;
                 }
                 int byteCount = isDirectory ? 0 : unchecked((int)new FileInfo(path).Length);
@@ -1441,6 +1495,7 @@ public sealed class LayeredFileSystem : IFileSystem
         }
         catch (Exception error) when (error is IOException or ArgumentOutOfRangeException or UnauthorizedAccessException or OverflowException)
         {
+            NoteRefusal(error);
             return [];
         }
     }
@@ -1478,6 +1533,7 @@ public sealed class LayeredFileSystem : IFileSystem
         }
         catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException or OverflowException)
         {
+            NoteRefusal(error);
             overlay = null;
         }
 
@@ -1491,6 +1547,7 @@ public sealed class LayeredFileSystem : IFileSystem
             }
             catch (Exception error) when (error is DirectoryNotFoundException or IOException or UnauthorizedAccessException or OverflowException)
             {
+                NoteRefusal(error);
                 overlayEntries = [];
             }
 
@@ -1498,8 +1555,14 @@ public sealed class LayeredFileSystem : IFileSystem
             {
                 try
                 {
-                    if (IsLink(entry) || (relative.Length == 0 && IsReserved(Path.GetFileName(entry))))
+                    if (relative.Length == 0 && IsReserved(Path.GetFileName(entry)))
                     {
+                        continue;
+                    }
+
+                    if (IsLink(entry))
+                    {
+                        NoteRefusal(LinkRefusal(entry));
                         continue;
                     }
 
@@ -1508,6 +1571,7 @@ public sealed class LayeredFileSystem : IFileSystem
                 catch (Exception error) when (error is IOException or ArgumentOutOfRangeException or UnauthorizedAccessException or OverflowException)
                 {
                     // The name vanished while it was being listed. A refused link is not an entry.
+                    NoteRefusal(error);
                 }
             }
         }
@@ -1520,6 +1584,7 @@ public sealed class LayeredFileSystem : IFileSystem
                 bool isDirectory = Directory.Exists(path);
                 if (!isDirectory && !File.Exists(path))
                 {
+                    NoteMissing(path);
                     continue;
                 }
 
@@ -1529,6 +1594,7 @@ public sealed class LayeredFileSystem : IFileSystem
             catch (Exception error) when (error is IOException or ArgumentOutOfRangeException or UnauthorizedAccessException or OverflowException)
             {
                 // A deleted file's stamp is not a valid file time. A refused link is not an entry. Skip that entry.
+                NoteRefusal(error);
             }
         }
 

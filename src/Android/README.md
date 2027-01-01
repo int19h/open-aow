@@ -54,4 +54,5 @@ The game fills the screen at a whole scale near the phone's pixel density, 720 b
 a Pixel 3.
 
 Saves, settings and `openaow.log` are in the `user` folder beside `game`. Android deletes both
-folders when the application is uninstalled.
+folders when the application is uninstalled. The saves are compressed, and the game on a computer
+loads them as they are (`docs/specs/own-formats.md`, section 2.1).

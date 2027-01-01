@@ -1,0 +1,9 @@
+# An invented language for the tests. Its words mean nothing.
+msgid ""
+msgstr ""
+"Language: zz\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+# These entries have no place, and they serve every one.
+msgid "Nobody is here."
+msgstr "Nulo esu."

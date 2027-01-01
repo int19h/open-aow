@@ -13,6 +13,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 
@@ -59,8 +60,8 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
             if (PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer) == tokenEvent.Param)
             {
                 Spell? spell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
-                string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: s_theyTaughtYouSpellFormat), args: [spell.SpellName]);
-                Engine.StrategicMap.ShowMessage(format);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_theyTaughtYouSpellFormat), arguments: [spell.SpellName]);
+                Engine.StrategicMap.ShowMessage(message);
             }
         }
 
@@ -181,7 +182,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     {
         if (SpellId is not { } spellId)
         {
-            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.TowerHasNoSpellText));
+            return new Verdict.Refused(AbilityRules.TranslatePortText(PortText.TowerHasNoSpell));
         }
 
         Player buyer = Engine.StrategicMap.Players[player];

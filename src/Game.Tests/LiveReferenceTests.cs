@@ -5,6 +5,7 @@ using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 
 namespace Aow.Game.Tests;
@@ -125,7 +126,7 @@ public sealed class LiveReferenceTests
         _ = saved.DeleteUnit(ship);
 
         using AIGroup loaded = new(null) { Holder = EngineFixture.Engine };
-        EngineFixture.Engine.ReadObjectImage(image, objectValue: loaded, progress: null, classTable: "game");
+        EngineFixture.Engine.ReadObjectImage(image, engineObject: loaded, progress: null, classTable: "game");
         Assert.Null(loaded.Transporter);
         Assert.Equal((11, ShipId), actual: (loaded.StoredLeaderId, loaded.StoredTransporterId));
         if (joins)
@@ -205,7 +206,7 @@ public sealed class LiveReferenceTests
         Assert.Null(caster.SelectedEnchantment());
         Verdict verdict = caster.CanCast();
         Assert.False(verdict.IsAllowed);
-        Assert.Equal(DisjunctionSpellCaster.EnchantmentNoLongerActiveText, verdict.Text);
+        Assert.Equal(PortText.EnchantmentNoLongerActive, verdict.Text);
         chosen.Dispose();
     }
 
@@ -279,7 +280,7 @@ public sealed class LiveReferenceTests
         byte[] independentImage = EngineFixture.Engine.WriteObjectImage(independent, progress: null, classTable: "game");
 
         using CombatPlayer loaded = new(null) { Holder = EngineFixture.Engine };
-        EngineFixture.Engine.ReadObjectImage(image, objectValue: loaded, progress: null, classTable: "game");
+        EngineFixture.Engine.ReadObjectImage(image, engineObject: loaded, progress: null, classTable: "game");
 
         Assert.Null(loaded.Player);
         Assert.Contains((byte)255, collection: image);
@@ -289,7 +290,7 @@ public sealed class LiveReferenceTests
     private static AIGroup Reloaded(AIGroup group)
     {
         AIGroup loaded = new(null) { Holder = EngineFixture.Engine };
-        EngineFixture.Engine.ReadObjectImage(Image(group), objectValue: loaded, progress: null, classTable: "game");
+        EngineFixture.Engine.ReadObjectImage(Image(group), engineObject: loaded, progress: null, classTable: "game");
         return loaded;
     }
 

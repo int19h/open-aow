@@ -71,8 +71,8 @@ internal sealed class DocumentParts
         }
 
         string key = Key(_written.Count + 1);
-        SchemaClass classValue = DocumentBackend.RequireClass(site, name: logbook.ClassName ?? PooledClass, family: PooledClass, at: null);
-        _written.Add((logbook, DocumentBackend.WriteObject(logbook, classValue, site: site.At(_storedPath.Member(key), element: false), created: true, defaultClass: PooledClass)));
+        SchemaClass schemaClass = DocumentBackend.RequireClass(site, name: logbook.ClassName ?? PooledClass, family: PooledClass, at: null);
+        _written.Add((logbook, DocumentBackend.WriteObject(logbook, schemaClass, site: site.At(_storedPath.Member(key), element: false), created: true, defaultClass: PooledClass)));
         return new JsonString(key);
     }
 
@@ -83,7 +83,7 @@ internal sealed class DocumentParts
         DocumentSite at = site.At(_storedPath.Member(name.Value), element: false);
         return _stored?[name.Value] switch
         {
-            JsonObject logbook => DocumentBackend.ReadObject(logbook, classValue: DocumentBackend.RequireClass(at, name: (logbook["$class"] as JsonString)?.Value ?? PooledClass, family: PooledClass, at: logbook), site: at, created: true, defaultClass: PooledClass),
+            JsonObject logbook => DocumentBackend.ReadObject(logbook, schemaClass: DocumentBackend.RequireClass(at, name: (logbook["$class"] as JsonString)?.Value ?? PooledClass, family: PooledClass, at: logbook), site: at, created: true, defaultClass: PooledClass),
             null => throw site.Fail(Codes.Reference, message: $"{_storedPath} has no \"{name.Value}\".", at: value, value: name.Value),
             JsonValue other => throw at.Mismatch($"An item of {PoolName} is an object.", at: other),
         };

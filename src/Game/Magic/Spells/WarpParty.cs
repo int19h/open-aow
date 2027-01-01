@@ -5,6 +5,7 @@ using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -63,7 +64,7 @@ public class WarpParty : Spell
                 Engine.StrategicMap.SelectedArmy.Unselect();
             }
 
-            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.NoPlaceToWarpText));
+            return new Verdict.Refused(AbilityRules.TranslatePortText(PortText.NoPlaceToWarp));
         }
 
         Engine.StrategicMap.SelectedArmy.Unselect();

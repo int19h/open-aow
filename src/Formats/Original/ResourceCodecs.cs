@@ -80,8 +80,8 @@ internal sealed class SingleCodec : PropertyCodec
                 }
 
                 return BitConverter.SingleToInt32Bits(parsed);
-            case JsonObject objectValue:
-                foreach (JsonMember member in objectValue.Members)
+            case JsonObject jsonObject:
+                foreach (JsonMember member in jsonObject.Members)
                 {
                     if (member.Name != "$bits")
                     {
@@ -90,9 +90,9 @@ internal sealed class SingleCodec : PropertyCodec
                     }
                 }
 
-                if (objectValue["$bits"] is not JsonString hex || !HexText.IsLowerHex(hex.Value) || hex.Value.Length != 8)
+                if (jsonObject["$bits"] is not JsonString hex || !HexText.IsLowerHex(hex.Value) || hex.Value.Length != 8)
                 {
-                    throw context.Fail(Codes.Type, message: "$bits holds 4 bytes as lowercase hexadecimal.", at: objectValue["$bits"] ?? objectValue, path: path.Member("$bits"));
+                    throw context.Fail(Codes.Type, message: "$bits holds 4 bytes as lowercase hexadecimal.", at: jsonObject["$bits"] ?? jsonObject, path: path.Member("$bits"));
                 }
 
                 return BinaryPrimitives.ReadInt32LittleEndian(HexText.Decode(hex.Value));
@@ -474,12 +474,12 @@ internal sealed class ImageLibraryCodec : PropertyCodec
 
     private static byte[] Bytes(EncodeContext context, JsonValue value, DocumentNodePath path)
     {
-        if (value is not JsonObject objectValue)
+        if (value is not JsonObject jsonObject)
         {
             throw context.Fail(Codes.Type, message: "An ILB library is { \"$ilb\": ... }.", at: value, path, value: value.KindName);
         }
 
-        foreach (JsonMember member in objectValue.Members)
+        foreach (JsonMember member in jsonObject.Members)
         {
             if (member.Name != "$ilb")
             {
@@ -488,9 +488,9 @@ internal sealed class ImageLibraryCodec : PropertyCodec
             }
         }
 
-        if (objectValue["$ilb"] is not JsonString text)
+        if (jsonObject["$ilb"] is not JsonString text)
         {
-            throw context.Fail(Codes.MissingMember, message: "An ILB library needs $ilb.", at: objectValue, path);
+            throw context.Fail(Codes.MissingMember, message: "An ILB library needs $ilb.", at: jsonObject, path);
         }
 
         if (text.Value.Length / 4L * 3 > context.Limits.DecompressedBytes)

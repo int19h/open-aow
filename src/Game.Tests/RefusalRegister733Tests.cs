@@ -155,6 +155,7 @@ public sealed class RefusalRegister733Tests
         ("src/Game/UI/Dialogs/ProductionScreen.cs", 1, "A label under the queue head. An empty label is no window."),
         ("src/Game/UI/Dialogs/InfoWindow.cs", 2, "Two labels of the info window. An empty label is no window."),
         ("src/Game/UI/Dialogs/SpellBook.cs", 1, "The line of a grey battle entry adds the reason only when there is one."),
+        ("src/Game/Seats/SeatOffer.cs", 1, "The receipt of an order of another program. A refusal without a text gets one of SeatText."),
     ];
 
     [Fact]
@@ -262,7 +263,7 @@ public sealed class RefusalRegister733Tests
         return flat is "" or "null" or "\"\"" or "string.Empty"
             ? ArgumentKind.Silent
             : Regex.IsMatch(flat, pattern: @"^\$?""([^""\\]|\\.)*""$") || flat.Contains("TranslateResourceString(", comparisonType: StringComparison.Ordinal)
-                || flat.Contains("TranslatePortText(", comparisonType: StringComparison.Ordinal) || flat.Contains("Format(", comparisonType: StringComparison.Ordinal)
+                || flat.Contains("TranslatePortText(", comparisonType: StringComparison.Ordinal) || flat.Contains("TranslateAddedRefusal(", comparisonType: StringComparison.Ordinal) || flat.Contains("Format(", comparisonType: StringComparison.Ordinal)
                 ? ArgumentKind.Worded
                 : ArgumentKind.Computed;
     }

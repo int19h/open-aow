@@ -57,7 +57,7 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
         persister.Skip("Data2");
         Mode = persister.Set("Mode", value: Mode);
         Result = persister.Enum("Result", value: Result);
-        ArmyId = persister.Created("ArmyId", objectValue: ArmyId);
+        ArmyId = persister.Created("ArmyId", persistable: ArmyId);
         EventLogId = persister.Int32("EventLogId", value: EventLogId, fallback: -1);
     }
 

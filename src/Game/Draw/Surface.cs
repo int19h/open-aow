@@ -147,7 +147,7 @@ public partial class Surface
 
                     SurfaceView sourceView = sourceSurface.View((sourceRectangle.Value.Left * sourceSurface.BitCount / 8) + (sourceRectangle.Value.Top * sourceSurface.Pitch));
                     SurfaceView destinationView = destinationSurface.View((x * destinationSurface.BitCount / 8) + (y * destinationSurface.Pitch));
-                    Graphics.Blit.BlitRectangle(sourceView, d: destinationView, w: (sourceRectangle.Value.Right - sourceRectangle.Value.Left) * destinationSurface.BitCount / 8, h: sourceRectangle.Value.Bottom - sourceRectangle.Value.Top);
+                    Graphics.Blit.BlitRectangle(sourceView, destinationView: destinationView, width: (sourceRectangle.Value.Right - sourceRectangle.Value.Left) * destinationSurface.BitCount / 8, height: sourceRectangle.Value.Bottom - sourceRectangle.Value.Top);
                     _ = Unlock();
                     result = GraphicsResult.Ok;
                 }
@@ -178,20 +178,16 @@ public partial class Surface
         if (sourceRectangle is null)
         {
             clippedRectangle.Left = 0;
-            int width = Width;
-            clippedRectangle.Right = width;
+            clippedRectangle.Right = Width;
             clippedRectangle.Top = 0;
-            int height = Height;
-            clippedRectangle.Bottom = height;
+            clippedRectangle.Bottom = Height;
         }
         else
         {
             clippedRectangle = sourceRectangle.Value;
-            int width = Width;
-            if (clippedRectangle.Right > width)
+            if (clippedRectangle.Right > Width)
             {
-                int width2 = Width;
-                clippedRectangle.Right = width2;
+                clippedRectangle.Right = Width;
             }
 
             if (clippedRectangle.Left < 0)
@@ -213,11 +209,9 @@ public partial class Surface
             blitWidth -= x + blitWidth - destination.Width;
         }
 
-        int height2 = Height;
-        if (clippedRectangle.Bottom > height2)
+        if (clippedRectangle.Bottom > Height)
         {
-            int height = Height;
-            clippedRectangle.Bottom = height;
+            clippedRectangle.Bottom = Height;
         }
 
         if (clippedRectangle.Top < 0)
@@ -271,7 +265,7 @@ public partial class Surface
 
                     SurfaceView sourceView = sourceSurface.View((sourceRectangle.Value.Left * sourceSurface.BitCount / 8) + (sourceRectangle.Value.Top * sourceSurface.Pitch));
                     SurfaceView destinationView = destinationSurface.View((x * destinationSurface.BitCount / 8) + (y * destinationSurface.Pitch));
-                    Graphics.Blit.BlitColorKey16(sourceView, d: destinationView, w: sourceRectangle.Value.Right - sourceRectangle.Value.Left, h: sourceRectangle.Value.Bottom - sourceRectangle.Value.Top, key: colorKey);
+                    Graphics.Blit.BlitColorKey16(sourceView, destinationView: destinationView, width: sourceRectangle.Value.Right - sourceRectangle.Value.Left, height: sourceRectangle.Value.Bottom - sourceRectangle.Value.Top, key: colorKey);
                     result = GraphicsResult.Ok;
                     _ = Unlock();
                 }
@@ -302,20 +296,16 @@ public partial class Surface
         if (sourceRectangle is null)
         {
             clippedRectangle.Left = 0;
-            int width = Width;
-            clippedRectangle.Right = width;
+            clippedRectangle.Right = Width;
             clippedRectangle.Top = 0;
-            int height = Height;
-            clippedRectangle.Bottom = height;
+            clippedRectangle.Bottom = Height;
         }
         else
         {
             clippedRectangle = sourceRectangle.Value;
-            int width = Width;
-            if (clippedRectangle.Right > width)
+            if (clippedRectangle.Right > Width)
             {
-                int width2 = Width;
-                clippedRectangle.Right = width2;
+                clippedRectangle.Right = Width;
             }
 
             if (clippedRectangle.Left < 0)
@@ -337,11 +327,9 @@ public partial class Surface
             blitWidth -= x + blitWidth - destination.Width;
         }
 
-        int height2 = Height;
-        if (clippedRectangle.Bottom > height2)
+        if (clippedRectangle.Bottom > Height)
         {
-            int height = Height;
-            clippedRectangle.Bottom = height;
+            clippedRectangle.Bottom = Height;
         }
 
         if (clippedRectangle.Top < 0)
@@ -445,10 +433,8 @@ public partial class Surface
         lockedSurface.Height = rectangle.Bottom - rectangle.Top;
         Rect clipRectangle = lockedSurface.ClipRectangle;
         clipRectangle.Right = lockedSurface.Width;
+        clipRectangle.Bottom = lockedSurface.Height;
         lockedSurface.ClipRectangle = clipRectangle;
-        Rect clipRectangle2 = lockedSurface.ClipRectangle;
-        clipRectangle2.Bottom = lockedSurface.Height;
-        lockedSurface.ClipRectangle = clipRectangle2;
         return SurfaceLock.Ready(lockedSurface);
     }
 

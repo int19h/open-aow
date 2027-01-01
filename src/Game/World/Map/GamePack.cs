@@ -223,11 +223,11 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         PluginControl.EngineOrNull = engine;
         base.PersistFields(persister);
         Name = persister.String("Name", value: Name);
-        persister.Object("MapObjectResourceList", objectValue: MapObjectResourceList);
-        persister.Object("ResourceEditSettings", objectValue: ResourceEditSettings);
-        persister.Object("PluginControl", objectValue: PluginControl);
-        persister.Object("RaceResources", objectValue: RaceResources);
-        persister.Object("ItemLibraries", objectValue: ItemLibraries);
+        persister.Object("MapObjectResourceList", persistable: MapObjectResourceList);
+        persister.Object("ResourceEditSettings", persistable: ResourceEditSettings);
+        persister.Object("PluginControl", persistable: PluginControl);
+        persister.Object("RaceResources", persistable: RaceResources);
+        persister.Object("ItemLibraries", persistable: ItemLibraries);
         string path = ExtractFilePath(Engine.HssFileName);
         if (persister.Translating())
         {
@@ -277,7 +277,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
             SaveResource(persister, member: "TextControl", resource: TextControl, fileName: TextListPath(engine.HssFileName));
         }
 
-        persister.Object("HeroLibraries", objectValue: HeroLibraries);
+        persister.Object("HeroLibraries", persistable: HeroLibraries);
         persister.ImageSequences(name: "ImageSequences", list: ImageSequences);
         // The translate stream's mode holds read, so the original links and takes the CRC there too.
         if (persister.Loading || persister.Translating())
@@ -289,7 +289,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
 
     private void InlineResource(IPersister persister, string member, EngineObject resource)
     {
-        persister.Object(member, objectValue: resource);
+        persister.Object(member, persistable: resource);
         if (persister.Loading)
         {
             _loadedFromDocument = true;
@@ -306,7 +306,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
 
         try
         {
-            if (Engine.ReadFromFileCrc(fileName, objectValue: resource, progress: null, classTable: classTable))
+            if (Engine.ReadFromFileCrc(fileName, engineObject: resource, progress: null, classTable: classTable))
             {
                 return true;
             }
@@ -323,9 +323,9 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
 
     private void SaveResource(IPersister persister, string member, EngineObject resource, string fileName, string classTable = "game")
     {
-        if (!Engine.WriteToFileCrc(fileName, objectValue: resource, progress: null, classTable: classTable))
+        if (!Engine.WriteToFileCrc(fileName, engineObject: resource, progress: null, classTable: classTable))
         {
-            persister.Object(member, objectValue: resource);
+            persister.Object(member, persistable: resource);
         }
     }
 

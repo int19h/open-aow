@@ -66,7 +66,7 @@ public sealed class AtomicReplacementTests : IDisposable
         using HeroLibrary list = HeroList("Replaced");
         FileBoundary.Save(Logical, profile: GameProfile.HeroList, root: list);
         byte[] written = File.ReadAllBytes(Old);
-        Assert.True(GameFiles.IsJsonCandidate(written));
+        Assert.Equal(DocumentPacking.Open, PackedDocument.PackingOf(written));
         Assert.False(File.Exists(Temporary));
         GameFileResult reread = GameBoundary.PrepareLoad(written, fileName: Logical, use: GameProfile.HeroList, FormatMapping.Validators);
         Assert.True(reread.Succeeded, userMessage: reread.Report.Error?.ToString());
@@ -122,7 +122,7 @@ public sealed class AtomicReplacementTests : IDisposable
         RtlHost.Files = new LayeredFileSystem(Path.Combine(_directory, "root"), userDirectory: Path.Combine(_directory, "user"));
         FileBoundary.Save(Logical, profile: GameProfile.HeroList, root: HeroList("New"));
         Assert.Equal(HeroListImage(), File.ReadAllBytes(shipped));
-        Assert.True(GameFiles.IsJsonCandidate(File.ReadAllBytes(Old)));
+        Assert.Equal(DocumentPacking.Open, PackedDocument.PackingOf(File.ReadAllBytes(Old)));
         Assert.Equal("user", RtlHost.Files.Layer(Logical));
     }
 

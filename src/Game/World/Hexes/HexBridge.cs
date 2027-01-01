@@ -9,7 +9,7 @@ using Aow.Rtl.Host;
 namespace Aow.Game.World.Hexes;
 
 // _terrain, Direction (null when no direction is valid), SideA, SideB
-public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
+public class HexBridge(CustomNode? owner) : AbstractRoad(owner), IFieldLink
 {
 
     // HxBridge.pas:84
@@ -104,6 +104,24 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         // A bridge without a direction has no picture, so its number -1 fails there, as in the original.
         ImageDraw.Required(base.Resource.ImageLibrary, index: Direction ?? -1).Show(pixelX - pixelXSurface - 23, pixelY - pixelYSurface - 20, lockedSurface);
+    }
+
+    // The ways of MoveExclusive, from each side to the other one.
+    IReadOnlyList<FieldLink> IFieldLink.Links
+    {
+        get
+        {
+            return [.. Join(_sideA, targets: _sideB), .. Join(_sideB, targets: _sideA)];
+
+            IEnumerable<FieldLink> Join(List<byte> sources, List<byte> targets)
+                => from source in sources from target in targets select new FieldLink(Place(source), Target: Place(target), IsFree: false);
+
+            MapCoordinate Place(byte hexNumber)
+            {
+                (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber: hexNumber);
+                return new MapCoordinate(hexX, Y: hexY, MapLevel: Owner.HexLevel);
+            }
+        }
     }
 
     // HxBridge.pas:160

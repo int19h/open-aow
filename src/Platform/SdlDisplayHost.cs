@@ -82,7 +82,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     // On a phone the system sizes and places the one window, and SDL answers a size, a minimum size or
     // a position with an unsupported error. Text input there opens the on-screen keyboard, so it does
     // not follow the focus.
-    private static bool IsMobile => OperatingSystem.IsIOS() || OperatingSystem.IsAndroid();
+    internal static bool IsMobile => OperatingSystem.IsIOS() || OperatingSystem.IsAndroid();
 
     public SdlDisplayHost(string title, int width = 640, int height = 480, int scale = 1, bool hidden = false)
     {
@@ -109,6 +109,9 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             _ = SDL_SetHint("SDL_WINDOWS_DPI_AWARENESS", "permonitorv2");
             // Fingers reach the game through TouchGestures, not as SDL's one-button mouse.
             _ = SDL_SetHint("SDL_TOUCH_MOUSE_EVENTS", "0");
+            // A phone or a tablet also gets a finger from SDL for each left click of a mouse or a trackpad.
+            // The click is enough, or it counts twice: a check box changes and changes back.
+            _ = SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
             if (IsMobile)
             {
                 // SDL reports a pencil as a finger and as a mouse. The finger is enough, or each tap clicks twice.

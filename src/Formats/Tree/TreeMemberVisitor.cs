@@ -15,15 +15,15 @@ internal abstract class TreeMemberVisitor(FormatSchema schema)
     protected abstract void VisitMember(ObjectNode holder, SchemaClass holderClass, SchemaProperty property, TreeValue value);
 
     /// <summary>An object of a class: its members in the stored order.</summary>
-    internal virtual void VisitObject(ObjectNode node, SchemaClass classValue)
+    internal virtual void VisitObject(ObjectNode node, SchemaClass schemaClass)
     {
         for (int i = 0; i < node.Members.Count; i++)
         {
             (string name, TreeValue value) = node.Members[i];
-            if (classValue.PropertyByName(name) is { } property)
+            if (schemaClass.PropertyByName(name) is { } property)
             {
-                VisitMember(node, holderClass: classValue, property, value);
-                VisitValue(value, holderClass: classValue, property);
+                VisitMember(node, holderClass: schemaClass, property, value);
+                VisitValue(value, holderClass: schemaClass, property);
             }
         }
     }
@@ -35,9 +35,9 @@ internal abstract class TreeMemberVisitor(FormatSchema schema)
             case ObjectNode node:
                 // A fixed object, alone or in a slot, carries no class name. The schema fixes its class.
                 string? className = node.ClassName ?? (property.Codec as FixedObjectCodec)?.ClassName;
-                if (className is not null && Schema.Find(className) is { } classValue)
+                if (className is not null && Schema.Find(className) is { } schemaClass)
                 {
-                    VisitObject(node, classValue);
+                    VisitObject(node, schemaClass);
                 }
 
                 break;
@@ -57,7 +57,7 @@ internal abstract class TreeMemberVisitor(FormatSchema schema)
                 SchemaClass fieldClass = MapFieldsCodec.TreeFieldClass(Schema, ownerClass: holderClass, property);
                 foreach (ObjectNode field in grid.Fields)
                 {
-                    VisitObject(field, classValue: fieldClass);
+                    VisitObject(field, schemaClass: fieldClass);
                 }
 
                 break;

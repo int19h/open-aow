@@ -75724,12 +75724,27 @@
       },
       {
         "Call": "Settings.Read",
-        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language Tag",
         "DestroyFrames": []
       },
       {
         "Call": "Settings.Read",
         "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "Settings.Read",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language Tag",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "Settings.Read",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "Settings.Read",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language Tag",
         "DestroyFrames": []
       },
       {
@@ -75840,6 +75855,11 @@
       {
         "Call": "ExpandPath",
         "Argument": "$root/SFX/",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "DirectoryExists",
+        "Argument": "$root/Text/en/",
         "DestroyFrames": []
       },
       {
@@ -77181,12 +77201,27 @@
       },
       {
         "Call": "Settings.Read",
-        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language Tag",
         "DestroyFrames": []
       },
       {
         "Call": "Settings.Read",
         "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "Settings.Read",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language Tag",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "Settings.Read",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "Settings.Read",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language Tag",
         "DestroyFrames": []
       },
       {
@@ -77297,6 +77332,11 @@
       {
         "Call": "ExpandPath",
         "Argument": "$root/SFX/",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "DirectoryExists",
+        "Argument": "$root/Text/en/",
         "DestroyFrames": []
       },
       {
@@ -77427,12 +77467,27 @@
       },
       {
         "Call": "Settings.Read",
-        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language Tag",
         "DestroyFrames": []
       },
       {
         "Call": "Settings.Read",
         "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "Settings.Read",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language Tag",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "Settings.Read",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "Settings.Read",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language Tag",
         "DestroyFrames": []
       },
       {
@@ -77500,12 +77555,27 @@
       },
       {
         "Call": "Settings.Read",
-        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language Tag",
         "DestroyFrames": []
       },
       {
         "Call": "Settings.Read",
         "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "Settings.Read",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language Tag",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "Settings.Read",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language",
+        "DestroyFrames": []
+      },
+      {
+        "Call": "Settings.Read",
+        "Argument": "/Software/Triumph Studios/Age of Wonders/General/Language Tag",
         "DestroyFrames": []
       },
       {

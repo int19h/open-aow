@@ -147,8 +147,8 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     {
         if (RechargeDaysMax != RechargeDays)
         {
-            string formatDaysLeftString = DurationText.FormatDaysLeftString(Engine, days: RechargeDaysMax - RechargeDays);
-            return $"{AbilityRules.TranslateResourceString(Engine, text: s_chargingText)} ({formatDaysLeftString})";
+            string daysLeftText = DurationText.FormatDaysLeftString(Engine, days: RechargeDaysMax - RechargeDays);
+            return $"{AbilityRules.TranslateResourceString(Engine, text: s_chargingText)} ({daysLeftText})";
         }
         else
         {
@@ -176,15 +176,9 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
                     {
                         BattleFieldInfo friendly = BattleFieldInfo.SetupBattleFieldInfo(player, relation: 0, requests: BattleFieldInfoRequests.None, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
                         friendly.EnemyRelations = DiplomaticRelations.None;
-                        int hexLevel2 = HexLevel;
-                        int hexY2 = HexY;
-                        int hexX = HexX;
-                        friendly = requestMap.RetrieveBattleFieldInfo(hexX, hexY2, hexLevel2, radius: 1, info: friendly);
+                        friendly = requestMap.RetrieveBattleFieldInfo(HexX, HexY, HexLevel, radius: 1, info: friendly);
                         BattleFieldInfo enemy = BattleFieldInfo.SetupBattleFieldInfo(player, relation: 0, requests: BattleFieldInfoRequests.None, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
-                        int hexLevel3 = HexLevel;
-                        int hexY3 = HexY;
-                        int hexX2 = HexX;
-                        enemy = Engine.StrategicMap.RetrieveBattleFieldInfo(hexX2, hexY3, hexLevel3, radius: 8, info: enemy);
+                        enemy = Engine.StrategicMap.RetrieveBattleFieldInfo(HexX, HexY, HexLevel, radius: 8, info: enemy);
                         if (friendly.FriendlyStrength < enemy.Strength || netDamage > 100)
                         {
                             if (StormTargetSelected(target.X, target.Y, mapLevel: target.MapLevel))
@@ -269,8 +263,8 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
             _previewStorm = CreateStorm();
             _previewStorm.UpdateTargetSelection(Engine.StrategicMap.TargetSelection);
             string name = _previewStorm.Name();
-            string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), args: [name]);
-            selection.Text.Text = format;
+            string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), arguments: [name]);
+            selection.Text.Text = message;
             selection.Title = EditName();
             selection.CancelText = AbilityRules.TranslateResourceString(Engine, text: GameText.CancelText);
             selection.SourceImage = GetTopBorderImage();

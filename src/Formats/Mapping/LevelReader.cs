@@ -161,12 +161,12 @@ internal sealed class LevelReader
     {
         JsonObject kind = value as JsonObject ?? throw site.Mismatch("A kind of a legend is an object.", at: value);
         JsonString className = kind["$class"] as JsonString ?? throw site.Fail(Codes.MissingMember, message: "A kind of a legend needs $class.", at: kind);
-        SchemaClass classValue = DocumentBackend.RequireClass(site, name: className.Value, family: null, at: className);
-        CellClass cellClass = _classes.Get(classValue.Name);
+        SchemaClass schemaClass = DocumentBackend.RequireClass(site, name: className.Value, family: null, at: className);
+        CellClass cellClass = _classes.Get(schemaClass.Name);
         if (cellClass.Layer != layer)
         {
-            throw site.Fail(Codes.ClassFamily, message: $"Class {classValue.Name} does not belong to {_classes.Layers[layer]}.", at: className, value: classValue.Name,
-                constraint: classValue.Layer is { } own ? $"the layer {own}" : $"a place in {LevelDocument.Things}");
+            throw site.Fail(Codes.ClassFamily, message: $"Class {schemaClass.Name} does not belong to {_classes.Layers[layer]}.", at: className, value: schemaClass.Name,
+                constraint: schemaClass.Layer is { } own ? $"the layer {own}" : $"a place in {LevelDocument.Things}");
         }
 
         foreach (JsonMember member in kind.Members)
@@ -178,10 +178,10 @@ internal sealed class LevelReader
             }
         }
 
-        SchemaProperty property = classValue.PropertyByName(CellClass.Kind)!;
+        SchemaProperty property = schemaClass.PropertyByName(CellClass.Kind)!;
         JsonValue name = kind[cellClass.KindName] ?? throw site.Fail(Codes.MissingMember, message: $"A kind of a legend needs {cellClass.KindName}.", at: kind);
         JsonValue stated = cellClass.KindNames!.For(site.Engine).Read(name, site.Context, path: site.Path.Member(cellClass.KindName), member: cellClass.KindName);
-        IntegerNode number = (IntegerNode)property.Codec.ReadTree(stated, site: site.For(property, parent: null, ownerClass: classValue))!;
+        IntegerNode number = (IntegerNode)property.Codec.ReadTree(stated, site: site.For(property, parent: null, ownerClass: schemaClass))!;
         return new PlainObject(cellClass, kind: number.Value == 0 ? null : number);
     }
 

@@ -90,10 +90,10 @@ public sealed class ArmySpriteConstructionTests
             ((ArmyHexSprite)source).Army.Player = PlayerId.Player2;
             EnginePersistableFactory factory = new(fixture.Engine);
             FormatSchema schema = FormatSchema.Current;
-            SchemaClass classValue = schema.Get(factory.ClassName(source));
-            byte[] image = OriginalBackend.Write(TreeWriter.Write(source, factory: factory), classValue: classValue, schema: schema, engine: "game");
+            SchemaClass schemaClass = schema.Get(factory.ClassName(source));
+            byte[] image = OriginalBackend.Write(TreeWriter.Write(source, factory: factory), schemaClass: schemaClass, schema: schema, engine: "game");
             loaded = fixture.Engine.CreateEngineObject(ArmyHexSprite.ClassId, owner: null);
-            TreeReader.Read(OriginalBackend.Read(image, classValue: classValue, schema: schema, engine: "game"), objectValue: loaded, factory: factory);
+            TreeReader.Read(OriginalBackend.Read(image, schemaClass: schemaClass, schema: schema, engine: "game"), persistable: loaded, factory: factory);
             _ = Assert.IsType<ArmyHexSprite>(loaded);
             Assert.Equal(WithoutSetBounds(OrderingRecording.Snapshot(source)), WithoutSetBounds(OrderingRecording.Snapshot(loaded)));
         }

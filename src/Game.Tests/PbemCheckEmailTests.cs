@@ -25,7 +25,7 @@ public sealed class PbemCheckEmailTests
 
     private const string StagingSuffix = ".openaow-incoming";
 
-    // The text of Pop3Dialog.KeptTurnFileFormat, written out so this test also builds before that
+    // The text of PortText.KeptTurnFile, written out so this test also builds before that
     // message exists.
     private const string KeptTurnFileFormat = "Check E-mail did not finish moving the turn file. The copy is still at {0}.";
 
@@ -532,7 +532,7 @@ public sealed class PbemCheckEmailTests
             incoming.UniqueLocalId = uniqueLocalId;
             name = incoming.Name;
             address = incoming.EmailAddress;
-            engine.StoreInFile(check.Attachment, objectValue: loaded, progress: null, profile: GameProfile.WorldMap);
+            engine.StoreInFile(check.Attachment, engineObject: loaded, progress: null, profile: GameProfile.WorldMap);
         }
 
         (StrategicMap? Value, FileLogRecord? Record) openedSaved = engine.CreatePreviewHsm<StrategicMap>(check.Attachment, profile: GameProfile.WorldMap);
@@ -876,6 +876,14 @@ public sealed class PbemCheckEmailTests
 
                 Assert.Equal([expectedSkip, expectedSkip], messages);
                 Assert.Equal(2, logger.Texts.Count(text => text == expectedSkip));
+
+                // The German message has its two values in the other order, and the log line stays English.
+                using SavedLanguage german = new(GameSettings.Language.German);
+                check.Dialog.ResetSearch();
+                Assert.Equal(0, check.Dialog.CheckAttachments());
+
+                Assert.Equal($"Unter {staged} liegt noch eine frühere Kopie, deshalb wurde {check.Attachment} übersprungen. Verschieben Sie diese Kopie aus EmailIn, um {check.Attachment} zu empfangen.", messages[2]);
+                Assert.Equal(3, logger.Texts.Count(text => text == expectedSkip));
             }
             finally
             {

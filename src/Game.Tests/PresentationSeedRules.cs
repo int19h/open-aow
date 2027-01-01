@@ -19,6 +19,10 @@ internal static class PresentationSeedRules
             "CityScreen.ShowCity > UpdateInfo > GetCivilStatus > GenerateRebelUnits",
             "A hostile or wary city draws its rebel roster while the city screen reads the civil status. The method writes the saved game seed back before it returns, so the seed guard stays off the call."),
         (
+            "SeatClock.Restore",
+            "MainForm.DisplayUpdateFrame > SeatWatch.RunFrame > SeatPlay..ctor > SeatPlay.Restore > SeatClock.Restore",
+            "The first frame of a loaded map starts the play of the seat and puts back the seed that the companion of the save holds. It is a step of the load and runs once, and no picture draws from it."),
+        (
             "StrategicMap.Activate",
             "WorldMap.ShowBtnClick > UpdateCampaignState > General.StartGame > StrategicMap.Activate",
             "The show button advances a campaign, and the start state calls General.StartGame. That call draws the behavior of a player whose behavior is random. The draw is the game start."),
@@ -258,7 +262,17 @@ internal static class PresentationSeedRules
         ["Army.UpdateDesertion"] = 1,
         ["AutoProduceAIPlayerAction.Process"] = 1,
         ["Battle.Execute"] = 2,
-        ["BattleEffectSprite.NewFrame"] = 49,
+        ["BattleEffectSprite.NewFrame"] = 4,
+        ["BattleEffectSprite.SpawnBurst"] = 1,
+        ["BattleEffectSprite.SpawnDecayComet"] = 10,
+        ["BattleEffectSprite.SpawnFlameRain"] = 1,
+        ["BattleEffectSprite.SpawnFrostBeamSplash"] = 1,
+        ["BattleEffectSprite.SpawnFrostBeamWater"] = 5,
+        ["BattleEffectSprite.SpawnGeyserFountain"] = 2,
+        ["BattleEffectSprite.SpawnMindDecaySwarms"] = 1,
+        ["BattleEffectSprite.SpawnParticle"] = 1,
+        ["BattleEffectSprite.SpawnShockWaveSwarm"] = 1,
+        ["BattleEffectSprite.SpawnWindSwarms"] = 1,
         ["BreathAbility.FastBattleExecuteCombatCommand"] = 2,
         ["CallHero.FindCallHero"] = 3,
         ["CampaignTransferSettings.GenerateTransferUnits"] = 1,
@@ -393,6 +407,8 @@ internal static class PresentationSeedRules
         ["CombatAbilityRangedTokenEvent.NextStrike"] = 32,
         ["EmailGameControl.GenerateSecurityId"] = 1,
         ["ResourceCollection.ValidateResourceId"] = 1,
+        ["SeatClock.Read"] = 1,
+        ["SeatClock.Restore"] = 1,
     };
 
     // Draws that go through StrategicMap.PortRandom. The emulation branch stays inside that
@@ -593,6 +609,16 @@ internal static class PresentationSeedRules
         Add(list, reason: "The draw sets an effect path point count, a spawn count, or the frame on which the effect reports Done. CombatMap drops a done effect. The ranged token and the touch move wait on that list, and a recorded next action waits while combat effects remain. The same count sets how many times the spell tail draws the delay. The original call is Random on RandSeed. The frame handler runs once per game frame, so the count follows the effect frame counter.", sites:
         [
             "BattleEffectSprite.NewFrame",
+            "BattleEffectSprite.SpawnBurst",
+            "BattleEffectSprite.SpawnDecayComet",
+            "BattleEffectSprite.SpawnFlameRain",
+            "BattleEffectSprite.SpawnFrostBeamSplash",
+            "BattleEffectSprite.SpawnFrostBeamWater",
+            "BattleEffectSprite.SpawnGeyserFountain",
+            "BattleEffectSprite.SpawnMindDecaySwarms",
+            "BattleEffectSprite.SpawnParticle",
+            "BattleEffectSprite.SpawnShockWaveSwarm",
+            "BattleEffectSprite.SpawnWindSwarms",
             "CombatEvents.MakeDamageEffectHexSpriteList",
             "EffectPaths.MakeLightningPath",
             "TacticalBattleUnit.ExecuteDamageCore",
@@ -605,6 +631,11 @@ internal static class PresentationSeedRules
         [
             "EmailGameControl.GenerateSecurityId",
             "ResourceCollection.ValidateResourceId",
+        ]);
+        Add(list, reason: "No draw. The record of a seat stores the seed with a save and puts it back after the load, so the loaded game draws the same numbers.", sites:
+        [
+            "SeatClock.Read",
+            "SeatClock.Restore",
         ]);
         return [.. list];
     }

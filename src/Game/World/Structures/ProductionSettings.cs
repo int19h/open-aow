@@ -53,7 +53,7 @@ public sealed class ProductionSettings(CustomNode? owner) : EngineObject(owner)
         Player = persister.OptionalPlayer(name: "Player", value: Player, width: IdWidth.UnsignedByte, fallback: 0);
         GroupId = persister.Int32("GroupId", value: GroupId);
         UnitProductionIndex = persister.Int32("UnitProductionIndex", value: UnitProductionIndex);
-        Unit = persister.Created("Unit", objectValue: Unit);
+        Unit = persister.Created("Unit", persistable: Unit);
         GoldUpkeep = persister.Int32("GoldUpkeep", value: GoldUpkeep);
         ManaUpkeep = persister.Int32("ManaUpkeep", value: ManaUpkeep);
     }

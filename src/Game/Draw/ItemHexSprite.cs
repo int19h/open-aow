@@ -40,7 +40,7 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
         using (Items.BeginUpdate())
         {
             base.PersistFields(persister);
-            persister.Object("Items", objectValue: Items);
+            persister.Object("Items", persistable: Items);
             _generateMode = persister.Enum("GenerateMode", value: _generateMode);
         }
     }

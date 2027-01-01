@@ -17,16 +17,8 @@ using Aow.Platform;
 namespace Aow.Game.Tests;
 
 /// <summary>Issue 778. On an image lower than 480 rows the side panels are a stack of title bars with one open panel.</summary>
-public sealed partial class SidePanelStackTests
+public sealed class SidePanelStackTests : SidePanelTestBase
 {
-    private const int TaskBarHeight = 48;
-    private const int BarHeight = SidePanelStack.TitleBarHeight;
-    private const int ScannerFrames = 40;
-
-    // A place of the map has 32 pixels, and the map has a border of 6 places.
-    private const int ScenePlace = 32, SceneBorder = 6, BattleSideBorder = 8;
-    private const int WorldWidth = 200, BattleWidth = 150;
-
     [InstalledFact]
     public void TheWorldPanelsAreAStackWithOneOpenPanel() => BootWorld(640, 480, body: static form =>
     {
@@ -236,7 +228,8 @@ public sealed partial class SidePanelStackTests
             WindowLayoutCheck.Resize(form, width, height);
             AssertStack(form, panels: [worldMap, events], openPanel: 1, width: WorldWidth);
             WindowLayoutCheck.Resize(form, 640, 480);
-            worldMap.Visible = true;
+            Press(form, control: Child(ui.TaskBar.TaskWindow, name: "WMButton"));
+            Assert.True(worldMap.Visible);
 
             SelectArmy(form, army);
             WindowLayoutCheck.Resize(form, width, height);
@@ -560,67 +553,6 @@ public sealed partial class SidePanelStackTests
         AssertScanner(form, panel: ui.CombatScanner.CombatScannerWindow, scanner: ui.CombatScanner.Scanner, fullSize: (136, 142));
     });
 
-    private static void AssertScanner(MainForm form, Window panel, Scanner scanner, (int Width, int Height) fullSize)
-    {
-        Assert.Equal(fullSize, (scanner.WinWidth, scanner.WinHeight));
-        AssertScannerPresses(form, scanner);
-        foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
-        {
-            WindowLayoutCheck.Resize(form, width, height);
-            Assert.True(panel.WinHeight > panel.MinHeight);
-            Assert.Equal(fullSize, (scanner.WinWidth, scanner.WinHeight));
-            AssertScannerPresses(form, scanner);
-
-            // The paper above and below the map takes no press.
-            (int, int) before = Scene(form);
-            Press(form, x: scanner.AbsoluteLeft + 60, y: scanner.AbsoluteTop - 8);
-            Press(form, x: scanner.AbsoluteLeft + 60, y: panel.WinTop + panel.WinHeight - 12);
-            Assert.Equal(before, Scene(form));
-        }
-    }
-
-    private static void AssertScannerPresses(MainForm form, Scanner scanner)
-    {
-        MapLevel level = scanner.Level;
-        int columns = level.Width - (form.UI.Engine.StrategicMap.CombatMap is null ? 12 : 16);
-        int rows = level.Height - 12;
-        (int left, int top) = (scanner.AbsoluteLeft, scanner.AbsoluteTop);
-
-        // The buttons for the levels of the world cover the last two rows of the map.
-        int bottom = scanner.OwnerComponent!.Children.OfType<TabPanel>().Select(static tabs => tabs.AbsoluteTop).Append(top + scanner.WinHeight).Min() - 1;
-
-        // The view stops at the edge of the map, so a corner is in the view and not in its middle.
-        AssertInView(x: left, y: top, column: 0, row: 0);
-        AssertInView(x: left + scanner.WinWidth - 1, y: top, column: columns - 1, row: 0);
-        AssertInView(x: left, y: bottom, column: 0, row: rows - 1);
-        AssertInView(x: left + scanner.WinWidth - 1, y: bottom, column: columns - 1, row: rows - 1);
-        AssertMiddle(x: left + (scanner.WinWidth / 2), y: top + (scanner.WinHeight / 2), column: columns / 2, row: rows / 2);
-
-        // The frame is drawn at these places. Its middle is the view that the map has already.
-        AssertMiddle(x: left + (scanner.WinWidth / 2), y: top + (scanner.WinHeight / 2), column: columns / 2, row: rows / 2);
-        SizedRectangle frame = scanner.BoxRectangle;
-        AssertMiddle(x: left + frame.Left + (frame.Width / 2), y: top + frame.Top + (frame.Height / 2), column: scanner.TileBoxLeft + (scanner.TileBoxWidth / 2), row: scanner.TileBoxTop + (scanner.TileBoxHeight / 2));
-
-        void AssertInView(int x, int y, int column, int row)
-        {
-            Press(form, x: x, y: y);
-            Assert.InRange(column, scanner.TileBoxLeft - 1, scanner.TileBoxLeft + scanner.TileBoxWidth + 1);
-            Assert.InRange(row, scanner.TileBoxTop - 1, scanner.TileBoxTop + scanner.TileBoxHeight + 1);
-        }
-
-        void AssertMiddle(int x, int y, int column, int row)
-        {
-            int halfWidth = scanner.TileBoxWidth / 2;
-            int halfHeight = scanner.TileBoxHeight / 2;
-            Press(form, x: x, y: y);
-            (int sceneX, int sceneY) = Scene(form);
-            Assert.InRange((sceneX / ScenePlace) - (form.UI.Engine.StrategicMap.CombatMap is null ? SceneBorder : BattleSideBorder) + halfWidth, column - 1, column + 1);
-            Assert.InRange((sceneY / ScenePlace) - SceneBorder + halfHeight, row - 1, row + 1);
-        }
-    }
-
-    private static (int X, int Y) Scene(MainForm form) => (form.UI.MapWindow.MapViewer.SceneX, form.UI.MapWindow.MapViewer.SceneY);
-
     [InstalledFact]
     public void AFullImageBringsMovedMinimizedAndClosedPanelsBack() => BootWorld(640, 480, body: static form =>
     {
@@ -661,23 +593,96 @@ public sealed partial class SidePanelStackTests
 
         // The first layout that the player asks for on a small image holds on the full one.
         WindowLayoutCheck.Resize(form, 734, 372);
-        ui.General.ForgetSidePanelPlaces();
+        ui.General.ForgetPlacesOfPlayer();
         ui.General.ResetLayout();
         WindowLayoutCheck.Resize(form, 640, 480);
         Assert.Equal((0, 0, 216), (events.Alignment.RightOffset, events.Alignment.BottomOffset, events.WinHeight));
         Assert.True(worldMap.Visible && party.Visible && events.Visible);
     });
+}
 
-    private static Rect[] SavedPlaces(UIContext ui)
+/// <summary>What the tests of the side panels share.</summary>
+public abstract partial class SidePanelTestBase
+{
+    private protected const int TaskBarHeight = 48;
+    private protected const int BarHeight = SidePanelStack.TitleBarHeight;
+    private protected const int ScannerFrames = 40;
+
+    // A place of the map has 32 pixels, and the map has a border of 6 places.
+    private protected const int ScenePlace = 32, SceneBorder = 6, BattleSideBorder = 8;
+    private protected const int WorldWidth = 200, BattleWidth = 150;
+
+    private protected static void AssertScanner(MainForm form, Window panel, Scanner scanner, (int Width, int Height) fullSize)
+    {
+        Assert.Equal(fullSize, (scanner.WinWidth, scanner.WinHeight));
+        AssertScannerPresses(form, scanner);
+        foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
+        {
+            WindowLayoutCheck.Resize(form, width, height);
+            Assert.True(panel.WinHeight > panel.MinHeight);
+            Assert.Equal(fullSize, (scanner.WinWidth, scanner.WinHeight));
+            AssertScannerPresses(form, scanner);
+
+            // The paper above and below the map takes no press.
+            (int, int) before = Scene(form);
+            Press(form, x: scanner.AbsoluteLeft + 60, y: scanner.AbsoluteTop - 8);
+            Press(form, x: scanner.AbsoluteLeft + 60, y: panel.WinTop + panel.WinHeight - 12);
+            Assert.Equal(before, Scene(form));
+        }
+    }
+
+    private protected static void AssertScannerPresses(MainForm form, Scanner scanner)
+    {
+        MapLevel level = scanner.Level;
+        int columns = level.Width - (form.UI.Engine.StrategicMap.CombatMap is null ? 12 : 16);
+        int rows = level.Height - 12;
+        (int left, int top) = (scanner.AbsoluteLeft, scanner.AbsoluteTop);
+
+        // The buttons for the levels of the world cover the last two rows of the map.
+        int bottom = scanner.OwnerComponent!.Children.OfType<TabPanel>().Select(static tabs => tabs.AbsoluteTop).Append(top + scanner.WinHeight).Min() - 1;
+
+        // The view stops at the edge of the map, so a corner is in the view and not in its middle.
+        AssertInView(x: left, y: top, column: 0, row: 0);
+        AssertInView(x: left + scanner.WinWidth - 1, y: top, column: columns - 1, row: 0);
+        AssertInView(x: left, y: bottom, column: 0, row: rows - 1);
+        AssertInView(x: left + scanner.WinWidth - 1, y: bottom, column: columns - 1, row: rows - 1);
+        AssertMiddle(x: left + (scanner.WinWidth / 2), y: top + (scanner.WinHeight / 2), column: columns / 2, row: rows / 2);
+
+        // The frame is drawn at these places. Its middle is the view that the map has already.
+        AssertMiddle(x: left + (scanner.WinWidth / 2), y: top + (scanner.WinHeight / 2), column: columns / 2, row: rows / 2);
+        SizedRectangle frame = scanner.BoxRectangle;
+        AssertMiddle(x: left + frame.Left + (frame.Width / 2), y: top + frame.Top + (frame.Height / 2), column: scanner.TileBoxLeft + (scanner.TileBoxWidth / 2), row: scanner.TileBoxTop + (scanner.TileBoxHeight / 2));
+
+        void AssertInView(int x, int y, int column, int row)
+        {
+            Press(form, x: x, y: y);
+            Assert.InRange(column, scanner.TileBoxLeft - 1, scanner.TileBoxLeft + scanner.TileBoxWidth + 1);
+            Assert.InRange(row, scanner.TileBoxTop - 1, scanner.TileBoxTop + scanner.TileBoxHeight + 1);
+        }
+
+        void AssertMiddle(int x, int y, int column, int row)
+        {
+            int halfWidth = scanner.TileBoxWidth / 2;
+            int halfHeight = scanner.TileBoxHeight / 2;
+            Press(form, x: x, y: y);
+            (int sceneX, int sceneY) = Scene(form);
+            Assert.InRange((sceneX / ScenePlace) - (form.UI.Engine.StrategicMap.CombatMap is null ? SceneBorder : BattleSideBorder) + halfWidth, column - 1, column + 1);
+            Assert.InRange((sceneY / ScenePlace) - SceneBorder + halfHeight, row - 1, row + 1);
+        }
+    }
+
+    private protected static (int X, int Y) Scene(MainForm form) => (form.UI.MapWindow.MapViewer.SceneX, form.UI.MapWindow.MapViewer.SceneY);
+
+    private protected static Rect[] SavedPlaces(UIContext ui)
         => [
             .. new[] { WindowLayoutSlot.PlayerInfo, WindowLayoutSlot.Control, WindowLayoutSlot.Scanner, WindowLayoutSlot.Info, WindowLayoutSlot.CombatScanner, WindowLayoutSlot.CombatUnit }
                 .Select(slot => ui.Engine.Registry.ReadRectangle((int)slot)),
         ];
 
-    private static int OpenHeight(MainForm form, int panelCount)
+    private protected static int OpenHeight(MainForm form, int panelCount)
         => form.UI.General.Manager.WinHeight - TaskBarHeight - ((panelCount - 1) * BarHeight);
 
-    private static void AssertStack(MainForm form, Window[] panels, int openPanel, int width)
+    private protected static void AssertStack(MainForm form, Window[] panels, int openPanel, int width)
     {
         int openHeight = OpenHeight(form, panelCount: panels.Length);
         int top = 0;
@@ -698,18 +703,18 @@ public sealed partial class SidePanelStackTests
         Assert.Equal(panels.Select(static panel => panel.Owner), all.Where(static panel => panel.Visible).Select(static panel => panel.Owner));
     }
 
-    private static void AssertPlace(MainForm form, Window panel, int top, int height, int width)
+    private protected static void AssertPlace(MainForm form, Window panel, int top, int height, int width)
     {
         Assert.True(panel.Visible, userMessage: panel.Owner?.GetType().Name);
         Assert.Equal((form.UI.General.Manager.WinWidth - width, top, width, height), (panel.WinLeft, panel.WinTop, panel.WinWidth, panel.WinHeight));
     }
 
     // What lies over what, without the place. The labels of a full panel lie over each other too.
-    private static string[] Faults(MainForm form, Window panel)
+    private protected static string[] Faults(MainForm form, Window panel)
         => [.. WindowLayoutCheck.Faults(form, window: panel).Select(static fault => Regex.Replace(fault, pattern: " at [-0-9,]+ to [-0-9,]+", replacement: ""))];
 
     // Every control of the open panel gets its press as on a full image, and in a closed one the buttons of the title bar do.
-    private static void CheckStack(MainForm form, Window[] panels, int openPanel, string pictureName, string[] fullFaults)
+    private protected static void CheckStack(MainForm form, Window[] panels, int openPanel, string pictureName, string[] fullFaults)
     {
         // The small map appears in parts, one in each frame.
         for (int i = 0; i < ScannerFrames; i++)
@@ -734,7 +739,7 @@ public sealed partial class SidePanelStackTests
         }
     }
 
-    private static void AssertTaskBar(MainForm form)
+    private protected static void AssertTaskBar(MainForm form)
     {
         TaskBar bar = form.UI.TaskBar;
         Assert.False(bar.PartyButton.Visible || bar.StructureButton.Visible || bar.CombatUnitButton.Visible || bar.CombatScannerButton.Visible);
@@ -743,29 +748,29 @@ public sealed partial class SidePanelStackTests
     }
 
     // The map window ends where the stack starts, so what the map centers is never behind a panel.
-    private static void AssertMapIsBesideTheStack(MainForm form, int width)
+    private protected static void AssertMapIsBesideTheStack(MainForm form, int width)
     {
         Window map = form.UI.MapWindow.MainWindow;
         Assert.Equal((0, form.UI.General.Manager.WinWidth - width), (map.WinLeft, map.WinLeft + map.WinWidth));
     }
 
-    private static UIComponent Child(Window window, string name)
+    private protected static UIComponent Child(Window window, string name)
         => WindowLayoutCheck.Walk(window).Single(control => control.Name == name);
 
-    private static void PressBar(MainForm form, Window panel)
+    private protected static void PressBar(MainForm form, Window panel)
         => Press(form, x: panel.WinLeft + 60, y: panel.WinTop + (BarHeight / 2));
 
-    private static void Press(MainForm form, UIComponent control)
+    private protected static void Press(MainForm form, UIComponent control)
         => Press(form, x: control.AbsoluteLeft + (control.WinWidth / 2), y: control.AbsoluteTop + (control.WinHeight / 2));
 
-    private static void Press(MainForm form, int x, int y)
+    private protected static void Press(MainForm form, int x, int y)
     {
         form.MouseDown(MouseButton.Left, shift: default, x: x, y: y);
         form.MouseUp(MouseButton.Left, shift: default, x: x, y: y);
         TitleSceneSizeTests.Step(form);
     }
 
-    private static void Drag(MainForm form, Window panel, int byX, int byY)
+    private protected static void Drag(MainForm form, Window panel, int byX, int byY)
     {
         (int x, int y) = (panel.WinLeft + 60, panel.WinTop + (BarHeight / 2));
         form.MouseDown(MouseButton.Left, shift: default, x: x, y: y);
@@ -774,13 +779,13 @@ public sealed partial class SidePanelStackTests
         TitleSceneSizeTests.Step(form);
     }
 
-    private static ArmyHexSprite SeatedArmy(MainForm form)
+    private protected static ArmyHexSprite SeatedArmy(MainForm form)
         => Sprites(form).OfType<ArmyHexSprite>().First(army => army.Army.Player == form.UI.Engine.StrategicMap.SeatedPlayer && army.Army.Units.Count > 2);
 
-    private static City SeatedCity(MainForm form)
+    private protected static City SeatedCity(MainForm form)
         => form.UI.Engine.StrategicMap.Players[form.UI.Engine.StrategicMap.SeatedPlayer!.Value].Structures.OfType<City>().First(static city => city.Owner is not null);
 
-    private static IEnumerable<HexSprite> Sprites(MainForm form)
+    private protected static IEnumerable<HexSprite> Sprites(MainForm form)
     {
         MapLevel level = form.UI.Engine.StrategicMap.MapContainer[0];
         for (int y = 0; y < level.Height; y++)
@@ -795,7 +800,7 @@ public sealed partial class SidePanelStackTests
         }
     }
 
-    private static void SelectArmy(MainForm form, ArmyHexSprite army)
+    private protected static void SelectArmy(MainForm form, ArmyHexSprite army)
     {
         HexSpriteSelection selection = form.UI.Engine.StrategicMap.Selection;
         selection.UnselectLocation();
@@ -804,7 +809,7 @@ public sealed partial class SidePanelStackTests
         Assert.True(form.UI.ControlWindow.MainWindow.Visible);
     }
 
-    private static void StartAiming(MainForm form)
+    private protected static void StartAiming(MainForm form)
     {
         TargetSelectionControl selection = form.UI.Engine.StrategicMap.TargetSelection;
         selection.Initialize(form);
@@ -816,7 +821,7 @@ public sealed partial class SidePanelStackTests
         Assert.True(form.UI.TargetSelectionDialog.Window.Visible);
     }
 
-    private static void StartBattle(MainForm form)
+    private protected static void StartBattle(MainForm form)
     {
         EventWindowBattle670Tests.StartBattle(form, report: new StringBuilder());
         // The turn button does this when its animation at the start of a turn ends.
@@ -824,10 +829,10 @@ public sealed partial class SidePanelStackTests
         TitleSceneSizeTests.Step(form);
     }
 
-    private static void BootWorld(int width, int height, Action<MainForm> body)
+    private protected static void BootWorld(int width, int height, Action<MainForm> body)
         => BootWorld(width, height, body: (form, _) => body(form));
 
-    private static void BootWorld(int width, int height, Action<MainForm, HeadlessDisplayHost> body, MemorySettingsStore? settings = null)
+    private protected static void BootWorld(int width, int height, Action<MainForm, HeadlessDisplayHost> body, MemorySettingsStore? settings = null)
         => WindowLayoutCheck.Boot(width, height, loadSave: true, settings: settings, body: (form, displayHost) =>
         {
             for (int i = 0; i < 60 && form.UI.Engine.StrategicMapOrNull is null; i++)

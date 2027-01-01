@@ -18,7 +18,7 @@ public sealed class TokenEventList : EngineObject
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("List", objectValue: List);
+        persister.Object("List", persistable: List);
     }
 
     // NetworkE.pas:982

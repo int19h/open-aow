@@ -32,7 +32,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        Logbook = persister.Created("Logbook", objectValue: Logbook);
+        Logbook = persister.Created("Logbook", persistable: Logbook);
     }
 
     // Combat2.pas:461

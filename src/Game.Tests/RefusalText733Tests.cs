@@ -7,6 +7,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.Units;
@@ -30,15 +31,15 @@ public sealed class RefusalText733Tests
 
     private static readonly WindowCase[] s_windowCases =
     [
-        new("ArenaUnitThatLeft", Text: GameText.CannotTrainUnitText, Click: ArenaSelectsAUnitThatLeft),
-        new("TowerWithoutASpell", Text: GameText.TowerHasNoSpellText, Click: TowerBuysNothing),
-        new("OfferAnsweredAlreadyAccept", Text: GameText.OfferAnsweredAlreadyText, Click: AcceptsAnAnsweredOffer),
-        new("OfferAnsweredAlreadyReject", Text: GameText.OfferAnsweredAlreadyText, Click: RejectsAnAnsweredOffer),
-        new("NoticeSentAlready", Text: GameText.MessageSentAlreadyText, Click: SendsANoticeTwice),
-        new("TradeAtAShipyard", Text: GameText.PlaceProducesNoMerchandiseText, Click: TradesAtAShipyard),
-        new("WarpPartyWithoutAPlaceFromTheBook", Text: GameText.NoPlaceToWarpText, Click: CastsWarpPartyFromTheBook),
-        new("RetryOfAMigrationToTheRaceOfTheCity", Text: GameText.CityHasRaceAlreadyText, Click: host => RetriesTheQueueHead(host, order: new Migrate(0))),
-        new("RetryOfAMigrationToARaceNoCityHas", Text: GameText.NoCityHasRaceText, Click: host => RetriesTheQueueHead(host, order: new Migrate(1))),
+        new("ArenaUnitThatLeft", Text: PortText.CannotTrainUnit, Click: ArenaSelectsAUnitThatLeft),
+        new("TowerWithoutASpell", Text: PortText.TowerHasNoSpell, Click: TowerBuysNothing),
+        new("OfferAnsweredAlreadyAccept", Text: PortText.OfferAnsweredAlready, Click: AcceptsAnAnsweredOffer),
+        new("OfferAnsweredAlreadyReject", Text: PortText.OfferAnsweredAlready, Click: RejectsAnAnsweredOffer),
+        new("NoticeSentAlready", Text: PortText.MessageSentAlready, Click: SendsANoticeTwice),
+        new("TradeAtAShipyard", Text: PortText.PlaceProducesNoMerchandise, Click: TradesAtAShipyard),
+        new("WarpPartyWithoutAPlaceFromTheBook", Text: PortText.NoPlaceToWarp, Click: CastsWarpPartyFromTheBook),
+        new("RetryOfAMigrationToTheRaceOfTheCity", Text: PortText.CityHasRaceAlready, Click: host => RetriesTheQueueHead(host, order: new Migrate(0))),
+        new("RetryOfAMigrationToARaceNoCityHas", Text: PortText.NoCityHasRace, Click: host => RetriesTheQueueHead(host, order: new Migrate(1))),
         new("RetryOfAFortifyOfAFinishedWall", Text: City.MaxFortifyLevelReachedText, Click: host => RetriesTheQueueHead(host, order: new Fortify(), wall: WallType.Stone)),
     ];
 
@@ -47,8 +48,8 @@ public sealed class RefusalText733Tests
 
     private static readonly LabelCase[] s_labelCases =
     [
-        new("MigrationToTheRaceOfTheCity", Text: GameText.CityHasRaceAlreadyText, Read: host => QueueHeadLabel(host, order: new Migrate(0))),
-        new("MigrationToARaceNoCityHas", Text: GameText.NoCityHasRaceText, Read: host => QueueHeadLabel(host, order: new Migrate(1))),
+        new("MigrationToTheRaceOfTheCity", Text: PortText.CityHasRaceAlready, Read: host => QueueHeadLabel(host, order: new Migrate(0))),
+        new("MigrationToARaceNoCityHas", Text: PortText.NoCityHasRace, Read: host => QueueHeadLabel(host, order: new Migrate(1))),
         new("FortifyOfAFinishedWall", Text: City.MaxFortifyLevelReachedText, Read: host => QueueHeadLabel(host, order: new Fortify(), wall: WallType.Stone)),
     ];
 
@@ -293,7 +294,7 @@ public sealed class RefusalText733Tests
         Verdict verdict = registered.Spell.ActivateWithVerdict(hero);
 
         Assert.False(verdict.IsAllowed);
-        Assert.Equal(emulatesOriginalBugs ? null : GameText.NoPlaceToWarpText, verdict.Text);
+        Assert.Equal(emulatesOriginalBugs ? null : PortText.NoPlaceToWarp, verdict.Text);
         Assert.Equal(!emulatesOriginalBugs, actual: host.Map.Selection.LocationHexSprite.Contains(sprite));
         Assert.Equal(manaBefore, host.Map.Players[PlayerId.Player1].MagicControl.Mana);
         Assert.Equal(ordersBefore, host.Map.TokenManager.GetTokenControl(PlayerId.Player1).Count);
@@ -328,9 +329,9 @@ public sealed class RefusalText733Tests
     }
 
     // A message can be empty for a reason other than a refusal without a text: a table entry that is empty or missing. The
-    // texts of the game table are never empty, and a text of the port has no entry in a dictionary, so it comes back as it is.
+    // texts of the game table are never empty, and a text of the port comes back as it is in English.
     [Fact]
-    public void NoTextOfTheGameTableIsEmptyAndATextOfThePortComesBackWithoutAnEntry()
+    public void NoTextOfTheGameTableIsEmptyAndATextOfThePortComesBackInEnglish()
     {
         List<string> empty = [];
         foreach (PropertyInfo property in typeof(GameText).GetProperties(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public))
@@ -344,15 +345,15 @@ public sealed class RefusalText733Tests
         Assert.Empty(empty);
         string[] portTexts =
         [
-            GameText.CannotTrainUnitText, GameText.TowerHasNoSpellText, GameText.TransporterHasUnitsText, GameText.MessageSentAlreadyText,
-            GameText.OfferAnsweredAlreadyText, GameText.CityHasRaceAlreadyText, GameText.NoCityHasRaceText,
-            GameText.PlaceProducesNoMerchandiseText, GameText.NoPlaceToWarpText,
+            PortText.CannotTrainUnit, PortText.TowerHasNoSpell, PortText.TransporterHasUnits, PortText.MessageSentAlready,
+            PortText.OfferAnsweredAlready, PortText.CityHasRaceAlready, PortText.NoCityHasRace,
+            PortText.PlaceProducesNoMerchandise, PortText.NoPlaceToWarp,
         ];
         using (new EmulatedOriginalBugs(isOn: false))
         {
             foreach (string text in portTexts)
             {
-                Assert.Equal(text, AbilityRules.TranslatePortText(EngineFixture.Engine, text));
+                Assert.Equal(text, AbilityRules.TranslatePortText(text));
                 Assert.EndsWith(".", text, comparisonType: StringComparison.Ordinal);
                 Assert.DoesNotContain("!", text, comparisonType: StringComparison.Ordinal);
             }
@@ -362,7 +363,7 @@ public sealed class RefusalText733Tests
         {
             foreach (string text in portTexts)
             {
-                Assert.Null(AbilityRules.TranslatePortText(EngineFixture.Engine, text));
+                Assert.Null(AbilityRules.TranslatePortText(text));
             }
         }
     }

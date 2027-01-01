@@ -60,7 +60,7 @@ internal static class GameStart
             }
 
             GateSwitches.Enter("Game", arguments: []);
-            PlayerFolders.EnsureTurnFolders(user, logger: loggerFactory.CreateLogger("OpenAoW"));
+            PlayerFolders.EnsureFolders(user, logger: loggerFactory.CreateLogger("OpenAoW"));
             _ = SDL_SetHint("SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight");
             // Without this, Back ends the activity in the middle of a game.
             _ = SDL_SetHint("SDL_ANDROID_TRAP_BACK_BUTTON", "1");

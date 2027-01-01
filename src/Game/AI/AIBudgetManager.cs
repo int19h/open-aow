@@ -52,7 +52,7 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Budgets", objectValue: Budgets);
+        persister.Object("Budgets", persistable: Budgets);
         Gold = persister.Int32("Gold", value: Gold);
         Mana = persister.Int32("Mana", value: Mana);
         GoldUpkeep = persister.Int32("GoldUpkeep", value: GoldUpkeep);

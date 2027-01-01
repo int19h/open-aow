@@ -142,6 +142,13 @@ public static partial class HostLog
     public static void UnitRefused(ILogger logger, string location, int unitCount, string units, int player, int x, int y, int mapLevel, string unitName, string unit)
         => Safe(() => UnitRefusedCore(logger, location: location, unitCount: unitCount, units: units, player: player, x: x, y: y, mapLevel: mapLevel, unitName: unitName, unit: unit));
 
+    [LoggerMessage(EventId = 35_524, Level = LogLevel.Debug, Message = "The language {Tag} has no text for {Reference}: {Text}")]
+    private static partial void MissingTextCore(ILogger logger, string tag, string reference, string text);
+
+    /// <summary>A text that the running language does not have (docs/specs/texts.md).</summary>
+    public static void MissingText(ILogger logger, string tag, string reference, string text)
+        => Safe(() => MissingTextCore(logger, tag: tag, reference: reference, text: text));
+
     // A draw, a dialog raiser, or one of the eight inner catches of BattleAI can enter the same catch on later frames.
     // The first failure of a site and exception type is an error. A repeat of that pair is debug.
     private static readonly Lock s_caughtFailureSitesGate = new();

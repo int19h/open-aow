@@ -135,10 +135,36 @@ and opaque payload boundaries and reference content. A literal-id grep is insuff
 ### 2.1 Encoding and formatting
 
 Own documents are UTF-8 without a BOM, LF endings, two-space indentation and one
-final LF. Both writers always emit pretty printed, uncompressed JSON. Members
+final LF. Both writers always emit pretty printed JSON. Members
 occupy separate lines and ordinary objects and arrays expand. Empty containers
-are `{}` and `[]`. Readers accept bounded user-compressed gzip documents. No
-writer emits gzip.
+are `{}` and `[]`.
+
+A file holds this JSON open or compressed. The JSON is the same in both forms, so compression is no
+new version of the format:
+
+| Written by | Saves, campaign saves, autosaves, postmortem saves, e-mail turns | Every other document |
+|---|---|---|
+| The game on Windows, Linux and macOS | open | open |
+| The game on iOS and Android | Zstandard, level 19, with a checksum | open |
+| `aowconv compress` | Zstandard, level 19, with a checksum | the same |
+| every other command of `aowconv` | open | open |
+
+A postmortem save of a battle without its world is a tactical map. It is no save of a game, so it
+counts as another document and stays open on a phone too.
+
+The host decides for the game: `IRtlHost.CompressesSaves`, which `SdlHost` answers with the operating
+system. The algorithm and the level are one line of `PackedDocument` (`src/Formats/DocumentPacking.cs`).
+The name of a file does not show its form, and a save over a file of the other form replaces it.
+
+Every reader on every system takes open JSON, gzip and Zstandard. The first bytes decide: `1F 8B`
+is gzip and `28 B5 2F FD` is Zstandard. No writer emits gzip, which is for files that a player
+compressed. The unpacked size has the limit of section 2.7. A damaged or cut file fails with
+`E_COMPRESSION`, and nothing of it loads. Anything after the end of the compressed data is damage
+too. The gzip format allows several members in one file, and .NET reads them as one text, but a save
+has one member and every other file is refused. Damage in the first bytes hides the form, and
+section 2.9 says what happens then. A version of the game from before the compressed saves does not
+read them: it takes such a file for a damaged original. `aowconv decompress` (section 3.2) makes the
+open form, and so does `zstd -d -c <save> > <open save>`.
 
 There are three formatting exceptions. The first is a list of numbers, booleans and names. It takes
 one line where the whole line stays within 100 columns, and a longer list is filled into lines of
@@ -927,8 +953,8 @@ Parsing retains spans for names, values and array items, including valid JSON
 that later fails. Diagnostics include file, JSON
 path, one-based line and column, stable code, rejected value and constraint.
 Missing members point to owners. Dangling references point to the reference and
-name its domain. Gzip locations explicitly refer to decompressed text. Binary
-errors give byte offset and profile, never fabricated line numbers.
+name its domain. Locations in a compressed document explicitly refer to the decompressed
+text. Binary errors give byte offset and profile, never fabricated line numbers.
 
 ```text
 Save/edited.asg:42:19 E_REFERENCE root.CurrentPlayer
@@ -941,7 +967,7 @@ a diagnostic type. Fixtures pin syntax and valid-JSON semantic errors exactly.
 The type is `FormatDiagnostic` (`src/Formats/Diagnostics.cs`), with 38 stable codes from
 `E_SYNTAX` to `E_UNKNOWN_FORMAT`. Its text is `file:line:column CODE path` for a JSON location,
 `file:0xoffset CODE path [profile]` for a binary one, with `(decompressed)` after the location
-of an inflated or gunzipped input, then the message and the rejected value and the constraint
+of an inflated or decompressed input, then the message and the rejected value and the constraint
 where they exist. Issue 230 removed the migration provenance with the migrations. A dangling reference reads, for example,
 `The player-slot 1 is absent from root.Players. Use an existing one.` The game logs
 the same text in its file log (4.2), and a refused load raises `GameFileErrorException` (Delphi `EGameFileError`) with it.
@@ -952,16 +978,26 @@ Own documents take their own extensions (1.1). The extension never decides the f
 selects candidates: which files a listing shows and which names a path search tries. A file
 under either extension classifies by its content, so an own document under an original name (the
 saves of 9.7 before own extensions) loads, and so does an original under an own name.
-Classification yields own JSON, gzip own JSON, supported
+Classification yields own JSON, gzip own JSON, Zstandard own JSON, supported
 original profile, malformed own input, unsupported version, unsupported kind or
 unknown format. It never retries binary after a JSON error.
 
 Readers accept one leading UTF-8 BOM and JSON whitespace, arbitrary member order,
 then exactly one object with `$format: "OpenAoW"`. Comments, trailing commas,
 duplicates and non-whitespace trailing content fail. Writers remove BOMs. A first
-non-whitespace `{` identifies a JSON candidate even when truncated. Gzip magic
-selects bounded decompression followed only by own-JSON parsing. Missing or wrong
-markers, unsupported kinds and unsupported versions never fall back to binary.
+non-whitespace `{` identifies a JSON candidate even when truncated. The mark of gzip or
+Zstandard selects bounded decompression followed only by own-JSON parsing.
+`GameFiles.IsOwnDocument` is the one place that asks whether a file is an own document. Missing or wrong
+members of the envelope, unsupported kinds and unsupported versions never fall back to binary.
+
+A file without `{` and without a mark is read as an original, because an original can have an own
+name. When that fails, `GameFiles.ImportFile` decides which report the player gets. A map or a save
+of the original starts with `CFS` or has `HSM` in its header. The other originals have no mark, so
+for them an original extension counts as the start of an original. A file that starts as an original
+keeps the report of the original format. Any other file fails with `E_CORRUPT` and the message that
+it is damaged or no file of the game, because the damage can be in the mark of a compressed save or
+in the first `{`. The commands of `aowconv` that read an own document say the same about such a file
+under an own extension, and `to-original --dir` counts it as failed and not as skipped.
 
 CFS magic selects a validated original container. Unwrapped originals require a
 matching profile. Extensions select candidates, but ambiguous headerless input
@@ -1053,6 +1089,8 @@ aowconv to-original <in> <out> [--allow-lossy] [--overwrite]
 aowconv to-own --dir <in> --out <dir> [--profiles <manifest>] [--overwrite]
 aowconv to-original --dir <in> --out <dir> [--allow-lossy] [--overwrite]
 aowconv normalize <in> <out> [--overwrite]
+aowconv compress <in> <out> [--overwrite]
+aowconv decompress <in> <out> [--overwrite]
 aowconv check <file or directory>... [--expect <census.json>]
 aowconv info <file> [--kind <kind>] [--profile <profile>]
 ```
@@ -1065,7 +1103,20 @@ Essential state without a coherent defined projection still fails. The oracle
 never uses this option.
 
 `normalize` parses, validates structure and writes canonical JSON. It does not assert
-playability without game-content context. `info` reports profile, kind, version,
+playability without game-content context.
+
+`decompress` writes the JSON of a compressed document as it is, for a look at a save of a phone or
+for an edit of it. It refuses a text that is no OpenAoW document, and it takes a document of any
+version. `compress` is the way back. It refuses a text that is no document of this version,
+with the line of the error, and the JSON inside is the input byte for byte. Each system reads both
+results, so an edited save goes back to the phone in either form:
+
+```text
+aowconv decompress Save/autosave.oasg open.oasg
+aowconv compress open.oasg Save/autosave.oasg --overwrite
+```
+
+`info` reports profile, kind, version,
 representability, legacy rules and validation coverage. `check` separates G1, eligible
 G2, G-own and supported G3. Unavailable checks are reported with reasons, not passes.
 

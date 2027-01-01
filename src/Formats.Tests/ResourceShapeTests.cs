@@ -216,19 +216,19 @@ public sealed class ResourceShapeTests : FormatsTest
     {
         ObjectNode library = new(null, slot: null);
         library.Add("ImageLibrary", new BytesNode([1, 2, 3]));
-        SchemaClass classValue = s_schema.Get("MapObjectResource");
-        Assert.Equal(Codes.Corrupt, Assert.Throws<ConversionException>(() => OriginalBackend.Write(library, classValue, s_schema, engine: "game")).Diagnostic.Code);
-        Assert.Equal(Codes.Corrupt, Assert.Throws<ConversionException>(() => DocumentBackend.Write(library, classValue, s_schema, engine: "game")).Diagnostic.Code);
+        SchemaClass schemaClass = s_schema.Get("MapObjectResource");
+        Assert.Equal(Codes.Corrupt, Assert.Throws<ConversionException>(() => OriginalBackend.Write(library, schemaClass, s_schema, engine: "game")).Diagnostic.Code);
+        Assert.Equal(Codes.Corrupt, Assert.Throws<ConversionException>(() => DocumentBackend.Write(library, schemaClass, s_schema, engine: "game")).Diagnostic.Code);
         ObjectNode flood = new(null, slot: null);
         flood.Add("Width", new IntegerNode(4, signed: true, value: 2));
         flood.Add("Height", new IntegerNode(4, signed: true, value: 2));
         flood.Add("OriginalTerrain", new BytesNode([0, 0, 3, 0xFE]));
         SchemaClass floodClass = s_schema.Get("FloodControl");
-        Assert.Equal(Codes.Dimensions, Assert.Throws<ConversionException>(() => OriginalBackend.Write(flood, classValue: floodClass, s_schema, engine: "game")).Diagnostic.Code);
-        Assert.Equal(Codes.Dimensions, Assert.Throws<ConversionException>(() => DocumentBackend.Write(flood, classValue: floodClass, s_schema, engine: "game")).Diagnostic.Code);
+        Assert.Equal(Codes.Dimensions, Assert.Throws<ConversionException>(() => OriginalBackend.Write(flood, schemaClass: floodClass, s_schema, engine: "game")).Diagnostic.Code);
+        Assert.Equal(Codes.Dimensions, Assert.Throws<ConversionException>(() => DocumentBackend.Write(flood, schemaClass: floodClass, s_schema, engine: "game")).Diagnostic.Code);
         ObjectNode layers = new(null, slot: null);
         layers.Add("ImageSequenceList", new ImageSequenceListNode([[new SequenceLayer { Mode = 4 }]]));
-        ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(layers, classValue, s_schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(layers, schemaClass, s_schema, engine: "game"));
         Assert.Equal("root.ImageSequenceList[0][0]", error.Diagnostic.Path);
     }
 
@@ -243,7 +243,7 @@ public sealed class ResourceShapeTests : FormatsTest
         Assert.Equal("""{"count":10}""", Compact(((JsonObject)document["$original"]!)["Defenders"]!));
         ObjectNode bytes = new(null, slot: null);
         bytes.Add("Defenders", new DefaultListNode(1, defaultValue: 0, items: []));
-        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Write(bytes, classValue: s_schema.Get("StructureResource"), s_schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Write(bytes, schemaClass: s_schema.Get("StructureResource"), s_schema, engine: "game"));
         Assert.Equal(Codes.Type, error.Diagnostic.Code);
         Assert.Equal("root.Defenders", error.Diagnostic.Path);
     }
@@ -261,7 +261,7 @@ public sealed class ResourceShapeTests : FormatsTest
         // A slot no object asks for stays unread, and an object whose slot is absent keeps its state.
         AbilitySlots loaded = new(slots: [3, 7]);
         loaded.Abilities[7].SkillPointCost = 9;
-        TreeReader.Read(DocumentBackend.Read(document, classValue: s_schema.Get("AbilityControl"), s_schema, engine: "game"), objectValue: loaded, s_factory);
+        TreeReader.Read(DocumentBackend.Read(document, schemaClass: s_schema.Get("AbilityControl"), s_schema, engine: "game"), persistable: loaded, s_factory);
         Assert.Equal(-1, loaded.Abilities[3].SkillPointCost);
         Assert.Equal(9, loaded.Abilities[7].SkillPointCost);
 
@@ -278,17 +278,17 @@ public sealed class ResourceShapeTests : FormatsTest
     [Fact]
     public void AMalformedFixedSlotIsRefused()
     {
-        SchemaClass classValue = s_schema.Get("AbilityControl");
+        SchemaClass schemaClass = s_schema.Get("AbilityControl");
         static JsonObject Root(string abilities) => new JsonObject().Add("Abilities", JsonReader.Parse(abilities));
         ConversionException missing = Assert.Throws<ConversionException>(() => PilotImage.Encode(Root("""[{"SkillPointCost":1}]"""), className: "AbilityControl"));
         Assert.Equal(Codes.MissingMember, missing.Diagnostic.Code);
         Assert.Equal("root.Abilities[0]", missing.Diagnostic.Path);
         ConversionException twice = Assert.Throws<ConversionException>(() => PilotImage.Encode(Root("""[{"Ability":"Flying"},{"Ability":"Flying"}]"""), className: "AbilityControl"));
         Assert.Equal(Codes.Slot, twice.Diagnostic.Code);
-        ConversionException negative = Assert.Throws<ConversionException>(() => DocumentBackend.Read(Root("""[{"Ability":"Ability[-1]"}]"""), classValue, s_schema, engine: "game"));
+        ConversionException negative = Assert.Throws<ConversionException>(() => DocumentBackend.Read(Root("""[{"Ability":"Ability[-1]"}]"""), schemaClass, s_schema, engine: "game"));
         Assert.Equal(Codes.Range, negative.Diagnostic.Code);
         Assert.Equal("root.Abilities[0].Ability", negative.Diagnostic.Path);
-        ConversionException classed = Assert.Throws<ConversionException>(() => DocumentBackend.Read(Root("""[{"Ability":"Walking","$class":"Ability"}]"""), classValue, s_schema, engine: "game"));
+        ConversionException classed = Assert.Throws<ConversionException>(() => DocumentBackend.Read(Root("""[{"Ability":"Walking","$class":"Ability"}]"""), schemaClass, s_schema, engine: "game"));
         Assert.Equal(Codes.ReservedMember, classed.Diagnostic.Code);
     }
 
@@ -356,12 +356,12 @@ public sealed class ResourceShapeTests : FormatsTest
     // and the image comes back from the image read and from the document read.
     private static JsonObject BothBackends(string className, ObjectNode node)
     {
-        SchemaClass classValue = s_schema.Get(className);
-        byte[] image = OriginalBackend.Write(node, classValue, s_schema, engine: "game");
-        JsonObject document = DocumentBackend.Write(node, classValue, s_schema, engine: "game");
+        SchemaClass schemaClass = s_schema.Get(className);
+        byte[] image = OriginalBackend.Write(node, schemaClass, s_schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(node, schemaClass, s_schema, engine: "game");
         Assert.Equal(JsonWriter.ToUtf8(PilotImage.Decode(image, className)), JsonWriter.ToUtf8(document));
         Assert.Equal(image, PilotImage.Encode(document, className));
-        Assert.Equal(image, OriginalBackend.Write(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), classValue, s_schema, engine: "game"));
+        Assert.Equal(image, OriginalBackend.Write(OriginalBackend.Read(image, schemaClass, s_schema, engine: "game"), schemaClass, s_schema, engine: "game"));
         return document;
     }
 
@@ -404,7 +404,7 @@ public sealed class ResourceShapeTests : FormatsTest
 
     private sealed class NoFactory : IPersistableFactory
     {
-        public string ClassName(IPersistable objectValue) => throw new InvalidOperationException("A fixed object has no class name.");
+        public string ClassName(IPersistable persistable) => throw new InvalidOperationException("A fixed object has no class name.");
 
         public IPersistable Create(string className) => throw new InvalidOperationException("The test creates no object.");
     }
@@ -426,7 +426,7 @@ public sealed class ResourceShapeTests : FormatsTest
         {
             foreach ((int slot, Ability? ability) in Abilities.OrderBy(pair => pair.Key))
             {
-                persister.ObjectSlot("Abilities", slot: slot, objectValue: ability);
+                persister.ObjectSlot("Abilities", slot: slot, persistable: ability);
             }
 
             persister.Skip("Abilities");

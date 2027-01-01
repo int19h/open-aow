@@ -67,6 +67,8 @@ public sealed class SdlHost : IRtlHost, IDisposable
 
     public bool PlayerSeesFiles { get; }
 
+    public bool CompressesSaves => SdlDisplayHost.IsMobile;
+
     public IFileSystem Files { get; }
     public ISettingsStore Settings { get; }
     public IClock Clock { get; } = new SdlClock();

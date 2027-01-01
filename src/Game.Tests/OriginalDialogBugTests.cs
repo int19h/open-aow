@@ -202,10 +202,10 @@ public sealed class OriginalDialogBugTests
         DialogControls.Fill(dialog, owner);
         dialog.Window.Hidden += (_, _) => dialog.DlgHide();
         dialog.Window.Visible = visible;
-        HeroUpgradeEventLog eventValue = new(null, holder: EngineFixture.Engine) { UnitId = 99 };
+        HeroUpgradeEventLog eventLog = new(null, holder: EngineFixture.Engine) { UnitId = 99 };
         int completions = 0;
 
-        HeroUpgradeDialog.ShowHeroUpgrade(dialog, eventLog: eventValue, completed: _ => completions++);
+        HeroUpgradeDialog.ShowHeroUpgrade(dialog, eventLog: eventLog, completed: _ => completions++);
 
         Assert.False(dialog.Window.Visible);
         Assert.Equal(1, completions);
@@ -224,10 +224,10 @@ public sealed class OriginalDialogBugTests
         DialogControls.Fill(dialog, owner);
         dialog.Window.Hidden += (_, _) => dialog.DlgHide();
         dialog.Window.Visible = visible;
-        NegotiateRequestEventLog eventValue = new(null, holder: EngineFixture.Engine) { Hex = new MapCoordinate(0, 0, 0) };
+        NegotiateRequestEventLog eventLog = new(null, holder: EngineFixture.Engine) { Hex = new MapCoordinate(0, 0, 0) };
         int completions = 0;
 
-        CityJoinDialog.ShowCityNegotiation(dialog, eventLog: eventValue, done: _ => completions++);
+        CityJoinDialog.ShowCityNegotiation(dialog, eventLog: eventLog, done: _ => completions++);
 
         Assert.False(dialog.Window.Visible);
         Assert.Equal(1, completions);
@@ -384,9 +384,9 @@ public sealed class OriginalDialogBugTests
         dialog.HeroJoinDialogCreate();
         dialog.Window.Hidden += (_, _) => dialog.DlgHide();
         dialog.Window.Visible = true;
-        HeroJoinEventLog eventValue = new(null, holder: EngineFixture.Engine) { FirstUnitId = 99 };
+        HeroJoinEventLog eventLog = new(null, holder: EngineFixture.Engine) { FirstUnitId = 99 };
 
-        HeroJoinDialog.ShowHeroJoin(dialog, eventLog: eventValue, done: static _ => { });
+        HeroJoinDialog.ShowHeroJoin(dialog, eventLog: eventLog, done: static _ => { });
 
         Assert.False(dialog.Window.Visible);
         dialog.HeroJoinDialogDestroy();

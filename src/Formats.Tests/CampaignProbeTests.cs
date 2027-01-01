@@ -11,19 +11,19 @@ public sealed class CampaignProbeTests
     [InlineData(300, false)]
     public void ACampaignMapStaysATreeAndOnlyItsImageCanBeRefused(int attack, bool hasImage)
     {
-        ObjectNode tree = DocumentBackend.Read(CampaignWithResourceAttack(attack), classValue: Schema("Campaign"), schema: FormatSchema.Current, engine: "campaign");
+        ObjectNode tree = DocumentBackend.Read(CampaignWithResourceAttack(attack), schemaClass: Schema("Campaign"), schema: FormatSchema.Current, engine: "campaign");
         NestedDocumentNode map = (NestedDocumentNode)tree.Find("Map")!;
         Assert.Equal(("world-hsm", "StrategicMap", null, true), actual: (map.Profile, map.ClassName, map.CompressionLevel, map.Own));
 
-        JsonObject document = DocumentBackend.Write(tree, classValue: Schema("Campaign"), schema: FormatSchema.Current, engine: "campaign");
+        JsonObject document = DocumentBackend.Write(tree, schemaClass: Schema("Campaign"), schema: FormatSchema.Current, engine: "campaign");
         JsonObject nestedRoot = (JsonObject)((JsonObject)document["Map"]!)["root"]!;
         JsonObject pack = (JsonObject)nestedRoot["Map"]!;
         JsonObject resource = (JsonObject)((JsonArray)pack["UnitResources"]!).Items[0];
         Assert.Equal(attack, ((JsonInteger)resource["Attack"]!).Value);
 
-        ConversionException? error = Record.Exception(() => OriginalBackend.Write(tree, classValue: Schema("Campaign"), schema: FormatSchema.Current, engine: "campaign")) as ConversionException;
+        ConversionException? error = Record.Exception(() => OriginalBackend.Write(tree, schemaClass: Schema("Campaign"), schema: FormatSchema.Current, engine: "campaign")) as ConversionException;
         Assert.Equal(hasImage ? null : Codes.Unrepresentable, error?.Diagnostic.Code);
-        ImageProbe probe = OriginalBackend.WriteProbe(tree, classValue: Schema("Campaign"), schema: FormatSchema.Current, engine: "campaign");
+        ImageProbe probe = OriginalBackend.WriteProbe(tree, schemaClass: Schema("Campaign"), schema: FormatSchema.Current, engine: "campaign");
         Assert.Equal(error?.Diagnostic.Path, actual: probe.Refusal?.Path);
         Assert.Equal(hasImage, actual: probe.Bytes.Length != 0);
     }

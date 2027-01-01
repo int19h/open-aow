@@ -43,20 +43,20 @@ public static class JsonWriter
     {
         switch (value)
         {
-            case JsonObject objectValue:
-                if (objectValue.Members.Count == 0)
+            case JsonObject jsonObject:
+                if (jsonObject.Members.Count == 0)
                 {
                     _ = builder.Append("{}");
                     return;
                 }
                 _ = builder.Append("{\n");
-                for (int index = 0; index < objectValue.Members.Count; index++)
+                for (int index = 0; index < jsonObject.Members.Count; index++)
                 {
                     int lineStart = builder.Length;
                     Indent(builder, depth: depth + 1);
-                    WriteString(builder, value: objectValue.Members[index].Name);
+                    WriteString(builder, value: jsonObject.Members[index].Name);
                     _ = builder.Append(": ");
-                    JsonMember member = objectValue.Members[index];
+                    JsonMember member = jsonObject.Members[index];
                     if (member.Value is JsonArray { Items.Count: > 0 } rows && (s_rowMembers.Contains(member.Name) || isPictures))
                     {
                         WriteRows(builder, rows, depth: depth + 1);
@@ -74,7 +74,7 @@ public static class JsonWriter
                         Write(builder, member.Value, depth: depth + 1, column: builder.Length - lineStart);
                     }
 
-                    _ = builder.Append(index + 1 < objectValue.Members.Count ? ",\n" : "\n");
+                    _ = builder.Append(index + 1 < jsonObject.Members.Count ? ",\n" : "\n");
                 }
                 Indent(builder, depth);
                 _ = builder.Append('}');
@@ -220,18 +220,18 @@ public static class JsonWriter
     {
         switch (value)
         {
-            case JsonObject objectValue:
+            case JsonObject jsonObject:
                 _ = builder.Append('{');
-                for (int index = 0; index < objectValue.Members.Count; index++)
+                for (int index = 0; index < jsonObject.Members.Count; index++)
                 {
                     if (index > 0)
                     {
                         _ = builder.Append(',');
                     }
 
-                    WriteString(builder, value: objectValue.Members[index].Name);
+                    WriteString(builder, value: jsonObject.Members[index].Name);
                     _ = builder.Append(':');
-                    WriteMinimal(builder, value: objectValue.Members[index].Value);
+                    WriteMinimal(builder, value: jsonObject.Members[index].Value);
                 }
                 _ = builder.Append('}');
                 return;
@@ -259,18 +259,18 @@ public static class JsonWriter
     {
         switch (value)
         {
-            case JsonObject objectValue:
+            case JsonObject jsonObject:
                 _ = builder.Append('{');
-                for (int index = 0; index < objectValue.Members.Count; index++)
+                for (int index = 0; index < jsonObject.Members.Count; index++)
                 {
                     if (index > 0)
                     {
                         _ = builder.Append(", ");
                     }
 
-                    WriteString(builder, value: objectValue.Members[index].Name);
+                    WriteString(builder, value: jsonObject.Members[index].Name);
                     _ = builder.Append(": ");
-                    WriteCompact(builder, objectValue.Members[index].Value);
+                    WriteCompact(builder, jsonObject.Members[index].Value);
                 }
                 _ = builder.Append('}');
                 return;

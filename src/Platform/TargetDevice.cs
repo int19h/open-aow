@@ -11,6 +11,8 @@ public sealed record TargetDevice(string Name, int MinimumWidth, int MinimumHeig
         new(Name: "iphone-15-pro", MinimumWidth: 734, MinimumHeight: 372, Scale: 3, Fullscreen: false),
         // Landscape. The whole screen, 2266 by 1488 pixels. It has no notch, and a point is 2 by 2 pixels.
         new(Name: "ipad-mini-6", MinimumWidth: 1_133, MinimumHeight: 744, Scale: 2, Fullscreen: false),
+        // Landscape. The whole screen, 2752 by 2064 pixels. It has no notch, and a point is 2 by 2 pixels.
+        new(Name: "ipad-pro-13", MinimumWidth: 1_376, MinimumHeight: 1_032, Scale: 2, Fullscreen: false),
         // Landscape. The screen is 2160 by 1080 pixels without a notch, and the game hides the system bars.
         new(Name: "pixel-3", MinimumWidth: 720, MinimumHeight: 360, Scale: 3, Fullscreen: false),
     ];

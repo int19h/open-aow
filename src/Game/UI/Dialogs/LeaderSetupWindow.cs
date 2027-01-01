@@ -1005,8 +1005,8 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     public void RaceCBChange()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        object? objectValue = RaceComboBox.Items.Objects[RaceComboBox.Selected];
-        Leader.SetRace(ObjectToInt(objectValue).TruncateToSByte());
+        object? itemObject = RaceComboBox.Items.Objects[RaceComboBox.Selected];
+        Leader.SetRace(ObjectToInt(itemObject).TruncateToSByte());
     }
 
     // AoWLeaderSetup.pas:678
@@ -1059,8 +1059,8 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     {
         if (button == MouseButton.Right && SelectedAbilitiesList.Selected != -1)
         {
-            object? objectValue = SelectedAbilitiesList.Items.Objects[SelectedAbilitiesList.Selected];
-            Ability? ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))];
+            object? itemObject = SelectedAbilitiesList.Items.Objects[SelectedAbilitiesList.Selected];
+            Ability? ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(itemObject))];
             if (ability is not null)
             {
                 UI.InfoBanner.ShowInfo(ability.GetName(null), description: ability.Description);
@@ -1073,8 +1073,8 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     {
         if (button == MouseButton.Right && AvailableAbilitiesList.Selected != -1)
         {
-            object? objectValue = AvailableAbilitiesList.Items.Objects[AvailableAbilitiesList.Selected];
-            Ability? ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))];
+            object? itemObject = AvailableAbilitiesList.Items.Objects[AvailableAbilitiesList.Selected];
+            Ability? ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(itemObject))];
             if (ability is not null)
             {
                 UI.InfoBanner.ShowInfo(ability.GetName(null), description: ability.Description);

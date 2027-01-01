@@ -44,7 +44,7 @@ public partial class Dungeon : ExplorationSite
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Prisoners", objectValue: Prisoners);
+        persister.Object("Prisoners", persistable: Prisoners);
         _prisonersMode = persister.Enum("PrisonersMode", value: _prisonersMode);
     }
 
@@ -190,12 +190,7 @@ public partial class Dungeon : ExplorationSite
         EventLog.DistributeLocationEventLog(y: HexY, mapLevel: HexLevel, log: locationLog, player: player, x: HexX, execute: false);
         ArmyInfoEventLog armyLog = new(null, holder: CreationHolder());
         armyLog.ArmyView.Setup(Prisoners, units: TroopSelection.All(Prisoners));
-        int hexX = HexX;
-        armyLog.ArmyView.Location = armyLog.ArmyView.Location with { X = (sbyte)hexX };
-        int hexY3 = HexY;
-        armyLog.ArmyView.Location = armyLog.ArmyView.Location with { Y = (sbyte)hexY3 };
-        int hexLevel3 = HexLevel;
-        armyLog.ArmyView.Location = armyLog.ArmyView.Location with { MapLevel = (sbyte)hexLevel3 };
+        armyLog.ArmyView.Location = new MapCoordinate(HexX, HexY, HexLevel);
         armyLog.SelectAll();
         armyLog.Player = GetPlayer();
         armyLog.Title = AbilityRules.TranslateResourceString(Engine, text: PrisonerLiberationText);
@@ -207,8 +202,8 @@ public partial class Dungeon : ExplorationSite
             {
                 armyLog.Text = AbilityRules.TranslateResourceString(Engine, text: s_onePrisonerLiberatedText);
                 string playerName = Engine.StrategicMap.Players[player].GetName();
-                string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_afterLiberationOneUnitJoinedForcesFormat), args: [playerName]);
-                armyLog.Messages.Text = format;
+                string message = Format(AbilityRules.TranslateResourceString(Engine, text: s_afterLiberationOneUnitJoinedForcesFormat), args: [playerName]);
+                armyLog.Messages.Text = message;
             }
             else
             {
@@ -216,16 +211,16 @@ public partial class Dungeon : ExplorationSite
                 armyLog.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_prisonersLiberatedFormat), args: [count.ToString(CultureInfo.InvariantCulture)]);
                 int prisonerCount = Prisoners.Units.Count;
                 string playerName = Engine.StrategicMap.Players[player].GetName();
-                string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_afterLiberationUnitsJoinedForcesFormat), args: [prisonerCount, playerName]);
-                armyLog.Messages.Text = format;
+                string message = Format(AbilityRules.TranslateResourceString(Engine, text: s_afterLiberationUnitsJoinedForcesFormat), args: [prisonerCount, playerName]);
+                armyLog.Messages.Text = message;
             }
         }
         else
         {
             armyLog.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_liberatedFormat), args: [hero.HeroName]);
             string playerName = Engine.StrategicMap.Players[player].GetName();
-            string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_afterLiberationJoinedForcesFormat), args: [hero.HeroName, playerName]);
-            armyLog.Messages.Text = format;
+            string message = Format(AbilityRules.TranslateResourceString(Engine, text: s_afterLiberationJoinedForcesFormat), args: [hero.HeroName, playerName]);
+            armyLog.Messages.Text = message;
         }
         EventLog.DistributeLocationEventLog(y: HexY, mapLevel: HexLevel, log: armyLog, player: null, x: HexX, execute: false);
         ArmyHexSprite armyHexSprite = new(null) { Holder = CreationHolder() };

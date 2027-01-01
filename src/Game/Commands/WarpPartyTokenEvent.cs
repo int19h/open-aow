@@ -27,7 +27,7 @@ public class WarpPartyTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
     {
         base.PersistFields(persister);
         WarpLocation = persister.PackedCoordinate("WarpLocation", value: WarpLocation);
-        ArmyId = persister.Created("ArmyId", objectValue: ArmyId);
+        ArmyId = persister.Created("ArmyId", persistable: ArmyId);
     }
 
     // GlobalSpells.pas:576

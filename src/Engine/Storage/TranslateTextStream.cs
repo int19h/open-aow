@@ -1,6 +1,6 @@
 // Translated from AoWE.pas.
+using Aow.Engine.Nodes;
 using Aow.Game;
-
 using Aow.Rtl;
 using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiStrings;
@@ -13,14 +13,14 @@ public sealed class TranslateTextStream(GameEngine engine) : TranslateVisit(engi
     public IvDictionary FDictionary { get; internal set; } = null!;
 
     // Army.PAS:5614
-    public override void TranslateStrings(DelphiStringCollection lines)
+    public override void TranslateStrings(EngineObject holder, string member, DelphiStringCollection lines)
     {
         if (lines.Count != 0)
         {
             // The join puts <eol> between lines and not after the last, as the loop did.
             string text = string.Join(separator: "<eol>", values: lines);
 
-            text = FDictionary.Translate(text);
+            text = Translate(holder, member: member, text: text);
             lines.Clear();
             do
             {
@@ -54,6 +54,20 @@ public sealed class TranslateTextStream(GameEngine engine) : TranslateVisit(engi
     }
 
     // Army.PAS:5609
-    public override void TranslateString(ref string value) => value = FDictionary.Translate(value);
+    public override void TranslateString(EngineObject holder, string member, ref string value)
+        => value = Translate(holder, member: member, text: value);
 
+    // A text of the rules is found by the permanent name of its object, or else of the nearest owner that has one.
+    private string Translate(EngineObject holder, string member, string text)
+    {
+        for (EngineObject? current = holder; current is not null; current = current.Owner)
+        {
+            if (current is ICatalogText { TextEntry: { } entry })
+            {
+                return FDictionary.TranslateEntry(text, entry: entry, member: member);
+            }
+        }
+
+        return FDictionary.Translate(text);
+    }
 }

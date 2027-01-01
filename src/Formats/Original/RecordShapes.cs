@@ -95,16 +95,16 @@ internal sealed partial class CatalogRecordCodec : PropertyCodec
             return FieldCodec(info.Fields[0]).ReadTree(value, site);
         }
 
-        if (value is not JsonObject objectValue)
+        if (value is not JsonObject jsonObject)
         {
             throw site.Mismatch($"{site.MemberName ?? TypeName} is a record.", at: value);
         }
 
-        CheckNames(objectValue, info, site);
+        CheckNames(jsonObject, info, site);
         RecordNode node = new();
         foreach (RecordFieldInfo field in info.Fields)
         {
-            JsonMember? member = objectValue.Find(field.Name);
+            JsonMember? member = jsonObject.Find(field.Name);
             if (member is null)
             {
                 continue;
@@ -170,10 +170,10 @@ internal sealed partial class CatalogRecordCodec : PropertyCodec
         throw site.Fail(Codes.Type, message: $"Version {site.Schema.Version} does not store a record.", at: value);
     }
 
-    private static void CheckNames(JsonObject objectValue, RecordTypeInfo info, DocumentSite site)
+    private static void CheckNames(JsonObject jsonObject, RecordTypeInfo info, DocumentSite site)
     {
         HashSet<string> known = [.. info.Fields.Select(field => field.Name)];
-        foreach (JsonMember member in objectValue.Members)
+        foreach (JsonMember member in jsonObject.Members)
         {
             if (member.Name.StartsWith('$'))
             {

@@ -323,7 +323,9 @@ for it.
 4. The directory search `IFileSystem.FindEntries` (Delphi `FindFirst` and `FindNext`, replaced by
    issue 193) returns entries in upper-cased name order (`rtl-shim.md` 3.5), merged over both
    layers, with `FileAttributeDirectory` honored. It never lists the reserved folder of point 9
-   and never lists a shipped file that a marker hides.
+   and never lists a shipped file that a marker hides. A folder or a file that the host refuses to read, and a link, is
+   missing from the list, and one warning in the log gives its path and the reason. A refused folder in the installed
+   `Text` does not stop the start. Any other refused folder of the install does.
 5. The directories the game uses: `Release\` (`RELEASE.HSS`, `GENERAL.PFS`), `Scenario\Custom\`,
    `Scenario\Campaign\`, `TCMaps`, `Save\` (saves and autosaves, user layer), `User\` (`.ahl` hero
    and `.ail` item lists, user layer), `EmailIn\` and `EmailOut\` (play by e-mail, user layer),
@@ -506,7 +508,7 @@ Saves, maps, campaigns, the scenario set and the user lists pass through the gam
 
 | section | values |
 |---|---|
-| `General` | `Debug Mode`, `Skip Intro`, `Auto Save`, `Auto Debug Save`, `Fast Movement Enabled`, `Log Token Events`, `Language`, `Root Directory`, `Startup Directory`, `Serial number`, `D`, and the binary blocks `Classic Window Popup Events`, `Simultaneous Window Popup Events`, `Combat Resolve Mode`, `Movement Speed`; plus the generic indexed stores `General\rectangles`, `booleans`, `strings`, `integers` used by the window layout and the multiplayer names |
+| `General` | `Debug Mode`, `Skip Intro`, `Auto Save`, `Auto Debug Save`, `Fast Movement Enabled`, `Log Token Events`, `Language`, `Language Tag` (of the port, `texts.md` section 5), `Root Directory`, `Startup Directory`, `Serial number`, `D`, and the binary blocks `Classic Window Popup Events`, `Simultaneous Window Popup Events`, `Combat Resolve Mode`, `Movement Speed`; plus the generic indexed stores `General\rectangles`, `booleans`, `strings`, `integers` used by the window layout and the multiplayer names |
 | `Video` | `Display Mode`, `Display Width`, `Display Height`, `Allow Resolution Switches`, `Shadows Enabled`, `Surface In VMem` |
 | `Sound` | `Sound Quality`, `Music Volume`, `Sfx Volume`, `Music Enabled`, `Sound Effects Enabled`, `Use DirectSound` |
 | `Workspace` | `Detail Level`, `Main Window State`, `Main Window Position`, `Map Window Position` |
@@ -590,7 +592,7 @@ E-mail play. `ims.dpl`'s `TmsSMTP`, `TmsPOP3` and `TmsMessage` components get st
 from the form files, pending `../design.md` open question 7. The message stand-in keeps its
 recipients, attachments and body as data. Every send fails. The send dialog's automated send
 (mode 0 of `PbemPlayerControl.SendEmailGameCallback`) tells the player "Sending games by e-mail
-(SMTP) is not available in this version." (`SmtpSender.NotAvailableText`) through `ShowMessage`,
+(SMTP) is not available in this version." (`PortText.EmailNotAvailable`, translated as `deviations.md` section 361 says) through `ShowMessage`,
 as the networking stand-in does, and asks again for a manual send, as the original does after a
 failed send. The original shows the SMTP dialog before that question. The port skips the dialog,
 and no game path raises `SmtpEventLog` until open question 7 is decided. Only tests reach the SMTP

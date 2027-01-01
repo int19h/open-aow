@@ -2,7 +2,9 @@
 using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
+using Aow.Engine.Storage;
 using Aow.Formats.Tree;
+using Aow.Game.Catalog;
 using Aow.Game.Draw;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
@@ -18,7 +20,7 @@ namespace Aow.Game.Units;
 
 // Name. Race. Champion. Nickname. unit statistics. Abilities[rank]. TransportCapacity.
 // Description. ObtainValue. size. blood
-public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
+public class UnitResource : TroopResource, IStableOrdered<CatalogKey>, ICatalogText
 {
     public new const int ClassId = 131_602;
 
@@ -52,6 +54,8 @@ public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
 
     public string Name { get; private set; } = "";
     public string Nickname { get; private set; } = "";
+
+    string? ICatalogText.TextEntry => Owner is UnitResourceList catalog && CatalogMaps.Units.NameOf(catalog.FindChildIndex(this)) is { } name ? $"units.{name}" : null;
 
     public CatalogKey StableKey => Owner is UnitResourceList catalog
         ? catalog.KeyOf(this)
@@ -103,13 +107,13 @@ public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
         Champion = persister.RawBool("Champion", value: Champion);
         Gender = persister.Enum("Gender", value: Gender);
         _transportCapacity = persister.Byte("TransportCapacity", value: _transportCapacity.TruncateToByte());
-        persister.Object("NoRankAbilities", objectValue: Abilities[(int)Unit.Rank.None]);
+        persister.Object("NoRankAbilities", persistable: Abilities[(int)Unit.Rank.None]);
         persister.Lines(name: "Description", lines: Description);
         ObtainValue = persister.Int32("ObtainValue", value: ObtainValue);
         UnitSize = persister.Enum("UnitSize", value: UnitSize);
         BloodType = persister.Enum("BloodType", value: BloodType);
-        persister.Object("SilverRankAbilities", objectValue: Abilities[(int)Unit.Rank.Silver]);
-        persister.Object("GoldRankAbilities", objectValue: Abilities[(int)Unit.Rank.Gold]);
+        persister.Object("SilverRankAbilities", persistable: Abilities[(int)Unit.Rank.Silver]);
+        persister.Object("GoldRankAbilities", persistable: Abilities[(int)Unit.Rank.Gold]);
         // The translate stream's mode holds read, so the original validates the abilities there too.
         if (persister.Loading || persister.Translating())
         {

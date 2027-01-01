@@ -141,7 +141,7 @@ public class UnitSpell : Spell
     public override Verdict CanActivateCombat(Troop source)
         => SpellControlTypes.Contains(SpellControlTypes.Combat)
             ? base.CanActivateCombat(source)
-            : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.CannotCastSpellInCombatText));
+            : new Verdict.Refused(AbilityRules.TranslateAddedRefusal(Engine, text: GameText.CannotCastSpellInCombatText));
 
     // Spells.PAS:1385
     public override CombatAction? CreateCombatAction(CombatObject source, CombatObject target, bool chargeMana)
@@ -397,8 +397,8 @@ public class UnitSpell : Spell
         control.SourceLocation = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
         control.Changed += TargetSelection_Changed;
         control.SetValidateTargetHandler(OnValidateTarget);
-        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_selectTargetPartyFormat), arguments: [SpellName]);
-        control.Text.Text = format;
+        string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_selectTargetPartyFormat), arguments: [SpellName]);
+        control.Text.Text = message;
         control.Title = SpellName;
         control.CancelText = AbilityRules.TranslateResourceString(Engine, text: GameText.CancelText);
         GamePack gamePack = Engine.GamePack;

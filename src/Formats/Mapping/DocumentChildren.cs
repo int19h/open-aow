@@ -11,17 +11,17 @@ public static class DocumentChildren
         => node["$class"] is JsonString name ? GameFiles.Schema.Find(name.Value) : givenClass;
 
     /// <summary>The member of the document that holds the children of a node of a class.</summary>
-    public static string NameIn(SchemaClass? classValue) => classValue?.ListName ?? "Items";
+    public static string NameIn(SchemaClass? schemaClass) => schemaClass?.ListName ?? "Items";
 
     /// <summary>The children of a node, each with its class and its path. A child that states no class has the one that the class of the node gives.</summary>
-    public static IEnumerable<(JsonObject Child, SchemaClass? Class, DocumentNodePath Path)> Of(JsonObject node, SchemaClass? classValue, DocumentNodePath path)
+    public static IEnumerable<(JsonObject Child, SchemaClass? Class, DocumentNodePath Path)> Of(JsonObject node, SchemaClass? schemaClass, DocumentNodePath path)
     {
-        SchemaClass? childClass = classValue?.ChildClass is { } given ? GameFiles.Schema.Find(given) : null;
-        string name = NameIn(classValue);
+        SchemaClass? childClass = schemaClass?.ChildClass is { } given ? GameFiles.Schema.Find(given) : null;
+        string name = NameIn(schemaClass);
         DocumentNodePath list = path.Member(name);
         IEnumerable<(JsonValue Value, DocumentNodePath Path)> children = node[name] switch
         {
-            JsonObject table when classValue!.Slots.IsTable => table.Members.Select(member => (member.Value, list.Member(member.Name))),
+            JsonObject table when schemaClass!.Slots.IsTable => table.Members.Select(member => (member.Value, list.Member(member.Name))),
             JsonObject only => [(only, list)],
             JsonArray items => items.Items.Select((item, index) => (item, list.Item(index))),
             _ => [],

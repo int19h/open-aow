@@ -16,8 +16,8 @@ namespace Aow.Formats.Original;
 /// </summary>
 internal static class CaseCodec
 {
-    private static ConversionException Missing(SchemaClass classValue, SchemaMapping mapping, string? file, long offset, DocumentNodePath path)
-        => new(new FormatDiagnostic(Codes.Mapping, Message: $"Class {classValue.Name} needs its unit mapping {mapping.Name}, which Aow.Game registers.")
+    private static ConversionException Missing(SchemaClass schemaClass, SchemaMapping mapping, string? file, long offset, DocumentNodePath path)
+        => new(new FormatDiagnostic(Codes.Mapping, Message: $"Class {schemaClass.Name} needs its unit mapping {mapping.Name}, which Aow.Game registers.")
         { File = file, Offset = offset, Path = path.ToString() });
 
     /// <summary>The number a stored discriminator or field holds: an integer, or little-endian record bytes.</summary>
@@ -38,9 +38,9 @@ internal static class CaseCodec
         _ => 0,
     };
 
-    private static JsonValue Stored(SchemaClass classValue, string member, long key)
+    private static JsonValue Stored(SchemaClass schemaClass, string member, long key)
     {
-        PropertyCodec codec = classValue.PropertyByName(member)!.Codec;
+        PropertyCodec codec = schemaClass.PropertyByName(member)!.Codec;
         if (codec is DataCodec { Size: int size })
         {
             byte[] bytes = new byte[8];
@@ -51,33 +51,33 @@ internal static class CaseCodec
     }
 
     // The value of an enum has a name, and each other discriminator is a number.
-    private static long Key(SchemaClass classValue, SchemaMapping mapping, JsonValue stored, DocumentSite site)
-        => classValue.PropertyByName(mapping.Discriminator)!.Codec is EnumCodec enumerated ? enumerated.Parse(site.Context, value: stored, site.Path, name: mapping.Discriminator) : Number(stored);
+    private static long Key(SchemaClass schemaClass, SchemaMapping mapping, JsonValue stored, DocumentSite site)
+        => schemaClass.PropertyByName(mapping.Discriminator)!.Codec is EnumCodec enumerated ? enumerated.Parse(site.Context, value: stored, site.Path, name: mapping.Discriminator) : Number(stored);
 
-    private static void InsertReserved(JsonObject objectValue, JsonMember member)
+    private static void InsertReserved(JsonObject jsonObject, JsonMember member)
     {
         int rank = Array.IndexOf(Reserved.Order, value: member.Name);
         int at = 0;
-        while (at < objectValue.Members.Count && objectValue.Members[at].Name.StartsWith('$') && Array.IndexOf(Reserved.Order, value: objectValue.Members[at].Name) < rank)
+        while (at < jsonObject.Members.Count && jsonObject.Members[at].Name.StartsWith('$') && Array.IndexOf(Reserved.Order, value: jsonObject.Members[at].Name) < rank)
         {
             at++;
         }
 
-        objectValue.Members.Insert(at, item: member);
+        jsonObject.Members.Insert(at, item: member);
     }
 
     /// <summary>
     /// Turns the stored members of a mapped object into its case. The original leaves out a zero, so a
     /// stored zero that has a name is residue.
     /// </summary>
-    public static void ToDocument(SchemaClass classValue, SchemaMapping mapping, JsonObject target, Residue residue, DocumentSite site)
+    public static void ToDocument(SchemaClass schemaClass, SchemaMapping mapping, JsonObject target, Residue residue, DocumentSite site)
     {
-        if (CaseMappings.Find(classValue.Name) is null)
+        if (CaseMappings.Find(schemaClass.Name) is null)
         {
-            throw Missing(classValue, mapping, file: site.Context.File, offset: 0, site.Path);
+            throw Missing(schemaClass, mapping, file: site.Context.File, offset: 0, site.Path);
         }
 
-        Choose(mapping, target, residue, keyOf: stored => Key(classValue, mapping, stored, site), refuse: (chosen, member, value) => site.At(site.Path.Member(member), element: false).Fail(Codes.Range,
+        Choose(mapping, target, residue, keyOf: stored => Key(schemaClass, mapping, stored, site), refuse: (chosen, member, value) => site.At(site.Path.Member(member), element: false).Fail(Codes.Range,
             message: $"Case {chosen.Name} does not accept a nonzero {member}.", value: Number(value).ToString(CultureInfo.InvariantCulture), constraint: "0"));
     }
 
@@ -184,24 +184,24 @@ internal static class CaseCodec
     /// stored members with their presence and the discriminator gets the case's key. The kind must
     /// keep every case field: the unit side's ToFields writes it back unchanged.
     /// </summary>
-    public static JsonObject FromDocument(EncodeContext context, SchemaClass classValue, SchemaMapping mapping, JsonObject objectValue, DocumentNodePath path)
+    public static JsonObject FromDocument(EncodeContext context, SchemaClass schemaClass, SchemaMapping mapping, JsonObject jsonObject, DocumentNodePath path)
     {
         long NumberField(string field, JsonValue value) => value is not JsonString text || HexText.IsLowerHex(text.Value)
             ? Number(value)
             : throw context.Fail(Codes.Type, message: $"{field} is an integer or lowercase hexadecimal bytes.", at: value, path: path.Member(field), value: text.Value, constraint: "an integer or lowercase hexadecimal bytes");
 
-        ICaseUnit unit = CaseMappings.Find(classValue.Name)
-            ?? throw context.Fail(Codes.Mapping, message: $"Class {classValue.Name} needs its unit mapping {mapping.Name}, which Aow.Game registers.", at: objectValue, path);
-        if (objectValue["$case"] is not JsonString caseName)
+        ICaseUnit unit = CaseMappings.Find(schemaClass.Name)
+            ?? throw context.Fail(Codes.Mapping, message: $"Class {schemaClass.Name} needs its unit mapping {mapping.Name}, which Aow.Game registers.", at: jsonObject, path);
+        if (jsonObject["$case"] is not JsonString caseName)
         {
-            throw context.Fail(objectValue["$case"] is null ? Codes.MissingMember : Codes.Type, message: $"A {classValue.Name} names its {mapping.Name} case in $case.", at: objectValue["$case"] ?? objectValue, path: path.Member("$case"));
+            throw context.Fail(jsonObject["$case"] is null ? Codes.MissingMember : Codes.Type, message: $"A {schemaClass.Name} names its {mapping.Name} case in $case.", at: jsonObject["$case"] ?? jsonObject, path: path.Member("$case"));
         }
 
         SchemaCase chosen = mapping.Cases.FirstOrDefault(schemaCase => schemaCase.Name == caseName.Value) ?? (mapping.Unknown.Name == caseName.Value ? mapping.Unknown : null)
             ?? throw context.Fail(Codes.Case, message: $"\"{caseName.Value}\" is not a case of {mapping.Name}.{NearestNames.Sentence(caseName.Value, names: [.. mapping.Cases.Select(static schemaCase => schemaCase.Name), mapping.Unknown.Name])}", at: caseName, path: path.Member("$case"));
         // The unknown case keeps only keys no case registers, so its export reads back the same.
         string keyField = mapping.Unknown.Fields.First(field => field.Member == mapping.Discriminator).Field;
-        if (chosen.Key is null && objectValue[keyField] is JsonValue kind)
+        if (chosen.Key is null && jsonObject[keyField] is JsonValue kind)
         {
             long unknownKey = NumberField(keyField, value: kind);
             if (mapping.Cases.FirstOrDefault(schemaCase => schemaCase.Key == unknownKey) is { } known)
@@ -211,10 +211,10 @@ internal static class CaseCodec
             }
         }
 
-        JsonObject flat = new() { Span = objectValue.Span };
+        JsonObject flat = new() { Span = jsonObject.Span };
         Dictionary<string, SchemaCaseField> fields = chosen.Fields.ToDictionary(field => field.Field, comparer: StringComparer.Ordinal);
         Dictionary<string, long> numbers = [with(StringComparer.Ordinal)];
-        foreach (JsonMember objectMember in objectValue.Members)
+        foreach (JsonMember objectMember in jsonObject.Members)
         {
             if (objectMember.Name == "$case")
             {
@@ -225,7 +225,7 @@ internal static class CaseCodec
             {
                 JsonValue value = caseField.Names?.Read(objectMember.Value, context, path: path.Member(objectMember.Name), member: objectMember.Name) ?? objectMember.Value;
                 long number = NumberField(objectMember.Name, value);
-                if (number != 0 || caseField.Names?.NamesZero != true || (objectValue[Residue.Member] as JsonObject)?[caseField.Member] is not null)
+                if (number != 0 || caseField.Names?.NamesZero != true || (jsonObject[Residue.Member] as JsonObject)?[caseField.Member] is not null)
                 {
                     flat.Members.Add(new JsonMember(caseField.Member, value) { NameSpan = objectMember.NameSpan });
                 }
@@ -241,14 +241,14 @@ internal static class CaseCodec
             flat.Members.Add(objectMember);
         }
         // The number 0 has a name, so a field that is not there does not say which entry it means.
-        if (chosen.Fields.FirstOrDefault(field => field.Names?.NamesZero == true && objectValue[field.Field] is null) is { } missing)
+        if (chosen.Fields.FirstOrDefault(field => field.Names?.NamesZero == true && jsonObject[field.Field] is null) is { } missing)
         {
-            throw context.Fail(Codes.MissingMember, message: $"Case {chosen.Name} needs {missing.Field}.", at: objectValue, path);
+            throw context.Fail(Codes.MissingMember, message: $"Case {chosen.Name} needs {missing.Field}.", at: jsonObject, path);
         }
 
         if (chosen.Key is long key)
         {
-            flat.Members.Add(new JsonMember(mapping.Discriminator, Stored(classValue, member: mapping.Discriminator, key)) { NameSpan = caseName.Span });
+            flat.Members.Add(new JsonMember(mapping.Discriminator, Stored(schemaClass, member: mapping.Discriminator, key)) { NameSpan = caseName.Span });
             numbers[mapping.Discriminator] = key;
             IReadOnlyDictionary<string, long> written = unit.Written(key, stored: numbers);
             foreach ((string? field, string? member) in chosen.Fields)
@@ -256,7 +256,7 @@ internal static class CaseCodec
                 if (written.GetValueOrDefault(member) != numbers.GetValueOrDefault(member))
                 {
                     throw context.Fail(Codes.Mapping, message: $"Case {chosen.Name} keeps {field}, but {mapping.Name} kind {key} writes {written.GetValueOrDefault(member).ToString(CultureInfo.InvariantCulture)}.",
-                        at: objectValue.Find(field)?.Value ?? caseName, path: path.Member(field));
+                        at: jsonObject.Find(field)?.Value ?? caseName, path: path.Member(field));
                 }
             }
         }

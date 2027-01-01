@@ -673,15 +673,13 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
             _ = names.AddObject(engine.GamePack.AbilityControl[ability.Ability].GetName(Unit.Troop), item: IntToObject(Abilities[i].Ability.Value));
             if (types is not null)
             {
-                CombatAbilityRef ability2 = Abilities[i];
-                AbilityType abilityType = engine.GamePack.AbilityControl[ability2.Ability].GetAbilityType();
+                AbilityType abilityType = engine.GamePack.AbilityControl[ability.Ability].GetAbilityType();
                 _ = types.Add(AbilityRules.TranslateResourceString(engine, text: GameTables.AbilityTypeTexts[(int)abilityType]));
             }
 
             if (sources is not null)
             {
-                CombatAbilityRef ability2 = Abilities[i];
-                _ = sources.Add(engine.GamePack.AbilityControl[ability2.Ability].GetSourceName(Unit.Troop));
+                _ = sources.Add(engine.GamePack.AbilityControl[ability.Ability].GetSourceName(Unit.Troop));
             }
         }
     }

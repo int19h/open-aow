@@ -48,15 +48,15 @@ public sealed class ListShapeTests : FormatsTest
     public void AShortBitListReadsThePastBytesOfItsImage()
     {
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get("PlayerStructure");
+        SchemaClass schemaClass = schema.Get("PlayerStructure");
         byte[] image = [2, 6, 0, 7, 7, 0, 13, 0, 0, 0, 0x05, 0x10, 0x09];
-        ObjectNode tree = OriginalBackend.Read(image, classValue, schema, engine: "game");
+        ObjectNode tree = OriginalBackend.Read(image, schemaClass, schema, engine: "game");
         BitListNode node = (BitListNode)tree.Find("VictoryLocations")!;
         Assert.Equal([0x09], node.ReadPast!.Value.ToArray());
-        JsonObject document = DocumentBackend.Write(tree, classValue, schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(tree, schemaClass, schema, engine: "game");
         Assert.Equal("""{"Kind":"Surface.Hex.Desert.1","VictoryLocations":["Player[0]","Player[2]","Player[12]"],"ProductionPriority":9,"$original":{"VictoryLocations":{"count":13}}}""", Compact(document));
-        Assert.Equal(image, OriginalBackend.Write(tree, classValue, schema, engine: "game"));
-        Assert.Null(((BitListNode)DocumentBackend.Read(document, classValue, schema, engine: "game").Find("VictoryLocations")!).ReadPast);
+        Assert.Equal(image, OriginalBackend.Write(tree, schemaClass, schema, engine: "game"));
+        Assert.Null(((BitListNode)DocumentBackend.Read(document, schemaClass, schema, engine: "game").Find("VictoryLocations")!).ReadPast);
         byte[] longer = [.. image, 0xAA, 0xBB, 0xCC];
         Assert.Equal([0x09, 0xAA, 0xBB], ReadPast(longer, count: 2, end: 12));
         Assert.Equal([0x09, 0xAA], ReadPast(longer, count: 13, end: 12));

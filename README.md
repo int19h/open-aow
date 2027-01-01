@@ -235,6 +235,9 @@ stays in the folder and is not listed.
 
 On an iPhone or iPad the user directory is the folder of the app in the Files app.
 
+A translation of the game into another language is a folder of PO files in the user directory.
+`docs/specs/texts.md` says how to make one and how to pick the language.
+
 ## Linux
 
 The game ships as a Windows installer. On GOG, the game page has "Download offline backup game

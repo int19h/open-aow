@@ -69,7 +69,7 @@ internal sealed class StoredResidue
     private readonly JsonObject? _values;
     private readonly HashSet<string> _absent = [with(StringComparer.Ordinal)];
 
-    internal StoredResidue(JsonObject document, SchemaClass classValue, DocumentSite site)
+    internal StoredResidue(JsonObject document, SchemaClass schemaClass, DocumentSite site)
     {
         if (document.Find(Residue.Member) is not { } member)
         {
@@ -82,12 +82,12 @@ internal sealed class StoredResidue
         {
             if (value.Name == Residue.Absent)
             {
-                ReadAbsent(value.Value, classValue, site: at.ForName(Residue.Absent));
+                ReadAbsent(value.Value, schemaClass, site: at.ForName(Residue.Absent));
             }
-            else if (value.Name != Residue.Slot && classValue.PropertyByName(value.Name) is null)
+            else if (value.Name != Residue.Slot && schemaClass.PropertyByName(value.Name) is null)
             {
                 throw at.ForName(value.Name).Fail(value.Name.StartsWith('$') ? Codes.ReservedMember : Codes.UnknownMember,
-                    message: $"Class {classValue.Name} has no original member \"{value.Name}\".", at: value.Value, value: value.Name);
+                    message: $"Class {schemaClass.Name} has no original member \"{value.Name}\".", at: value.Value, value: value.Name);
             }
         }
     }
@@ -96,16 +96,16 @@ internal sealed class StoredResidue
 
     internal JsonValue? this[string name] => _values?[name];
 
-    private void ReadAbsent(JsonValue value, SchemaClass classValue, DocumentSite site)
+    private void ReadAbsent(JsonValue value, SchemaClass schemaClass, DocumentSite site)
     {
         JsonArray names = value as JsonArray ?? throw site.Mismatch("$absent is a list of member names.", at: value);
         for (int index = 0; index < names.Items.Count; index++)
         {
             DocumentSite at = site.At(site.Path.Item(index), element: true);
             string name = names.Items[index] is JsonString text ? text.Value : throw at.Mismatch("$absent is a list of member names.", at: names.Items[index]);
-            if (classValue.PropertyByName(name) is null)
+            if (schemaClass.PropertyByName(name) is null)
             {
-                throw at.Fail(Codes.UnknownMember, message: $"Class {classValue.Name} has no original member \"{name}\".", at: names.Items[index], value: name);
+                throw at.Fail(Codes.UnknownMember, message: $"Class {schemaClass.Name} has no original member \"{name}\".", at: names.Items[index], value: name);
             }
 
             _ = _absent.Add(name);

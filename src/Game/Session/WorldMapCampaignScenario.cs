@@ -52,8 +52,8 @@ public sealed class WorldMapCampaignScenario : CampaignScenario
         persister.Skip("UnknownFlag");
         MapX = persister.Int32("MapX", value: MapX);
         MapY = persister.Int32("MapY", value: MapY);
-        persister.Object("IntroPages", objectValue: IntroPages);
-        persister.Object("OutroPages", objectValue: OutroPages);
+        persister.Object("IntroPages", persistable: IntroPages);
+        persister.Object("OutroPages", persistable: OutroPages);
         PathsDefault = persister.Int32List(name: "Paths", list: Paths, defaultValue: PathsDefault);
         MapKind = persister.RawByte("MapKind", value: MapKind.TruncateToByte());
     }

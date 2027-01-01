@@ -199,7 +199,7 @@ internal sealed class ExitWindowRun : IDisposable
             ? value
             : throw new InvalidOperationException(opened.Refusal?.ToString() ?? "The playable map did not open.");
         StrategicMap map = (StrategicMap)engine.CreateEngineObject(tree.ClassId, owner: engine);
-        engine.ReadTree(tree, objectValue: map, progress: null, preview: false);
+        engine.ReadTree(tree, engineObject: map, progress: null, preview: false);
         return map;
     }
 

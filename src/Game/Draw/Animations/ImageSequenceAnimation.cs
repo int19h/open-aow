@@ -77,18 +77,7 @@ public sealed class ImageSequenceAnimation(CustomNode? owner, ShowAnimationEvent
     // Animation.pas:432
     public void UpdateDimensions()
     {
-        Rect dimensions = Dimensions;
-        dimensions.Left = 0;
-        StoredDimensions = dimensions;
-        Rect dimensions2 = Dimensions;
-        dimensions2.Right = 0;
-        StoredDimensions = dimensions2;
-        Rect dimensions3 = Dimensions;
-        dimensions3.Top = 0;
-        StoredDimensions = dimensions3;
-        Rect dimensions4 = Dimensions;
-        dimensions4.Bottom = 0;
-        StoredDimensions = dimensions4;
+        StoredDimensions = default;
         ImageSequence? sequence = ImageSequence;
         while (sequence is not null)
         {
@@ -99,18 +88,12 @@ public sealed class ImageSequenceAnimation(CustomNode? owner, ShowAnimationEvent
             sequence = sequence.Next;
         }
 
-        Rect dimensions6 = Dimensions;
-        dimensions6.Left += 16;
-        StoredDimensions = dimensions6;
-        Rect dimensions7 = Dimensions;
-        dimensions7.Right += 16;
-        StoredDimensions = dimensions7;
-        Rect dimensions8 = Dimensions;
-        dimensions8.Top += 16;
-        StoredDimensions = dimensions8;
-        Rect dimensions9 = Dimensions;
-        dimensions9.Bottom += 16;
-        StoredDimensions = dimensions9;
+        Rect dimensions = Dimensions;
+        dimensions.Left += 16;
+        dimensions.Right += 16;
+        dimensions.Top += 16;
+        dimensions.Bottom += 16;
+        StoredDimensions = dimensions;
     }
 
     // Animation.pas:454

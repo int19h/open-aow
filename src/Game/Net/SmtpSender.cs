@@ -1,4 +1,5 @@
 // Translated from AoWSMTPDlg.pas.
+using Aow.Game.Text;
 using Aow.Rtl;
 
 namespace Aow.Game.Net;
@@ -7,12 +8,6 @@ namespace Aow.Game.Net;
 // question 7), so this stand-in keeps the component's settings and fails every send.
 public sealed partial class SmtpSender(Component owner) : Component(owner)
 {
-    /// <summary>
-    /// What the player is told in place of a send by SMTP, as MultiWindow tells of network
-    /// play (platform.md section 9).
-    /// </summary>
-    public const string NotAvailableText = "Sending games by e-mail (SMTP) is not available in this version.";
-
     public string Host { get; set; } = "";
     // The layout of the dialog sets it.
     public MailMessage Message { get; set; } = null!;
@@ -24,6 +19,6 @@ public sealed partial class SmtpSender(Component owner) : Component(owner)
         set { }
     }
 
-    // AoWSMTPDlg.pas:30
-    public void Send() => throw new NotSupportedException(NotAvailableText);
+    // AoWSMTPDlg.pas:30. The dialogs tell the player in the language of the game and do not call this.
+    public void Send() => throw new NotSupportedException(PortText.EmailNotAvailable);
 }

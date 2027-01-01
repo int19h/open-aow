@@ -41,7 +41,7 @@ public sealed class TypedNameRoundTripTests
             Assert.True(saved.AsSpan().IndexOf(Cp1252.Encode(typed)) > 0, userMessage: "the saved bytes hold the typed name");
 
             loaded = new Leader(null!) { Holder = EngineFixture.Engine };
-            TreeReader.Read(OriginalBackend.Read(classValue: FormatSchema.Current.Get("Leader"), image: saved, schema: FormatSchema.Current, engine: "game"), objectValue: loaded, factory: new EnginePersistableFactory(EngineFixture.Engine));
+            TreeReader.Read(OriginalBackend.Read(schemaClass: FormatSchema.Current.Get("Leader"), image: saved, schema: FormatSchema.Current, engine: "game"), persistable: loaded, factory: new EnginePersistableFactory(EngineFixture.Engine));
             Assert.Equal(typed, loaded.HeroName);
             Assert.Equal("Jörg €„äß", loaded.HeroName);
             Assert.Equal(saved, Save(loaded));
@@ -57,7 +57,7 @@ public sealed class TypedNameRoundTripTests
     private static byte[] Save(Leader leader)
     {
         EnginePersistableFactory factory = new(EngineFixture.Engine);
-        return OriginalBackend.Write(TreeWriter.Write(leader, factory: factory), classValue: FormatSchema.Current.Get(factory.ClassName(leader)), schema: FormatSchema.Current, engine: "game");
+        return OriginalBackend.Write(TreeWriter.Write(leader, factory: factory), schemaClass: FormatSchema.Current.Get(factory.ClassName(leader)), schema: FormatSchema.Current, engine: "game");
     }
 
     private sealed class Keyboard(Edit edit) : IDisplayEvents

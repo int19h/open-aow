@@ -34,10 +34,10 @@ public sealed class ComputedMemberTests
     private static JsonObject Parse(string json) => (JsonObject)JsonReader.Parse(json);
 
     private static ObjectNode Read(string className, JsonObject document)
-        => DocumentBackend.Read(document, classValue: Class(className), schema: FormatSchema.Current, engine: "game");
+        => DocumentBackend.Read(document, schemaClass: Class(className), schema: FormatSchema.Current, engine: "game");
 
     private static JsonObject Write(string className, ObjectNode node)
-        => DocumentBackend.Write(node, classValue: Class(className), schema: FormatSchema.Current, engine: "game");
+        => DocumentBackend.Write(node, schemaClass: Class(className), schema: FormatSchema.Current, engine: "game");
 
     private static ObjectNode ReadMap() => Read("StrategicMap", document: Parse(Map));
 
@@ -221,8 +221,8 @@ public sealed class ComputedMemberTests
         Assert.Equal(count, Number(list, name: "AbilityCount"));
         Assert.Equal(count, ((BitArrayNode)list.Find("AbilityBits")!).Count);
         Assert.Equal(json, JsonWriter.ToMinimalText(Write("AbilityOwner", node: list)));
-        byte[] image = OriginalBackend.Write(list, classValue: Class("AbilityOwner"), schema: FormatSchema.Current, engine: "game");
-        ObjectNode stored = OriginalBackend.Read(image, classValue: Class("AbilityOwner"), schema: FormatSchema.Current, engine: "game");
+        byte[] image = OriginalBackend.Write(list, schemaClass: Class("AbilityOwner"), schema: FormatSchema.Current, engine: "game");
+        ObjectNode stored = OriginalBackend.Read(image, schemaClass: Class("AbilityOwner"), schema: FormatSchema.Current, engine: "game");
         Assert.Equal(json, JsonWriter.ToMinimalText(Write("AbilityOwner", node: stored)));
     }
 

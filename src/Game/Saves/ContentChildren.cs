@@ -8,6 +8,6 @@ namespace Aow.Game.Saves;
 internal static class ContentChildren
 {
     /// <summary>The number of children of a family.</summary>
-    public static int Count(JsonObject document, SchemaClass? classValue, string family)
-        => DocumentChildren.Of(document, classValue, path: DocumentNodePath.Root).Count(child => child.Class?.InheritsFrom(family) == true);
+    public static int Count(JsonObject document, SchemaClass? schemaClass, string family)
+        => DocumentChildren.Of(document, schemaClass, path: DocumentNodePath.Root).Count(child => child.Class?.InheritsFrom(family) == true);
 }

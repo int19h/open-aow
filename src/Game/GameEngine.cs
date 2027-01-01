@@ -205,14 +205,15 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     // Army.PAS:5660
     public void TranslateEngineObjectFromFile(EngineObject engineObject, string fileName)
     {
-        if (RtlHost.Files.FileExists(fileName))
+        // The files of a language need no dictionary of the original.
+        if (RtlHost.Files.FileExists(fileName) || LocalizationRuntime.HasLanguageFolder)
         {
             IvBinaryDictionary dictionary = new();
             try
             {
                 dictionary.FileName = fileName;
                 dictionary.Open();
-                dictionary.SetLanguage(LocalizationLanguage.Column((int)Registry.ReadLanguage()));
+                dictionary.SetLanguage(LocalizationRuntime.RunningColumn);
 
                 TranslateEngineObject(engineObject, dictionary);
                 dictionary.Close();
@@ -520,7 +521,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
             try
             {
                 Campaign.Map = StrategicMapOrNull is null ? null : WriteNestedMap(progress: null);
-                StoreInFile(fileName, Campaign, progress: null, profile: GameProfile.Campaign);
+                StoreInFile(fileName, engineObject: Campaign, progress: null, profile: GameProfile.Campaign);
             }
             catch
             {
@@ -528,6 +529,8 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
                 map?.RestoreModified(isModified);
                 throw;
             }
+
+            Hooks.RaiseGameSaved(fileName);
         }
     }
 
@@ -546,7 +549,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         try
         {
             Campaign.Map = map is null ? held : WriteNestedMap(progress: null);
-            StoreInFile(fileName, objectValue: Campaign, progress: null, profile: GameProfile.Campaign);
+            StoreInFile(fileName, engineObject: Campaign, progress: null, profile: GameProfile.Campaign);
         }
         finally
         {

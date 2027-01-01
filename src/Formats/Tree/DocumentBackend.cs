@@ -14,21 +14,21 @@ namespace Aow.Formats.Tree;
 /// </summary>
 public static class DocumentBackend
 {
-    public static JsonObject Write(ObjectNode node, SchemaClass classValue, FormatSchema schema, string engine, DocumentNodePath? path = null)
+    public static JsonObject Write(ObjectNode node, SchemaClass schemaClass, FormatSchema schema, string engine, DocumentNodePath? path = null)
     {
         node.RejectVersion(schema.Version, path: path ?? DocumentNodePath.Root);
-        return WriteObject(node, classValue, site: Site(schema, engine, path: path ?? DocumentNodePath.Root), created: false);
+        return WriteObject(node, schemaClass, site: Site(schema, engine, path: path ?? DocumentNodePath.Root), created: false);
     }
 
-    public static ObjectNode Read(JsonObject document, SchemaClass classValue, FormatSchema schema, string engine, DocumentNodePath? path = null, string? file = null)
-        => ReadObject(document, classValue, site: Site(schema, engine, path: path ?? DocumentNodePath.Root, file), created: false);
+    public static ObjectNode Read(JsonObject document, SchemaClass schemaClass, FormatSchema schema, string engine, DocumentNodePath? path = null, string? file = null)
+        => ReadObject(document, schemaClass, site: Site(schema, engine, path: path ?? DocumentNodePath.Root, file), created: false);
 
     /// <summary>
     /// The document of an object. <paramref name="mark"/> is what the list of the object says about
     /// its slot, and null for an object that is no item of a list. A created object leaves out its
     /// class when it is <paramref name="defaultClass"/>, the class that its list gives.
     /// </summary>
-    internal static JsonObject WriteObject(ObjectNode node, SchemaClass classValue, DocumentSite site, bool created, (JsonMember? Key, int? Original)? mark = null, string? defaultClass = null)
+    internal static JsonObject WriteObject(ObjectNode node, SchemaClass schemaClass, DocumentSite site, bool created, (JsonMember? Key, int? Original)? mark = null, string? defaultClass = null)
     {
         JsonObject json = new();
         bool isDocument = site.Parts is null;
@@ -37,7 +37,7 @@ public static class DocumentBackend
             site = site.WithParts(new DocumentParts(root: null, site));
         }
 
-        site = site.InClass(classValue);
+        site = site.InClass(schemaClass);
         if (created)
         {
             if (node.ClassName is not string className)
@@ -71,21 +71,21 @@ public static class DocumentBackend
             residue.AddSlot(slot);
         }
 
-        if (classValue.HoldsCells)
+        if (schemaClass.HoldsCells)
         {
             site = site.OnLevel(site.Position ?? (node.Find(MapFieldsCodec.LevelName) is IntegerNode level ? (int)level.Value : 0));
         }
 
         int found = 0;
-        foreach (SchemaProperty prop in classValue.Properties)
+        foreach (SchemaProperty prop in schemaClass.Properties)
         {
             TreeValue? value = node.Find(prop.Name);
             found += value is null ? 0 : 1;
             if (prop.Computed is { } rule && rule.AppliesTo(site))
             {
-                if (rule.Write(value, residue, at: site.For(prop, parent: node, ownerClass: classValue)) is { } stated)
+                if (rule.Write(value, residue, at: site.For(prop, parent: node, ownerClass: schemaClass)) is { } stated)
                 {
-                    _ = json.Add(classValue.DocumentName(prop), stated);
+                    _ = json.Add(schemaClass.DocumentName(prop), stated);
                 }
 
                 continue;
@@ -96,24 +96,24 @@ public static class DocumentBackend
                 continue;
             }
 
-            if (prop.Codec.DocumentMembers(classValue) is not null)
+            if (prop.Codec.DocumentMembers(schemaClass) is not null)
             {
-                prop.Codec.WriteMembers(value, json, residue, site: site.For(prop, parent: node, ownerClass: classValue));
+                prop.Codec.WriteMembers(value, json, residue, site: site.For(prop, parent: node, ownerClass: schemaClass));
                 continue;
             }
 
-            WriteMember(prop, value, json, residue, site: site.For(prop, parent: node, ownerClass: classValue));
+            WriteMember(prop, value, json, residue, site: site.For(prop, parent: node, ownerClass: schemaClass));
         }
 
         if (found != node.Members.Count)
         {
-            RejectUnknown(node, classValue, site);
+            RejectUnknown(node, schemaClass, site);
         }
 
         // A mapped class stores its case: the stored discriminator selects it.
-        if (classValue.Mapping is { } mapping)
+        if (schemaClass.Mapping is { } mapping)
         {
-            CaseCodec.ToDocument(classValue, mapping, target: json, residue, site);
+            CaseCodec.ToDocument(schemaClass, mapping, target: json, residue, site);
         }
 
         if (isDocument)
@@ -127,8 +127,8 @@ public static class DocumentBackend
 
     private static void WriteMember(SchemaProperty prop, TreeValue? value, JsonObject json, Residue residue, DocumentSite site)
     {
-        SchemaClass classValue = site.OwnerClass!;
-        string name = classValue.DocumentName(prop, site.Form);
+        SchemaClass schemaClass = site.OwnerClass!;
+        string name = schemaClass.DocumentName(prop, site.Form);
         if (prop.IsPooled && value is ObjectNode pooled)
         {
             _ = json.Add(name, site.Parts!.NameOf(pooled, site));
@@ -151,7 +151,7 @@ public static class DocumentBackend
             return;
         }
 
-        JsonValue? defaultValue = classValue.DefaultOf(prop, site);
+        JsonValue? defaultValue = schemaClass.DefaultOf(prop, site);
         if (value is null)
         {
             if (defaultValue is not null && prop.HoldsEntryZeroWhenAbsent)
@@ -224,13 +224,13 @@ public static class DocumentBackend
         }
     }
 
-    private static void RejectUnknown(ObjectNode node, SchemaClass classValue, DocumentSite site)
+    private static void RejectUnknown(ObjectNode node, SchemaClass schemaClass, DocumentSite site)
     {
         foreach ((string name, _) in node.Members)
         {
-            if (classValue.PropertyByName(name) is null)
+            if (schemaClass.PropertyByName(name) is null)
             {
-                throw site.ForName(name).Fail(Codes.UnknownMember, message: $"Class {classValue.Name} has no member \"{name}\".", value: name);
+                throw site.ForName(name).Fail(Codes.UnknownMember, message: $"Class {schemaClass.Name} has no member \"{name}\".", value: name);
             }
         }
     }
@@ -256,12 +256,12 @@ public static class DocumentBackend
     /// and <paramref name="keyName"/> is the member of the document that names that slot. A created
     /// object that states no class has <paramref name="defaultClass"/>, the class that its list gives.
     /// </summary>
-    internal static ObjectNode ReadObject(JsonObject document, SchemaClass classValue, DocumentSite site, bool created, int? slot = null, string? keyName = null, string? defaultClass = null)
+    internal static ObjectNode ReadObject(JsonObject document, SchemaClass schemaClass, DocumentSite site, bool created, int? slot = null, string? keyName = null, string? defaultClass = null)
     {
         // A mapped class names its case. The flat stored members of the case are read as any others.
-        if (classValue.Mapping is { } mapping)
+        if (schemaClass.Mapping is { } mapping)
         {
-            document = CaseCodec.FromDocument(site.Context, classValue, mapping, objectValue: document, site.Path);
+            document = CaseCodec.FromDocument(site.Context, schemaClass, mapping, jsonObject: document, site.Path);
         }
 
         bool isDocument = site.Parts is null;
@@ -271,7 +271,7 @@ public static class DocumentBackend
             site = site.WithParts(new DocumentParts(document, site));
         }
 
-        site = site.InClass(classValue);
+        site = site.InClass(schemaClass);
         HashSet<string> seen = [with(StringComparer.Ordinal)];
         foreach (JsonMember member in document.Members)
         {
@@ -281,7 +281,7 @@ public static class DocumentBackend
             }
         }
 
-        ObjectImage.CheckMembers(site.Context, objectValue: document, classValue, site.Path, reserved: [Residue.Member, created ? "$class" : Residue.Member, keyName ?? Residue.Member, isDocument ? DocumentParts.PoolName : Residue.Member]);
+        ObjectImage.CheckMembers(site.Context, jsonObject: document, schemaClass, site.Path, reserved: [Residue.Member, created ? "$class" : Residue.Member, keyName ?? Residue.Member, isDocument ? DocumentParts.PoolName : Residue.Member]);
 
         string? className = null;
         if (created)
@@ -289,30 +289,30 @@ public static class DocumentBackend
             className = document["$class"] is { } stated ? ClassName(stated, site) : defaultClass ?? throw site.Fail(Codes.MissingMember, message: "A created object needs $class.");
         }
 
-        StoredResidue residue = new(document, classValue, site);
-        if (classValue.HoldsCells)
+        StoredResidue residue = new(document, schemaClass, site);
+        if (schemaClass.HoldsCells)
         {
             site = site.OnLevel(site.Position ?? (document[MapFieldsCodec.LevelName] is JsonInteger { Value: >= 0 and <= byte.MaxValue } level ? (int)level.Value : 0));
         }
 
         ObjectNode node = new(className, slot);
-        if (classValue.Computed.Count != 0)
+        if (schemaClass.Computed.Count != 0)
         {
-            site.Unfilled!.Add(new UnfilledObject(node, Class: classValue, residue, site));
+            site.Unfilled!.Add(new UnfilledObject(node, Class: schemaClass, residue, site));
         }
 
-        foreach (SchemaProperty prop in classValue.Properties)
+        foreach (SchemaProperty prop in schemaClass.Properties)
         {
             if (prop.Computed is { } rule && rule.AppliesTo(site))
             {
-                RejectStated(prop, rule, document, classValue, site);
+                RejectStated(prop, rule, document, schemaClass, site);
                 continue;
             }
 
             JsonValue? original = residue[prop.Name];
-            if (prop.Codec.DocumentMembers(classValue) is not null)
+            if (prop.Codec.DocumentMembers(schemaClass) is not null)
             {
-                if (prop.Codec.ReadMembers(document, residue, site: site.For(prop, parent: node, ownerClass: classValue, original: original)) is { } members)
+                if (prop.Codec.ReadMembers(document, residue, site: site.For(prop, parent: node, ownerClass: schemaClass, original: original)) is { } members)
                 {
                     node.Add(prop.Name, members);
                 }
@@ -320,10 +320,10 @@ public static class DocumentBackend
                 continue;
             }
 
-            JsonValue? stated = document[classValue.DocumentName(prop, site.Form)];
+            JsonValue? stated = document[schemaClass.DocumentName(prop, site.Form)];
             if (prop.IsIdentity)
             {
-                CheckIdentity(prop, document, stated, classValue, site);
+                CheckIdentity(prop, document, stated, schemaClass, site);
             }
 
             if (stated is null && original is null && prop.IsSilentAtDefault(site.Form))
@@ -331,10 +331,10 @@ public static class DocumentBackend
                 continue;
             }
 
-            DocumentSite at = site.For(prop, parent: node, ownerClass: classValue, original: original);
+            DocumentSite at = site.For(prop, parent: node, ownerClass: schemaClass, original: original);
             if (stated is null && original is null && prop.IsRequiredIn(site.Form) && !residue.IsAbsent(prop.Name))
             {
-                throw at.Fail(Codes.MissingMember, message: $"Class {classValue.Name} needs {at.MemberName}.", at: document);
+                throw at.Fail(Codes.MissingMember, message: $"Class {schemaClass.Name} needs {at.MemberName}.", at: document);
             }
 
             if (ReadMember(prop, value: stated, residue, site: at) is { } value)
@@ -356,9 +356,9 @@ public static class DocumentBackend
     /// <c>Of</c>, which names the object that it shows. That one can be gone. An item that a campaign
     /// carries has its <c>Owner</c>.
     /// </summary>
-    private static void CheckIdentity(SchemaProperty prop, JsonObject document, JsonValue? stated, SchemaClass classValue, DocumentSite site)
+    private static void CheckIdentity(SchemaProperty prop, JsonObject document, JsonValue? stated, SchemaClass schemaClass, DocumentSite site)
     {
-        string name = classValue.DocumentName(prop, site.Form);
+        string name = schemaClass.DocumentName(prop, site.Form);
         if (prop.IdentityNames.FirstOrDefault(other => other != name && document.Find(other) is not null) is { } wrong)
         {
             throw site.ForName(wrong).Fail(Codes.UnknownMember, message: site.Form switch
@@ -385,24 +385,24 @@ public static class DocumentBackend
     // before it computed.
     private static void Fill(List<UnfilledObject> objects)
     {
-        foreach ((ObjectNode node, SchemaClass classValue, StoredResidue residue, DocumentSite site) in objects)
+        foreach ((ObjectNode node, SchemaClass schemaClass, StoredResidue residue, DocumentSite site) in objects)
         {
-            foreach (SchemaProperty prop in classValue.Computed)
+            foreach (SchemaProperty prop in schemaClass.Computed)
             {
-                if (prop.Computed!.AppliesTo(site) && prop.Computed.Read(residue, at: site.For(prop, parent: node, ownerClass: classValue, original: residue[prop.Name])) is { } value)
+                if (prop.Computed!.AppliesTo(site) && prop.Computed.Read(residue, at: site.For(prop, parent: node, ownerClass: schemaClass, original: residue[prop.Name])) is { } value)
                 {
-                    node.Insert(prop.Name, value, ordinal: classValue.OrdinalOf);
+                    node.Insert(prop.Name, value, ordinal: schemaClass.OrdinalOf);
                 }
             }
         }
     }
 
-    private static void RejectStated(SchemaProperty prop, ComputedRule rule, JsonObject document, SchemaClass classValue, DocumentSite site)
+    private static void RejectStated(SchemaProperty prop, ComputedRule rule, JsonObject document, SchemaClass schemaClass, DocumentSite site)
     {
-        string name = classValue.DocumentName(prop);
-        if (document[name] is { } stated && !rule.IsOwnValue(stated, document, classValue))
+        string name = schemaClass.DocumentName(prop);
+        if (document[name] is { } stated && !rule.IsOwnValue(stated, document, schemaClass))
         {
-            throw site.ForName(name).Fail(Codes.Computed, message: $"{name} of {classValue.Name} is not stated here. The value comes from {rule.Source}.", at: stated, value: JsonWriter.ToMinimalText(stated));
+            throw site.ForName(name).Fail(Codes.Computed, message: $"{name} of {schemaClass.Name} is not stated here. The value comes from {rule.Source}.", at: stated, value: JsonWriter.ToMinimalText(stated));
         }
     }
 
@@ -454,12 +454,12 @@ public static class DocumentBackend
 
     internal static SchemaClass RequireClass(DocumentSite site, string name, string? family, JsonValue? at)
     {
-        SchemaClass classValue = site.Schema.Find(name) ?? throw site.Fail(Codes.UnknownClass, message: $"Unknown class {name}.{NearestNames.Sentence(name, names: [.. site.Schema.Classes.Select(static known => known.Name)])}", at, value: name);
-        return site.Schema.Version == 1 && (classValue.Id is not int id || site.Schema.Resolve(site.Engine, classId: id) != classValue)
-            ? throw site.Fail(Codes.UnknownClass, message: $"Class {classValue.Name} is not in the {site.Engine} engine table.", at, value: classValue.Name)
-            : family is not null && !classValue.InheritsFrom(family)
-            ? throw site.Fail(Codes.ClassFamily, message: $"Class {classValue.Name} is not a {family}.", at, value: classValue.Name, constraint: family)
-            : classValue;
+        SchemaClass schemaClass = site.Schema.Find(name) ?? throw site.Fail(Codes.UnknownClass, message: $"Unknown class {name}.{NearestNames.Sentence(name, names: [.. site.Schema.Classes.Select(static known => known.Name)])}", at, value: name);
+        return site.Schema.Version == 1 && (schemaClass.Id is not int id || site.Schema.Resolve(site.Engine, classId: id) != schemaClass)
+            ? throw site.Fail(Codes.UnknownClass, message: $"Class {schemaClass.Name} is not in the {site.Engine} engine table.", at, value: schemaClass.Name)
+            : family is not null && !schemaClass.InheritsFrom(family)
+            ? throw site.Fail(Codes.ClassFamily, message: $"Class {schemaClass.Name} is not a {family}.", at, value: schemaClass.Name, constraint: family)
+            : schemaClass;
     }
 
     private static string ClassName(JsonValue value, DocumentSite site)

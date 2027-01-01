@@ -14,7 +14,7 @@ public sealed class TokenPackage : DataPackage
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("TokenEvents", objectValue: TokenEvents);
+        persister.Object("TokenEvents", persistable: TokenEvents);
     }
 
     // NetworkE.pas:1088

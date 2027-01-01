@@ -1,7 +1,9 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
+using Aow.Engine.Storage;
 using Aow.Formats.Tree;
+using Aow.Game.Catalog;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -9,7 +11,7 @@ using Aow.Game.Session;
 namespace Aow.Game.Units;
 
 // Race. HeroType. Name. Alignment. Hidden. base statistics. Abilities. FaceIndex
-public class HeroResource : TroopResource, IStableOrdered<CatalogKey>
+public class HeroResource : TroopResource, IStableOrdered<CatalogKey>, ICatalogText
 {
     public new const int ClassId = 131_633;
 
@@ -26,6 +28,8 @@ public class HeroResource : TroopResource, IStableOrdered<CatalogKey>
     }
 
     public string Name { get; set; } = "";
+
+    string? ICatalogText.TextEntry => Owner is HeroResourceList catalog && CatalogMaps.Heroes.NameOf(catalog.FindChildIndex(this)) is { } name ? $"heroes.{name}" : null;
 
     public CatalogKey StableKey => Owner is HeroResourceList catalog
         ? catalog.KeyOf(this)
@@ -67,7 +71,7 @@ public class HeroResource : TroopResource, IStableOrdered<CatalogKey>
         Hits = persister.UnsignedByte(name: "Hits", value: Hits);
         Moves = persister.UnsignedByte(name: "Moves", value: Moves);
         Resistance = persister.UnsignedByte(name: "Resistance", value: Resistance);
-        persister.Object("Abilities", objectValue: Abilities);
+        persister.Object("Abilities", persistable: Abilities);
         FaceIndex = persister.Int32("FaceIndex", value: FaceIndex);
     }
 

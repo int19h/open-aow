@@ -5,8 +5,10 @@ using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 
 using Aow.Game.Net;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.LegacyApplication;
 
 namespace Aow.Game.UI.Dialogs;
@@ -69,7 +71,7 @@ public sealed partial class SmtpDialog(UIContext ui) : UIModule(ui)
         ResetProgress();
         string smtpServer = UI.Engine.Registry.ReadSmtpServer();
         SmtpSender.Host = smtpServer;
-        ShowMessage(SmtpSender.NotAvailableText);
+        ShowMessage(PortMessage.Translate(PortText.EmailNotAvailable));
         SendThreadTerminated(isSuccess: false);
     }
 

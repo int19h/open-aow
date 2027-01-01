@@ -177,8 +177,8 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                         if (settings.Path.Count != 0)
                         {
                             int roadConstructionCost = AbilityRules.RoadConstructionCost(ArmyHexSprite!.Army.Player, settings.Path, settings.MovePoints, engine: Creator.Engine);
-                            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Creator.Engine, text: s_armyRoadConstructionCostFormat), arguments: [roadConstructionCost.ToString(CultureInfo.InvariantCulture)]);
-                            Creator.Engine.StrategicMap.ShowMessage(format);
+                            string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Creator.Engine, text: s_armyRoadConstructionCostFormat), arguments: [roadConstructionCost.ToString(CultureInfo.InvariantCulture)]);
+                            Creator.Engine.StrategicMap.ShowMessage(message);
                         }
                     }
                 }
@@ -392,8 +392,8 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                         sbyte fieldPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
                         Player fieldPlayer = Creator.Engine.StrategicMap.Players[fieldPlayerNumber];
                         string raceNamesPlural = AbilityRules.TranslateResourceString(Creator.Engine, text: GameTables.RaceNamesPluralTexts[fieldPlayer.RequiredRace]);
-                        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Creator.Engine, text: GameText.NoWarDeclaredFormat), arguments: [raceNamesPlural]);
-                        Creator.Engine.StrategicMap.ShowMessage(format);
+                        string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Creator.Engine, text: GameText.NoWarDeclaredFormat), arguments: [raceNamesPlural]);
+                        Creator.Engine.StrategicMap.ShowMessage(message);
                     }
                 }
             }

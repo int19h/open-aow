@@ -49,11 +49,11 @@ public sealed class LinqHandTests : FormatsTest
     [Fact]
     public void PropertyByIdPrefersTheDictionaryAndWalksDynamicsDown()
     {
-        SchemaClass classValue = FormatSchema.Load(Encoding.UTF8.GetBytes(LookupSchema), file: "lookup.json").Get("Widget");
-        Assert.Equal("Fixed", classValue.PropertyById(25)!.Name);
-        Assert.Equal("High", classValue.PropertyById(30)!.Name);
-        Assert.Equal("Low", classValue.PropertyById(15)!.Name);
-        Assert.Null(classValue.PropertyById(9));
+        SchemaClass schemaClass = FormatSchema.Load(Encoding.UTF8.GetBytes(LookupSchema), file: "lookup.json").Get("Widget");
+        Assert.Equal("Fixed", schemaClass.PropertyById(25)!.Name);
+        Assert.Equal("High", schemaClass.PropertyById(30)!.Name);
+        Assert.Equal("Low", schemaClass.PropertyById(15)!.Name);
+        Assert.Null(schemaClass.PropertyById(9));
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class LinqHandTests : FormatsTest
     public void CaseFallsBetweenReservedNamesOnBothSidesOfItsRank()
     {
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get("ProductionItem");
+        SchemaClass schemaClass = schema.Get("ProductionItem");
         DocumentSite site = new()
         {
             Path = DocumentNodePath.Root,
@@ -85,13 +85,13 @@ public sealed class LinqHandTests : FormatsTest
         target.Members.Add(new JsonMember("Kind", new JsonInteger(11)));
         target.Members.Add(new JsonMember("$class", new JsonString("ProductionItem")));
         target.Members.Add(new JsonMember("$original", new JsonObject()));
-        CaseCodec.ToDocument(classValue, mapping: classValue.Mapping!, target: target, residue: new Residue(), site: site);
+        CaseCodec.ToDocument(schemaClass, mapping: schemaClass.Mapping!, target: target, residue: new Residue(), site: site);
         Assert.Equal(["$class", "$case", "$original"], target.Members.Select(member => member.Name));
         Assert.Equal("Upgrade", ((JsonString)target["$case"]!).Value);
 
         JsonObject appended = new();
         appended.Members.Add(new JsonMember("Kind", new JsonInteger(11)));
-        CaseCodec.ToDocument(classValue, mapping: classValue.Mapping!, target: appended, residue: new Residue(), site: site);
+        CaseCodec.ToDocument(schemaClass, mapping: schemaClass.Mapping!, target: appended, residue: new Residue(), site: site);
         Assert.Equal(["$case"], appended.Members.Select(member => member.Name));
     }
 

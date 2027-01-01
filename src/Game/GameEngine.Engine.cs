@@ -280,12 +280,12 @@ public partial class GameEngine : OwningNode
     }
 
     // Engine.pas:8867
-    public List<EngineClass> GetDescendantClasses(Type classValue)
+    public List<EngineClass> GetDescendantClasses(Type baseType)
     {
         List<EngineClass> descendantClasses = [];
         for (int i = 0, last = EngineClasses.Count - 1; i <= last; i++)
         {
-            if (classValue.IsAssignableFrom(EngineClasses[i].Type))
+            if (baseType.IsAssignableFrom(EngineClasses[i].Type))
             {
                 descendantClasses.Add(EngineClasses[i]);
             }
@@ -295,14 +295,14 @@ public partial class GameEngine : OwningNode
     }
 
     // Engine.pas:8878
-    public void ActivateEngineObject(EngineObject objectValue) => IEngineAttachment.WalkAttachToEngine(objectValue, engine: this);
+    public void ActivateEngineObject(EngineObject engineObject) => IEngineAttachment.WalkAttachToEngine(engineObject, engine: this);
 
     // Engine.pas:8947
     // rwCreateEObject at id 0. The original backend writes the object in its engine table, inside
     // the outer table, with the class id in front. A failure of the root stores an empty table.
-    public bool StoreEngineObject(Stream stream, EngineObject? objectValue, ProgressEvent? progress)
+    public bool StoreEngineObject(Stream stream, EngineObject? engineObject, ProgressEvent? progress)
     {
-        if (objectValue is null || objectValue.EngineClass.ClassId == 0)
+        if (engineObject is null || engineObject.EngineClass.ClassId == 0)
         {
             stream.Write(GameBoundary.WritePacket(root: null, classId: 0, className: null));
             return true;
@@ -311,7 +311,7 @@ public partial class GameEngine : OwningNode
         ObjectNode root;
         try
         {
-            root = TreeWriter.Write(objectValue, factory: factory);
+            root = TreeWriter.Write(engineObject, factory: factory);
         }
         catch (Exception)
         {
@@ -320,7 +320,7 @@ public partial class GameEngine : OwningNode
         }
         try
         {
-            stream.Write(GameBoundary.WritePacket(root, classId: objectValue.EngineClass.ClassId, className: factory.ClassName(objectValue)));
+            stream.Write(GameBoundary.WritePacket(root, classId: engineObject.EngineClass.ClassId, className: factory.ClassName(engineObject)));
             return true;
         }
         catch (ConversionException error) when (error.Diagnostic.Code == Codes.Unrepresentable)
@@ -382,11 +382,11 @@ public partial class GameEngine : OwningNode
     // stream (persistence-tree.md 6 and 7). A failure of the object goes to the error handler as
     // rwEObject passes it to OnError. No handler continues. A player-facing load passes a list for
     // the objects the load goes on without (issue 384).
-    public void ReadTree(GameFileTree tree, EngineObject objectValue, ProgressEvent? progress, bool preview = false, LoadErrorHandler? onError = null, ICollection<DroppedObject>? dropped = null)
+    public void ReadTree(GameFileTree tree, EngineObject engineObject, ProgressEvent? progress, bool preview = false, LoadErrorHandler? onError = null, ICollection<DroppedObject>? dropped = null)
     {
-        UseOwnSpriteOrder(tree, read: () => TreeReader.ReadObject(tree.Root, objectValue: objectValue, factory: new EnginePersistableFactory(this, progress: progress) { OwnDocument = tree.Own }, onError: onError, preview: preview, dropped: dropped));
+        UseOwnSpriteOrder(tree, read: () => TreeReader.ReadObject(tree.Root, persistable: engineObject, factory: new EnginePersistableFactory(this, progress: progress) { OwnDocument = tree.Own }, onError: onError, preview: preview, dropped: dropped));
         // The counter of an original file can stand below the id of a dead unit that an event names.
-        if (!preview && !tree.Own && objectValue is StrategicMap map)
+        if (!preview && !tree.Own && engineObject is StrategicMap map)
         {
             map.UnitControl.StepPastNamedIds(tree);
         }
@@ -413,7 +413,7 @@ public partial class GameEngine : OwningNode
     // Engine.pas:8985
     // The tree of the object goes to the file boundary, which converts, validates and replaces the
     // file only after the whole document is serialized.
-    public void StoreInFile(string fileName, EngineObject objectValue, ProgressEvent? progress, GameProfile profile) => FileBoundary.Save(fileName, profile: profile, root: objectValue, progress: progress);
+    public void StoreInFile(string fileName, EngineObject engineObject, ProgressEvent? progress, GameProfile profile) => FileBoundary.Save(fileName, profile: profile, root: engineObject, progress: progress);
 
     // An engine image in a memory stream at position 0, for the routines that read it.
     public static MemoryStream ImageStream(byte[] image)
@@ -426,18 +426,18 @@ public partial class GameEngine : OwningNode
 
     // The in-scope form of WriteToFile for the hero and item lists (own-formats.md 4.1). The
     // three-argument form below stays the original byte path of the excluded PFS callers.
-    public void WriteToFile(string fileName, EngineObject objectValue, ProgressEvent? progress, GameProfile profile) => FileBoundary.Save(fileName, profile: profile, root: objectValue, progress: progress);
+    public void WriteToFile(string fileName, EngineObject engineObject, ProgressEvent? progress, GameProfile profile) => FileBoundary.Save(fileName, profile: profile, root: engineObject, progress: progress);
 
     // The in-scope form of ReadFromFile. A refused preflight raises before Obj is read. A caller
     // that passes no list records the first dropped object. The byte-path form below stays the
     // original image path and takes no profile.
-    public void ReadFromFile(string fileName, EngineObject objectValue, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
+    public void ReadFromFile(string fileName, EngineObject engineObject, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
     {
         List<DroppedObject>? owned = null;
         ICollection<DroppedObject> drops = dropped ?? (owned = []);
         try
         {
-            ReadTree(FileBoundary.OpenOrRaise(fileName, profile: profile), objectValue: objectValue, progress: progress, dropped: drops);
+            ReadTree(FileBoundary.OpenOrRaise(fileName, profile: profile), engineObject: engineObject, progress: progress, dropped: drops);
         }
         catch (ConversionException error)
         {
@@ -454,12 +454,12 @@ public partial class GameEngine : OwningNode
     // The original image of the object goes to the file: the tree through the original backend,
     // as WriteEObject wrote it (persistence-tree.md 13). The system hero and item libraries and
     // the e-mail game index stay original files.
-    public bool WriteToFile(string fileName, EngineObject objectValue, ProgressEvent? progress)
+    public bool WriteToFile(string fileName, EngineObject engineObject, ProgressEvent? progress)
     {
         byte[] image;
         try
         {
-            image = WriteObjectImage(objectValue, progress: progress, classTable: "game");
+            image = WriteObjectImage(engineObject, progress: progress, classTable: "game");
         }
         catch (ConversionException error) when (error.Diagnostic.Code == Codes.Unrepresentable)
         {
@@ -480,7 +480,7 @@ public partial class GameEngine : OwningNode
     }
 
     // Engine.pas:9017
-    public void ReadFromFile(string fileName, EngineObject objectValue, ProgressEvent? progress)
+    public void ReadFromFile(string fileName, EngineObject engineObject, ProgressEvent? progress)
     {
         MemoryStream memoryStream = new();
         Stream fileStream = OpenFile(fileName, mode: FileOpenMode.Read | FileOpenMode.ShareDenyWrite);
@@ -497,7 +497,7 @@ public partial class GameEngine : OwningNode
         {
             try
             {
-                ReadObjectImage(memoryStream.ToArray(), objectValue: objectValue, progress: progress, classTable: "game");
+                ReadObjectImage(memoryStream.ToArray(), engineObject: engineObject, progress: progress, classTable: "game");
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
@@ -514,15 +514,15 @@ public partial class GameEngine : OwningNode
     // Engine.pas:9037
     // A game set file: the object image between two CRC words. classTable names the engine table
     // of the classes the file holds ("tactical" for the combat resources).
-    public bool WriteToFileCrc(string fileName, EngineObject? objectValue, ProgressEvent? progress, string classTable = "game")
+    public bool WriteToFileCrc(string fileName, EngineObject? engineObject, ProgressEvent? progress, string classTable = "game")
     {
-        ArgumentNullException.ThrowIfNull(objectValue);
+        ArgumentNullException.ThrowIfNull(engineObject);
         MemoryStream memoryStream = new();
         try
         {
             try
             {
-                memoryStream.Write(WriteObjectImage(objectValue, progress: progress, classTable: classTable));
+                memoryStream.Write(WriteObjectImage(engineObject, progress: progress, classTable: classTable));
             }
             catch (ConversionException error) when (error.Diagnostic.Code == Codes.Unrepresentable)
             {
@@ -552,7 +552,7 @@ public partial class GameEngine : OwningNode
     }
 
     // Engine.pas:9061
-    public bool ReadFromFileCrc(string fileName, EngineObject objectValue, ProgressEvent? progress, string classTable = "game")
+    public bool ReadFromFileCrc(string fileName, EngineObject engineObject, ProgressEvent? progress, string classTable = "game")
     {
         MemoryStream memoryStream = new();
         Stream fileStream = OpenFile(fileName, mode: FileOpenMode.Read | FileOpenMode.ShareDenyWrite);
@@ -566,16 +566,16 @@ public partial class GameEngine : OwningNode
                 int size = (int)memoryStream.Length;
                 int imageCrc = MemoryMarshal.Read<int>(memoryStream.GetBuffer().AsSpan(size - 4, length: 4));
                 int mSize = (int)memoryStream.Length;
-                bool condition = fileCrc == EngineServices.GetCrc32(memoryStream.GetBuffer().AsSpan(4), size: mSize - 4);
-                if (condition)
+                bool isIntact = fileCrc == EngineServices.GetCrc32(memoryStream.GetBuffer().AsSpan(4), size: mSize - 4);
+                if (isIntact)
                 {
                     int streamLength = (int)memoryStream.Length;
-                    condition = imageCrc == EngineServices.GetCrc32(memoryStream.GetBuffer().AsSpan(4), size: streamLength - 8);
+                    isIntact = imageCrc == EngineServices.GetCrc32(memoryStream.GetBuffer().AsSpan(4), size: streamLength - 8);
                 }
 
-                if (condition)
+                if (isIntact)
                 {
-                    ReadObjectImage(memoryStream.GetBuffer().AsSpan(length: (int)memoryStream.Length - 8, start: 4).ToArray(), objectValue: objectValue, progress: progress, classTable: classTable);
+                    ReadObjectImage(memoryStream.GetBuffer().AsSpan(length: (int)memoryStream.Length - 8, start: 4).ToArray(), engineObject: engineObject, progress: progress, classTable: classTable);
                     return true;
                 }
             }
@@ -592,20 +592,20 @@ public partial class GameEngine : OwningNode
     // The image TEngine.WriteEObject writes for an object (Engine.pas:8895): the tree of the object
     // through the original backend under its class, inside the outer table of id 0. classTable
     // names the engine table of the class ids of the created objects inside.
-    public byte[] WriteObjectImage(EngineObject objectValue, ProgressEvent? progress, string classTable)
+    public byte[] WriteObjectImage(EngineObject engineObject, ProgressEvent? progress, string classTable)
     {
         EnginePersistableFactory factory = new(this, progress: progress);
-        return GameBoundary.WriteWrittenObject(TreeWriter.Write(objectValue, factory: factory), className: factory.ClassName(objectValue), classTable: classTable);
+        return GameBoundary.WriteWrittenObject(TreeWriter.Write(engineObject, factory: factory), className: factory.ClassName(engineObject), classTable: classTable);
     }
 
     // Loads an object image as TEngine.ReadEObject loads it (Engine.pas:8908): the original backend
     // reads the root under the class of the object, and the tree loads into the object. A failure
     // of the object goes to the load's handler as rwEObject passes it to OnError, and no handler
     // continues.
-    public void ReadObjectImage(byte[] image, EngineObject objectValue, ProgressEvent? progress, string classTable)
+    public void ReadObjectImage(byte[] image, EngineObject engineObject, ProgressEvent? progress, string classTable)
     {
         EnginePersistableFactory factory = new(this, progress: progress);
-        TreeReader.ReadObject(GameBoundary.ReadWrittenObject(image, className: factory.ClassName(objectValue), classTable: classTable), objectValue: objectValue, factory: factory);
+        TreeReader.ReadObject(GameBoundary.ReadWrittenObject(image, className: factory.ClassName(engineObject), classTable: classTable), persistable: engineObject, factory: factory);
     }
 
     public List<EngineClass> EngineClasses { get; }

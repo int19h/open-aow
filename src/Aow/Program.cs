@@ -28,6 +28,18 @@ internal static class Program
             return 1;
         }
 
+        SeatRequest? requestedSeat;
+        try
+        {
+            requestedSeat = SeatRequest.From(Value(arguments, name: SeatRequest.SeatSwitch), directory: Value(arguments, name: SeatRequest.FilesSwitch), waitSeconds: Value(arguments, name: SeatRequest.WaitSwitch), defaultWaitLimit: SeatRequest.DefaultWaitLimit);
+        }
+        catch (ArgumentException error)
+        {
+            Console.Error.WriteLine(error.Message);
+            WriteUsage(Console.Error);
+            return 1;
+        }
+
         using ILoggerFactory loggerFactory = HostLogging.Create(LogDirectory(arguments), honorEnvironmentOverrides: !IsToolRun(arguments));
         GlobalExceptionHandlers.Install(loggerFactory);
         RtlHost.LoggerFactory = loggerFactory;
@@ -113,6 +125,11 @@ internal static class Program
             using SdlHost host = SdlHost.ForPlayer(root, userDirectory: single ?? Value(arguments, name: "--user-data"), scale, fullscreen: fullscreen, vsync: arguments.Contains("--no-vsync") ? false : null, loggerFactory: loggerFactory, displayModeForced: fullscreen is not null, minimumImage: (requestedSize.MinimumWidth, requestedSize.MinimumHeight));
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: arguments.FirstOrDefault(MainForm.IsSaveName) ?? "", mute: arguments.Contains("--mute"), audioOutput: true, playIntro: true);
+            if (requestedSeat is not null)
+            {
+                form.WatchSeat(requestedSeat);
+            }
+
             // Create presents the first frame. A game file that did not read is one message, then the title.
             if (ImportScreenText.DesktopDamagedFiles() is { } damaged)
             {
@@ -201,7 +218,7 @@ internal static class Program
 
     private static void WriteUsage(TextWriter writer)
     {
-        writer.WriteLine("OpenAoW [--game-root PATH] [--user-data PATH | --single-directory PATH] [--scale N] [--fullscreen] [--windowed] [--min-size WIDTHxHEIGHT] [--target-device NAME] [--no-vsync] [--mute] [--smoke-test --fixtures PATH] [--frames N] [--file-log PATH]");
+        writer.WriteLine($"OpenAoW [--game-root PATH] [--user-data PATH | --single-directory PATH] [--scale N] [--fullscreen] [--windowed] [--min-size WIDTHxHEIGHT] [--target-device NAME] [--no-vsync] [--mute] [--smoke-test --fixtures PATH] [--frames N] [--file-log PATH] {SeatRequest.Usage}");
         writer.WriteLine("Passing --fullscreen and --windowed together is refused.");
         writer.WriteLine("--min-size is the smallest game image of the window in game pixels, 640x480 by default, from 320x200 to 16384x16384. The window starts at that size.");
         writer.WriteLine("--target-device sets the defaults of --min-size, --scale and --windowed for a device. The switches themselves win over it. Devices:");
@@ -210,6 +227,7 @@ internal static class Program
             writer.WriteLine($"  {device.Name}: --min-size {device.MinimumWidth}x{device.MinimumHeight} --scale {device.Scale} {(device.Fullscreen ? "--fullscreen" : "--windowed")}");
         }
 
+        writer.WriteLine($"{SeatRequest.SeatSwitch} lets another program play the human player NUMBER of a local game with classic turns. The game writes {FileSeatExchange.RequestName} to the folder and waits for {FileSeatExchange.ReplyName}. A panel shows the orders. {SeatRequest.WaitSwitch} sets the seconds that the seat waits on one day before the game ends its turn, 0 for no limit, {SeatRequest.DefaultWaitLimit.TotalSeconds} without the switch. A paused seat waits without a limit.");
         writer.WriteLine("OpenAoW --verify [--game-root PATH] [--source-root RECOVERED_DELPHI_DIRECTORY]");
         writer.WriteLine("OpenAoW --verify-sdl");
         writer.WriteLine("OpenAoW --fixture NAME --fixtures PATH --out PATH [--game-root PATH]");

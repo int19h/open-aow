@@ -13,4 +13,79 @@ internal static class PortText
     internal const string Increase = "Increase";
     internal const string PreviousGroundItems = "Shows the previous items on the ground.";
     internal const string NextGroundItems = "Shows the next items on the ground.";
+
+    // Its translation is the name of the language in the language itself.
+    internal const string LanguageName = "English";
+    internal const string Language = "Language";
+
+    // GamePlayDialog, after the player picked another language.
+    internal const string LanguageNextStart = "The new language starts with the next start of the game.";
+
+    // DroppedObjectReport, the list of what a load went on without.
+    internal const string DroppedObject = "The game loaded with 1 object that could not be read:";
+    internal const string DroppedObjects = "The game loaded with %0:d objects that could not be read:";
+
+    // The class, the place in the file and the reason.
+    internal const string DroppedObjectLine = "%0:s at %1:s: %2:s";
+    internal const string MoreDroppedObjects = "... and %0:d more.";
+    internal const string FullDroppedList = "The full list is in openaow.log.";
+
+    // FileDialogWindow and the start of a campaign. The name of the file is the next line.
+    internal const string FileNotOpened = "The open did not read the file.";
+    internal const string SaveNameRefused = "The save name needs a letter or digit and must stay inside the shown folder.";
+
+    // The record of the failure makes this sentence from the error of FactionSelectionWindow.
+    internal const string NoHumanPlayer = "The program failed to read the file: The first campaign scenario has no human player.";
+
+    // GameEngine gives these two to the record of a load.
+    internal const string CampaignWithoutMap = "The campaign holds no map.";
+    internal const string CampaignMapRefused = "The campaign map document was refused.";
+
+    // The offline parts of the port (platform.md section 9).
+    internal const string NetworkPlayNotAvailable = "Network play is not available in this version.";
+    internal const string EmailNotAvailable = "Sending games by e-mail (SMTP) is not available in this version.";
+
+    // Pop3Dialog, the turn files of an e-mail game.
+    internal const string AttachmentFolder = "Check E-mail reads turn files only from a folder inside the user directory %0:s. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder.";
+    internal const string KeptTurnFile = "Check E-mail did not finish moving the turn file. The copy is still at %0:s.";
+    internal const string StagedCopyExists = "Check E-mail skipped %0:s because an earlier copy is still at %1:s. Move that file out of EmailIn to receive %0:s.";
+
+    // The files of the folder User and the scenario sets. The last value is a whole sentence with the reason.
+    internal const string ScenarioSetNotLoaded = "The scenario set %0:s was not loaded: %1:s";
+    internal const string ScenarioSetNotRead = "The set was not read.";
+    internal const string HeroListIncomplete = "The hero list %0:s loaded without %1:d objects. Its file will not be written again.";
+    internal const string HeroListNotLoaded = "The hero list %0:s was not loaded: %1:s";
+    internal const string HeroListNotWritten = "The hero list %0:s has dropped objects and was not written over its old file.";
+    internal const string ItemListIncomplete = "The item list %0:s loaded without %1:d objects. Its file will not be written again.";
+    internal const string ItemListNotLoaded = "The item list %0:s was not loaded: %1:s";
+    internal const string ItemListNotWritten = "The item list %0:s has dropped objects and was not written over its old file.";
+    internal const string ListNotRead = "The list was not read.";
+
+    // Refusals that the original gives no text (issues 666 and 733). They pass AbilityRules.TranslatePortText, which gives no text
+    // while GateSwitches.EmulateOriginalBugs is on. They stand on the line of the task bar, so they are short.
+    internal const string EnchantmentNoLongerActive = "The enchantment can no longer be chosen";
+
+    // The arena window. A selected unit that left the game cannot be trained, and its slot shows no unit to clear.
+    internal const string CannotTrainUnit = "A selected unit can no longer be trained.";
+
+    // The window of a wizard's tower that holds no spell, which shows None for the spell.
+    internal const string TowerHasNoSpell = "This tower has no spell for sale.";
+
+    // The unit window. A transporter with units on board cannot be disbanded.
+    internal const string TransporterHasUnits = "Unload the transporter first.";
+
+    // The relation window. A message that waits for its answer, and an offer that has its answer or that ran out.
+    internal const string MessageSentAlready = "This message has been sent already.";
+    internal const string OfferAnsweredAlready = "This offer is no longer open.";
+
+    // The queue of a city. A migration order that no longer fits the city.
+    internal const string CityHasRaceAlready = "The city has this race already.";
+    internal const string NoCityHasRace = "No own or allied city has this race.";
+
+    // The production window. A shipyard and a place that is razed or under construction have no base income, so Trade
+    // produces nothing there.
+    internal const string PlaceProducesNoMerchandise = "This place produces no merchandise.";
+
+    // The spell book. A prepared Warp Party finds no hex to put the party on.
+    internal const string NoPlaceToWarp = "There is no place to warp the party to.";
 }

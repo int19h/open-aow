@@ -29,7 +29,7 @@ public sealed class MoveMarkLoadTests
         }
 
         // The marks that the format computes from the objects of the document.
-        ObjectNode map = DocumentBackend.Read(container, classValue: GameFiles.Schema.Get("MapContainer"), GameFiles.Schema, engine: "game");
+        ObjectNode map = DocumentBackend.Read(container, schemaClass: GameFiles.Schema.Get("MapContainer"), GameFiles.Schema, engine: "game");
         int[][] computed = [.. ((ChildListNode)map.Find("Children")!).Children.Select(static level => ((GridNode)level.Find("Fields")!).Fields.Select(Marks).ToArray())];
         Assert.Contains(computed[0], static marks => marks != 0);
 

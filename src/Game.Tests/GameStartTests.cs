@@ -215,6 +215,7 @@ public sealed class GameStartTests
                 HoldVisible(realmWindow);
                 SetMember(realm, name: nameof(RealmWindow.Window), value: realmWindow);
                 _ = ui.Add(new MapEvents(ui));
+                SetMember(ui.Add(new TargetSelectionDialog(ui)), name: nameof(TargetSelectionDialog.Window), value: new Window(owner));
                 PlayerInfoWindow playerInfoWindow = ui.Add(new PlayerInfoWindow(ui));
                 SetMember(playerInfoWindow, name: nameof(PlayerInfoWindow.MainWindow), value: new Window(owner));
                 SetMember(playerInfoWindow, name: nameof(PlayerInfoWindow.PlayerLabel), value: new Label(owner));

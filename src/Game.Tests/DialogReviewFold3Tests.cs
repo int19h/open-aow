@@ -668,17 +668,17 @@ public sealed class DialogReviewFold3Tests
 
     private static bool NarrowFirstArmyDestination(JsonValue value, bool inArmy = false)
     {
-        if (value is JsonObject objectValue)
+        if (value is JsonObject jsonObject)
         {
-            bool armyMember = inArmy || objectValue["$class"] is JsonString { Value: "Army" };
+            bool armyMember = inArmy || jsonObject["$class"] is JsonString { Value: "Army" };
             if (armyMember)
             {
-                _ = objectValue.Remove("Destination");
-                _ = objectValue.Add("Destination", new JsonArray().Add(new JsonInteger(300)).Add(new JsonInteger(0)));
+                _ = jsonObject.Remove("Destination");
+                _ = jsonObject.Add("Destination", new JsonArray().Add(new JsonInteger(300)).Add(new JsonInteger(0)));
                 return true;
             }
 
-            foreach (JsonMember member in objectValue.Members)
+            foreach (JsonMember member in jsonObject.Members)
             {
                 if (NarrowFirstArmyDestination(member.Value, inArmy: member.Name == "Army"))
                 {
@@ -1068,6 +1068,7 @@ public sealed class DialogReviewFold3Tests
             RealmWindow realm = ui.Add(new RealmWindow(ui));
             FillControls(realm, owner: _bins);
             Events = ui.Add(new MapEvents(ui));
+            FillControls(ui.Add(new TargetSelectionDialog(ui)), owner: _bins);
             PlayerInfoWindow playerInfo = ui.Add(new PlayerInfoWindow(ui));
             FillControls(playerInfo, owner: _bins);
             _ = ui.Add(new VideoDialog(ui));

@@ -50,7 +50,7 @@ public sealed class AbilityControl : EngineObject
         {
             if (row.Entry is not null)
             {
-                persister.ObjectSlot("Abilities", slot: row.Slot, objectValue: row.Entry);
+                persister.ObjectSlot("Abilities", slot: row.Slot, persistable: row.Entry);
             }
         }
 

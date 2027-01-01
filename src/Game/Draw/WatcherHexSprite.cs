@@ -39,7 +39,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Enchantment", objectValue: Enchantment);
+        persister.Object("Enchantment", persistable: Enchantment);
     }
 
     // GlobalTargetSpells.pas:1203
@@ -102,8 +102,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
                 if (engine.AnimationDetail == 2 && engine.StrategicMap.ViewMapLevel == HexLevel)
                 {
                     int intensity = 100 - advanced;
-                    int hexY2 = HexY;
-                    (x, y) = HexGeometry.HexToPixel(HexX, hexY2);
+                    (x, y) = HexGeometry.HexToPixel(HexX, HexY);
                     x = x - pixelXSurface - HexGeometry.PixelOrigin;
                     y -= pixelYSurface;
                     for (int i = _unexplored.Count - 1; i >= 0; i--)
@@ -214,8 +213,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
 
         MapField watcherField = Owner;
         int visibilityRange = VisibilityRange();
-        int visibilityRange2 = VisibilityRange();
-        engine.StrategicMap.UpdatePlayerSeen(Enchantment.PlayerIndex, watcherField.HexX, watcherField.HexY, mapLevel: watcherField.HexLevel, sightRadius: visibilityRange, radius: visibilityRange2);
+        engine.StrategicMap.UpdatePlayerSeen(Enchantment.PlayerIndex, watcherField.HexX, watcherField.HexY, mapLevel: watcherField.HexLevel, sightRadius: visibilityRange, radius: visibilityRange);
         UpdateExploration();
         UpdateUnfog();
     }

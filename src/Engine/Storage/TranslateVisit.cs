@@ -22,18 +22,18 @@ public class TranslateVisit(GameEngine engine)
 
     // Engine.pas:10865
     // A failure reports "Error reading object" and rethrows unless the handler continues.
-    public virtual void Object(EngineObject objectValue, int id)
+    public virtual void Object(EngineObject engineObject, int id)
     {
         try
         {
-            objectValue.MainPersist(new TranslatePersister(this, node: objectValue));
+            engineObject.MainPersist(new TranslatePersister(this, node: engineObject));
         }
         catch
         {
             bool canContinue = false;
             if (_onError is not null)
             {
-                int classId = objectValue.EngineClass.ClassId;
+                int classId = engineObject.EngineClass.ClassId;
                 canContinue = _onError($"Error reading object (cid:{classId.ToString(CultureInfo.InvariantCulture)})");
             }
 
@@ -58,7 +58,8 @@ public class TranslateVisit(GameEngine engine)
     }
 
     // Engine.pas:10901
-    public virtual void TranslateStrings(DelphiStringCollection lines)
+    // The member of the holder is the place of the text in a translation.
+    public virtual void TranslateStrings(EngineObject holder, string member, DelphiStringCollection lines)
     {
     }
 
@@ -72,7 +73,7 @@ public class TranslateVisit(GameEngine engine)
     internal virtual (int X, int Y, int Level) Place(EngineObject holder, string member, (int X, int Y, int Level) place) => place;
 
     // Engine.pas:10905
-    public virtual void TranslateString(ref string value)
+    public virtual void TranslateString(EngineObject holder, string member, ref string value)
     {
     }
 }

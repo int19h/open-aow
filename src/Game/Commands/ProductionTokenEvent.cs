@@ -29,7 +29,7 @@ public class ProductionTokenEvent(CustomNode? owner) : TokenEvent(owner)
         Command = persister.Int32("Command", value: Command);
         Location = persister.Coordinate(name: "Location", value: Location, width: CoordinateWidth.Byte);
         Player = persister.OptionalPlayer(name: "Player", value: Player, width: IdWidth.UnsignedByte, fallback: 0);
-        Item = persister.Created("Item", objectValue: Item);
+        Item = persister.Created("Item", persistable: Item);
         Index = persister.Int32("Index", value: Index);
         // Delphi TProductionTE.FReserved (id 27) is always 0 (omitted) and never read.
         persister.Skip("UnknownValue");

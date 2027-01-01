@@ -1,0 +1,27 @@
+# An invented language for the tests. Its words mean nothing.
+msgid ""
+msgstr ""
+"Language: zz\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. a text of several lines
+#: Release
+msgid "First line.\nSecond line."
+msgstr ""
+"Pirima.\n"
+"Seguna.\n"
+"Teriza."
+
+#: Release/units.Human.Archer/Name
+msgid "Guard"
+msgstr "Garado arako"
+
+#: Release/units.Human.Priest/Name
+msgctxt "the priest"
+msgid "Guard"
+msgstr "Garado pirisu"
+
+#: Release
+msgctxt "every other guard"
+msgid "Guard"
+msgstr "Garado"

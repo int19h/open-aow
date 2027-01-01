@@ -16,12 +16,14 @@ using Aow.Game.Magic.Abilities;
 
 using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiDateTime;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiStrings;
@@ -235,10 +237,10 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     private static string FileErrorText(string fileName, FileLogRecord? recorded)
         => recorded is not null
             ? ShownRecordText(fileName, record: recorded)
-            : PlayerFileText("The open did not read the file.", fileName: fileName);
+            : PlayerFileText(PortMessage.Translate(PortText.FileNotOpened), fileName: fileName);
 
     private static string DropNotice(string name, FileLogRecord failure)
-        => DroppedObjectReport.DroppedObjectText + "\n" + ShownRecordText(name, record: failure);
+        => PortMessage.Translate(PortText.DroppedObject) + "\n" + ShownRecordText(name, record: failure);
 
     // The player reads the sentence, then the save name. The log keeps the path and the code.
     private static string ShownRecordText(string fileName, FileLogRecord record)
@@ -256,8 +258,9 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             named = failed;
         }
 
-        string sentence = diagnostic?.PlayerSentence() is { Length: > 0 } text ? text : "The open did not read the file.";
-        return PlayerFileText(sentence, fileName: named);
+        // A sentence of the record that the port translates is a text of PortText. Any other stays English.
+        string sentence = diagnostic?.PlayerSentence() is { Length: > 0 } text ? text : PortText.FileNotOpened;
+        return PlayerFileText(PortMessage.Translate(sentence), fileName: named);
     }
 
     private static string PlayerFileText(string sentence, string fileName)
@@ -278,7 +281,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // more words remain. A good preview puts the cells back. The modal on Open keeps the full text.
     private void ShowPreviewError(string fileName, FileLogRecord? recorded)
     {
-        string message = "The open did not read the file.";
+        string message = PortText.FileNotOpened;
         if (recorded is not null && recorded.Report.Error is FormatDiagnostic diagnostic)
         {
             HostLog.Error(RtlHost.Logger, text: diagnostic.ToString());
@@ -289,14 +292,14 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             }
         }
 
-        ShowInline(message, fileName: ExtractFileName(fileName), isScenario: Mode == FileDialogMode.SelectMap);
+        ShowInline(PortMessage.Translate(message), fileName: ExtractFileName(fileName), isScenario: Mode == FileDialogMode.SelectMap);
     }
 
     private void ShowDroppedPreview(string fileName, DroppedObject dropped)
     {
         string message = dropped.Error is ConversionException conversion
-            ? conversion.Diagnostic.PlayerSentence()
-            : dropped.Message.Length > 0 ? dropped.Message : DroppedObjectReport.DroppedObjectText;
+            ? PortMessage.Translate(conversion.Diagnostic.PlayerSentence())
+            : dropped.Message.Length > 0 ? dropped.Message : PortMessage.Translate(PortText.DroppedObject);
         if (dropped.ClassName.Length > 0 && Pos(dropped.ClassName, haystack: message) == 0)
         {
             message = message.Length == 0 ? dropped.ClassName : $"{dropped.ClassName}: {message}";
@@ -831,7 +834,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                         string edited = SaveBaseName(typed, kind: kind);
                         if (IsEmpty(edited) || !IsSafeSaveName(edited))
                         {
-                            PresentFileError("The save name needs a letter or digit and must stay inside the shown folder.");
+                            PresentFileError(PortMessage.Translate(PortText.SaveNameRefused));
                             break;
                         }
 

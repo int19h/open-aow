@@ -31,8 +31,8 @@ public static class TokenEventDocument
     public static JsonObject Write(ObjectNode tree, string className)
     {
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get(className);
-        return DocumentBackend.Write(tree, classValue: classValue, schema: schema, engine: GameBoundary.PacketClassTable(classValue));
+        SchemaClass schemaClass = schema.Get(className);
+        return DocumentBackend.Write(tree, schemaClass: schemaClass, schema: schema, engine: GameBoundary.PacketClassTable(schemaClass));
     }
 
     public static JsonObject Write(TokenEvent tokenEvent, GameEngine engine) => Write(Capture(tokenEvent, engine: engine), className: ClassName(tokenEvent));
@@ -41,8 +41,8 @@ public static class TokenEventDocument
     public static ObjectNode ReadTree(JsonObject document, string className)
     {
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get(className);
-        return DocumentBackend.Read(document, classValue: classValue, schema: schema, engine: GameBoundary.PacketClassTable(classValue));
+        SchemaClass schemaClass = schema.Get(className);
+        return DocumentBackend.Read(document, schemaClass: schemaClass, schema: schema, engine: GameBoundary.PacketClassTable(schemaClass));
     }
 
     /// <summary>Materializes a persistence tree of stored class <paramref name="className"/> into a live token event.</summary>

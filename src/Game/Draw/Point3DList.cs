@@ -33,4 +33,7 @@ public sealed class Point3DList
     // A reader passes the index of a point in the list. An index outside the list still reads as null,
     // and a reader that asks for one asks GetXYZ.
     public Point3D this[int index] => GetXYZ(index)!;
+
+    // The list has a point where a reader asks for the last one.
+    public Point3D Last => this[Count - 1];
 }

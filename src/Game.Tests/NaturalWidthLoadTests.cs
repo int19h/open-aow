@@ -23,12 +23,12 @@ public sealed class NaturalWidthLoadTests
             _ = army.ConcealedForPlayers.Add(PlayerId.FromInt32(seat));
         }
 
-        TreeReader.Read(TreeWriter.Write(duration, factory), objectValue: duration, factory);
-        TreeReader.Read(TreeWriter.Write(multiLevel, factory), objectValue: multiLevel, factory);
-        TreeReader.Read(TreeWriter.Write(enchantment, factory), objectValue: enchantment, factory);
+        TreeReader.Read(TreeWriter.Write(duration, factory), persistable: duration, factory);
+        TreeReader.Read(TreeWriter.Write(multiLevel, factory), persistable: multiLevel, factory);
+        TreeReader.Read(TreeWriter.Write(enchantment, factory), persistable: enchantment, factory);
         ObjectNode written = TreeWriter.Write(army, factory);
         Assert.Equal(70_003L, ((IntegerNode)written.Find("ConcealedForPlayers")!).Value);
-        TreeReader.Read(written, objectValue: army, factory);
+        TreeReader.Read(written, persistable: army, factory);
 
         Assert.Equal(70_000, duration.AbilityId);
         Assert.Equal(70_001, multiLevel.LevelAbilityId);

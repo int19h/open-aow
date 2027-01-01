@@ -26,13 +26,13 @@ public sealed class MapShapeTests : FormatsTest
     [InlineData("CombatMapLevel", "tactical")]
     public void ALevelRoundTripsThroughBothBackendsAndMatchesTheConverter(string className, string engine)
     {
-        SchemaClass classValue = Schema.Get(className);
+        SchemaClass schemaClass = Schema.Get(className);
         LevelProbe source = Level(width: 3, height: 2, spritesPerField: [0, 1, 2, 0, 3, 1]);
         source.Fields[1].Sprites.Add(new SpriteProbe { DaysRemaining = 9, Shared = true });
         ObjectNode tree = TreeWriter.Write(source, s_factory);
         Assert.Equal(6, source.Visited);
-        JsonObject document = DocumentBackend.Write(tree, classValue, Schema, engine);
-        byte[] image = OriginalBackend.Write(tree, classValue, Schema, engine);
+        JsonObject document = DocumentBackend.Write(tree, schemaClass, Schema, engine);
+        byte[] image = OriginalBackend.Write(tree, schemaClass, Schema, engine);
         Assert.Equal(Compact(PilotImage.Decode(image, className, engine)), Compact(document));
         Assert.Equal(image, PilotImage.Encode(document, className, engine));
         // A shared sprite is not stored, and a stored sprite carries its class and no slot. The flags
@@ -43,10 +43,10 @@ public sealed class MapShapeTests : FormatsTest
             Compact(cells is null ? ((JsonArray)document["Things"]!).Items[0] : ((JsonArray)((JsonArray)cells.Items[0]).Items[1]).Items[0]));
         Assert.Equal("""["###","###"]""", Compact(((JsonObject)document["Explored"]!)["Player[3]"]!));
         Assert.Equal("""["...","..#"]""", Compact(document["Viewed"]!));
-        foreach (ObjectNode? read in new[] { OriginalBackend.Read(image, classValue, Schema, engine), DocumentBackend.Read(document, classValue, Schema, engine) })
+        foreach (ObjectNode? read in new[] { OriginalBackend.Read(image, schemaClass, Schema, engine), DocumentBackend.Read(document, schemaClass, Schema, engine) })
         {
             LevelProbe loaded = new();
-            TreeReader.Read(read, objectValue: loaded, s_factory);
+            TreeReader.Read(read, persistable: loaded, s_factory);
             Assert.Equal(6, loaded.Visited);
             Assert.Equal(Describe(source, storedOnly: true), Describe(loaded, storedOnly: true));
         }
@@ -56,7 +56,7 @@ public sealed class MapShapeTests : FormatsTest
     public void TheSpritesOfAFieldAreStoredAtIdsFromFifty()
     {
         // The field image is the value of id 6: its 32-bit length, then its table.
-        byte[] field = FieldImage(OriginalBackend.Write(classValue: Schema.Get("MapLevel"), node: TreeWriter.Write(Level(width: 1, height: 1, spritesPerField: [3]), s_factory), schema: Schema, engine: "game"));
+        byte[] field = FieldImage(OriginalBackend.Write(schemaClass: Schema.Get("MapLevel"), node: TreeWriter.Write(Level(width: 1, height: 1, spritesPerField: [3]), s_factory), schema: Schema, engine: "game"));
         Assert.Equal(4, field[0]);
         Assert.Equal([50, 51, 52, 4], new[] { field[1], field[3], field[5], field[7] });
     }
@@ -64,17 +64,17 @@ public sealed class MapShapeTests : FormatsTest
     [Fact]
     public void AnEmptyGridIsStoredAndAnAbsentGridLeavesTheFields()
     {
-        SchemaClass classValue = Schema.Get("MapLevel");
+        SchemaClass schemaClass = Schema.Get("MapLevel");
         ObjectNode tree = TreeWriter.Write(new LevelProbe(), s_factory);
-        JsonObject document = DocumentBackend.Write(tree, classValue, Schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(tree, schemaClass, Schema, engine: "game");
         Assert.DoesNotContain("Fields", Compact(document), comparisonType: StringComparison.Ordinal);
-        byte[] image = OriginalBackend.Write(tree, classValue, Schema, engine: "game");
+        byte[] image = OriginalBackend.Write(tree, schemaClass, Schema, engine: "game");
         Assert.Equal(image, PilotImage.Encode(document, className: "MapLevel"));
         LevelProbe loaded = new();
-        TreeReader.Read(OriginalBackend.Read(image, classValue, Schema, engine: "game"), objectValue: loaded, s_factory);
+        TreeReader.Read(OriginalBackend.Read(image, schemaClass, Schema, engine: "game"), persistable: loaded, s_factory);
         Assert.Empty(loaded.Fields);
         LevelProbe untouched = Level(width: 1, height: 1, spritesPerField: [1]);
-        TreeReader.Read(DocumentBackend.Read(OnlyStated("MapLevel", json: """{"Width":1,"Height":1}""", leavesCells: true), classValue: classValue, schema: Schema, engine: "game"), objectValue: untouched, s_factory);
+        TreeReader.Read(DocumentBackend.Read(OnlyStated("MapLevel", json: """{"Width":1,"Height":1}""", leavesCells: true), schemaClass: schemaClass, schema: Schema, engine: "game"), persistable: untouched, s_factory);
         _ = Assert.Single(untouched.Fields[0].Sprites);
         Assert.Equal(0, untouched.Visited);
     }
@@ -82,15 +82,15 @@ public sealed class MapShapeTests : FormatsTest
     [Fact]
     public void AStoredNullSpriteRoundTripsAndLoadsNothing()
     {
-        SchemaClass classValue = Schema.Get("MapLevel");
+        SchemaClass schemaClass = Schema.Get("MapLevel");
         JsonObject document = OnlyStated("MapLevel", json: """{"Width":1,"Height":1,"Things":[{"$class":null,"At":[0,0]},{"$class":"FrozenWaterHexSprite","At":[0,0],"DaysRemaining":2}]}""");
-        ObjectNode tree = DocumentBackend.Read(document, classValue, Schema, engine: "game");
-        Assert.Equal(Compact(document), Compact(DocumentBackend.Write(tree, classValue, Schema, engine: "game")));
-        byte[] image = OriginalBackend.Write(tree, classValue, Schema, engine: "game");
+        ObjectNode tree = DocumentBackend.Read(document, schemaClass, Schema, engine: "game");
+        Assert.Equal(Compact(document), Compact(DocumentBackend.Write(tree, schemaClass, Schema, engine: "game")));
+        byte[] image = OriginalBackend.Write(tree, schemaClass, Schema, engine: "game");
         Assert.Equal(image, PilotImage.Encode(document, className: "MapLevel"));
-        Assert.Equal(Compact(document), Compact(DocumentBackend.Write(OriginalBackend.Read(image, classValue, Schema, engine: "game"), classValue, Schema, engine: "game")));
+        Assert.Equal(Compact(document), Compact(DocumentBackend.Write(OriginalBackend.Read(image, schemaClass, Schema, engine: "game"), schemaClass, Schema, engine: "game")));
         LevelProbe loaded = new();
-        TreeReader.Read(tree, objectValue: loaded, s_factory);
+        TreeReader.Read(tree, persistable: loaded, s_factory);
         Assert.Equal(2, Assert.Single(loaded.Fields[0].Sprites).DaysRemaining);
     }
 
@@ -121,7 +121,7 @@ public sealed class MapShapeTests : FormatsTest
     public void AMalformedGridIsRefusedWithItsPath(string className, string text, string code, string path)
     {
         JsonObject document = (JsonObject)JsonReader.Parse(Encoding.UTF8.GetBytes(text), file: "map.json");
-        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(document, classValue: Schema.Get(className), Schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(document, schemaClass: Schema.Get(className), Schema, engine: "game"));
         Assert.Equal(code, error.Diagnostic.Code);
         Assert.Equal(path, error.Diagnostic.Path);
     }
@@ -129,32 +129,32 @@ public sealed class MapShapeTests : FormatsTest
     [Fact]
     public void AGridThatDisagreesWithTheLevelIsRefusedOnBothBackends()
     {
-        SchemaClass classValue = Schema.Get("MapLevel");
+        SchemaClass schemaClass = Schema.Get("MapLevel");
         ObjectNode tree = TreeWriter.Write(new MismatchedLevel(), s_factory);
-        ConversionException document = Assert.Throws<ConversionException>(() => DocumentBackend.Write(tree, classValue, Schema, engine: "game"));
+        ConversionException document = Assert.Throws<ConversionException>(() => DocumentBackend.Write(tree, schemaClass, Schema, engine: "game"));
         Assert.Equal((Codes.Dimensions, "root.Fields"), (document.Diagnostic.Code, document.Diagnostic.Path));
-        ConversionException image = Assert.Throws<ConversionException>(() => OriginalBackend.Write(tree, classValue, Schema, engine: "game"));
+        ConversionException image = Assert.Throws<ConversionException>(() => OriginalBackend.Write(tree, schemaClass, Schema, engine: "game"));
         Assert.Equal((Codes.Dimensions, "root.Fields"), (image.Diagnostic.Code, image.Diagnostic.Path));
         ConversionException count = Assert.Throws<ConversionException>(() => TreeWriter.Write(new LevelProbe { Width = 2, Height = 2 }, s_factory));
         Assert.Equal((Codes.Dimensions, "root.Fields"), (count.Diagnostic.Code, count.Diagnostic.Path));
         ObjectNode stored = TreeWriter.Write(Level(width: 2, height: 1, spritesPerField: [0, 0]), s_factory);
-        ConversionException load = Assert.Throws<ConversionException>(() => TreeReader.Read(stored, objectValue: new MismatchedLevel(), s_factory));
+        ConversionException load = Assert.Throws<ConversionException>(() => TreeReader.Read(stored, persistable: new MismatchedLevel(), s_factory));
         Assert.Equal((Codes.Dimensions, "root.Fields"), (load.Diagnostic.Code, load.Diagnostic.Path));
     }
 
     [Fact]
     public void AMalformedFieldStreamIsRefusedOnTheImage()
     {
-        SchemaClass classValue = Schema.Get("MapLevel");
+        SchemaClass schemaClass = Schema.Get("MapLevel");
         LevelProbe level = new() { Width = 1, Height = 1, Fields = [new FieldProbe()] };
-        byte[] image = OriginalBackend.Write(TreeWriter.Write(level, s_factory), classValue, Schema, engine: "game");
+        byte[] image = OriginalBackend.Write(TreeWriter.Write(level, s_factory), schemaClass, Schema, engine: "game");
         // The last value is the field: a length of 1 and an empty table.
         Assert.Equal([1, 0, 0, 0, 0], image[^5..]);
         byte[] empty = [.. image];
         empty[^5] = 0;
-        ConversionException zero = Assert.Throws<ConversionException>(() => OriginalBackend.Read(empty, classValue, Schema, engine: "game"));
+        ConversionException zero = Assert.Throws<ConversionException>(() => OriginalBackend.Read(empty, schemaClass, Schema, engine: "game"));
         Assert.Equal((Codes.Corrupt, "root.Fields[0][0]"), (zero.Diagnostic.Code, zero.Diagnostic.Path));
-        ConversionException longer = Assert.Throws<ConversionException>(() => OriginalBackend.Read([.. image, 0], classValue, Schema, engine: "game"));
+        ConversionException longer = Assert.Throws<ConversionException>(() => OriginalBackend.Read([.. image, 0], schemaClass, Schema, engine: "game"));
         Assert.Equal((Codes.Dimensions, "root.Fields"), (longer.Diagnostic.Code, longer.Diagnostic.Path));
     }
 
@@ -166,7 +166,7 @@ public sealed class MapShapeTests : FormatsTest
     [InlineData("cfs", 3)]
     public void ACampaignSaveWithANestedMapPassesBothBackends(string compression, int level)
     {
-        SchemaClass classValue = Schema.Get("Campaign");
+        SchemaClass schemaClass = Schema.Get("Campaign");
         byte[] nested = NestedMap(compression, level);
         byte[] file = CampaignSave(nested);
         JsonObject imported = (JsonObject)GameFiles.Import(file, profile: FileProfile.Find("campaign")!, kind: "campaign-save").Document["root"]!;
@@ -174,27 +174,27 @@ public sealed class MapShapeTests : FormatsTest
         Assert.Null(map.Find("$layout"));
         _ = imported.Members.RemoveAll(member => member.Name == "$class");
         byte[] image = PilotImage.Encode(imported, className: "Campaign", engine: "campaign");
-        ObjectNode read = OriginalBackend.Read(image, classValue, Schema, engine: "campaign");
+        ObjectNode read = OriginalBackend.Read(image, schemaClass, Schema, engine: "campaign");
         CampaignProbe loaded = new();
-        TreeReader.Read(read, objectValue: loaded, s_factory);
+        TreeReader.Read(read, persistable: loaded, s_factory);
         Assert.Equal(nested, FileOf(loaded.Map!));
         Assert.False(loaded.Map!.Own);
         Assert.Equal("Fixture campaign", loaded.Name);
         ObjectNode tree = TreeWriter.Write(loaded, s_factory);
-        Assert.Equal(image, OriginalBackend.Write(tree, classValue, Schema, engine: "campaign"));
-        JsonObject document = DocumentBackend.Write(tree, classValue, Schema, engine: "campaign");
+        Assert.Equal(image, OriginalBackend.Write(tree, schemaClass, Schema, engine: "campaign"));
+        JsonObject document = DocumentBackend.Write(tree, schemaClass, Schema, engine: "campaign");
         Assert.Equal(Compact(imported), Compact(document));
         CampaignProbe again = new();
-        TreeReader.Read(DocumentBackend.Read(document, classValue, Schema, engine: "campaign"), objectValue: again, s_factory);
+        TreeReader.Read(DocumentBackend.Read(document, schemaClass, Schema, engine: "campaign"), persistable: again, s_factory);
         Assert.True(again.Map!.Own);
         Assert.True(again.Map.ValueEquals(loaded.Map));
-        Assert.Equal(image, OriginalBackend.Write(TreeWriter.Write(again, s_factory), classValue, Schema, engine: "campaign"));
+        Assert.Equal(image, OriginalBackend.Write(TreeWriter.Write(again, s_factory), schemaClass, Schema, engine: "campaign"));
     }
 
     [Fact]
     public void ACampaignSaveRecompressesCanonically()
     {
-        SchemaClass classValue = Schema.Get("Campaign");
+        SchemaClass schemaClass = Schema.Get("Campaign");
         // A level 2 map compressed by another deflater: the bytes differ from a fresh compression.
         byte[] payload = Payload(NestedMap("none", level: 0));
         using MemoryStream buffer = new();
@@ -207,7 +207,7 @@ public sealed class MapShapeTests : FormatsTest
         Assert.NotEqual(nested, Cfs.Wrap(payload, level: 2));
         // Build a campaign save image carrying the non-canonical compressed bytes directly.
         ByteBuffer body = new();
-        body.Int32(classValue.Id!.Value);
+        body.Int32(schemaClass.Id!.Value);
         body.Bytes(CampaignImage(nested));
         ByteBuffer fileBuffer = new();
         FileProfile.WriteTop(new EncodeContext(Schema, engine: "campaign", profile: "campaign", file: null, limits: FormatLimits.Default), root: body.ToArray(), output: fileBuffer);
@@ -221,23 +221,23 @@ public sealed class MapShapeTests : FormatsTest
         JsonObject root = (JsonObject)document["root"]!;
         _ = root.Members.RemoveAll(member => member.Name == "$class");
         byte[] image = PilotImage.Encode(root, className: "Campaign", engine: "campaign");
-        ObjectNode tree = OriginalBackend.Read(image, classValue, Schema, engine: "campaign");
-        Assert.Equal(image, OriginalBackend.Write(tree, classValue, Schema, engine: "campaign"));
-        ObjectNode direct = DocumentBackend.Read(DocumentBackend.Write(tree, classValue, Schema, engine: "campaign"), classValue, Schema, engine: "campaign");
+        ObjectNode tree = OriginalBackend.Read(image, schemaClass, Schema, engine: "campaign");
+        Assert.Equal(image, OriginalBackend.Write(tree, schemaClass, Schema, engine: "campaign"));
+        ObjectNode direct = DocumentBackend.Read(DocumentBackend.Write(tree, schemaClass, Schema, engine: "campaign"), schemaClass, Schema, engine: "campaign");
         CampaignProbe loaded = new();
-        TreeReader.Read(direct, objectValue: loaded, s_factory);
+        TreeReader.Read(direct, persistable: loaded, s_factory);
         Assert.Equal(Cfs.Wrap(payload, level: 2), FileOf(loaded.Map!));
     }
 
     [Fact]
     public void ACampaignWithoutAMapStoresNoneAndLoadsNone()
     {
-        SchemaClass classValue = Schema.Get("Campaign");
+        SchemaClass schemaClass = Schema.Get("Campaign");
         ObjectNode tree = TreeWriter.Write(new CampaignProbe { Name = "Empty" }, s_factory);
         Assert.Null(tree.Find("Map"));
-        Assert.Equal(Compact(OnlyStated("Campaign", json: """{"Name":"Empty"}""", engine: "campaign")), Compact(DocumentBackend.Write(tree, classValue, Schema, engine: "campaign")));
+        Assert.Equal(Compact(OnlyStated("Campaign", json: """{"Name":"Empty"}""", engine: "campaign")), Compact(DocumentBackend.Write(tree, schemaClass, Schema, engine: "campaign")));
         CampaignProbe loaded = new() { Map = MapNode() };
-        TreeReader.Read(OriginalBackend.Read(OriginalBackend.Write(tree, classValue, Schema, engine: "campaign"), classValue, Schema, engine: "campaign"), objectValue: loaded, s_factory);
+        TreeReader.Read(OriginalBackend.Read(OriginalBackend.Write(tree, schemaClass, Schema, engine: "campaign"), schemaClass, Schema, engine: "campaign"), persistable: loaded, s_factory);
         Assert.Null(loaded.Map);
     }
 
@@ -251,7 +251,7 @@ public sealed class MapShapeTests : FormatsTest
     public void AMalformedCampaignMapIsRefusedWithItsPath(string text, string code, string path)
     {
         JsonObject document = (JsonObject)JsonReader.Parse(Encoding.UTF8.GetBytes(text), file: "campaign.json");
-        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(document, classValue: Schema.Get("Campaign"), Schema, engine: "campaign"));
+        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(document, schemaClass: Schema.Get("Campaign"), Schema, engine: "campaign"));
         Assert.Equal(code, error.Diagnostic.Code);
         Assert.Equal(path, error.Diagnostic.Path);
     }
@@ -276,7 +276,7 @@ public sealed class MapShapeTests : FormatsTest
         {
             try
             {
-                _ = DocumentBackend.Read(document, classValue: Schema.Get("Campaign"), Schema, engine: "campaign");
+                _ = DocumentBackend.Read(document, schemaClass: Schema.Get("Campaign"), Schema, engine: "campaign");
             }
             catch (ConversionException error) when (error.Diagnostic.Code != Codes.Unrepresentable)
             {
@@ -329,19 +329,19 @@ public sealed class MapShapeTests : FormatsTest
     [Fact]
     public void AMalformedCampaignMapIsRefusedOnTheImage()
     {
-        SchemaClass classValue = Schema.Get("Campaign");
-        byte[] image = OriginalBackend.Write(TreeWriter.Write(new CampaignProbe { Map = MapNode() }, s_factory), classValue, Schema, engine: "campaign");
+        SchemaClass schemaClass = Schema.Get("Campaign");
+        byte[] image = OriginalBackend.Write(TreeWriter.Write(new CampaignProbe { Map = MapNode() }, s_factory), schemaClass, Schema, engine: "campaign");
         // The table holds the size (id 5) at offset 0 and the bytes (id 6) at offset 4.
         Assert.Equal([2, 5, 0, 6, 4], image[..5]);
         byte[] bigger = [.. image];
         BinaryPrimitives.WriteInt32LittleEndian(bigger.AsSpan(5), value: BinaryPrimitives.ReadInt32LittleEndian(bigger.AsSpan(5)) + 1);
-        ConversionException size = Assert.Throws<ConversionException>(() => OriginalBackend.Read(bigger, classValue, Schema, engine: "campaign"));
+        ConversionException size = Assert.Throws<ConversionException>(() => OriginalBackend.Read(bigger, schemaClass, Schema, engine: "campaign"));
         Assert.Equal((Codes.Corrupt, "root.Map"), (size.Diagnostic.Code, size.Diagnostic.Path));
         byte[] half = [1, 5, 0, .. image[5..9]];
-        ConversionException alone = Assert.Throws<ConversionException>(() => OriginalBackend.Read(half, classValue, Schema, engine: "campaign"));
+        ConversionException alone = Assert.Throws<ConversionException>(() => OriginalBackend.Read(half, schemaClass, Schema, engine: "campaign"));
         Assert.Equal((Codes.Corrupt, "root.Map"), (alone.Diagnostic.Code, alone.Diagnostic.Path));
         // The profile of the map reads the stored file and refuses one that is not a map.
-        ConversionException junk = Assert.Throws<ConversionException>(() => OriginalBackend.Read(CampaignImage([9]), classValue, Schema, engine: "campaign"));
+        ConversionException junk = Assert.Throws<ConversionException>(() => OriginalBackend.Read(CampaignImage([9]), schemaClass, Schema, engine: "campaign"));
         Assert.Equal(Codes.Truncated, junk.Diagnostic.Code);
         Assert.Contains("root.Map", junk.Diagnostic.Message, comparisonType: StringComparison.Ordinal);
     }
@@ -351,7 +351,7 @@ public sealed class MapShapeTests : FormatsTest
     {
         JsonObject document = (JsonObject)JsonReader.Parse("""{"Width":-1,"Height":1}"""u8, file: "w2.ohsm");
         ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(
-            document, classValue: Schema.Get("MapLevel"), schema: Schema, engine: "game", file: "w2.ohsm"));
+            document, schemaClass: Schema.Get("MapLevel"), schema: Schema, engine: "game", file: "w2.ohsm"));
         Assert.Equal(Codes.Dimensions, error.Diagnostic.Code);
         Assert.Equal("w2.ohsm", error.Diagnostic.File);
         Assert.Equal("root", error.Diagnostic.Path);
@@ -366,13 +366,13 @@ public sealed class MapShapeTests : FormatsTest
     [InlineData("""{"Kind":"Surface.Sign","TextSeen":["Player[0]","Player[15]"]}""")]
     public void ABitListRoundTripsThroughBothBackends(string text)
     {
-        SchemaClass classValue = Schema.Get("Sign");
+        SchemaClass schemaClass = Schema.Get("Sign");
         JsonObject document = (JsonObject)JsonReader.Parse(Encoding.UTF8.GetBytes(text), file: "sign.json");
-        ObjectNode tree = DocumentBackend.Read(document, classValue, Schema, engine: "game");
-        Assert.Equal(Compact(document), Compact(DocumentBackend.Write(tree, classValue, Schema, engine: "game")));
-        byte[] image = OriginalBackend.Write(tree, classValue, Schema, engine: "game");
+        ObjectNode tree = DocumentBackend.Read(document, schemaClass, Schema, engine: "game");
+        Assert.Equal(Compact(document), Compact(DocumentBackend.Write(tree, schemaClass, Schema, engine: "game")));
+        byte[] image = OriginalBackend.Write(tree, schemaClass, Schema, engine: "game");
         Assert.Equal(image, PilotImage.Encode(document, className: "Sign"));
-        Assert.Equal(Compact(document), Compact(DocumentBackend.Write(OriginalBackend.Read(image, classValue, Schema, engine: "game"), classValue, Schema, engine: "game")));
+        Assert.Equal(Compact(document), Compact(DocumentBackend.Write(OriginalBackend.Read(image, schemaClass, Schema, engine: "game"), schemaClass, Schema, engine: "game")));
     }
 
     [Theory]
@@ -383,7 +383,7 @@ public sealed class MapShapeTests : FormatsTest
     public void AMalformedBitListIsRefusedWithItsPath(string text, string code, string path)
     {
         JsonObject document = (JsonObject)JsonReader.Parse(Encoding.UTF8.GetBytes(text), file: "sign.json");
-        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(document, classValue: Schema.Get("Sign"), Schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(document, schemaClass: Schema.Get("Sign"), Schema, engine: "game"));
         Assert.Equal(code, error.Diagnostic.Code);
         Assert.Equal(path, error.Diagnostic.Path);
     }
@@ -423,7 +423,7 @@ public sealed class MapShapeTests : FormatsTest
     }
 
     private static NestedDocumentNode MapNode()
-        => (NestedDocumentNode)OriginalBackend.Read(CampaignImage(NestedMap("none", level: 0)), classValue: Schema.Get("Campaign"), Schema, engine: "campaign").Find("Map")!;
+        => (NestedDocumentNode)OriginalBackend.Read(CampaignImage(NestedMap("none", level: 0)), schemaClass: Schema.Get("Campaign"), Schema, engine: "campaign").Find("Map")!;
 
     // The image of a campaign that stores only these map bytes, as the size (id 5) and the bytes (id 6).
     private static byte[] CampaignImage(byte[] map)
@@ -506,9 +506,9 @@ public sealed class MapShapeTests : FormatsTest
     /// <summary>The document of an object whose original stores only the members that the text states, and the cells of a level unless the test leaves them out.</summary>
     private static JsonObject OnlyStated(string className, string json, string engine = "game", bool leavesCells = false)
     {
-        SchemaClass classValue = Schema.Get(className);
+        SchemaClass schemaClass = Schema.Get(className);
         JsonObject document = (JsonObject)JsonReader.Parse(json, file: "stated.json");
-        JsonObject original = (JsonObject)DocumentBackend.Write(new ObjectNode(null, slot: null), classValue, Schema, engine)["$original"]!;
+        JsonObject original = (JsonObject)DocumentBackend.Write(new ObjectNode(null, slot: null), schemaClass, Schema, engine)["$original"]!;
         _ = ((JsonArray)original["$absent"]!).Items.RemoveAll(name => document.Find(((JsonString)name).Value) is not null || (!leavesCells && name is JsonString { Value: "Fields" }));
         return document.Add("$original", original);
     }
@@ -617,10 +617,10 @@ public sealed class MapShapeTests : FormatsTest
 
     private sealed class ProbeFactory : IPersistableFactory
     {
-        public string ClassName(IPersistable objectValue) => objectValue switch
+        public string ClassName(IPersistable persistable) => persistable switch
         {
             SpriteProbe => "FrozenWaterHexSprite",
-            _ => throw new InvalidOperationException($"The test factory names no class for {objectValue.GetType().Name}."),
+            _ => throw new InvalidOperationException($"The test factory names no class for {persistable.GetType().Name}."),
         };
 
         public IPersistable Create(string className) => className switch

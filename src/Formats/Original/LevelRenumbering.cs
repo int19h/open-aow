@@ -31,23 +31,23 @@ internal sealed class LevelRenumbering : TreeMemberVisitor
     }
 
     /// <summary>Whether a level of the map in this tree has another number than its position.</summary>
-    internal static bool IsNeeded(ObjectNode root, SchemaClass classValue, FormatSchema schema)
-        => Maps(root, classValue, schema).Any(map => !NumbersOf(map.Root, schema).ArePositions);
+    internal static bool IsNeeded(ObjectNode root, SchemaClass schemaClass, FormatSchema schema)
+        => Maps(root, schemaClass, schema).Any(map => !NumbersOf(map.Root, schema).ArePositions);
 
     /// <summary>
     /// Changes the tree. The result has a line for the map and one for each place that is lost, and
     /// none when the numbers are right already.
     /// </summary>
-    internal static IReadOnlyList<string> Apply(ObjectNode root, SchemaClass classValue, FormatSchema schema)
+    internal static IReadOnlyList<string> Apply(ObjectNode root, SchemaClass schemaClass, FormatSchema schema)
     {
         List<string> findings = [];
-        foreach ((ObjectNode map, SchemaClass mapClass) in Maps(root, classValue, schema))
+        foreach ((ObjectNode map, SchemaClass mapClass) in Maps(root, schemaClass, schema))
         {
             LevelNumbers numbers = NumbersOf(map, schema);
             if (!numbers.ArePositions)
             {
                 findings.Add($"The levels of the map have the numbers {numbers}. They get new ones, from 0 up.");
-                new LevelRenumbering(numbers, findings, schema).VisitObject(map, classValue: mapClass);
+                new LevelRenumbering(numbers, findings, schema).VisitObject(map, schemaClass: mapClass);
             }
         }
 
@@ -55,11 +55,11 @@ internal sealed class LevelRenumbering : TreeMemberVisitor
     }
 
     // The tree is a map, or a campaign that holds one.
-    private static IEnumerable<(ObjectNode Root, SchemaClass Class)> Maps(ObjectNode root, SchemaClass classValue, FormatSchema schema)
+    private static IEnumerable<(ObjectNode Root, SchemaClass Class)> Maps(ObjectNode root, SchemaClass schemaClass, FormatSchema schema)
     {
-        if (classValue.InheritsFrom("GameMap"))
+        if (schemaClass.InheritsFrom("GameMap"))
         {
-            yield return (root, classValue);
+            yield return (root, schemaClass);
         }
 
         foreach ((_, TreeValue value) in root.Members)
@@ -81,19 +81,19 @@ internal sealed class LevelRenumbering : TreeMemberVisitor
 
     private static int Integer(ObjectNode node, string name) => node.Find(name) is IntegerNode number ? (int)number.Value : 0;
 
-    internal override void VisitObject(ObjectNode node, SchemaClass classValue)
+    internal override void VisitObject(ObjectNode node, SchemaClass schemaClass)
     {
-        if (!classValue.InheritsFrom("MapLevel"))
+        if (!schemaClass.InheritsFrom("MapLevel"))
         {
-            base.VisitObject(node, classValue);
+            base.VisitObject(node, schemaClass);
             return;
         }
 
         // The levels come in their order, and no level holds another one.
         _level = (Integer(node, name: "HexLevel"), _nextPosition);
-        SetInteger(node, classValue, name: "HexLevel", value: _nextPosition);
+        SetInteger(node, schemaClass, name: "HexLevel", value: _nextPosition);
         _nextPosition++;
-        base.VisitObject(node, classValue);
+        base.VisitObject(node, schemaClass);
         _level = null;
     }
 
@@ -106,7 +106,7 @@ internal sealed class LevelRenumbering : TreeMemberVisitor
             // the position (HSMAP.PAS:677), keeps it below the count of the levels (HSEngine.pas:4705) and copies it
             // into the view of a player (Player.PAS:1053). So the view shows the same level after the renumbering.
             case "GameMap.ViewMapLevel" when value is IntegerNode view && view.Value >= _numbers.Count:
-                SetInteger(holder, classValue: holderClass, property.Name, value: 0);
+                SetInteger(holder, schemaClass: holderClass, property.Name, value: 0);
                 _findings.Add(string.Create(CultureInfo.InvariantCulture, handler: $"{member} shows the level {view.Value}, which the map does not have. It shows the first level now."));
                 break;
             case "Player.View" when value is RecordNode view:
@@ -218,7 +218,7 @@ internal sealed class LevelRenumbering : TreeMemberVisitor
 
     private static string Text(int x, int y, int level) => string.Create(CultureInfo.InvariantCulture, handler: $"[{x}, {y}, {level}]");
 
-    private static void SetInteger(ObjectNode node, SchemaClass classValue, string name, int value)
+    private static void SetInteger(ObjectNode node, SchemaClass schemaClass, string name, int value)
     {
         if (node.Find(name) is IntegerNode stored)
         {
@@ -227,8 +227,8 @@ internal sealed class LevelRenumbering : TreeMemberVisitor
         else if (value != 0)
         {
             // The level counts from 0 up, and a stored object leaves out a zero.
-            IntegerCodec codec = (IntegerCodec)classValue.PropertyByName(name)!.Codec;
-            node.Insert(name, codec.Node(value), ordinal: classValue.OrdinalOf);
+            IntegerCodec codec = (IntegerCodec)schemaClass.PropertyByName(name)!.Codec;
+            node.Insert(name, codec.Node(value), ordinal: schemaClass.OrdinalOf);
         }
     }
 }

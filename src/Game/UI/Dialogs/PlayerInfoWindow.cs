@@ -48,7 +48,8 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
             int raceIndex = toStringStrategicMap.Players[toStringStrategicMap.SeatedPlayer].PlayerRace ?? RaceNumber.Independents;
 
             UI.PlayerInfoWindow.RaceShield.CurrentImage = raceIndex + UIGraphics.RaceShieldPictureBase;
-            UI.PlayerInfoWindow.MainWindow.Visible = true;
+            // The original shows a panel that the player closed again when the seated player changes (deviations.md section 365).
+            UI.PlayerInfoWindow.MainWindow.Visible = !UI.General.IsClosedByPlayer(UI.PlayerInfoWindow.MainWindow);
         }
     }
 
@@ -71,14 +72,15 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
+        UI.General.NoteClosedByPlayer(MainWindow, isClosed: true);
     }
 
     // AoWPInfoWin.pas:72
     public void EventListDoubleClick()
     {
-        object? objectValue = EventList.Items.Objects[EventList.Selected];
+        object? itemObject = EventList.Items.Objects[EventList.Selected];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        _ = strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].Execute(true, trigger: ExecuteTrigger.User, done: null);
+        _ = strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook[ObjectToInt(itemObject)].Execute(true, trigger: ExecuteTrigger.User, done: null);
     }
 
     // AoWPInfoWin.pas:78
@@ -86,9 +88,9 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     {
         if (drawItem != EventList.Selected)
         {
-            object? objectValue = EventList.Items.Objects[drawItem];
+            object? itemObject = EventList.Items.Objects[drawItem];
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            Color textColor = strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].TextColor;
+            Color textColor = strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook[ObjectToInt(itemObject)].TextColor;
             EventList.TextColor = textColor;
         }
     }
@@ -96,13 +98,13 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     // AoWPInfoWin.pas:85
     public void EventListDrawItem(in Rect drawRectangle, int drawItem, ref readonly LockedSurface lockedSurface)
     {
-        object? objectValue = EventList.Items.Objects[drawItem];
+        object? itemObject = EventList.Items.Objects[drawItem];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        int? leftIcon = strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].LeftIcon;
+        int? leftIcon = strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook[ObjectToInt(itemObject)].LeftIcon;
         StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-        int? middleIcon = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].MiddleIcon;
+        int? middleIcon = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].EventLogbook[ObjectToInt(itemObject)].MiddleIcon;
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
-        int? rightIcon = getPlayersStrategicMap.Players[getPlayersStrategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].RightIcon;
+        int? rightIcon = getPlayersStrategicMap.Players[getPlayersStrategicMap.SeatedPlayer].EventLogbook[ObjectToInt(itemObject)].RightIcon;
         // The icons of an event have 36 columns, and each of the three starts 12 columns after the one before it. A left icon
         // without a middle one stands in the center of the columns.
         if (leftIcon is >= 0 and int left)
@@ -141,9 +143,9 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     {
         if (EventList.Selected > -1 && button == MouseButton.Right)
         {
-            object? objectValue = EventList.Items.Objects[EventList.Selected];
+            object? itemObject = EventList.Items.Objects[EventList.Selected];
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].ViewLocation();
+            strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook[ObjectToInt(itemObject)].ViewLocation();
         }
     }
 

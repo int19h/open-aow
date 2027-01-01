@@ -41,9 +41,9 @@ public sealed partial class CampaignSettingsDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignSettings.pas:59
     public void OKBtnClick()
     {
-        object? objectValue = DifficultyLevelComboBox.Items.Objects[DifficultyLevelComboBox.Selected];
+        object? itemObject = DifficultyLevelComboBox.Items.Objects[DifficultyLevelComboBox.Selected];
         // The world map opens this dialog, and it shows a campaign.
-        UI.Engine.Campaign!.DifficultyLevel = (CampaignDifficultyLevel)ObjectToInt(objectValue);
+        UI.Engine.Campaign!.DifficultyLevel = (CampaignDifficultyLevel)ObjectToInt(itemObject);
         object? playModeValue = TurnModeComboBox.Items.Objects[TurnModeComboBox.Selected];
         UI.Engine.Campaign.PlayMode = (PlayMode)ObjectToInt(playModeValue);
         Window.Visible = false;

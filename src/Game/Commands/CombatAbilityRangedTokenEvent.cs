@@ -974,7 +974,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
     // CombatTE.pas:1464. How far a strike of the breath aims beside the middle of the cone, in pixels. The offset picks
     // the hexes that the path crosses, so it is the same on every platform (BreathOffsetTests).
-    internal static (int X, int Y) BreathOffset(int x1, int y1, int x2, int y2, int strikeIndex)
+    internal static (int X, int Y) BreathOffset(int sourceX, int sourceY, int targetX, int targetY, int strikeIndex)
     {
         float sweep = strikeIndex;
         if ((double)sweep > 9)
@@ -982,10 +982,10 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
             sweep = (float)((double)19 - sweep);
         }
 
-        float baseAngle = y2 == y1 ? 0 : x2 == x1 ? (float)(Math.PI / 2) : (float)Math.Atan((double)Math.Abs(x2 - x1) / Math.Abs(y2 - y1));
+        float baseAngle = targetY == sourceY ? 0 : targetX == sourceX ? (float)(Math.PI / 2) : (float)Math.Atan((double)Math.Abs(targetX - sourceX) / Math.Abs(targetY - sourceY));
 
         float angle;
-        if (y2 == y1 || x2 == x1)
+        if (targetY == sourceY || targetX == sourceX)
         {
             double pi = Math.PI;
             double mathPI = Math.PI;
@@ -996,10 +996,10 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
             angle = (float)((double)baseAngle + ((double)((double)((double)((double)sweep * 6) - 30) * Math.PI) / 180));
         }
 
-        float radius = (float)Math.Sqrt(((x2 - x1) * (x2 - x1)) + ((y2 - y1) * (y2 - y1)));
-        int deltaX = x2 >= x1 ? Round((double)Math.Sin(angle) * radius) - x2 + x1 : x1 - x2 - Round((double)Math.Sin(angle) * radius);
+        float radius = (float)Math.Sqrt(((targetX - sourceX) * (targetX - sourceX)) + ((targetY - sourceY) * (targetY - sourceY)));
+        int deltaX = targetX >= sourceX ? Round((double)Math.Sin(angle) * radius) - targetX + sourceX : sourceX - targetX - Round((double)Math.Sin(angle) * radius);
 
-        int deltaY = y2 >= y1 ? Round((double)Math.Cos(angle) * radius) - y2 + y1 : y1 - y2 - Round((double)Math.Cos(angle) * radius);
+        int deltaY = targetY >= sourceY ? Round((double)Math.Cos(angle) * radius) - targetY + sourceY : sourceY - targetY - Round((double)Math.Cos(angle) * radius);
 
         return (deltaX, deltaY);
     }
@@ -1051,20 +1051,18 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
             usedTargets = [];
             List<int> weights = [];
             int totalWeight = 0;
-            int i2 = 0;
             CombatMap engineCombatMap = Engine.CombatMap;
-            int last = engineCombatMap.Combat.CombatData.Count - 1;
-            for (; i2 <= last; i2 += 1)
+            for (int i = 0, last = engineCombatMap.Combat.CombatData.Count - 1; i <= last; i++)
             {
-                if (engineCombatMap.Combat.CombatData[i2] is CombatUnit && engineCombatMap.Combat.CombatData[i2].IsEnabled && engineCombatMap.Combat.CombatData[i2] != target)
+                if (engineCombatMap.Combat.CombatData[i] is CombatUnit && engineCombatMap.Combat.CombatData[i].IsEnabled && engineCombatMap.Combat.CombatData[i] != target)
                 {
-                    int hexY = engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2).UnitHexSprite.HexY;
-                    int hexX = engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2).UnitHexSprite.HexX;
+                    int hexY = engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSprite.HexY;
+                    int hexX = engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSprite.HexX;
                     int distance = HexGeometry.DeltaHexToRadius(TargetX, TargetY, hexX, hexY);
                     if (distance < ScreenSwarmTargetDistanceLimit)
                     {
                         totalWeight += ScreenSwarmTargetDistanceLimit - distance;
-                        usedTargets.Add(engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2));
+                        usedTargets.Add(engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i));
                         weights.Add(ScreenSwarmTargetDistanceLimit - distance);
                     }
                 }
@@ -1079,12 +1077,12 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
             if (usedTargets.Count > 0)
             {
-                i2 = Engine.StrategicMap.Random(totalWeight) - weights[0];
+                int remainingWeight = Engine.StrategicMap.Random(totalWeight) - weights[0];
                 int index = 0;
-                while (index < usedTargets.Count - 1 && i2 > 0)
+                while (index < usedTargets.Count - 1 && remainingWeight > 0)
                 {
                     index++;
-                    i2 -= weights[index];
+                    remainingWeight -= weights[index];
                 }
 
                 target = usedTargets[index];
@@ -1112,10 +1110,10 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
         BattleEffectSprite effect = Engine.CombatMap.AddEffect(BattleEffectType.None);
         created?.Add(effect);
         List<RangedObstacle> obstacles = [];
-        int x1;
-        int y1;
-        int x2;
-        int y2;
+        int startPixelX;
+        int startPixelY;
+        int endPixelX;
+        int endPixelY;
         TacticalBattleUnitHexSprite? hexSprite;
         int i;
         Point3D point;
@@ -1133,25 +1131,20 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
                 int unitHexY = _unit!.UnitHexSprite.HexY;
                 (j, k) = HexGeometry.CenterHexNumberToHex(_unit!.UnitHexSprite.HexX, unitHexY, hexNumber: TacticalTables.BreathHexNumber[(aim * TacticalTables.BreathDirectionEntryCount) - 3]);
-                int hexY2 = _unit!.UnitHexSprite.HexY;
-                (x1, y1) = HexGeometry.HexToPixel(_unit!.UnitHexSprite.HexX, hexY2);
-                (x2, y2) = HexGeometry.HexToPixel(j, k);
-                (deltaX, deltaY) = BreathOffset(x1, y1, x2, y2, strikeIndex: _strikeIndex);
-                int hexX = _unit!.UnitHexSprite.HexX;
-                int hexY3 = _unit!.UnitHexSprite.HexY;
+                (startPixelX, startPixelY) = HexGeometry.HexToPixel(_unit!.UnitHexSprite.HexX, _unit!.UnitHexSprite.HexY);
+                (endPixelX, endPixelY) = HexGeometry.HexToPixel(j, k);
+                (deltaX, deltaY) = BreathOffset(startPixelX, startPixelY, endPixelX, endPixelY, strikeIndex: _strikeIndex);
                 Point3DList breathPath = effect.Path;
-                TacticalTables.MakeRangedPath(_unit!.Side, speed: 50, arc: 20, unusedHeight: 50, hexX, hexY3, j.TruncateToInt16(), k.TruncateToInt16(), deltaX.TruncateToInt16(), deltaY.TruncateToInt16(), includeUnits: false, path: breathPath, obstacles, engine: _unit!.Engine);
+                TacticalTables.MakeRangedPath(_unit!.Side, speed: 50, arc: 20, unusedHeight: 50, _unit!.UnitHexSprite.HexX, _unit!.UnitHexSprite.HexY, j.TruncateToInt16(), k.TruncateToInt16(), deltaX.TruncateToInt16(), deltaY.TruncateToInt16(), includeUnits: false, path: breathPath, obstacles, engine: _unit!.Engine);
                 effect.Path = breathPath;
                 if (_strikeIndex < TacticalTables.BreathDirectionEntryCount)
                 {
-                    int hexY4 = _unit!.UnitHexSprite.HexY;
-                    int strikeAimHexNumber = HexGeometry.DeltaHexToHexNumber(_unit!.UnitHexSprite.HexX, hexY4, TargetX, TargetY);
-                    int hexY5 = _unit!.UnitHexSprite.HexY;
+                    int strikeAimHexNumber = HexGeometry.DeltaHexToHexNumber(_unit!.UnitHexSprite.HexX, _unit!.UnitHexSprite.HexY, TargetX, TargetY);
                     int targetX = effect.TargetX;
                     int targetY = effect.TargetY;
                     if (TacticalTables.BreathAim(strikeAimHexNumber) is int strikeAim)
                     {
-                        (targetX, targetY) = HexGeometry.CenterHexNumberToHex(_unit!.UnitHexSprite.HexX, hexY5, hexNumber: TacticalTables.BreathHexNumber[(strikeAim * TacticalTables.BreathDirectionEntryCount) + BreathHit[_strikeIndex] - TacticalTables.BreathDirectionEntryCount]);
+                        (targetX, targetY) = HexGeometry.CenterHexNumberToHex(_unit!.UnitHexSprite.HexX, _unit!.UnitHexSprite.HexY, hexNumber: TacticalTables.BreathHexNumber[(strikeAim * TacticalTables.BreathDirectionEntryCount) + BreathHit[_strikeIndex] - TacticalTables.BreathDirectionEntryCount]);
                     }
                     effect.TargetX = targetX;
                     effect.TargetY = targetY;
@@ -1172,7 +1165,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                     TargetY = CombatMap.BattlefieldCenterY;
                 }
 
-                (x2, y2) = HexGeometry.HexToPixel(TargetX, TargetY);
+                (endPixelX, endPixelY) = HexGeometry.HexToPixel(TargetX, TargetY);
                 switch (_effectType)
                 {
                     case BattleEffectType.Geyser:
@@ -1184,14 +1177,10 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                         Engine.CombatMap.CenterViewTo(TargetX + 1, TargetY - 4, 0);
                         break;
                     case BattleEffectType.ShockWave:
-                        int hexY4 = _unit!.UnitHexSprite.HexY;
-                        int unitHexX = _unit!.UnitHexSprite.HexX;
-                        Engine.CombatMap.CenterViewTo(unitHexX, hexY4, 0);
+                        Engine.CombatMap.CenterViewTo(_unit!.UnitHexSprite.HexX, _unit!.UnitHexSprite.HexY, 0);
                         break;
                     case BattleEffectType.SacFlame:
-                        int hexY5 = _unit!.UnitHexSprite.HexY;
-                        int hexX2 = _unit!.UnitHexSprite.HexX;
-                        Engine.CombatMap.CenterViewTo(hexX2, hexY5 - 3, 0);
+                        Engine.CombatMap.CenterViewTo(_unit!.UnitHexSprite.HexX, _unit!.UnitHexSprite.HexY - 3, 0);
                         break;
                     case BattleEffectType.None:
                     case BattleEffectType.Arrow:
@@ -1246,8 +1235,8 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
                 point = new Point3D
                 {
-                    X = x2 + 16,
-                    Y = y2 + 16
+                    X = endPixelX + 16,
+                    Y = endPixelY + 16
                 };
                 effect.Path.Add(point);
                 hexSprite = Engine.CombatMap.MapContainer.MapLevels[0].GetField(TargetX, TargetY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
@@ -1258,11 +1247,11 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
                 break;
             case BattleEffectType.Winds:
-                (x2, y2) = HexGeometry.HexToPixel(TargetX, TargetY);
+                (endPixelX, endPixelY) = HexGeometry.HexToPixel(TargetX, TargetY);
                 point = new Point3D
                 {
-                    X = x2 + 16,
-                    Y = y2 + 16
+                    X = endPixelX + 16,
+                    Y = endPixelY + 16
                 };
                 effect.Path.Add(point);
                 hexSprite = Engine.CombatMap.MapContainer.MapLevels[0].GetField(TargetX, TargetY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
@@ -1404,12 +1393,12 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
             case BattleEffectType.ScreenNS:
                 i = combatKind.ScreenTarget.HexCount;
                 (deltaX, deltaY) = HexGeometry.CenterHexNumberToHex(TargetX, TargetY, hexNumber: RandomHex[_strikeIndex % i]);
-                (x2, y2) = HexGeometry.HexToPixel(deltaX, deltaY);
+                (endPixelX, endPixelY) = HexGeometry.HexToPixel(deltaX, deltaY);
                 Engine.CombatMap.MakeVisible(deltaX, deltaY, 0, radius: 5);
-                x1 = Engine.Random.Next(20) + 6;
-                y1 = Engine.Random.Next(20) + 6;
+                startPixelX = Engine.Random.Next(20) + 6;
+                startPixelY = Engine.Random.Next(20) + 6;
                 Point3DList screenLinePath = effect.Path;
-                EffectPaths.MakeLinePath(x2 + x1 - 100, y2 + y1 - 300, x2 + x1, y2 + y1, steps: 30, list: screenLinePath);
+                EffectPaths.MakeLinePath(endPixelX + startPixelX - 100, endPixelY + startPixelY - 300, endPixelX + startPixelX, endPixelY + startPixelY, steps: 30, list: screenLinePath);
                 effect.Path = screenLinePath;
                 if (combatKind.ScreenTarget.Kind == ScreenTargetKind.Terrain)
                 {
@@ -1426,11 +1415,10 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
                 break;
             case BattleEffectType.Chain:
-                int hexY6 = _unit!.UnitHexSprite.HexY;
-                (x1, y1) = HexGeometry.HexToPixel(_unit!.UnitHexSprite.HexX, hexY6);
-                (x2, y2) = HexGeometry.HexToPixel(TargetX, TargetY);
+                (startPixelX, startPixelY) = HexGeometry.HexToPixel(_unit!.UnitHexSprite.HexX, _unit!.UnitHexSprite.HexY);
+                (endPixelX, endPixelY) = HexGeometry.HexToPixel(TargetX, TargetY);
                 Point3DList chainLightningPath = effect.Path;
-                EffectPaths.MakeLightningPath(x1 + 16, y1, x2 + 16, y2, list: chainLightningPath, engine: Engine);
+                EffectPaths.MakeLightningPath(startPixelX + 16, startPixelY, endPixelX + 16, endPixelY, list: chainLightningPath, engine: Engine);
                 effect.Path = chainLightningPath;
                 int countForChainEnd = effect.Path.Count;
                 Point3DList chainEndHeightPath = effect.Path;
@@ -1449,21 +1437,18 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                 while (target is not null && i > 0)
                 {
                     usedTargets.Add(target);
-                    x1 = x2 + 16;
-                    y1 = y2 + 16;
-                    int hexY4 = target.UnitHexSprite.HexY;
-                    (x2, y2) = HexGeometry.HexToPixel(target.UnitHexSprite.HexX, hexY4);
+                    startPixelX = endPixelX + 16;
+                    startPixelY = endPixelY + 16;
+                    (endPixelX, endPixelY) = HexGeometry.HexToPixel(target.UnitHexSprite.HexX, target.UnitHexSprite.HexY);
                     Point3DList nextChainLightningPath = effect.Path;
-                    EffectPaths.MakeLightningPath(x1, y1, x2 + 16, y2, list: nextChainLightningPath, engine: Engine);
+                    EffectPaths.MakeLightningPath(startPixelX, startPixelY, endPixelX + 16, endPixelY, list: nextChainLightningPath, engine: Engine);
                     effect.Path = nextChainLightningPath;
                     i -= 1;
-                    int hexY5 = target.UnitHexSprite.HexY;
-                    target = FindTarget(target.UnitHexSprite.HexX, hexY5);
+                    target = FindTarget(target.UnitHexSprite.HexX, target.UnitHexSprite.HexY);
                 }
                 break;
             case BattleEffectType.Swarm:
-                int hexY7 = _unit!.UnitHexSprite.HexY;
-                (x1, y1) = HexGeometry.HexToPixel(_unit!.UnitHexSprite.HexX, hexY7);
+                (startPixelX, startPixelY) = HexGeometry.HexToPixel(_unit!.UnitHexSprite.HexX, _unit!.UnitHexSprite.HexY);
                 int swarmAngle = Engine.Random.Next(360);
                 int swarmOffsetX = Engine.Random.Next(20);
                 int swarmOffsetY = Engine.Random.Next(20);
@@ -1471,7 +1456,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                 int swarmPhase = Engine.Random.Next(90);
                 int swarmRadiusJitter = Engine.Random.Next(5);
                 Point3DList swarmOrbitPath = effect.Path;
-                EffectPaths.MakeSwarmPath(Engine.Random.Next(10) + 10, radius: swarmRadiusJitter + 20, phase: swarmPhase, angle: swarmAngle, swarmOffsetX + x1 + 6, swarmOffsetY + y1 - 10, direction: (SwarmDirection)swarmDirection, list: swarmOrbitPath);
+                EffectPaths.MakeSwarmPath(Engine.Random.Next(10) + 10, radius: swarmRadiusJitter + 20, phase: swarmPhase, angle: swarmAngle, swarmOffsetX + startPixelX + 6, swarmOffsetY + startPixelY - 10, direction: (SwarmDirection)swarmDirection, list: swarmOrbitPath);
                 effect.Path = swarmOrbitPath;
                 k = effect.Path.Count - 1;
                 {
@@ -1492,12 +1477,12 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                     }
                 }
 
-                (x2, y2) = HexGeometry.HexToPixel(TargetX, TargetY);
+                (endPixelX, endPixelY) = HexGeometry.HexToPixel(TargetX, TargetY);
                 int countForSwarmLineStartY = effect.Path.Count;
                 Point3D? swarmLineStartForY = effect.Path[countForSwarmLineStartY - 1];
                 int countForSwarmLineStartX = effect.Path.Count;
                 Point3DList swarmLinePath = effect.Path;
-                EffectPaths.MakeLinePath(effect.Path[countForSwarmLineStartX - 1].X, swarmLineStartForY.Y, x2 + 16, y2, steps: 15, list: swarmLinePath);
+                EffectPaths.MakeLinePath(effect.Path[countForSwarmLineStartX - 1].X, swarmLineStartForY.Y, endPixelX + 16, endPixelY, steps: 15, list: swarmLinePath);
                 effect.Path = swarmLinePath;
                 Point3DList swarmPath = new();
                 int secondSwarmAngle = Engine.Random.Next(360);
@@ -1562,7 +1547,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                 }
 
                 effect.Target = target;
-                (x2, y2) = HexGeometry.HexToPixel(deltaX, deltaY);
+                (endPixelX, endPixelY) = HexGeometry.HexToPixel(deltaX, deltaY);
                 if (_strikeIndex == 0)
                 {
                     Engine.CombatMap.CenterViewTo(TargetX, TargetY, 0);
@@ -1570,8 +1555,8 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
                 point = new Point3D
                 {
-                    X = x2,
-                    Y = y2
+                    X = endPixelX,
+                    Y = endPixelY
                 };
                 effect.Path.Add(point);
                 int screenSwarmAngle = Engine.Random.Next(360);
@@ -1614,20 +1599,18 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
                 break;
             case BattleEffectType.FrostBeam:
-                (x2, y2) = HexGeometry.HexToPixel(TargetX, TargetY);
+                (endPixelX, endPixelY) = HexGeometry.HexToPixel(TargetX, TargetY);
                 effect.TargetX = TargetX;
                 effect.TargetY = TargetY;
                 Engine.CombatMap.CenterViewTo(TargetX - 3, TargetY - 3, 0);
                 Point3DList frostArcPath = effect.Path;
-                EffectPaths.MakeArcPathXY((x2 - 200).TruncateToInt16(), (y2 - 200).TruncateToInt16(), (x2 + 16).TruncateToInt16(), (y2 + 16).TruncateToInt16(), stepSize: 5, height: 100, list: frostArcPath);
+                EffectPaths.MakeArcPathXY((endPixelX - 200).TruncateToInt16(), (endPixelY - 200).TruncateToInt16(), (endPixelX + 16).TruncateToInt16(), (endPixelY + 16).TruncateToInt16(), stepSize: 5, height: 100, list: frostArcPath);
                 effect.Path = frostArcPath;
                 break;
             case BattleEffectType.Ray:
                 Engine.CombatMap.MakeVisible(TargetX - 3, TargetY - 3, 0, radius: 3);
-                int hexX3 = _unit!.UnitHexSprite.HexX;
-                int hexY8 = _unit!.UnitHexSprite.HexY;
                 Point3DList rayPath = effect.Path;
-                TacticalTables.MakeRangedPath(_unit!.Side, speed: 10, arc: 0, unusedHeight: 50, hexX3, hexY8, TargetX.TruncateToInt16(), TargetY.TruncateToInt16(), 0, 0, includeUnits: true, path: rayPath, obstacles, engine: _unit!.Engine);
+                TacticalTables.MakeRangedPath(_unit!.Side, speed: 10, arc: 0, unusedHeight: 50, _unit!.UnitHexSprite.HexX, _unit!.UnitHexSprite.HexY, TargetX.TruncateToInt16(), TargetY.TruncateToInt16(), 0, 0, includeUnits: true, path: rayPath, obstacles, engine: _unit!.Engine);
                 effect.Path = rayPath;
                 break;
             case BattleEffectType.None:
@@ -1664,10 +1647,8 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
             case BattleEffectType.SacFire:
             case BattleEffectType.BreathDam:
             default:
-                int hexX4 = _unit!.UnitHexSprite.HexX;
-                int hexY9 = _unit!.UnitHexSprite.HexY;
                 Point3DList abilityStrikePath = effect.Path;
-                TacticalTables.MakeAbilityPath(_unit!.Side, ability: AbilityId, spell: Magic.Spells.SpellId.FromRawOrNull(SpellId), hexX4, hexY9, TargetX.TruncateToInt16(), TargetY.TruncateToInt16(), path: abilityStrikePath, obstacles, engine: _unit!.Engine);
+                TacticalTables.MakeAbilityPath(_unit!.Side, ability: AbilityId, spell: Magic.Spells.SpellId.FromRawOrNull(SpellId), _unit!.UnitHexSprite.HexX, _unit!.UnitHexSprite.HexY, TargetX.TruncateToInt16(), TargetY.TruncateToInt16(), path: abilityStrikePath, obstacles, engine: _unit!.Engine);
                 effect.Path = abilityStrikePath;
                 break;
         }
@@ -1813,13 +1794,13 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                     BattleEffectSprite extraEffect = Engine.CombatMap.AddEffect(BattleEffectType.SFOverlay);
                     created?.Add(extraEffect);
                     int hexY = _unit!.UnitHexSprite.HexY;
-                    (x1, y1) = HexGeometry.HexToPixel(_unit!.UnitHexSprite.HexX, hexY);
+                    (startPixelX, startPixelY) = HexGeometry.HexToPixel(_unit!.UnitHexSprite.HexX, hexY);
                     while (extraEffect.Path.Count < effect.Path.Count)
                     {
                         point = new Point3D
                         {
-                            X = x1 + 16,
-                            Y = y1
+                            X = startPixelX + 16,
+                            Y = startPixelY
                         };
                         extraEffect.Path.Add(point);
                     }
@@ -1833,9 +1814,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
             }
         }
 
-        int hexY10 = _unit!.UnitHexSprite.HexY;
-        int hexX5 = _unit!.UnitHexSprite.HexX;
-        effect.Variant = GetRangedDirectionIndex(TargetX - hexX5, TargetY - hexY10);
+        effect.Variant = GetRangedDirectionIndex(TargetX - _unit!.UnitHexSprite.HexX, TargetY - _unit!.UnitHexSprite.HexY);
         if (_strikeIndex == 0)
         {
             switch (_effectType)

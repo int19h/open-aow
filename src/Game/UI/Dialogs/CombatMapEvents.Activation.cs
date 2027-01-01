@@ -108,7 +108,7 @@ public sealed partial class CombatMapEvents
         UI.TaskBar.HasCombatUnit = false;
         UI.TaskBar.TaskWindow.IsDrawn = false;
         UI.General.StartBattlePanels();
-        UI.CombatScanner.CombatScannerWindow.Visible = UI.Engine.CombatMap.PlaySounds;
+        UI.CombatScanner.CombatScannerWindow.Visible = UI.Engine.CombatMap.PlaySounds && !UI.General.IsClosedByPlayer(UI.CombatScanner.CombatScannerWindow);
         UI.TaskBar.HasBattleMap = UI.Engine.CombatMap.PlaySounds;
         UI.CombatUnitInfo.MainWindow.Visible = false;
         CombatMap combatMap = UI.Engine.CombatMap;

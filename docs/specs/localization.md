@@ -106,6 +106,10 @@ All three are transpiled code; the port only supplies the dictionary classes und
    `AoW.mld` has no entry for a few lines (Website, numbers, the legal notice), and such a line stays as it is.
    The dictionary is `AoW.mld` opened once per process and shared by the 62 translators.
 
+The text files of a language answer in all three paths (`texts.md`). `TextCatalog` asks them and the dictionary in
+one order. Path 2 passes the permanent name of the catalog entry and the member as the place, and it runs for a
+language with a folder when the game has no dictionary file too.
+
 In the shipped English game paths 1 and 3 are identities except `Undead(plural)`, and path 2 is an
 identity, because every English translation equals its source. The port behaves the same by
 running the same code over the same files.
@@ -116,8 +120,12 @@ running the same code over the same files.
 French, 4 Spanish, 5 Italian (`Language` (Delphi `TAoWLanguage`)). The dictionary columns are 1 English, 2 German, 3 French, 4 Italian and 5 Spanish. `LocalizationLanguage.Column` is the one mapping from that saved value to a column. With the default (English, or automatic) the
 transpiled forcing code runs as shipped. With another value, `GameSettings.ReadLanguage` returns that setting for German, French, Spanish and Italian. `TranslateEngineObjectFromFile` selects the dictionary column with `LocalizationLanguage.Column`. Interface texts and `ResStr.mld` take the same column from `ReadLanguage`. Automatic and English stay on the English column for those interface texts. Two consequences the port states in its settings
 description: the fonts of the English release have no glyphs for some accented characters of the
-other languages until that is checked (open point 1), and a save written in one language holds
-untranslated map texts only, so switching languages later is safe.
+other languages until that is checked (open point 1), and a save written in one language keeps
+the map texts, the names of heroes and cities and the event lines of that language. Another language opens the save
+and shows the texts of the code and of the rules in its own words.
+
+A language that is not one of the five has a tag instead of a number. `Language Tag` keeps it, and the number stays 1
+beside it (`texts.md` section 5). `WriteLanguageTag` keeps the language of the running game until the next start.
 
 The automatic value (`alAuto`, `SetLanguage(-1)`) picks the system language in Multilizer. The port
 maps it to English unless the system language is one of the four others.

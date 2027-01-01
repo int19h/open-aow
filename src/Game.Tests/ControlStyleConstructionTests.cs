@@ -5,6 +5,7 @@ using Aow.Game.Audio;
 using Aow.Game.Draw.Images;
 using Aow.Game.World;
 using Aow.Game.World.Map;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Tests;
 
@@ -139,6 +140,7 @@ public sealed class ControlStyleConstructionTests
         private readonly IDisposable _previousScope = EngineFixture.UsePack(EngineFixture.Engine.GamePackOrNull);
         private readonly IFileSystem _previousFiles = RtlHost.Files;
         private readonly string _previousStartup = EngineFixture.Engine.StartupDirectory;
+        private readonly string _previousLocalization = LocalizationRuntime.StartupDirectory;
         private readonly string _previousSoundPath = AudioHost.BaseSoundEnginePath;
         private readonly string _previousImagePath = ImageLibraries.BaseImageLibraryPath;
         private readonly string _previousExecutable = LegacyApplication.Application.ExeName;
@@ -159,6 +161,7 @@ public sealed class ControlStyleConstructionTests
             {
                 RtlHost.Files = Files;
                 EngineFixture.Engine.StartupDirectory = _root + Path.DirectorySeparatorChar;
+                LocalizationRuntime.StartupDirectory = _root;
                 AudioHost.BaseSoundEnginePath = _root + Path.DirectorySeparatorChar;
                 ImageLibraries.BaseImageLibraryPath = _root + Path.DirectorySeparatorChar;
                 LegacyApplication.Application.ExeName = Path.Combine(_root, "fixture.exe");
@@ -209,6 +212,7 @@ public sealed class ControlStyleConstructionTests
         private void RestoreFiles()
         {
             EngineFixture.Engine.StartupDirectory = _previousStartup;
+            LocalizationRuntime.StartupDirectory = _previousLocalization;
             AudioHost.BaseSoundEnginePath = _previousSoundPath;
             ImageLibraries.BaseImageLibraryPath = _previousImagePath;
             LegacyApplication.Application.ExeName = _previousExecutable;

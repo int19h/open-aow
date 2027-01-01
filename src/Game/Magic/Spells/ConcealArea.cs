@@ -8,7 +8,6 @@ using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
-using Aow.Rtl;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -68,7 +67,7 @@ public class ConcealArea : Spell
                                     Player = source.Player,
                                 };
                                 string concealArea = AbilityRules.TranslateResourceString(Engine, text: s_concealAreaText);
-                                log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CastFormat), args: [concealArea]);
+                                log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CastFormat), arguments: [concealArea]);
                                 EventLogbook logbook = Engine.StrategicMap.Players[playerNumber].EventLogbook;
                                 logbook.AddEvent(log);
                             }
@@ -88,7 +87,7 @@ public class ConcealArea : Spell
                         Player = source.Player,
                     };
                     string concealArea = AbilityRules.TranslateResourceString(Engine, text: s_concealAreaText);
-                    log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CastFormat), args: [concealArea]);
+                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CastFormat), arguments: [concealArea]);
                     EventLogbook logbook = Engine.StrategicMap.Players[playerNumber].EventLogbook;
                     logbook.AddEvent(log);
                 }
@@ -117,7 +116,7 @@ public class ConcealArea : Spell
             if (!isAtWar)
             {
                 string concealArea = AbilityRules.TranslateResourceString(Engine, text: s_concealAreaText);
-                return new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: s_warRelationIsRequiredFormat), args: [concealArea]));
+                return new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_warRelationIsRequiredFormat), arguments: [concealArea]));
             }
         }
 

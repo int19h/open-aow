@@ -12,6 +12,7 @@ using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 
 namespace Aow.Platform;
 
@@ -34,6 +35,9 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     private readonly bool _playsIntro;
     private bool _created;
     private WindowState _windowState;
+
+    /// <summary>The seat that another program plays (deviations.md section 363), or null.</summary>
+    internal SeatWatch? SeatWatch { get; private set; }
 
     private MainForm(IDisplayHost host, LayoutSession layouts, UIContext ui, bool playsIntro)
     {
@@ -270,6 +274,9 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         UI.General.ResetLayout();
     }
 
+    /// <summary>Lets another program play a seat of each map that the player opens.</summary>
+    public void WatchSeat(SeatRequest request) => SeatWatch = new SeatWatch(request, ui: UI, layouts: Layouts);
+
     public void Run(int frames = 0)
     {
         if (frames > 0 && Display.PresentedFrames >= frames)
@@ -327,7 +334,14 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
             try
             {
-                UI.Engine.StrategicMapOrNull?.NewFrame();
+                if (SeatWatch is not null)
+                {
+                    SeatWatch.RunFrame(UI.Engine.StrategicMapOrNull);
+                }
+                else
+                {
+                    UI.Engine.StrategicMapOrNull?.NewFrame();
+                }
             }
             catch (Exception error)
             {
@@ -462,11 +476,31 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
     }
 
-    /// <summary>Named files come first. A draw message that is still waiting follows them.</summary>
+    /// <summary>Named files come first, then the language files. A draw message that is still waiting follows them.</summary>
     internal static void ShowPendingMessages()
     {
         GameReadFailures.ShowPending();
+        ShowLanguageFaults();
         DrawFault.ShowPending();
+    }
+
+    // The game goes on without the files, so one message names them all.
+    private static void ShowLanguageFaults()
+    {
+        IReadOnlyList<string> faults = LocalizationRuntime.TakeFaults();
+        if (faults.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            LegacyApplication.ShowMessage(string.Join(separator: "\n\n", values: faults));
+        }
+        catch (Exception error)
+        {
+            HostLog.HostError(RtlHost.Logger, error: error, location: "MainForm.ShowLanguageFaults");
+        }
     }
 
     private int CursorIndex => FCursor == MapWindow.MapMouseCursor && UI.Engine.StrategicMapOrNull is not null ? UI.Engine.StrategicMap.Mouse.Cursor : FCursor;
@@ -744,6 +778,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             window.Suspending = null;
         }
 
+        SeatWatch?.Dispose();
         Display.Dispose();
         WinDisplayController.Dispose();
         AudioPlayback.ReleaseSoundSystem();

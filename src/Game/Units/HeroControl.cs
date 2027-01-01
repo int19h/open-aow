@@ -59,7 +59,7 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Heroes", objectValue: Heroes);
+        persister.Object("Heroes", persistable: Heroes);
         // Hero.PAS:2440. AoWEPACK.dpl 0x5578A364 masks [smRead, smSetupCompare, smCompare] (0x61), so the translate stream sets Registered too.
         if (persister.Loading || persister.Translating())
         {

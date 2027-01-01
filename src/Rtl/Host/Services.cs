@@ -27,6 +27,12 @@ public interface IRtlHost
     /// </summary>
     bool PlayerSeesFiles => true;
 
+    /// <summary>
+    /// Whether the saved games this host writes are compressed (own-formats.md 2.1). A phone and a
+    /// tablet do it for the room. A desktop writes open JSON, which a player reads and edits.
+    /// </summary>
+    bool CompressesSaves => false;
+
     // A host without a desktop refuses the request.
     IShellService Shell => RefusingShell.Instance;
 

@@ -36,6 +36,8 @@ public static class Program
                 "to-own" => Commands.ToOwn(options, output, errors),
                 "to-original" => Commands.ToOriginal(options, output, errors),
                 "normalize" => Commands.Normalize(options, output, errors),
+                "compress" => Commands.Compress(options, output, errors),
+                "decompress" => Commands.Decompress(options, output, errors),
                 "check" => new Checker(output, errors).Run(options),
                 "info" => Commands.Info(options, output, errors),
                 _ => Usage(errors, message: $"Unknown command \"{options.Command}\"."),
@@ -62,6 +64,8 @@ public static class Program
               aowconv to-own --dir <in> --out <dir> [--profiles <manifest>] [--overwrite]
               aowconv to-original --dir <in> --out <dir> [--allow-lossy] [--overwrite]
               aowconv normalize <in> <out> [--overwrite]
+              aowconv compress <in> <out> [--overwrite]
+              aowconv decompress <in> <out> [--overwrite]
               aowconv check <file or directory>... [--expect <census.json>]
               aowconv info <file> [--kind <kind>] [--profile <profile>]
             """);

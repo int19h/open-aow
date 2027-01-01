@@ -2,7 +2,9 @@
 using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
+using Aow.Engine.Storage;
 using Aow.Formats.Tree;
+using Aow.Game.Catalog;
 using Aow.Game.Magic;
 
 using Aow.Rtl;
@@ -10,7 +12,7 @@ using Aow.Rtl;
 namespace Aow.Game.World.Map;
 
 // ID, Text, Name
-public sealed class TextControlItem(CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>
+public sealed class TextControlItem(CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>, ICatalogText
 {
 
     public new const int ClassId = 131_738;
@@ -20,6 +22,8 @@ public sealed class TextControlItem(CustomNode? owner) : EngineObject(owner), IS
     public DelphiStringCollection Text { get; } = new DelphiStringList();
 
     public string Name { get; set; } = "";
+
+    string? ICatalogText.TextEntry => Owner is TextControl && CatalogMaps.Text.NameOf(Id) is { } name ? $"text.{name}" : null;
 
     public CatalogKey StableKey => Owner is TextControl catalog
         ? catalog.KeyOf(this)

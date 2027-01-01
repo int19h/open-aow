@@ -8,7 +8,7 @@ namespace Aow.Game.Tests;
 
 // Issue 786. A change of the display resets the layout more than once, and the panels keep the places of the player.
 // These tests change the image the way the program does: a resized window, Alt+Enter, the video dialog and a restart.
-public sealed partial class SidePanelStackTests
+public sealed class SidePanelPlaceTests : SidePanelTestBase
 {
     [InstalledFact]
     public void TheWayToFullScreenKeepsThePlacesOfThePlayer() => BootWorld(640, 480, body: static (form, displayHost) =>
@@ -118,13 +118,16 @@ public sealed partial class SidePanelStackTests
             ResizeWindow(form, displayHost, 640, 480);
             string[] restarted = Places(form);
             ResizeWindow(form, displayHost, 734, 372);
-            form.UI.General.ForgetSidePanelPlaces();
+            form.UI.General.ForgetPlacesOfPlayer();
             ResizeWindow(form, displayHost, 640, 480);
             Assert.Equal(Places(form), actual: restarted);
         });
     }
+}
 
-    private static string[] Places(MainForm form)
+public abstract partial class SidePanelTestBase
+{
+    private protected static string[] Places(MainForm form)
         => [
             .. new[]
             {
@@ -133,7 +136,7 @@ public sealed partial class SidePanelStackTests
             }.Select(static window => $"{window.Name} {WindowPlace.Of(window)}"),
         ];
 
-    private static WindowPlace MoveEventsAndMinimizeWorldMap(MainForm form)
+    private protected static WindowPlace MoveEventsAndMinimizeWorldMap(MainForm form)
     {
         Window events = form.UI.PlayerInfoWindow.MainWindow;
         Press(form, control: Child(form.UI.ScannerWindow.MainWindow, name: "SMinIcon"));
@@ -143,7 +146,7 @@ public sealed partial class SidePanelStackTests
         return moved;
     }
 
-    private static void ResizeWindow(MainForm form, HeadlessDisplayHost displayHost, int width, int height)
+    private protected static void ResizeWindow(MainForm form, HeadlessDisplayHost displayHost, int width, int height)
     {
         displayHost.ResizeImage(width, height);
         form.Resize(width, height);
@@ -152,7 +155,7 @@ public sealed partial class SidePanelStackTests
     }
 
     // The headless host has one size for the image and the window, so the way back to the window tells its size.
-    private static void SwapFullScreen(MainForm form, HeadlessDisplayHost displayHost, int windowWidth = 0, int windowHeight = 0)
+    private protected static void SwapFullScreen(MainForm form, HeadlessDisplayHost displayHost, int windowWidth = 0, int windowHeight = 0)
     {
         bool isFullScreen = !displayHost.Fullscreen;
         if (!isFullScreen)
@@ -167,7 +170,7 @@ public sealed partial class SidePanelStackTests
         Assert.Equal(isFullScreen, actual: displayHost.Fullscreen);
     }
 
-    private static void ApplyVideoMode(MainForm form, bool isFullScreen)
+    private protected static void ApplyVideoMode(MainForm form, bool isFullScreen)
     {
         VideoDialog video = form.UI.VideoDialog;
         video.ShowModes();

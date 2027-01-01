@@ -17,10 +17,10 @@ public static partial class Fixtures
     internal static IEnumerable<Case> KindCases()
     {
         yield return new("cases", Name: "production orders 1, 2, 11, 12, 13 and an unknown kind keep their cases", () =>
-            OwnRoundTrip(WithKinds(ProductionItems, actions: DiplomaticActions), (normal, _) => CasesOf(normal, classValue: "ProductionItem") is var cases && cases == ProductionCases
+            OwnRoundTrip(WithKinds(ProductionItems, actions: DiplomaticActions), (normal, _) => CasesOf(normal, className: "ProductionItem") is var cases && cases == ProductionCases
                 ? null : $"production cases read back as {cases}"));
         yield return new("cases", Name: "diplomatic proposals 0, 1 and an unknown kind keep their cases", () =>
-            OwnRoundTrip(WithKinds(ProductionItems, actions: DiplomaticActions), (normal, _) => CasesOf(normal, classValue: "DiplomaticAction") is var cases && cases == DiplomacyCases
+            OwnRoundTrip(WithKinds(ProductionItems, actions: DiplomaticActions), (normal, _) => CasesOf(normal, className: "DiplomaticAction") is var cases && cases == DiplomacyCases
                 ? null : $"diplomatic cases read back as {cases}"));
         yield return new("cases", Name: "an unknown case name is refused", () => Expect(Codes.Case,
             action: () => GameFiles.Export(Copy(WithKinds([Item(kind: "Build", fields: [])], actions: []))), inspect: Located));
@@ -38,7 +38,7 @@ public static partial class Fixtures
         {
             byte[] image = ExportWithRawProductionKind(Item(kind: "Unknown", fields: [("Kind", new JsonInteger(0x12345678)), ("Parameter", new JsonInteger(7))]), newKind: 11);
             JsonObject imported = Import(image, profile: "world-hsm", kind: "save");
-            string cases = CasesOf(imported, classValue: "ProductionItem");
+            string cases = CasesOf(imported, className: "ProductionItem");
             return cases == "Upgrade{}" ? Pass("ignored and omitted") : Fail($"read back as {cases}");
         });
     }
@@ -101,20 +101,20 @@ public static partial class Fixtures
         return action;
     }
 
-    private static JsonObject Mapped(string classValue, string kind, (string, JsonValue)[] fields, JsonObject? residue)
+    private static JsonObject Mapped(string className, string kind, (string, JsonValue)[] fields, JsonObject? residue)
     {
-        JsonObject objectValue = new JsonObject().Add("$class", new JsonString(classValue)).Add("$case", new JsonString(kind));
+        JsonObject jsonObject = new JsonObject().Add("$class", new JsonString(className)).Add("$case", new JsonString(kind));
         if (residue is not null)
         {
-            _ = objectValue.Add("$residue", residue);
+            _ = jsonObject.Add("$residue", residue);
         }
 
         foreach ((string? name, JsonValue? value) in fields)
         {
-            _ = objectValue.Add(name, value);
+            _ = jsonObject.Add(name, value);
         }
 
-        return objectValue;
+        return jsonObject;
     }
 
     /// <summary>The played save with the items in its first empty production queue and the actions in player 1's list.</summary>
@@ -143,13 +143,13 @@ public static partial class Fixtures
     {
         switch (value)
         {
-            case JsonObject objectValue:
-                if (objectValue["ProductionControl"] is JsonObject control && control.Find("Queue") is null)
+            case JsonObject jsonObject:
+                if (jsonObject["ProductionControl"] is JsonObject control && control.Find("Queue") is null)
                 {
                     return control;
                 }
 
-                return objectValue.Members.Select(static member => FirstIdleControl(member.Value)).FirstOrDefault(static found => found is not null);
+                return jsonObject.Members.Select(static member => FirstIdleControl(member.Value)).FirstOrDefault(static found => found is not null);
             case JsonArray array:
                 return array.Items.Select(FirstIdleControl).FirstOrDefault(static found => found is not null);
             default:
@@ -159,21 +159,21 @@ public static partial class Fixtures
     }
 
     /// <summary>The cases of every object of a class, in document order, with their fields.</summary>
-    private static string CasesOf(JsonValue value, string classValue)
+    private static string CasesOf(JsonValue value, string className)
     {
         List<string> found = [];
         void Walk(JsonValue node)
         {
             switch (node)
             {
-                case JsonObject objectValue:
-                    if (objectValue["$class"] is JsonString { } name && name.Value == classValue && objectValue["$case"] is JsonString kind)
+                case JsonObject jsonObject:
+                    if (jsonObject["$class"] is JsonString { } name && name.Value == className && jsonObject["$case"] is JsonString kind)
                     {
-                        IEnumerable<string> fields = objectValue.Members.Where(member => !member.Name.StartsWith('$') && member.Name is not ("Source" or "Target" or "OtherPlayer"))
+                        IEnumerable<string> fields = jsonObject.Members.Where(member => !member.Name.StartsWith('$') && member.Name is not ("Source" or "Target" or "OtherPlayer"))
                             .Select(member => $"{member.Name}={(member.Value is JsonInteger integer ? integer.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : $"\"{((JsonString)member.Value).Value}\"")}");
-                        found.Add($"{kind.Value}{{{(objectValue["$residue"] is null ? string.Join(",", values: fields) : "$residue")}}}");
+                        found.Add($"{kind.Value}{{{(jsonObject["$residue"] is null ? string.Join(",", values: fields) : "$residue")}}}");
                     }
-                    foreach (JsonMember member in objectValue.Members)
+                    foreach (JsonMember member in jsonObject.Members)
                     {
                         Walk(member.Value);
                     }

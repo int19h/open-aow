@@ -382,8 +382,7 @@ public partial class MoveControl(GameMap owner)
                     }
                 }
 
-                int fSubMovesCount = Settings.SubMoves.Count;
-                if (Settings.SubMoveIndex >= fSubMovesCount)
+                if (Settings.SubMoveIndex >= Settings.SubMoves.Count)
                 {
                     Settings.Status = MoveControlSettingsStatus.Processed;
                 }
@@ -685,16 +684,14 @@ public partial class MoveControl(GameMap owner)
             int cost = _directRoute[i].MapLevel;
             if (cost < 0)
             {
-                MapCoordinate routeCoordinateForY = _directRoute[i - 1];
-                MapCoordinate fDirectRouteItem = _directRoute[i - 1];
-                int gapIndex = GapStarts.IndexOfXY(fDirectRouteItem.X, routeCoordinateForY.Y);
+                MapCoordinate gapStart = _directRoute[i - 1];
+                int gapIndex = GapStarts.IndexOfXY(gapStart.X, gapStart.Y);
                 (cost, gapIndex) = CalculateTurnAroundMovePoints(gapIndex);
                 if (cost != MovePoints.Impassable)
                 {
                     points += cost;
-                    MapCoordinate fGapEndsItem = GapEnds[gapIndex];
-                    MapCoordinate gapEndForX = GapEnds[gapIndex];
-                    i = _directRoute.IndexOfXY(gapEndForX.X, fGapEndsItem.Y);
+                    MapCoordinate gapEnd = GapEnds[gapIndex];
+                    i = _directRoute.IndexOfXY(gapEnd.X, gapEnd.Y);
                 }
                 else
                 {

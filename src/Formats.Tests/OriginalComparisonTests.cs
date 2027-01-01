@@ -99,7 +99,7 @@ public sealed class OriginalComparisonTests : FormatsTest
         Assert.Null(root.Find("UnknownProperty57"));
 
         // Tree reader skips id 57 too, keeping Day and DefendersSeed intact.
-        ObjectNode tree = OriginalBackend.Read(rootImage, classValue: mapClass, Schema, engine: "game");
+        ObjectNode tree = OriginalBackend.Read(rootImage, schemaClass: mapClass, Schema, engine: "game");
         Assert.Equal(7, ((IntegerNode)tree.Find("Day")!).Value);
         Assert.Equal(99, ((IntegerNode)tree.Find("DefendersSeed")!).Value);
         Assert.Null(tree.Find("UnknownProperty57"));
@@ -131,7 +131,7 @@ public sealed class OriginalComparisonTests : FormatsTest
         badHsm.Bytes(badRoot);
         ConversionException convError = Assert.Throws<ConversionException>(() => GameFiles.Import(badHsm.ToArray(), profile, kind: "map"));
         Assert.Equal(Codes.UnknownProperty, convError.Diagnostic.Code);
-        ConversionException treeError = Assert.Throws<ConversionException>(() => OriginalBackend.Read(badRoot, classValue: mapClass, Schema, engine: "game"));
+        ConversionException treeError = Assert.Throws<ConversionException>(() => OriginalBackend.Read(badRoot, schemaClass: mapClass, Schema, engine: "game"));
         Assert.Equal(Codes.UnknownProperty, treeError.Diagnostic.Code);
     }
 

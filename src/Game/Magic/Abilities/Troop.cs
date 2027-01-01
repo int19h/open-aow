@@ -15,6 +15,7 @@ using Aow.Game.Magic;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -668,7 +669,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             try
             {
                 EngineObject? legacy = null;
-                legacy = persister.Created("LegacyGroup", objectValue: legacy);
+                legacy = persister.Created("LegacyGroup", persistable: legacy);
                 LegacyGroupBehavior = legacy is not null ? (byte)((GroupControl)(object)legacy).Behavior() : 0;
             }
             catch (Exception error)
@@ -1294,23 +1295,23 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         bool isSeatedPlayer = Engine.StrategicMap.SeatedPlayer == Player;
         // ArmyOwner is Owner as an army, which the condition tests.
         return isSeatedPlayer && IsTransporter() && Owner is Army && !ArmyOwner!.GetUnitsInTransporter().IsEmpty
-            ? new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.TransporterHasUnitsText))
+            ? new Verdict.Refused(AbilityRules.TranslatePortText(PortText.TransporterHasUnits))
             : isSeatedPlayer ? Verdict.Allow : new Verdict.Refused();
     }
 
     // Unit.PAS:1796
     public virtual bool CanJoin(PlayerId? player)
     {
-        bool condition = Group is null;
-        if (!condition)
+        bool isFreeToJoin = Group is null;
+        if (!isFreeToJoin)
         {
-            // The condition is false only for a troop with a group.
+            // The first test is false only for a troop with a group.
             GroupBehavior behavior = Group!.GroupClass.Behavior;
-            condition = behavior is not (GroupBehavior.Guard or GroupBehavior.GuardArea);
+            isFreeToJoin = behavior is not (GroupBehavior.Guard or GroupBehavior.GuardArea);
         }
 
         bool result;
-        if (condition)
+        if (isFreeToJoin)
         {
             if (GetRace() is null)
             {
@@ -1327,22 +1328,22 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                         while (!result && raceNumber != 0)
                         {
                             raceNumber -= 1;
-                            bool test = Engine.StrategicMap.Races.GetRace(raceNumber).GetPlayerRelation(player).IsWellDisposed;
-                            if (test)
+                            bool isRaceUnit = Engine.StrategicMap.Races.GetRace(raceNumber).GetPlayerRelation(player).IsWellDisposed;
+                            if (isRaceUnit)
                             {
                                 int unitResourceIndex = unit.UnitResource.UnitResourceIndex();
-                                test = false;
+                                isRaceUnit = false;
                                 foreach (CatalogSlot<int> unitRow in CatalogSequence.Forward(Engine.GamePack.RaceResources.GetRaceResource(raceNumber).UnitIndexes.Items))
                                 {
                                     if (unitRow.Entry == unitResourceIndex)
                                     {
-                                        test = true;
+                                        isRaceUnit = true;
                                         break;
                                     }
                                 }
                             }
 
-                            result = test;
+                            result = isRaceUnit;
                         }
                     }
                     else
@@ -2225,14 +2226,14 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:1305
     public void ExecuteLifeMasteryFearRole()
     {
-        bool condition = !GetAbilityEnabled(AbilityId.HolyFear);
-        if (condition)
+        bool isAffected = !GetAbilityEnabled(AbilityId.HolyFear);
+        if (isAffected)
         {
             Alignment alignment = GetAlignment();
-            condition = alignment.IsEvil;
+            isAffected = alignment.IsEvil;
         }
 
-        if (condition && !GetAbilityEnabled(AbilityId.Fearless) && !GetAbilityEnabled(AbilityId.Leadership) && HitChance.HitRole(LifeMasteryFearAttack - GetResistance(), engine: Engine))
+        if (isAffected && !GetAbilityEnabled(AbilityId.Fearless) && !GetAbilityEnabled(AbilityId.Leadership) && HitChance.HitRole(LifeMasteryFearAttack - GetResistance(), engine: Engine))
         {
             if (ExpandAbility(AbilityId.HolyFear))
             {
@@ -2264,14 +2265,14 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:1332
     public void ExecuteDeathMasteryCurseRole()
     {
-        bool condition = !GetAbilityEnabled(AbilityId.Cursed);
-        if (condition)
+        bool isAffected = !GetAbilityEnabled(AbilityId.Cursed);
+        if (isAffected)
         {
             Alignment alignment = GetAlignment();
-            condition = alignment.IsGood;
+            isAffected = alignment.IsGood;
         }
 
-        if (condition && HitChance.HitRole(DeathMasteryCurseAttack - GetResistance(), engine: Engine))
+        if (isAffected && HitChance.HitRole(DeathMasteryCurseAttack - GetResistance(), engine: Engine))
         {
             if (ExpandAbility(AbilityId.Cursed))
             {

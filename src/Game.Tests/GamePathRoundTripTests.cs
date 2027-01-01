@@ -63,12 +63,12 @@ public sealed class GamePathRoundTripTests : IDisposable
         UseLayers();
         using HeroLibrary saved = new(null) { Holder = Engine, LibraryName = "Heroes of the test" };
         string file = Path.Combine(Folder, "test.oahl");
-        Engine.WriteToFile(file, objectValue: saved, progress: null, profile: GameProfile.HeroList);
+        Engine.WriteToFile(file, engineObject: saved, progress: null, profile: GameProfile.HeroList);
         using HeroLibrary loaded = new(null) { Holder = Engine };
-        Engine.ReadFromFile(file, objectValue: loaded, progress: null, profile: GameProfile.HeroList);
+        Engine.ReadFromFile(file, engineObject: loaded, progress: null, profile: GameProfile.HeroList);
         Assert.Equal("Heroes of the test", loaded.LibraryName);
         Assert.Equal(Image(saved), Image(loaded));
-        SavesTheSameDocumentAgain(file, () => Engine.WriteToFile(file, objectValue: loaded, progress: null, profile: GameProfile.HeroList));
+        SavesTheSameDocumentAgain(file, () => Engine.WriteToFile(file, engineObject: loaded, progress: null, profile: GameProfile.HeroList));
     }
 
     [Fact]
@@ -79,12 +79,12 @@ public sealed class GamePathRoundTripTests : IDisposable
         new Item(null) { Holder = Engine, ItemId = 1, Name = "Sword", Attack = -2, LibraryId = new(3) }.SetOwner(saved);
         new Item(null) { Holder = Engine, ItemId = 2, Name = "Shield", LibraryId = new(4) }.SetOwner(saved);
         string file = Path.Combine(Folder, "test.oail");
-        Engine.WriteToFile(file, objectValue: saved, progress: null, profile: GameProfile.ItemList);
+        Engine.WriteToFile(file, engineObject: saved, progress: null, profile: GameProfile.ItemList);
         using ItemLibrary loaded = new(null) { Holder = Engine };
-        Engine.ReadFromFile(file, objectValue: loaded, progress: null, profile: GameProfile.ItemList);
+        Engine.ReadFromFile(file, engineObject: loaded, progress: null, profile: GameProfile.ItemList);
         Assert.Equal(2, loaded.Items.Count);
         Assert.Equal(Image(saved), Image(loaded));
-        SavesTheSameDocumentAgain(file, () => Engine.WriteToFile(file, objectValue: loaded, progress: null, profile: GameProfile.ItemList));
+        SavesTheSameDocumentAgain(file, () => Engine.WriteToFile(file, engineObject: loaded, progress: null, profile: GameProfile.ItemList));
     }
 
     // SaveHSS writes the set and the nine game set files beside it, and LoadHSS reads them back
@@ -230,12 +230,12 @@ public sealed class GamePathRoundTripTests : IDisposable
     }
 
     // The image the storage stream writes, the state the old game path saved.
-    private static byte[] Image(EngineObject objectValue)
+    private static byte[] Image(EngineObject engineObject)
     {
         EnginePersistableFactory factory = new(Engine);
-        ObjectNode root = TreeWriter.Write(objectValue, factory: factory);
+        ObjectNode root = TreeWriter.Write(engineObject, factory: factory);
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get(factory.ClassName(objectValue));
-        return OriginalBackend.Write(root, classValue: classValue, schema: schema, engine: GameBoundary.PacketClassTable(classValue));
+        SchemaClass schemaClass = schema.Get(factory.ClassName(engineObject));
+        return OriginalBackend.Write(root, schemaClass: schemaClass, schema: schema, engine: GameBoundary.PacketClassTable(schemaClass));
     }
 }

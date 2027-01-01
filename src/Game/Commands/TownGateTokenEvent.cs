@@ -25,7 +25,7 @@ public class TownGateTokenEvent(CustomNode? owner) : CityTargetSpellTokenEvent(o
     {
         base.PersistFields(persister);
         TeleportLocation = persister.PackedCoordinate("TeleportLocation", value: TeleportLocation);
-        ArmyId = persister.Created("ArmyId", objectValue: ArmyId);
+        ArmyId = persister.Created("ArmyId", persistable: ArmyId);
     }
 
     // CitySpells.pas:407

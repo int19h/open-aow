@@ -23,7 +23,7 @@ public sealed class NarrowModelLoadTests
         ObjectNode tree = new(null, slot: null);
         tree.Add("Position", new IntegerNode(1, signed: false, value: 300));
         using CombatObject combatObject = new(null) { Holder = EngineFixture.Engine };
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, objectValue: combatObject, factory: new EnginePersistableFactory(EngineFixture.Engine)));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, persistable: combatObject, factory: new EnginePersistableFactory(EngineFixture.Engine)));
         Assert.Equal("root.Position", error.Diagnostic.Path);
         Assert.Equal("300", error.Diagnostic.Value);
         Assert.Contains("Position", error.Message, comparisonType: StringComparison.Ordinal);
@@ -36,7 +36,7 @@ public sealed class NarrowModelLoadTests
         EnumNode stored = Assert.IsType<EnumNode>(tree.Find("Value"));
         tree = new(null, slot: null);
         tree.Add("Value", new EnumNode(stored.TypeName, width: 1, signed: false, value: 300));
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, objectValue: new EnumProbe(), factory: new EnginePersistableFactory(EngineFixture.Engine)));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, persistable: new EnumProbe(), factory: new EnginePersistableFactory(EngineFixture.Engine)));
         Assert.Equal("root.Value", error.Diagnostic.Path);
         Assert.Equal("300", error.Diagnostic.Value);
     }
@@ -48,7 +48,7 @@ public sealed class NarrowModelLoadTests
         list.Items.Add(new IntegerNode(2, signed: false, value: 65_536));
         ObjectNode tree = new(null, slot: null);
         tree.Add("Value", list);
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, objectValue: new UInt16ArrayProbe(), factory: new EnginePersistableFactory(EngineFixture.Engine)));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, persistable: new UInt16ArrayProbe(), factory: new EnginePersistableFactory(EngineFixture.Engine)));
         Assert.Equal("root.Value[0]", error.Diagnostic.Path);
         Assert.Equal("65536", error.Diagnostic.Value);
     }
@@ -68,7 +68,7 @@ public sealed class NarrowModelLoadTests
         ObjectNode tree = new(null, slot: null);
         tree.Add("FieldFlags", new IntegerNode(2, signed: false, value: 65_697));
         using MapField field = new(null) { Holder = EngineFixture.Engine };
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, objectValue: field, factory: new EnginePersistableFactory(EngineFixture.Engine)));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, persistable: field, factory: new EnginePersistableFactory(EngineFixture.Engine)));
         Assert.Equal(Codes.Range, error.Diagnostic.Code);
         Assert.Equal("65697", error.Diagnostic.Value);
     }
@@ -79,7 +79,7 @@ public sealed class NarrowModelLoadTests
         ObjectNode tree = new(null, slot: null);
         tree.Add("PatrolFrom", new IntegerNode(4, signed: true, value: 16_777_217));
         using PatrolAIGroup group = new(null) { Holder = EngineFixture.Engine };
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, objectValue: group, factory: new EnginePersistableFactory(EngineFixture.Engine) { OwnDocument = true }));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, persistable: group, factory: new EnginePersistableFactory(EngineFixture.Engine) { OwnDocument = true }));
         Assert.Equal(Codes.Range, error.Diagnostic.Code);
         Assert.Equal("PatrolFrom", error.Diagnostic.Path);
         Assert.Equal("16777217", error.Diagnostic.Value);
@@ -95,13 +95,13 @@ public sealed class NarrowModelLoadTests
         using Player player = new(null) { Holder = EngineFixture.Engine, View = new MapCoordinate(200, 5, 0) };
         player.SetPlayerIndex(PlayerId.Player2);
         ObjectNode tree = TreeWriter.Write(player, factory);
-        JsonObject document = DocumentBackend.Write(tree, classValue: FormatSchema.Current.Get("Player"), schema: FormatSchema.Current, engine: "game");
+        JsonObject document = DocumentBackend.Write(tree, schemaClass: FormatSchema.Current.Get("Player"), schema: FormatSchema.Current, engine: "game");
         Assert.Equal(200L, ((JsonInteger)((JsonArray)document["View"]!).Items[0]).Value);
-        ObjectNode read = DocumentBackend.Read(document, classValue: FormatSchema.Current.Get("Player"), schema: FormatSchema.Current, engine: "game");
+        ObjectNode read = DocumentBackend.Read(document, schemaClass: FormatSchema.Current.Get("Player"), schema: FormatSchema.Current, engine: "game");
         using Player loaded = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(read, objectValue: loaded, factory);
+        TreeReader.Read(read, persistable: loaded, factory);
         Assert.Equal(200, loaded.View.X);
-        ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(tree, classValue: FormatSchema.Current.Get("Player"), schema: FormatSchema.Current, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Write(tree, schemaClass: FormatSchema.Current.Get("Player"), schema: FormatSchema.Current, engine: "game"));
         Assert.Equal(Codes.Unrepresentable, error.Diagnostic.Code);
     }
 
@@ -147,7 +147,7 @@ public sealed class NarrowModelLoadTests
         ObjectNode tree = TreeWriter.Write(view, factory: new EnginePersistableFactory(EngineFixture.Engine));
         ListNode morale = (ListNode)tree.Find("MoraleValues")!;
         morale.Items[0] = new IntegerNode(4, signed: true, value: 300);
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, objectValue: view, factory: new EnginePersistableFactory(EngineFixture.Engine)));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(tree, persistable: view, factory: new EnginePersistableFactory(EngineFixture.Engine)));
         Assert.Equal(Codes.Range, error.Diagnostic.Code);
         Assert.Equal("300", error.Diagnostic.Value);
     }

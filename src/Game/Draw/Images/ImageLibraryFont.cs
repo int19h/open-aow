@@ -50,46 +50,46 @@ public sealed partial class ImageLibraryFont(Component? owner) : CustomImageLibr
     // ImageLib.pas:6378
     public int GetTextHeight(string text)
     {
-        string s = CharCase switch
+        string casedText = CharCase switch
         {
             EditCharCase.LowerCase => LowerCase(text),
             EditCharCase.UpperCase => UpperCase(text),
             EditCharCase.Normal or _ => text,
         };
-        int h = 0;
-        for (int i = 1; i <= s.Length; i++)
+        int height = 0;
+        for (int i = 1; i <= casedText.Length; i++)
         {
-            int c = Cp1252.Byte(s[i - 1]);
-            GlyphChoice choice = ChooseGlyph(c);
+            int character = Cp1252.Byte(casedText[i - 1]);
+            GlyphChoice choice = ChooseGlyph(character);
             if (choice.Image is { } glyph)
             {
-                if (glyph.Height > h)
+                if (glyph.Height > height)
                 {
-                    h = glyph.Height;
+                    height = glyph.Height;
                 }
             }
             else
             {
-                NoteGlyph(c, text: s);
+                NoteGlyph(character, text: casedText);
             }
         }
 
-        return h;
+        return height;
     }
 
     // ImageLib.pas:6399
-    public void SetText(int X, int Y, string text, in LockedSurface lockedSurface)
+    public void SetText(int x, int y, string text, in LockedSurface lockedSurface)
     {
         switch (CharCase)
         {
             case EditCharCase.Normal:
-                ShowText(X, Y, text, lockedSurface);
+                ShowText(x, y, text, lockedSurface);
                 break;
             case EditCharCase.LowerCase:
-                ShowText(X, Y, text: LowerCase(text), lockedSurface);
+                ShowText(x, y, text: LowerCase(text), lockedSurface);
                 break;
             case EditCharCase.UpperCase:
-                ShowText(X, Y, text: UpperCase(text), lockedSurface);
+                ShowText(x, y, text: UpperCase(text), lockedSurface);
                 break;
             default:
                 break;
@@ -97,24 +97,24 @@ public sealed partial class ImageLibraryFont(Component? owner) : CustomImageLibr
     }
 
     // ImageLib.pas:6408
-    public void SetTextCentered(int X, int Y, string text, in LockedSurface lockedSurface)
+    public void SetTextCentered(int x, int y, string text, in LockedSurface lockedSurface)
     {
-        string s;
+        string casedText;
         switch (CharCase)
         {
             case EditCharCase.Normal:
-                X -= TextWidth(text) >>> 1;
-                ShowText(X, Y, text, lockedSurface);
+                x -= TextWidth(text) >>> 1;
+                ShowText(x, y, text, lockedSurface);
                 break;
             case EditCharCase.LowerCase:
-                s = LowerCase(text);
-                X -= TextWidth(s) >>> 1;
-                ShowText(X, Y, text: s, lockedSurface);
+                casedText = LowerCase(text);
+                x -= TextWidth(casedText) >>> 1;
+                ShowText(x, y, text: casedText, lockedSurface);
                 break;
             case EditCharCase.UpperCase:
-                s = UpperCase(text);
-                X -= TextWidth(s) >>> 1;
-                ShowText(X, Y, text: s, lockedSurface);
+                casedText = UpperCase(text);
+                x -= TextWidth(casedText) >>> 1;
+                ShowText(x, y, text: casedText, lockedSurface);
                 break;
             default:
                 break;
@@ -122,9 +122,9 @@ public sealed partial class ImageLibraryFont(Component? owner) : CustomImageLibr
     }
 
     // ImageLib.pas:6433
-    public void SetText(int X, int Y, string text, in LockedSurface lockedSurface, SetTextModes mode, in ShowInfo showInfo)
+    public void SetText(int x, int y, string text, in LockedSurface lockedSurface, SetTextModes mode, in ShowInfo showInfo)
     {
-        string s = CharCase switch
+        string casedText = CharCase switch
         {
             EditCharCase.LowerCase => LowerCase(text),
             EditCharCase.UpperCase => UpperCase(text),
@@ -132,19 +132,19 @@ public sealed partial class ImageLibraryFont(Component? owner) : CustomImageLibr
         };
         if (mode.Contains(SetTextModes.Center))
         {
-            X -= TextWidth(s) >>> 1;
+            x -= TextWidth(casedText) >>> 1;
         }
 
-        for (int i = 1; i <= s.Length; i++)
+        for (int i = 1; i <= casedText.Length; i++)
         {
-            int c = Cp1252.Byte(s[i - 1]);
-            GlyphChoice choice = ChooseGlyph(c);
+            int character = Cp1252.Byte(casedText[i - 1]);
+            GlyphChoice choice = ChooseGlyph(character);
             if (choice.Image is null)
             {
-                NoteGlyph(c, text: s);
+                NoteGlyph(character, text: casedText);
             }
 
-            X = PlaceGlyph(choice, X, Y, lockedSurface, showInfo);
+            x = PlaceGlyph(choice, x, y, lockedSurface, showInfo);
         }
     }
 

@@ -28,9 +28,9 @@ public sealed class EnginePersistableFactory(GameEngine? engine, ProgressEvent? 
 
     public bool OwnDocument { get; init; }
 
-    public string ClassName(IPersistable objectValue) => NameTable.Stored(objectValue.GetType());
+    public string ClassName(IPersistable persistable) => NameTable.Stored(persistable.GetType());
 
-    public void Release(IPersistable objectValue) => (objectValue as IDisposable)?.Dispose();
+    public void Release(IPersistable persistable) => (persistable as IDisposable)?.Dispose();
 
     public IPersistable Create(string className)
     {

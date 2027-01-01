@@ -1,0 +1,210 @@
+# The texts of a language
+
+The game shows its texts in the language of the settings. The five languages of the original come with the game. Any
+other language is a folder of text files. This page is for the person who translates the game, and it is the
+specification of the lookup. `localization.md` describes the dictionaries of the original.
+
+## 1. Add a language
+
+1. Make a folder with the tag of the language in the folder `Text` of the user directory, and put the PO files into it.
+2. Start the game and open a map. Open the settings menu, choose the settings of the game and pick the language in the
+   row "Language". The button "OK" saves the choice, and a message says that the new language starts with the next
+   start of the game.
+3. Start the game again. It now speaks the new language.
+
+The running game keeps its language until it ends.
+
+The user directory is where the game keeps its saves:
+
+| platform | folder of the language `xy` |
+|---|---|
+| Windows | `%LOCALAPPDATA%\OpenAoW\Text\xy` |
+| Linux | `$XDG_DATA_HOME/openaow/Text/xy`, by default `.local/share/openaow/Text/xy` in the home directory |
+| macOS | `Library/Application Support/OpenAoW/Text/xy` in the home directory |
+| iPhone and iPad | `Text/xy` in the folder of the app. Open the Files app, then On My iPhone or On My iPad, then OpenAoW, then Text |
+| Android | `Android/data/io.github.int19h.openaow/files/user/Text/xy` on the shared storage. This is the folder `user` of the app, and a computer reaches it over USB |
+
+On a phone or a tablet the first start makes the empty folder `Text`, so the player sees where a language goes. It
+changes nothing until it holds a language.
+
+The same folder `Text` in the folder of the installed game works too. A file of the user directory hides a file with
+the same name there. The game reads the list of the installed folder once, when it starts.
+
+The tag is the usual short name of a language, such as `nl`, `pt-BR` or `jbo`. It has letters, digits, `-` and `_`, it
+starts with a letter, and it has at most 35 characters. A folder with another name is no language.
+
+The files have any names with the ending `.po`. One file is enough, and a translator is free to use several. The game
+reads them in the order of their names. When two files translate the same text for the same place, the later file wins.
+
+## 2. The format
+
+The files are PO files, the format of GNU gettext, so the usual translation programs open them. They are UTF-8.
+
+```
+# A note of the translator.
+#. A note about the text.
+#: AoW/TIWindow/Close
+msgctxt "the income window"
+msgid "Close"
+msgstr "Sluiten"
+```
+
+| line | meaning |
+|---|---|
+| `#` and `#.` | notes. The game does not read them |
+| `#:` | the places of the text, with blanks between them (section 3). An entry has any number of these lines |
+| `#,` | flags. An entry with the flag `fuzzy` is not finished, and the game does not use it |
+| `#~` | an old entry. The game does not read it |
+| `msgctxt` | a free label for people and translation programs. The game never chooses by it (section 3) |
+| `msgid` | the English text, letter by letter |
+| `msgstr` | the translation. An empty one is not finished, and the game shows the next language instead |
+
+- A long text goes on in more lines, each in quotes. `\n` is a line break, `\"` a quote, `\\` a backslash and `\t` a
+  tab. The dictionaries of the original write `<eol>` for a line break, and the files write `\n`.
+- The first entry has an empty `msgid` and holds the header. A file without a header works. The game reads two lines of
+  it. `Content-Type` is `text/plain; charset=UTF-8`, in any letter case and with or without quotes around the character
+  set, and a file with another value is not used. `Language` names the language of the folder (section 7).
+- `%s`, `%d` and `%0:s` stand for a name or a number that the game puts in. A translation has the same ones. A number
+  before the colon names the position, so `%1:s` before `%0:s` turns the order around. A wrong placeholder does not
+  stop the game. The player sees the sentence without its values. In a message that the port added (`OpenAoW`) the
+  player sees the English sentence with its values.
+- An entry with `msgid_plural` is read and not used yet.
+
+## 3. Places
+
+The same English word often needs two translations. The line `#:` says for which place an entry is.
+The place is all that tells two entries with one English text apart. The label `msgctxt` does not. So a program that
+merges entries has to keep the lines `#:`. Two different translations of one text for one place in one file are a mistake:
+the last one counts, and the log has a line about them (section 6).
+
+| place | texts |
+|---|---|
+| `AoW/form/control` | one control of a window, such as `AoW/TIWindow/Close` |
+| `ResStr` | messages and the names that the code knows |
+| `Release` | the texts of the rules: units, heroes, races, abilities, spells and the help |
+| `Release/entry/member` | one text of one thing, such as `Release/units.Human.Swordsman/Name` |
+| `Campaign` | the story and the texts of the campaign |
+| `CampMaps` | the texts of the maps of the campaign |
+| `CustMaps` | the texts of the other maps |
+| `OpenAoW` | texts that the port added |
+
+The entry of `Release` is a permanent name. It starts with `units.`, `heroes.`, `races.`, `abilities.`, `spells.`,
+`text.`, `mapObjects.` or `battleObjects.`, and it does not change when a mod adds or moves something. An entry for
+`Release` alone serves all of them. An entry for one whole place, such as `Release/units.Human.Swordsman/Name`, is
+written for that place. Another place gets it only when nothing better is there (section 4). An entry without a line `#:`
+serves every place.
+
+## 4. Which translation the game takes
+
+For each text the game asks in this order and takes the first answer:
+
+1. an entry for exactly this place
+2. an entry for the first part of the place alone, such as `Release`, or an entry without a place
+3. the dictionary of the original, for German, French, Italian and Spanish
+4. an entry for another whole place with the same first part, such as another unit
+5. an entry for any other place. An entry for `OpenAoW` alone is the exception, because the name of a language stands
+   at the word "English" there
+6. the next language: `pt-BR` asks `pt`, and every language asks English
+7. the English text itself
+
+So a language that is half finished shows English for the rest. A text that stands once in the files serves every place
+where the game uses it. A language of the original takes a folder as well: `Text/de` corrects single texts of the
+German game.
+
+## 5. The name of the language
+
+The picker shows each language by its own name. The name is the translation of the word "English" for the place
+`OpenAoW`. This is the entry of Lojban:
+
+```
+#: OpenAoW
+msgid "English"
+msgstr "jbobau"
+```
+
+The entry needs its place `OpenAoW`. Without a place it translates the word "English" everywhere, on maps too.
+
+The file has the last word. A language whose files do not have the entry gets its name from a short list in the game,
+such as "Nederlands" for `nl` and "Português (pt-BR)" for `pt-BR`. A language that is not on the list shows its tag. The
+list is a part of the game because the game runs without the culture data of .NET on every system (`strings.md`).
+
+The label of the row is an entry too, with the place `AoW/TGamePlayDlg/LanguageLbl` and the text "Language".
+
+The picker lists English, then German, French, Italian and Spanish when the installed game has the dictionaries, then
+the folders in the order of their names. A language of the settings whose folder is gone stays in the list, and the
+game shows English for it.
+
+The settings keep the tag in `Language Tag` and the number of the original in `Language` (`platform.md` section 8). The
+tag is the stronger one. A settings file with the number alone keeps its meaning.
+
+## 6. What the log says
+
+`openaow.log` helps the translator. A translator who needs the list of the missing texts plays on a desktop computer,
+because an iPhone and an iPad do not show the log, and on Android a computer has to reach it over USB:
+
+| platform | place of `openaow.log` |
+|---|---|
+| Windows | `%LOCALAPPDATA%\OpenAoW` |
+| Linux | `$XDG_DATA_HOME/openaow`, by default `.local/share/openaow` in the home directory |
+| macOS | `Library/Application Support/OpenAoW` in the home directory |
+| iPhone and iPad | `Library/Application Support/OpenAoW` of the app. The Files app does not show this folder |
+| Android | `Android/data/io.github.int19h.openaow/files/user` on the shared storage |
+
+On a desktop `--user-data` and `--single-directory` move the log together with the files of the player, and the
+environment variable `OPENAOW_LOG_DIRECTORY` moves the log alone.
+
+The log has these lines:
+
+- one line names the files of the language and how many entries each one has
+- one line for each text that the language does not have, with its place. The text comes up when the game first needs
+  it, so the list grows with the windows that the player opens:
+  `The language nl has no text for AoW/TPopupWindows/EndMenu: Exit to Desktop`
+- one line lists the characters that the fonts do not have, at most 40 of them, and the number of the rest
+- one line for each folder or file that the game is not allowed to read, with its path and the reason. The game goes on
+  without it, and a language without a readable file is not in the picker. A link to a folder or a file counts as one
+  that the game does not read
+- one line for each text with two different translations for one place in one file, with both lines of the file and the
+  one that counts
+
+## 7. A broken file
+
+A file with an error is not used. The game shows one sentence when it starts, with the file, the line and the reason,
+and it goes on with the other files of the language:
+
+`The language file ...\Text\nl\2-messages.po has an error in line 17 and is not used. Expected msgid and a quoted string.`
+
+A file whose header names another language than its folder is probably in the wrong folder. The game uses it, and it shows
+a sentence with the file and both languages. `pt_BR` and `pt-BR` are the same, a file for `pt` fits the folder `pt-BR`,
+and an empty `Language` is no mistake.
+
+## 8. Characters
+
+The fonts of the game have the characters of western European languages (Windows code page 1252). An accent that is
+written as a separate character joins its letter first. The game shows a question mark for every other character, and
+the log lists them (section 6). Some fonts have no picture for a few characters of the code page. The player sees a
+gap there (`deviations.md` section 343).
+
+## 9. Saves
+
+A save keeps what the original keeps: the names of the heroes, the cities and the items, the texts of the map and the
+lines of the event history, in the language of the game that wrote it. The names of units, abilities and spells follow the
+language of the running game. So a save opens in every language.
+
+## 10. The code
+
+| part | place |
+|---|---|
+| one catalog for each language, with the order of section 4 | `src/Rtl/Host/Localize/TextCatalog.cs` |
+| the running language and its tag | `src/Rtl/Host/Localize/LocalizationRuntime.cs` |
+| the reader of PO files | `src/Formats/Texts/PoFile.cs` |
+| the folders and the sentences for a broken file | `src/Game/Text/LanguageFiles.cs` |
+| the list of the picker | `src/Game/Text/LanguageList.cs` |
+| the names of languages that do not name themselves | `src/Game/Text/LanguageNames.cs` |
+| the one lookup of a text of the port, with the values of a message | `src/Rtl/Host/Localize/PortMessage.cs` |
+| the permanent name of a rules text | `ICatalogText` in `src/Engine/Storage` |
+| the texts of the port in the five languages | `src/Game/Text` |
+
+Tests: `LanguageFolderTests` needs no installed game and reads the invented language in `testdata/language/zz`.
+`LanguageRunTests` makes a language from the dictionaries of the installed game, with each text in brackets, and checks
+every control of every form, every message, the rules and the first day of a map. It also checks the picker and its
+layout at every size of the image.

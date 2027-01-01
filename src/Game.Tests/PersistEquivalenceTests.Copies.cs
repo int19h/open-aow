@@ -292,7 +292,7 @@ public sealed partial class PersistEquivalenceTests
             RtlHost.Files = new LayeredFileSystem(Path.Combine(root, "root"), userDirectory: Path.Combine(root, "user"));
             string file = Path.Combine(root, "root", "HERORES.PFS");
             _ = new HeroResource(resources) { Name = "Elf" };
-            _ = EngineFixture.Engine.WriteToFileCrc(file, objectValue: resources, progress: null);
+            _ = EngineFixture.Engine.WriteToFileCrc(file, engineObject: resources, progress: null);
             byte[] bytes;
             using (Stream stream = RtlHost.Files.Open(file, mode: FileOpenMode.Read))
             using (MemoryStream memory = new())
@@ -301,7 +301,7 @@ public sealed partial class PersistEquivalenceTests
                 bytes = memory.ToArray();
             }
             EqualBytes(WrittenImage(resources), actual: bytes[4..^4], label: "HERORES.PFS image");
-            Assert.True(EngineFixture.Engine.ReadFromFileCrc(file, objectValue: loaded, progress: null));
+            Assert.True(EngineFixture.Engine.ReadFromFileCrc(file, engineObject: loaded, progress: null));
             EqualBytes(Image(resources), actual: Image(loaded), label: "HERORES.PFS load");
             bytes[10] ^= 1;
             using (Stream stream = RtlHost.Files.Open(file, mode: FileOpenMode.Create))
@@ -309,7 +309,7 @@ public sealed partial class PersistEquivalenceTests
                 stream.Write(bytes);
             }
 
-            Assert.False(EngineFixture.Engine.ReadFromFileCrc(file, objectValue: refused, progress: null));
+            Assert.False(EngineFixture.Engine.ReadFromFileCrc(file, engineObject: refused, progress: null));
             Assert.Equal(0, refused.Count);
         }
         finally
@@ -361,7 +361,7 @@ public sealed partial class PersistEquivalenceTests
         try
         {
             byte[] unitBytes = File.ReadAllBytes(Path.Combine(InstalledSave.Root, "Release", "Unitres.pfs"));
-            EngineFixture.Engine.ReadObjectImage(unitBytes[4..^4], objectValue: unitResources, progress: null, classTable: "game");
+            EngineFixture.Engine.ReadObjectImage(unitBytes[4..^4], engineObject: unitResources, progress: null, classTable: "game");
             gameSet.UnitResources = unitResources;
             WithDestroyingMap(_ =>
             {
@@ -383,10 +383,10 @@ public sealed partial class PersistEquivalenceTests
                             // unknown ones. It went with issue 185 PE-3-i part 4, so the tree's
                             // image of the loaded list loads back into the same image.
                             BeginLoadPath(seed);
-                            EngineFixture.Engine.ReadObjectImage(image, objectValue: viaTree, progress: null, classTable: table);
+                            EngineFixture.Engine.ReadObjectImage(image, engineObject: viaTree, progress: null, classTable: table);
                             byte[] treeImage = EngineFixture.Engine.WriteObjectImage(viaTree, progress: null, classTable: table);
                             BeginLoadPath(seed);
-                            EngineFixture.Engine.ReadObjectImage(treeImage, objectValue: viaStream, progress: null, classTable: table);
+                            EngineFixture.Engine.ReadObjectImage(treeImage, engineObject: viaStream, progress: null, classTable: table);
                             EqualBytes(treeImage, actual: EngineFixture.Engine.WriteObjectImage(viaStream, progress: null, classTable: table), label: $"{relative} reload");
                             Assert.True(treeImage.Length > 64, userMessage: $"{relative} loads {treeImage.Length} bytes");
                             continue;
@@ -396,7 +396,7 @@ public sealed partial class PersistEquivalenceTests
                         ReadWritten(viaStream, image);
                         int streamSeed = EngineFixture.Engine.Random.Seed;
                         BeginLoadPath(seed);
-                        EngineFixture.Engine.ReadObjectImage(image, objectValue: viaTree, progress: null, classTable: table);
+                        EngineFixture.Engine.ReadObjectImage(image, engineObject: viaTree, progress: null, classTable: table);
                         Assert.True(streamSeed == EngineFixture.Engine.Random.Seed, userMessage: $"{relative} ends on seed {EngineFixture.Engine.Random.Seed}, the stream load on {streamSeed}");
                         byte[] written = WrittenImage(viaStream);
                         EqualBytes(written, actual: WrittenImage(viaTree), label: $"{relative} load");
@@ -431,9 +431,9 @@ public sealed partial class PersistEquivalenceTests
         EngineObject blank = Blank(className);
         try
         {
-            SchemaClass classValue = s_schema.Get(className);
-            _ = StoredNameBindingTests.Fill(source, classValue: classValue, skip: s_sizes);
-            _ = StoredNameBindingTests.Fill(target, classValue: classValue, first: 130, skip: s_sizes);
+            SchemaClass schemaClass = s_schema.Get(className);
+            _ = StoredNameBindingTests.Fill(source, schemaClass: schemaClass, skip: s_sizes);
+            _ = StoredNameBindingTests.Fill(target, schemaClass: schemaClass, first: 130, skip: s_sizes);
             // An item sprite with no item removes itself when its item list changes.
             foreach (ItemHexSprite sprite in new[] { source, target, blank }.OfType<ItemHexSprite>())
             {
@@ -457,7 +457,7 @@ public sealed partial class PersistEquivalenceTests
             }
             SameCopies(source, other: target);
             SameCopies(blank, other: target);
-            SameObjectImage(classTable: classValue.Engines.Count == 0 || classValue.Engines.Contains("game") ? "game" : classValue.Engines[0], source: source, className: className);
+            SameObjectImage(classTable: schemaClass.Engines.Count == 0 || schemaClass.Engines.Contains("game") ? "game" : schemaClass.Engines[0], source: source, className: className);
         }
         finally
         {
@@ -585,7 +585,7 @@ public sealed partial class PersistEquivalenceTests
             ReadWritten(viaStream, image: expected!);
             int streamSeed = EngineFixture.Engine.Random.Seed;
             BeginLoadPath(seed);
-            EngineFixture.Engine.ReadObjectImage(expected!, objectValue: viaTree, progress: null, classTable: classTable);
+            EngineFixture.Engine.ReadObjectImage(expected!, engineObject: viaTree, progress: null, classTable: classTable);
             Assert.Equal(streamSeed, EngineFixture.Engine.Random.Seed);
             EqualBytes(Image(viaStream), actual: Image(viaTree), label: $"{className} object image load");
         }
@@ -630,17 +630,17 @@ public sealed partial class PersistEquivalenceTests
         => left.EngineClass.ClassId == right.EngineClass.ClassId && WrittenImage(left).AsSpan().SequenceEqual(WrittenImage(right));
 
     // TEngine.WriteEObject: the object at id 0 of the outer table.
-    private static byte[] WrittenImage(EngineObject objectValue)
+    private static byte[] WrittenImage(EngineObject engineObject)
     {
-        string table = GameBoundary.PacketClassTable(s_schema.Get(Factory.ClassName(objectValue)));
-        return EngineFixture.Engine.WriteObjectImage(objectValue, progress: null, classTable: table);
+        string table = GameBoundary.PacketClassTable(s_schema.Get(Factory.ClassName(engineObject)));
+        return EngineFixture.Engine.WriteObjectImage(engineObject, progress: null, classTable: table);
     }
 
     // TEngine.ReadEObject.
-    private static void ReadWritten(EngineObject objectValue, byte[] image)
+    private static void ReadWritten(EngineObject engineObject, byte[] image)
     {
-        string table = GameBoundary.PacketClassTable(s_schema.Get(Factory.ClassName(objectValue)));
-        EngineFixture.Engine.ReadObjectImage(image, objectValue: objectValue, progress: null, classTable: table);
+        string table = GameBoundary.PacketClassTable(s_schema.Get(Factory.ClassName(engineObject)));
+        EngineFixture.Engine.ReadObjectImage(image, engineObject: engineObject, progress: null, classTable: table);
     }
 
     // The classes whose write touches files beside the scenario set, that need a map the fixture

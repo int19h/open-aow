@@ -12,7 +12,6 @@ using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Grids;
-using Aow.Game.UI.Windows;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -87,7 +86,6 @@ internal static class LegacyRoots
         typeof(FileTime),
         typeof(DirtyRectangle),
         typeof(PageTurnControl),
-        typeof(HtmlMemo.ChangeInfo),
         typeof(UnitIndexListCollection),
         typeof(UnitSelector),
         typeof(HexSpriteMapMouse),

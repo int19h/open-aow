@@ -24,17 +24,17 @@ internal static class Commands
     /// <summary>Imports one original file. Own input is refused: normalize handles it.</summary>
     internal static ImportResult ImportOriginal(byte[] bytes, string path, string? kind, string? profile)
     {
-        if (GameFiles.IsGzip(bytes) || GameFiles.IsJsonCandidate(bytes))
+        if (GameFiles.IsOwnDocument(bytes))
         {
             throw new ConversionException(new FormatDiagnostic(Codes.Format, Message: "The input is an own document, not an original file. Use normalize.") { File = path });
         }
 
         Classification classification = GameFiles.Classify(bytes, extension: Path.GetExtension(path), kind, profileName: profile);
         return classification.Format != DetectedFormat.Original || classification.Profile is null || classification.Kind is null
-            ? throw new ConversionException(new FormatDiagnostic(Codes.Unknown,
-                Message: "The input is not a recognized original file. Give --kind and --profile for headerless or ambiguous input.")
+            ? throw new ConversionException((classification.Error ?? new FormatDiagnostic(Codes.Unknown,
+                Message: "The input is not a recognized original file. Give --kind and --profile for headerless or ambiguous input.")) with
             { File = path })
-            : GameFiles.Import(bytes, classification.Profile, classification.Kind, fileName: path);
+            : GameFiles.ImportFile(bytes, classification.Profile, classification.Kind, fileName: path);
     }
 
     // A map with a level less gets new level numbers, and a place on no level is lost.
@@ -134,6 +134,65 @@ internal static class Commands
             return Fail(errors, error);
         }
     }
+
+    /// <summary>Writes a document in the compressed form of the saves of a phone. The JSON inside is the one of the input.</summary>
+    internal static int Compress(Options options, TextWriter output, TextWriter errors)
+        => Repack(options, output, errors, verb: "compressed", repack: static (bytes, input) =>
+        {
+            // A text that the game refuses is refused here, where the finding has the line of the open file.
+            _ = GameFiles.Envelope(GameFiles.Read(bytes, fileName: input).Document, fileName: input);
+            return PackedDocument.Pack(PackedDocument.Unpack(bytes, fileName: input));
+        });
+
+    /// <summary>Writes the JSON of a compressed document as it is. A document of another version opens too.</summary>
+    internal static int Decompress(Options options, TextWriter output, TextWriter errors)
+        => Repack(options, output, errors, verb: "decompressed", repack: static (bytes, input) =>
+        {
+            if (!GameFiles.IsOwnDocument(bytes))
+            {
+                throw new ConversionException(GameFiles.HasOwnExtension(input) ? GameFiles.Damaged(input) : new FormatDiagnostic(Codes.Format, Message: "The input is not an own document.") { File = input });
+            }
+
+            byte[] text = PackedDocument.Unpack(bytes, fileName: input);
+            return Formats.Json.JsonReader.Parse(text, file: input, decompressed: PackedDocument.PackingOf(bytes) != DocumentPacking.Open) is Formats.Json.JsonObject document && document["$format"] is Formats.Json.JsonString { Value: OwnFormat.FormatName }
+                ? text
+                : throw new ConversionException(new FormatDiagnostic(Codes.Format, Message: "The input is not an own document.") { File = input });
+        });
+
+    private static int Repack(Options options, TextWriter output, TextWriter errors, string verb, Func<byte[], string, byte[]> repack)
+    {
+        if (options.Positional.Count != 2)
+        {
+            throw new UsageException($"{options.Command} needs <in> and <out>.");
+        }
+
+        string input = options.Positional[0], target = options.Positional[1];
+        if (SafeOutput.CheckFile(input, output: target, options.Overwrite) is { } refusal)
+        {
+            return Fail(errors, message: refusal);
+        }
+
+        try
+        {
+            byte[] bytes = File.ReadAllBytes(input);
+            byte[] repacked = repack(bytes, input);
+            SafeOutput.Replace(target, bytes: repacked);
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture, handler: $"{input}: {verb}, {bytes.Length} to {repacked.Length} bytes -> {target}"));
+            return Program.Success;
+        }
+        catch (ConversionException error)
+        {
+            return Fail(errors, error);
+        }
+    }
+
+    private static string PackingText(DocumentPacking packing) => packing switch
+    {
+        DocumentPacking.Open => "own JSON",
+        DocumentPacking.Gzip => "gzip own JSON",
+        DocumentPacking.Zstandard => "Zstandard own JSON",
+        _ => throw new ArgumentOutOfRangeException(nameof(packing)),
+    };
 
     private static string Describe(Formats.Json.JsonObject document)
     {
@@ -237,8 +296,15 @@ internal static class Commands
         {
             string input = Path.Combine(options.Directory!, relative);
             byte[] bytes = File.ReadAllBytes(input);
-            if (!GameFiles.IsGzip(bytes) && !GameFiles.IsJsonCandidate(bytes))
+            if (!GameFiles.IsOwnDocument(bytes))
             {
+                if (Damage(bytes, path: input) is { } damage)
+                {
+                    errors.WriteLine(damage.ToString());
+                    failed++;
+                    continue;
+                }
+
                 output.WriteLine($"{relative}: skipped, not an own document");
                 skipped++;
                 continue;
@@ -278,6 +344,25 @@ internal static class Commands
         }
         output.WriteLine($"to-original: {done} converted, {failed} failed, {skipped} skipped, {losses} losses");
         return failed > 0 ? Program.Error : losses > 0 ? Program.Lossy : Program.Success;
+    }
+
+    // An original under an own name stays out of the export. Any other file under such a name is a damaged document.
+    private static FormatDiagnostic? Damage(byte[] bytes, string path)
+    {
+        if (!GameFiles.HasOwnExtension(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            _ = ImportOriginal(bytes, path, kind: null, profile: null);
+            return null;
+        }
+        catch (ConversionException error)
+        {
+            return error.Diagnostic;
+        }
     }
 
     private static ExportResult ExportDocument(Options options, Formats.Json.JsonObject document, string fileName)
@@ -329,12 +414,12 @@ internal static class Commands
             IReadOnlyDictionary<string, int> legacyRules;
             double importMilliseconds, writeMilliseconds, parseMilliseconds;
             byte[] text;
-            if (GameFiles.IsGzip(bytes) || GameFiles.IsJsonCandidate(bytes))
+            if (GameFiles.IsOwnDocument(bytes))
             {
                 ReadResult read = GameFiles.Read(bytes, fileName: input);
                 parseMilliseconds = watch.Elapsed.TotalMilliseconds;
                 document = read.Document;
-                format = $"{(read.Gzip ? "gzip own JSON" : "own JSON")}, declared version {read.DeclaredVersion}";
+                format = $"{PackingText(read.Packing)}, declared version {read.DeclaredVersion}";
                 legacyRules = new Dictionary<string, int>(StringComparer.Ordinal);
                 importMilliseconds = 0;
                 watch.Restart();
