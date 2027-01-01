@@ -4,8 +4,8 @@ using Aow.Game.World.Map;
 namespace Aow.Game.Seats;
 
 /// <summary>
-/// The play of a seat at the moment of a save. The journal holds the decisions, and the other members are what the
-/// save of the game itself leaves out.
+/// The play of a seat at the moment of a save. The journal holds the decisions, without the text of each view
+/// whose decision is closed. The other members are what the save of the game itself leaves out.
 /// </summary>
 public sealed class SeatCheckpoint
 {

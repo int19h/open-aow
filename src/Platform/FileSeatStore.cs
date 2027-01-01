@@ -17,8 +17,8 @@ public sealed class FileSeatStore(Func<string> chooseJournal) : ISeatStore
     public const string CompanionSuffix = ".seat.json";
     private const string WrittenSuffix = ".tmp";
 
-    private readonly StringBuilder _unwritten = new();
-    private string? _journal;
+    // The journal of each play whose lines are not all in its file, and the open one at the end.
+    private readonly List<JournalFile> _journals = [];
 
     /// <summary>A store that gives each play the next free journal file of a folder.</summary>
     public static FileSeatStore InFolder(string directory) => new(() =>
@@ -45,24 +45,25 @@ public sealed class FileSeatStore(Func<string> chooseJournal) : ISeatStore
 
     public void StartJournal(IReadOnlyList<SeatJournalEntry> entries)
     {
-        _ = _unwritten.Clear();
-        _journal = chooseJournal();
+        Write();
+        JournalFile journal = new(chooseJournal());
+        _journals.Add(journal);
         foreach (SeatJournalEntry entry in entries)
         {
-            AppendLine(entry);
+            journal.Add(entry);
         }
 
         Attempt(() =>
         {
-            _ = Directory.CreateDirectory(Path.GetDirectoryName(_journal)!);
-            File.WriteAllText(_journal, contents: "");
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(journal.Path)!);
+            File.WriteAllText(journal.Path, contents: "");
         });
         Write();
     }
 
     public void Append(SeatJournalEntry entry)
     {
-        AppendLine(entry);
+        _journals[^1].Add(entry);
         Write();
     }
 
@@ -70,7 +71,7 @@ public sealed class FileSeatStore(Func<string> chooseJournal) : ISeatStore
     {
         string save = RtlHost.Files.HostPath(saveName), companion = CompanionOf(save), written = companion + WrittenSuffix;
         Companion content = new() { SaveHash = HashOf(save), Play = checkpoint };
-        File.WriteAllText(written, contents: $"{JsonSerializer.Serialize(content, options: SeatJson.Options)}\n");
+        File.WriteAllText(written, contents: $"{JsonSerializer.Serialize(content, options: SeatJson.LineOptions)}\n");
         File.Move(written, destFileName: companion, overwrite: true);
     });
 
@@ -80,19 +81,9 @@ public sealed class FileSeatStore(Func<string> chooseJournal) : ISeatStore
         Attempt(() =>
         {
             string save = RtlHost.Files.HostPath(saveName), path = CompanionOf(save);
-            if (!File.Exists(path))
-            {
-                return;
-            }
-
-            Companion companion = ReadCompanion(path);
-            if (companion.SaveHash == HashOf(save))
+            if (File.Exists(path) && ReadCompanion(path) is var companion && companion.SaveHash == HashOf(save))
             {
                 checkpoint = companion.Play;
-            }
-            else
-            {
-                HostLog.Warning(RtlHost.Logger, text: $"{path} belongs to another content of this save. The game loads without it.");
             }
         });
         return checkpoint;
@@ -105,14 +96,16 @@ public sealed class FileSeatStore(Func<string> chooseJournal) : ISeatStore
 
     private static string HashOf(string path) => Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)));
 
-    private void AppendLine(SeatJournalEntry entry) => _unwritten.Append(JsonSerializer.Serialize(entry, options: SeatJson.LineOptions)).Append('\n');
-
-    // A file that is held open gets its lines with the next entry.
-    private void Write() => Attempt(() =>
+    // A file that is held open gets its lines with the next entry, also when that one belongs to a newer play.
+    private void Write()
     {
-        File.AppendAllText(_journal!, contents: _unwritten.ToString());
-        _ = _unwritten.Clear();
-    });
+        foreach (JournalFile journal in _journals)
+        {
+            Attempt(journal.Write);
+        }
+
+        _ = _journals.RemoveAll(journal => journal.IsWritten && journal != _journals[^1]);
+    }
 
     private static void Attempt(Action action)
     {
@@ -123,6 +116,26 @@ public sealed class FileSeatStore(Func<string> chooseJournal) : ISeatStore
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {
             HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+        }
+    }
+
+    private sealed class JournalFile(string path)
+    {
+        private readonly StringBuilder _unwritten = new();
+
+        public string Path => path;
+
+        public bool IsWritten => _unwritten.Length == 0;
+
+        public void Add(SeatJournalEntry entry) => _unwritten.Append(JsonSerializer.Serialize(entry, options: SeatJson.LineOptions)).Append('\n');
+
+        public void Write()
+        {
+            if (!IsWritten)
+            {
+                File.AppendAllText(path, contents: _unwritten.ToString());
+                _ = _unwritten.Clear();
+            }
         }
     }
 

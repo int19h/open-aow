@@ -39,9 +39,6 @@ public sealed class SeatPlay : IDisposable
     private bool _isStepRequested;
     private int _unusableReplyCount;
 
-    // A loaded game keeps this until its first decision, when the game stands where the save was made.
-    private SeatClock? _savedClock;
-
     // The time that the seat waited on one day. It runs only while the player lets the orders run.
     private TimeSpan _waitedTime;
     private int _waitDay;
@@ -49,6 +46,9 @@ public sealed class SeatPlay : IDisposable
 
     // An order that the game carries out goes to its end, also when the player drops the rest of its reply.
     private SeatOrder? _running;
+
+    // The token event of that order, until the game executed it.
+    private TokenEvent? _runningEvent;
     private bool _startsOrder;
     private bool _hasNews = true;
     private bool _isDisposed;
@@ -84,6 +84,7 @@ public sealed class SeatPlay : IDisposable
         }
 
         _hooks.TokenEventAdded += TokenEventAdded;
+        _hooks.TokenEventExecuted += TokenEventExecuted;
         _hooks.GameSaved += GameSaved;
     }
 
@@ -220,14 +221,16 @@ public sealed class SeatPlay : IDisposable
 
         _isDisposed = true;
         _hooks.TokenEventAdded -= TokenEventAdded;
+        _hooks.TokenEventExecuted -= TokenEventExecuted;
         _hooks.GameSaved -= GameSaved;
         DropOrders(SeatText.CancelledByLeaving);
-        if (_running is { } running)
+        if (_running is { State: SeatOrderState.Running } running)
         {
             Finish(running, state: SeatOrderState.Cancelled, reason: SeatText.CancelledByLeaving);
-            _running = null;
         }
 
+        _running = null;
+        _runningEvent = null;
         if (_unsupported is null)
         {
             Enter(SeatStage.Closed);
@@ -257,9 +260,13 @@ public sealed class SeatPlay : IDisposable
                 return true;
             }
 
-            bool hasTakenEffect = running.Offer.HasTakenEffect(_map, seat: _seat, units: running.Units);
-            Finish(running, state: hasTakenEffect ? SeatOrderState.Done : SeatOrderState.Refused, reason: hasTakenEffect ? null : SeatText.OrderHadNoEffect);
+            if (running.State == SeatOrderState.Running)
+            {
+                Settle(running);
+            }
+
             _running = null;
+            _runningEvent = null;
         }
 
         if (!isTurn)
@@ -288,12 +295,6 @@ public sealed class SeatPlay : IDisposable
         if (_reply is { } finished && _nextOrder == finished.Orders.Count)
         {
             EndDecision();
-        }
-
-        if (_savedClock is { } clock)
-        {
-            _savedClock = null;
-            clock.Restore(_map);
         }
 
         if (_view is null && _reply is null)
@@ -387,6 +388,7 @@ public sealed class SeatPlay : IDisposable
             return false;
         }
 
+        _runningEvent = null;
         _startsOrder = true;
         try
         {
@@ -405,6 +407,13 @@ public sealed class SeatPlay : IDisposable
         _running = order;
         _hasNews = true;
         return true;
+    }
+
+    // Says whether an order that ran had its effect, before anything else changes the same place.
+    private void Settle(SeatOrder order)
+    {
+        bool hasTakenEffect = order.Offer.HasTakenEffect(_map, seat: _seat, units: order.Units);
+        Finish(order, state: hasTakenEffect ? SeatOrderState.Done : SeatOrderState.Refused, reason: hasTakenEffect ? null : SeatText.OrderHadNoEffect);
     }
 
     private void Finish(SeatOrder order, SeatOrderState state, string? reason)
@@ -431,16 +440,35 @@ public sealed class SeatPlay : IDisposable
     // A map that starts a new game has no play beside it, also when its name is the one of an older save.
     private SeatCheckpoint? LoadCheckpoint()
     {
-        string? saveName = !_map.IsContinued ? null : _map.FileName.Length != 0 ? _map.FileName : _map.Engine.Campaign?.FileName;
-        return saveName is { Length: > 0 } && _store.Load(saveName) is { } checkpoint && checkpoint.Seat == _seat.Index ? checkpoint : null;
+        if (!_map.IsContinued)
+        {
+            return null;
+        }
+
+        string? saveName = _map.FileName.Length != 0 ? _map.FileName : _map.Engine.Campaign?.FileName;
+        if (saveName is { Length: > 0 } && _store.Load(saveName) is { } checkpoint && checkpoint.Seat == _seat.Index)
+        {
+            return checkpoint;
+        }
+
+        Log($"no record of this seat fits the save {saveName}, so the seat starts anew");
+        return null;
     }
 
     private void GameSaved(object? sender, GameSavedEventArgs e)
     {
         if (_map.Engine.StrategicMapOrNull == _map)
         {
-            _store.Save(e.FileName, checkpoint: new SeatCheckpoint { Seat = _seat.Index, IsTakenOver = IsTakenOver, Clock = _savedClock ?? SeatClock.Read(_map), Journal = [.. _journal] });
+            _store.Save(e.FileName, checkpoint: new SeatCheckpoint { Seat = _seat.Index, IsTakenOver = IsTakenOver, Clock = SeatClock.Read(_map), Journal = ShortJournal() });
         }
+    }
+
+    // Each save holds all decisions, so a closed one leaves out the text of its view. Its id holds the hash of the text,
+    // and the journal file holds the text.
+    private SeatJournalEntry[] ShortJournal()
+    {
+        string? openRequest = _view?.Id ?? _reply?.Request;
+        return [.. _journal.Select(entry => entry is SeatJournalEntry.Requested request && request.Request != openRequest ? request with { View = [] } : entry)];
     }
 
     // Brings back the decision that was open when the game was saved. The save itself says whether an order that ran at
@@ -492,16 +520,13 @@ public sealed class SeatPlay : IDisposable
         }
 
         _nextOrder = _reply?.Orders.TakeWhile(static order => order.State != SeatOrderState.Accepted).Count() ?? 0;
+
+        // The map ran no frame since the load. A later moment would give numbers of the token events out again.
         checkpoint.Clock.Restore(_map);
         if (isOpen && _reply is null)
         {
             // Nobody answered this request. It is asked again with a new id.
             DecisionCount--;
-        }
-
-        if (isOpen && (_reply is null || _nextOrder < _reply.Orders.Count))
-        {
-            _savedClock = checkpoint.Clock;
         }
 
         Log($"the save goes on after decision {DecisionCount} with {(_reply?.Orders.Count ?? 0) - _nextOrder} orders left");
@@ -511,13 +536,43 @@ public sealed class SeatPlay : IDisposable
     // A save changes nothing in the game, so the orders stay.
     private void TokenEventAdded(object? sender, TokenEventAddedEventArgs e)
     {
-        if (!_startsOrder && e.Queue == TokenEventQueue.Player && e.Player == _seat && e.TokenEvent is not SaveGameTokenEvent
-            && sender is TokenExecutor { Executing: false } executor && executor == _map.TokenManagerOrNull?.TokenExecutor)
+        if (e.Queue != TokenEventQueue.Player || e.Player != _seat || !IsExecutorOfMap(sender))
         {
-            _savedClock = null;
+            return;
+        }
+
+        if (_startsOrder)
+        {
+            _runningEvent ??= e.TokenEvent;
+        }
+        else if (e.TokenEvent is not SaveGameTokenEvent && sender is TokenExecutor { Executing: false })
+        {
+            if (_running is { State: SeatOrderState.Running } running && _runningEvent is null)
+            {
+                // The order is over, and the player changes the place before the seat is idle.
+                Settle(running);
+            }
+
             DropOrders(SeatText.CancelledByPlayer);
         }
     }
+
+    // The receipt tells what the order did at this moment. An event or the player can change it before the seat is idle.
+    private void TokenEventExecuted(object? sender, TokenEventExecutedEventArgs e)
+    {
+        if (e.TokenEvent != _runningEvent || !e.Result.IsFinished)
+        {
+            return;
+        }
+
+        _runningEvent = null;
+        if (_running is { State: SeatOrderState.Running } running && running.Offer.HasTakenEffect(_map, seat: _seat, units: running.Units))
+        {
+            Settle(running);
+        }
+    }
+
+    private bool IsExecutorOfMap(object? sender) => sender is TokenExecutor executor && executor == _map.TokenManagerOrNull?.TokenExecutor;
 
     // The running order goes to its end. The next decision starts with a new view.
     private void DropOrders(string reason)

@@ -1,8 +1,14 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Text.Json;
 using Aow.Formats;
+using Aow.Game.Draw;
+using Aow.Game.Net;
 using Aow.Game.Seats;
+using Aow.Game.Session;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
+using Aow.Game.World.Structures;
 using Aow.Platform;
 
 namespace Aow.Game.Tests;
@@ -46,6 +52,11 @@ public sealed partial class SeatPlayTests
             SeatStatus after = rival.Status;
             Assert.Equal((before.State, before.Request, before.Day), actual: (after.State, after.Request, after.Day));
             Assert.Equal(before.LastOrders.Select(static order => order.State), after.LastOrders.Select(static order => order.State));
+
+            // The file of the save holds the text of the open view only, and the play holds all of them.
+            string? openRequest = before.Request ?? (doneCount < 3 ? request : null);
+            Assert.All(FileSeatStore.ReadJournal(FileSeatStore.CompanionOf(save)).OfType<SeatJournalEntry.Requested>(), entry => Assert.Equal(entry.Request == openRequest, actual: entry.View.Count != 0));
+            Assert.All(form.SeatWatch!.Play!.Journal.OfType<SeatJournalEntry.Requested>(), static entry => Assert.NotEmpty(entry.View));
 
             Load(form, save: save);
             string? oldRequest = before.Request;
@@ -116,7 +127,7 @@ public sealed partial class SeatPlayTests
                 _ = play.Advance();
                 Assert.Equal(SeatOrderState.Running, play.LastReply!.Orders[0].State);
                 Run(form, count: frameCount);
-                if (play.LastReply.Orders[0].State != SeatOrderState.Running)
+                if (play.Stage != SeatStage.Running)
                 {
                     break;
                 }
@@ -144,6 +155,82 @@ public sealed partial class SeatPlayTests
 
             // A load puts units that left their army on a field beside it, and they see more from there (deviations.md section 220).
             return string.Join('\n', values: play.Journal.OfType<SeatJournalEntry.Requested>().Last().View.Where(static line => !line.StartsWith("Map ", comparisonType: StringComparison.Ordinal)));
+        }
+    });
+
+    [InstalledCreateFact]
+    public Task ALoadIntoABusyMapNeverTurnsTheCountersBack() => RunAlone(static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        rival.Send(form, reply: RecordedReply);
+        string save = SaveAs(form, rival: rival, name: "planned.oasg");
+
+        // A window of the game is open from the load on, so frames run before the orders go on. A save is a token event of the seat that leaves them alone.
+        form.UI.Engine.Hooks.BeforeStartLoadedMap = static map => map.LockExecuteEventLog();
+        Load(form, save: save);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        SeatPlay play = form.SeatWatch!.Play!;
+        Assert.Equal("watching", rival.Status.State);
+        TokenExecutor executor = map.TokenManager.TokenExecutor;
+        int loaded = executor.TokenCounter;
+        _ = SaveAs(form, rival: rival, name: "busy.oasg");
+        int newest = executor.TokenCounter;
+        Assert.True(newest > loaded, userMessage: $"{loaded} {newest}");
+        map.UnlockExecuteEventLog();
+        RunUntilQuiet(form, () =>
+        {
+            Assert.True(executor.TokenCounter >= newest, userMessage: $"{executor.TokenCounter} after {newest}");
+            newest = executor.TokenCounter;
+            return play.Stage == SeatStage.Paused;
+        });
+        Assert.Equal([SeatOrderState.Accepted, SeatOrderState.Accepted, SeatOrderState.Accepted], rival.States);
+    });
+
+    [InstalledCreateFact]
+    public Task AReceiptTellsWhatTheOrderDidBeforeThePlayerChangedIt() => RunAlone(static (form, rival) =>
+    {
+        // The player acts in the first frame in which the game takes an order, before the seat is asked again.
+        SeatPlay play = Start(rival.WaitForRequest(form), order: """{"offer":"S0.1"}""");
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        Player player = map.Players[PlayerId.Player1];
+        City city = player.Structures.OfType<City>().First(static city => city.Production.Queue.Count != 0);
+        Assert.False(play.LastReply!.Orders[0].Offer.HasTakenEffect(map, seat: PlayerId.Player2, units: []));
+        Assert.True(city.Production.DeleteProduction(0));
+        CheckDone();
+        Assert.Empty(city.Production.Queue);
+
+        // Another unit in the queue is not the unit of the order.
+        Assert.True(city.Produce(0, queue: false));
+        RunUntilQuiet(form, () => city.Production.Queue.Count != 0 && !player.IsBusy);
+        Assert.False(play.LastReply.Orders[0].Offer.HasTakenEffect(map, seat: PlayerId.Player1, units: []));
+
+        play = Start(rival.WaitForRequest(form), order: """{"offer":"A0.6","units":[1]}""");
+        Army moved = player.Armies.First(army => army.Units.Any(unit => unit.UnitId == play.LastReply!.Orders[0].Units[0].Id));
+        ArmyHexSprite sprite = moved.FindArmyHexSprite()!;
+        TroopSelection ram = TroopSelection.Of(moved.Units, selected: moved.Units.Where(unit => unit.UnitId == play.LastReply!.Orders[0].Units[0].Id));
+        Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(sprite, units: ram, x: 98, y: 100, mapLevel: 0, force: false));
+        CheckDone();
+
+        SeatPlay Start(string request, string order)
+        {
+            rival.Send(form, reply: Reply(request, orders: order));
+            SeatPlay started = form.SeatWatch!.Play!;
+            started.Step();
+            _ = started.Advance();
+            Assert.Equal(SeatOrderState.Running, started.LastReply!.Orders[0].State);
+            for (int i = 0; i < FrameLimit && form.UI.Engine.StrategicMap.Players[PlayerId.Player1].IsBusy; i++)
+            {
+                form.UI.Engine.StrategicMap.NewFrame();
+            }
+
+            return started;
+        }
+
+        void CheckDone()
+        {
+            RunUntilQuiet(form, () => play.Stage == SeatStage.Waiting && !player.IsBusy);
+            Assert.Equal((SeatOrderState.Done, null), actual: (play.LastReply!.Orders[0].State, play.LastReply.Orders[0].Reason));
+            Assert.Equal([SeatOrderState.Running, SeatOrderState.Done], play.Journal.OfType<SeatJournalEntry.Receipt>().TakeLast(2).Select(static receipt => receipt.State));
         }
     });
 
@@ -264,6 +351,7 @@ public sealed partial class SeatPlayTests
             string journal = Path.Combine(first, "run", "seat-journal.jsonl");
             string log = await Replay(replay, source: journal, isComplete: true);
             Assert.DoesNotContain("refused", log);
+            Assert.Contains("so the seat starts anew", log);
             foreach (string name in new[] { "day-01.asg", "day-02.asg", "day-03.asg", "day-03.asg.seat.json", "events.jsonl", "trace.jsonl", "segments.jsonl", "seat-journal.jsonl" })
             {
                 Assert.True(File.ReadAllBytes(Path.Combine(first, "run", name)).AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(replay, "run", name))), userMessage: name);
@@ -273,6 +361,16 @@ public sealed partial class SeatPlayTests
             string part = Path.Combine(folder.FullName, "part.jsonl");
             await File.WriteAllLinesAsync(part, contents: File.ReadLines(journal).Where(static line => !line.Contains("\"day\":2", comparisonType: StringComparison.Ordinal)));
             Assert.Contains("The recorded decisions have no reply for request 1-2-", await Replay(changed, source: part, isComplete: false));
+
+            // A decision of a day that the run finished and that nobody asked for shows another course.
+            string longer = Path.Combine(folder.FullName, "longer.jsonl");
+            await File.WriteAllLinesAsync(longer, contents:
+            [
+                .. File.ReadLines(journal),
+                .. File.ReadLines(journal).Where(static line => line.Contains("\"request\":\"1-1-", comparisonType: StringComparison.Ordinal))
+                    .Select(static line => line.Replace("\"1-1-", newValue: "\"1-9-", comparisonType: StringComparison.Ordinal).Replace("\"decision\":1,", newValue: "\"decision\":9,", comparisonType: StringComparison.Ordinal)),
+            ]);
+            Assert.Contains("The record has a reply for request 1-9-27c749dc on day 1, and this run never asked for it.", await Replay(Path.Combine(folder.FullName, "other"), source: longer, isComplete: false));
         }
         finally
         {
@@ -318,6 +416,63 @@ public sealed partial class SeatPlayTests
         Assert.Equal("Move Elven Scout to 3,3", reply.Orders[1].Offer.Describe(reply.Orders[1].Units));
         Assert.Equal(94, reply.Orders[1].Units[0].Id);
         Assert.True(reply.Orders[2].Offer.EndsTurn);
+    }
+
+    // An offer that the journal cannot hold fails here. At a load its companion is only left out.
+    [Fact]
+    public void EachKindOfOfferReadsBackAsItWasWritten()
+    {
+        Type[] kinds = [.. typeof(SeatOffer).Assembly.GetTypes().Where(static type => type.IsSubclassOf(typeof(SeatOffer)) && !type.IsAbstract)];
+        Assert.Contains(typeof(SeatBuildOffer), collection: kinds);
+        foreach (Type kind in kinds)
+        {
+            int count = 0;
+            ParameterInfo[] parameters = Assert.Single(kind.GetConstructors()).GetParameters();
+            SeatOffer offer = (SeatOffer)Activator.CreateInstance(kind, args: [.. parameters.Select(parameter => Sample(parameter.ParameterType, number: ++count))])!;
+            SeatOffer read = JsonSerializer.Deserialize<SeatOffer>(JsonSerializer.Serialize(offer, options: SeatJson.LineOptions), options: SeatJson.LineOptions)!;
+            Assert.Equal(kind, actual: read.GetType());
+            foreach (ParameterInfo parameter in parameters)
+            {
+                PropertyInfo? property = kind.GetProperty(parameter.Name!, bindingAttr: BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+                Assert.True(property is not null, userMessage: $"{kind.Name} has no public property for {parameter.Name}.");
+                Assert.Equal(property.GetValue(offer), actual: property.GetValue(read));
+            }
+        }
+
+        static object Sample(Type type, int number) => type == typeof(string) ? $"text {number}"
+            : type == typeof(int) ? number
+            : type == typeof(MapCoordinate) ? new MapCoordinate(number, Y: number + 1, MapLevel: 1)
+            : type == typeof(IReadOnlyList<SeatUnit>) ? new SeatUnit[] { new(number, Name: $"unit {number}") }
+            : throw new InvalidOperationException($"Add a sample of {type} for the new kind of offer.");
+    }
+
+    [Fact]
+    public void AHeldJournalGetsItsLinesAfterANewPlayStarted()
+    {
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("openaow-seat-");
+        try
+        {
+            FileSeatStore store = FileSeatStore.InFolder(folder.FullName);
+            SeatJournalEntry[] first = [new SeatJournalEntry.Started(Play: 1, Seat: 1, Day: 1, IsLoaded: false), new SeatJournalEntry.Refused(null, Reason: "No.")];
+            string journal = Path.Combine(folder.FullName, "journal-1.jsonl");
+            store.StartJournal([]);
+
+            // FileShare.None holds the file on each platform: .NET takes an advisory lock where the system has no mandatory one.
+            using (new FileStream(journal, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.None))
+            {
+                store.Append(first[0]);
+                store.StartJournal([]);
+                store.Append(first[1]);
+            }
+
+            store.Append(first[1]);
+            Assert.Equal([first[0]], FileSeatStore.ReadJournal(journal));
+            Assert.Equal([first[1], first[1]], FileSeatStore.ReadJournal(Path.Combine(folder.FullName, "journal-2.jsonl")));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
     }
 
     // The player saves through the game, which writes the file in one of the next frames.

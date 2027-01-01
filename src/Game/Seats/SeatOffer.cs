@@ -86,7 +86,12 @@ internal sealed class SeatBuildOffer(string handle, string subject, MapCoordinat
 
     internal override bool Start(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units) => FindCity(map)!.Produce(slot, queue: false);
 
-    internal override bool HasTakenEffect(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units) => FindCity(map) is { Production: { Queue.Count: not 0, Status: ProductionControlStatus.Producing } } target && target.Player == seat;
+    internal override bool HasTakenEffect(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units)
+        => FindCity(map) is { Production: { Queue.Count: not 0, Status: ProductionControlStatus.Producing } production } target
+            && target.Player == seat
+            && production.Queue[0].Order is ProduceUnit order
+            && order.Index == slot
+            && production.UnitProductions[slot].UnitIndex == unitIndex;
 
     /// <summary>Whether the city starts this unit now. The city itself also queues a unit that the player cannot pay, and it waits there.</summary>
     internal static Verdict CanBuild(City city, int slot) => city.CanProduce(slot, queue: false) is { IsAllowed: false } refusal ? refusal : new ProduceUnit(slot, GroupId: 0).CanExecute(city.Production);

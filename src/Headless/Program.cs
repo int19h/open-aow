@@ -1042,7 +1042,11 @@ internal static class Program
                     complete = pbemTurn is null
                         ? ended || seatRun?.IsOver == true || saves.Count >= (resumeSegment is not null ? turns : turns + 1)
                         : pbemTurn.IsHandedOff;
-
+                    if (seatRun?.FindUnasked(ended) is { } unasked)
+                    {
+                        error = unasked;
+                        HostLog.Warning(logger, text: unasked);
+                    }
                 }
 
                 HostLog.Information(logger, text: $"complete: {complete}, day {day}, turns {day - firstDay}, frames {frames}, TODOs reached {exceptionDiagnostics.TodoCount}, dialogs {host.DialogCount}, game ended {ended}, invariant checks {hooks.Invariants.CheckCount} in {hooks.Invariants.CheckTime.TotalMilliseconds:F1} ms, violations {invariantViolations.Count}");

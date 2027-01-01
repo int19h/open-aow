@@ -19,6 +19,7 @@ internal sealed class SeatRun(StrategicMap map, int seat, ISeatExchange exchange
 
     private readonly SortedDictionary<string, int> _answerCounts = [with(StringComparer.Ordinal)];
     private SeatPlay? _play;
+    private int _firstDecisionCount;
     private string? _openQuestion;
 
     /// <summary>Changes with each view and each order that is done. A run without a change for a long time is stuck.</summary>
@@ -54,7 +55,12 @@ internal sealed class SeatRun(StrategicMap map, int seat, ISeatExchange exchange
         }
 
         _play = new SeatPlay(map, seat: seat, exchange: exchange, store: store, isPaused: false, waitLimit: waitLimit);
+        _firstDecisionCount = _play.DecisionCount;
     }
+
+    /// <summary>Why this run is not the recorded one although no request failed, or null. Without a record it is null.</summary>
+    /// <param name="hasGameEnded">Whether the game ended. Otherwise the run stopped at the start of the current day.</param>
+    public string? FindUnasked(bool hasGameEnded) => (exchange as RecordedSeatExchange)?.FindUnasked(_firstDecisionCount, endDay: hasGameEnded || IsOver ? null : map.Day);
 
     /// <summary>Writes the status and reads a reply. It raises and handles exceptions, and it changes nothing in the game.</summary>
     public void Exchange() => _play?.Exchange();
