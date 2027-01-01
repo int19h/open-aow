@@ -50,7 +50,7 @@ internal static unsafe class Program
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             string parent = Path.GetDirectoryName(settingsDirectory) ?? library;
-            HostErrorBox.Show($"The game folders cannot be created in {parent}.\n\n{error.Message}");
+            HostErrorBox.Show(HostSentences.FoldersNotCreated(parent, error));
             return 1;
         }
         _ = SDL_SetHint(SDL_HINT_ORIENTATIONS, value: "LandscapeLeft LandscapeRight");
@@ -96,7 +96,7 @@ internal static unsafe class Program
             catch (Exception error)
             {
                 HostLog.HostError(logger, error: error, location: "Ios.RunGame");
-                HostErrorBox.Show($"OpenAoW stopped.\n\n{error.Message}");
+                HostErrorBox.Show(HostSentences.Stopped(error));
                 return 1;
             }
         }
@@ -126,7 +126,7 @@ internal static unsafe class Program
                 }
             }
 
-            HostErrorBox.Show($"OpenAoW stopped.\n\n{error.Message}");
+            HostErrorBox.Show(HostSentences.Stopped(error));
             return 1;
         }
     }

@@ -24,6 +24,7 @@ using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiAssert;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiRounding;
@@ -578,11 +579,29 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         base.MainPersist(persister);
         if (persister.Loading && !persister.Preview && Day == 0)
         {
-            string fileName = GameType == GameType.Campaign
-                ? $"{Engine.StartupDirectory}Dict\\CampMaps.mld"
-                : $"{Engine.StartupDirectory}Dict\\CustMaps.mld";
+            Engine.TranslateEngineObjectFromFile(this, fileName: DictionaryName);
+        }
+    }
 
-            Engine.TranslateEngineObjectFromFile(this, fileName);
+    private string DictionaryName => $"{Engine.StartupDirectory}Dict\\{(GameType == GameType.Campaign ? "CampMaps" : "CustMaps")}.mld";
+
+    /// <summary>
+    /// Translates the names of the leaders in the preview of a new map. The load of the map translates all its texts, and the
+    /// setup of the players comes before the load (docs/specs/deviations.md section 364).
+    /// </summary>
+    internal void TranslateLeaderNames()
+    {
+        // A running game keeps the names of the language that made it.
+        if (Day != 0)
+        {
+            return;
+        }
+
+        using IvBinaryDictionary dictionary = new() { FileName = DictionaryName };
+        dictionary.SetLanguage(LocalizationRuntime.RunningColumn);
+        foreach (Player player in Players)
+        {
+            player.LeaderSetup.TranslateNames(dictionary);
         }
     }
 

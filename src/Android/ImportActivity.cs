@@ -2,6 +2,7 @@ using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Android.Views;
+using Aow.Platform;
 using Aow.Platform.Import;
 using Aow.Platform.Logging;
 using Aow.Rtl;
@@ -120,7 +121,7 @@ public sealed class ImportActivity : Activity
     {
         TextView text = new(this)
         {
-            Text = $"The game folders cannot be created in {root}.\n\n{error.Message}",
+            Text = HostSentences.FoldersNotCreated(root, error),
             TextSize = 16,
         };
         text.SetTextColor(Color.White);

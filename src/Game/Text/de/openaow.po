@@ -248,3 +248,118 @@ msgstr "Dieser Ort stellt keine Waren her."
 #: OpenAoW/PortText.NoPlaceToWarp
 msgid "There is no place to warp the party to."
 msgstr "Kein Platz, um die Gruppe zu verlegen."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LanguageFileBroken
+msgid "The language file %0:s has an error in line %1:s and is not used. Texts without another translation appear in English."
+msgstr "Die Sprachdatei %0:s hat einen Fehler in Zeile %1:s und wird nicht benutzt. Texte ohne andere Übersetzung erscheinen auf Englisch."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LanguageFileNotRead
+msgid "The language file %0:s cannot be read. Texts without another translation appear in English."
+msgstr "Die Sprachdatei %0:s kann nicht gelesen werden. Texte ohne andere Übersetzung erscheinen auf Englisch."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LanguageWithoutFiles
+msgid "The game finds no readable files of the language %0:s in the folder %1:s. The texts appear in English."
+msgstr "Das Spiel findet keine lesbaren Dateien der Sprache %0:s im Ordner %1:s. Die Texte erscheinen auf Englisch."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LanguageFileElsewhere
+msgid "The language file %0:s is in the folder of the language %1:s, but it says that it is for the language %2:s. The game uses it."
+msgstr "Die Sprachdatei %0:s liegt im Ordner der Sprache %1:s, ist aber laut ihrem Kopf für die Sprache %2:s. Das Spiel benutzt sie."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.Stopped
+msgid "OpenAoW stopped."
+msgstr "OpenAoW wurde beendet."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.LogFolder
+msgid "The log is in this folder:"
+msgstr "Das Protokoll liegt in diesem Ordner:"
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.FoldersNotCreated
+msgid "The game folders cannot be created in %0:s."
+msgstr "Die Ordner des Spiels können in %0:s nicht angelegt werden."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.NotStarted
+msgid "The game did not start."
+msgstr "Das Spiel ist nicht gestartet."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.FilesCanBeAddedAgain
+msgid "The game files can be added again at the next start if they are the cause."
+msgstr "Falls die Spieldateien die Ursache sind, können Sie sie beim nächsten Start neu hinzufügen."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.NextStartOffersFiles
+msgid "The next start offers to add the game files again."
+msgstr "Beim nächsten Start können Sie die Spieldateien neu hinzufügen."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.GameFilesNotRead
+msgid "The Age of Wonders game files cannot be read."
+msgstr "Die Spieldateien von Age of Wonders können nicht gelesen werden."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.OpenAgain
+msgid "Open OpenAoW again to add the game files again. Your saved games are kept."
+msgstr "Öffnen Sie OpenAoW erneut, um die Spieldateien neu hinzuzufügen. Ihre Spielstände bleiben erhalten."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.FileNotRead
+msgid "The file was not read."
+msgstr "Die Datei wurde nicht gelesen."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.FileList
+msgid "%0:s and %1:s"
+msgstr "%0:s und %1:s"
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.GameFilesDamaged
+msgid "The game files are damaged or incomplete: %0:s."
+msgstr "Die Spieldateien sind beschädigt oder unvollständig: %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.PictureFileDamaged
+msgid "The game file %0:s is damaged. Its pictures are missing."
+msgstr "Die Spieldatei %0:s ist beschädigt. Ihre Bilder fehlen."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.PictureFilesDamaged
+msgid "The game files %0:s are damaged. Their pictures are missing."
+msgstr "Die Spieldateien %0:s sind beschädigt. Ihre Bilder fehlen."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.TextFileDamaged
+msgid "The game file %0:s is damaged. Its texts are missing."
+msgstr "Die Spieldatei %0:s ist beschädigt. Ihre Texte fehlen."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.TextFilesDamaged
+msgid "The game files %0:s are damaged. Their texts are missing."
+msgstr "Die Spieldateien %0:s sind beschädigt. Ihre Texte fehlen."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.PlayerFileDamaged
+msgid "The file %0:s in the player folder is damaged."
+msgstr "Die Datei %0:s im Ordner des Spielers ist beschädigt."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.PlayerFilesDamaged
+msgid "The files %0:s in the player folder are damaged."
+msgstr "Die Dateien %0:s im Ordner des Spielers sind beschädigt."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.OtherFileDamaged
+msgid "The game file %0:s is damaged."
+msgstr "Die Spieldatei %0:s ist beschädigt."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.OtherFilesDamaged
+msgid "The game files %0:s are damaged."
+msgstr "Die Spieldateien %0:s sind beschädigt."

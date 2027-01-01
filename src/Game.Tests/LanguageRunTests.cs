@@ -2,11 +2,16 @@ using System.Reflection;
 using System.Text;
 using Aow.Engine.Nodes;
 using Aow.Engine.Storage;
+using Aow.Formats;
 using Aow.Game.Events;
+using Aow.Game.Saves;
+using Aow.Game.Session;
 using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
+using Aow.Game.World.Map;
+using Aow.ModTool.Texts;
 using Aow.Platform;
 using Aow.Rtl.Localize;
 using Xunit.Abstractions;
@@ -26,8 +31,25 @@ public sealed class LanguageRunTests(ITestOutputHelper output)
     private static readonly string[] s_domains = ["AoW", "ResStr", "Release", "Campaign", "CampMaps", "CustMaps"];
 
     [InstalledFact]
-    public void EveryFormTextEveryMessageAndTheFirstDayOfAMapFollowTheLanguage()
-        => WindowLayoutCheck.Boot(640, 480, prepare: WriteMarkedLanguage, body: (form, _) =>
+    public void EveryFormTextEveryMessageAndTheFirstDayOfAMapFollowTheLanguage() => CheckWholeGame(WriteMarkedLanguage);
+
+    /// <summary>The form that a translator passes on has codes in place of the English texts, and no screen shows a difference.</summary>
+    [InstalledFact]
+    public void EveryFormTextEveryMessageAndTheFirstDayOfAMapFollowAPublishedLanguage()
+        => CheckWholeGame(static (userDirectory, settings) =>
+        {
+            WriteMarkedLanguage(userDirectory, settings);
+            string folder = Path.Combine(userDirectory, "Text", MarkedTag);
+            LanguageFolder published = PublicForm.From(LanguageFolder.Read(folder), warnings: []);
+            foreach (LanguageFile file in published.Files)
+            {
+                File.WriteAllBytes(Path.Combine(folder, file.Name), bytes: file.Document.ToBytes());
+                Assert.All(file.Document.Entries, action: entry => Assert.True(TextCode.IsCode(entry.Text.Text)));
+            }
+        });
+
+    private void CheckWholeGame(Action<string, ISettingsStore> prepare)
+        => WindowLayoutCheck.Boot(640, 480, prepare: prepare, body: (form, _) =>
         {
             TitleSceneSizeTests.Step(form);
             WindowLayoutCheck.Draw(form, pictureName: "language-title");
@@ -45,6 +67,38 @@ public sealed class LanguageRunTests(ITestOutputHelper output)
             Assert.Equal(1, form.UI.Engine.StrategicMap.Day);
             CheckTree(form.UI.Engine.StrategicMap, domain: "CustMaps", minimumCount: 5);
             Assert.Empty(LocalizationRuntime.TakeFaults());
+        });
+
+    /// <summary>The setup of the players reads a map before the game loads it, and the names of the leaders follow the language there too.</summary>
+    [InstalledFact]
+    public void LeaderNamesInTheSetupOfThePlayersFollowTheLanguage()
+        => WindowLayoutCheck.Boot(640, 480, prepare: WriteMarkedLanguage, body: (form, _) =>
+        {
+            GameEngine engine = form.UI.Engine;
+            HashSet<string> texts = [.. s_domains.SelectMany(Texts)];
+            int translatedCount = 0;
+            foreach (RtlFileEntry entry in RtlHost.Files.FindEntries(@"Scenario\Custom\*.hsm", attributes: 0))
+            {
+                string fileName = $@"Scenario\Custom\{entry.Name}";
+                (StrategicMap? preview, FileLogRecord? refusal) = engine.CreatePreviewHsm<StrategicMap>(engine.StartupDirectory + fileName, profile: GameProfile.WorldMap);
+                Assert.Null(refusal);
+                Assert.NotNull(preview);
+                string[] names;
+                using (preview)
+                {
+                    Assert.Equal(0, preview.Day);
+                    names = [.. preview.Players.Skip(1).Where(static player => player.Status != PlayerStatus.Terminated).Select(static player => player.LeaderSetup.HeroName)];
+                }
+
+                using SetupControl control = new(new SetupEvents(form.UI));
+                Assert.True(control.PickMap(fileName, stored: static record => Assert.Fail(record.ToJson())), userMessage: fileName);
+                string[] shown = [.. Enumerable.Range(0, count: control.Settings.Count).Select(i => control.Settings[i].Leader.HeroName)];
+                Assert.Equal(names.Select(name => texts.Contains(name) ? Marked(name) : name), shown);
+                translatedCount += names.Count(texts.Contains);
+            }
+
+            output.WriteLine($"{translatedCount} names of leaders");
+            Assert.NotEqual(0, translatedCount);
         });
 
     /// <summary>A translator can write a wrong placeholder. The player sees the unfinished sentence, and the turn goes on.</summary>

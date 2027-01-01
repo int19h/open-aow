@@ -4,6 +4,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Text;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.Units;
+using Aow.ModTool.Texts;
 using Aow.Platform;
 using Aow.Rtl.Localize;
 using Microsoft.Extensions.Logging;
@@ -24,11 +25,19 @@ public sealed class LanguageFolderTests
         "1-screens.po", "2-messages.po", "3-rules.po", "4-story.po", "5-map-texts.po", "6-names.po", "7-untranslated-so-far.po",
     ];
 
-    [Fact]
-    public void TextOfSevenFilesIsFoundByItsPlace()
+    /// <summary>The form of the files that a translator passes on has codes in place of the English texts, and it gives the same game.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TextOfSevenFilesIsFoundByItsPlace(bool isPublished)
     {
         using Folders folders = new();
         folders.AddTestLanguage();
+        if (isPublished)
+        {
+            folders.PublishTestLanguage();
+        }
+
         folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: TestTag);
 
         Assert.Equal("Zolu", Form("Close", form: "TWorldMap", component: "Cancel"));
@@ -213,11 +222,12 @@ public sealed class LanguageFolderTests
 
         Assert.Equal("uno", Text("ResStr", text: "One"));
         MainForm.ShowPendingMessages();
-        string[] expected = isNamed
+        Assert.Equal(isNamed
+            ? [$"The language file {Path.Combine("Text", tag, "a.po")} is in the folder of the language {tag}, but it says that it is for the language {header}. The game uses it."]
+            : [], shown);
+        Assert.Equal(isNamed
             ? [$"The language file {folders.HostPath($"user/Text/{tag}/a.po")} is in the folder of the language {tag}, but its header names the language {header}. The game uses the file."]
-            : [];
-        Assert.Equal(expected, shown);
-        Assert.Equal(expected, folders.Lines(LogLevel.Warning));
+            : [], folders.Lines(LogLevel.Warning));
     }
 
     /// <summary>The folder of one language, or the folder of all languages, of the player or of the game.</summary>
@@ -248,7 +258,7 @@ public sealed class LanguageFolderTests
             string line = Assert.Single(folders.Lines(LogLevel.Warning));
             Assert.StartsWith("A folder or a file cannot be read, and the game goes on without it. ", line, comparisonType: StringComparison.Ordinal);
             Assert.Contains($"'{folders.HostPath(refused)}'", line, comparisonType: StringComparison.Ordinal);
-            Assert.Empty(LocalizationRuntime.TakeFaults());
+            Assert.Equal($"The game finds no readable files of the language Nederlands in the folder {Path.Combine("Text", "nl")}. The texts appear in English.", Assert.Single(LocalizationRuntime.TakeFaults()));
         }
 
         folders.NewFileSystem();
@@ -263,8 +273,11 @@ public sealed class LanguageFolderTests
         folders.Write("user/Text/nl/b.po", Entry("Two", translation: "twee"));
         string file = folders.HostPath("user/Text/nl/b.po");
         using RefusedPath refused = new(file);
-        IReadOnlyList<LanguageChoice> languages = LanguageList.Read();
-        Assert.Equal([new("en", Name: "English"), new("nl", Name: "Nederlands")], languages);
+        for (int i = 0; i < 3; i++)
+        {
+            Assert.Equal([new("en", Name: "English"), new("nl", Name: "Nederlands")], LanguageList.Read());
+        }
+
         folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: "nl");
         Assert.Equal("een", Text("ResStr", text: "One"));
         if (!RefusedPath.IsEffective)
@@ -273,10 +286,148 @@ public sealed class LanguageFolderTests
         }
 
         Assert.Equal("Two", Text("ResStr", text: "Two"));
-        string sentence = $"The language file {file} was not read. ";
-        Assert.StartsWith(sentence, Assert.Single(folders.Lines(LogLevel.Warning)), comparisonType: StringComparison.Ordinal);
-        Assert.StartsWith(sentence, Assert.Single(folders.Lines(LogLevel.Error)), comparisonType: StringComparison.Ordinal);
-        Assert.StartsWith(sentence, Assert.Single(LocalizationRuntime.TakeFaults()), comparisonType: StringComparison.Ordinal);
+        Assert.StartsWith($"The language file {file} was not read. ", Assert.Single(folders.Lines(LogLevel.Warning)), comparisonType: StringComparison.Ordinal);
+        Assert.Empty(folders.Lines(LogLevel.Error));
+        Assert.Equal(
+            $"The language file {Path.Combine("Text", "nl", "b.po")} cannot be read. Texts without another translation appear in English.",
+            Assert.Single(LocalizationRuntime.TakeFaults()));
+    }
+
+    [Fact]
+    public void SentenceAboutABrokenFileHasTheLanguageOfTheGameAndTheLogHasEnglish()
+    {
+        using Folders folders = new();
+        folders.WriteRaw("user/Text/de/cut.po", content: "msgid \"One\"\n"u8);
+        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: "de");
+        Assert.Equal("Beschreibung", PortMessage.Translate(PortText.Description));
+
+        string sentence = Assert.Single(LocalizationRuntime.TakeFaults());
+        Assert.StartsWith($"Die Sprachdatei {Path.Combine("Text", "de", "cut.po")} hat einen Fehler in Zeile 1 und wird nicht benutzt. ", sentence, comparisonType: StringComparison.Ordinal);
+        Assert.StartsWith("The language file ", Assert.Single(folders.Lines(LogLevel.Warning)), comparisonType: StringComparison.Ordinal);
+    }
+
+    /// <summary>A few failures of the host have a message without a path, and each folder or file has its own line.</summary>
+    [Fact]
+    public void WarningNamesThePathWhenTheReasonDoesNot()
+    {
+        using Folders folders = new();
+        folders.Write("user/Text/nl/a.po");
+        folders.Write("user/Text/nl/b.po");
+        LayeredFileSystem files = (LayeredFileSystem)RtlHost.Files;
+        string[] paths = [folders.HostPath("user/Text/nl/a.po"), folders.HostPath("user/Text/nl/b.po")];
+        for (int i = 0; i < 2; i++)
+        {
+            foreach (string path in paths)
+            {
+                files.NoteRefusal(path, error: new OverflowException("bare"));
+            }
+        }
+
+        const string lead = "A folder or a file cannot be read, and the game goes on without it. ";
+        Assert.Equal(paths.Select(path => $"{lead}{path}: bare"), folders.Lines(LogLevel.Warning));
+
+        // The time of a file that is gone is no valid time, and the time of a file can be broken too.
+        files.NoteRefusal(folders.HostPath("user/Text/nl/gone.po"), error: new ArgumentOutOfRangeException(paramName: null, message: "time"));
+        Assert.Equal(2, folders.Lines(LogLevel.Warning).Count);
+        files.NoteRefusal(paths[0], error: new ArgumentOutOfRangeException(paramName: null, message: "time"));
+        Assert.Equal($"{lead}{paths[0]}: time", folders.Lines(LogLevel.Warning)[^1]);
+    }
+
+    /// <summary>Linux has two folders whose names differ only in the letter case. Windows and most disks of macOS do not.</summary>
+    [UnixModeFact]
+    public void OnLinuxTwoFoldersOfOneLanguageInTheGameFolderDoNotStopTheStart()
+    {
+        using Folders folders = new();
+        folders.Write("game/Text/NL/a.po", Entry("One", translation: "een"));
+        if (Directory.Exists(folders.HostPath("game/Text/nl")))
+        {
+            return;
+        }
+
+        folders.Write("game/Text/qq/a.po", Entry("One", translation: "uno"));
+        // Each new file of the game makes a new file system, and only the last one sees both folders.
+        folders.Write("game/Text/nl/a.po", Entry("One", translation: "twee"));
+        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: "nl");
+        Assert.Equal("een", Text("ResStr", text: "One"));
+        Assert.Equal(["en", "NL", "qq"], LanguageList.Read().Select(language => language.Tag));
+        Assert.Equal(
+            [$"Two names differ only in the letter case. The game uses {folders.HostPath("game/Text/NL")} and ignores {folders.HostPath("game/Text/nl")}."],
+            actual: folders.Lines(LogLevel.Warning));
+    }
+
+    /// <summary>The folder of the player follows the same rule, and the log names both folders.</summary>
+    [UnixModeFact]
+    public void OnLinuxTheFirstOfTwoFoldersOfThePlayerCountsAndTheLogNamesBoth()
+    {
+        using Folders folders = new();
+        folders.Write("user/Text/NL/a.po", Entry("One", translation: "een"));
+        if (Directory.Exists(folders.HostPath("user/Text/nl")))
+        {
+            return;
+        }
+
+        folders.Write("user/Text/nl/a.po", Entry("One", translation: "twee"));
+        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: "nl");
+        Assert.Equal(["en", "NL"], LanguageList.Read().Select(language => language.Tag));
+        Assert.Equal(["en", "NL"], LanguageList.Read().Select(language => language.Tag));
+        Assert.Equal("een", Text("ResStr", text: "One"));
+        Assert.Equal(
+            [$"Two names differ only in the letter case. The game uses {folders.HostPath("user/Text/NL")} and ignores {folders.HostPath("user/Text/nl")}."],
+            actual: folders.Lines(LogLevel.Warning));
+    }
+
+    /// <summary>The player removed the folder of the language that the settings name.</summary>
+    [Theory]
+    [InlineData("jbo", "jbobau", true)]
+    [InlineData("nl", "Nederlands", true)]
+    [InlineData("sr-Latn", "sr-Latn", true)]
+    [InlineData("qq-AA", "", false)]
+    [InlineData("de-AT", "", false)]
+    [InlineData("en-GB", "", false)]
+    [InlineData("de", "", false)]
+    [InlineData("en", "", false)]
+    public void LanguageOfTheSettingsWithoutFilesIsToldAtTheStart(string tag, string name, bool isTold)
+    {
+        using Folders folders = new();
+        folders.Write("user/Text/qq/a.po", Entry("One", translation: "uno"));
+        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: tag);
+        List<string> shown = [];
+        LegacyApplication.MessageHandler = shown.Add;
+        _ = Text("ResStr", text: "One");
+        MainForm.ShowPendingMessages();
+        MainForm.ShowPendingMessages();
+        Assert.Equal(isTold ? [$"The game finds no readable files of the language {name} in the folder {Path.Combine("Text", tag)}. The texts appear in English."] : [], shown);
+    }
+
+    /// <summary>A translator of a new language translates the sentences about the files too. An entry with a wrong value shows English.</summary>
+    [Theory]
+    [InlineData("la'o gy. %0:s .gy. srera fi'o stuzi %1:s", true)]
+    [InlineData("srera %1:d", false)]
+    public void SentenceAboutABrokenFileComesFromTheFilesOfANewLanguage(string translation, bool isUsed)
+    {
+        using Folders folders = new();
+        folders.Write("user/Text/jbo/1-port.po", Entry(PortText.LanguageFileBroken, translation: translation, place: "OpenAoW"));
+        folders.WriteRaw("user/Text/jbo/2-cut.po", content: "msgid \"One\"\n"u8);
+        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: "jbo");
+        Assert.Equal("One", Text("ResStr", text: "One"));
+        string file = Path.Combine("Text", "jbo", "2-cut.po");
+        Assert.Equal(isUsed
+            ? $"la'o gy. {file} .gy. srera fi'o stuzi 1"
+            : $"The language file {file} has an error in line 1 and is not used. Texts without another translation appear in English.",
+            Assert.Single(LocalizationRuntime.TakeFaults()));
+    }
+
+    /// <summary>A translation program breaks a text into parts at any letter.</summary>
+    [Theory]
+    [InlineData("msgid \"\"\n\"Eng\"\n\"lish\"\n")]
+    [InlineData("msgid \"\"\r\n\"English\"\r\n")]
+    [InlineData("msgid \"English\"\n\"\"\n")]
+    [InlineData("msgid \"E\"\n  \"\"\n\t\"nglish\"\n")]
+    public void PickerFindsTheNameOfALanguageInParts(string text)
+    {
+        using Folders folders = new();
+        folders.Write("user/Text/qq/a.po", $"#: OpenAoW\n{text}msgstr \"Kvebana\"\n");
+        Assert.Equal([new("en", Name: "English"), new("qq", Name: "Kvebana")], LanguageList.Read());
     }
 
     /// <summary>A folder can allow the list of its names and nothing more. Windows has no such folder.</summary>
@@ -320,6 +471,17 @@ public sealed class LanguageFolderTests
         Assert.Equal([new("en", Name: "English"), new(tag, Name: name)], LanguageList.Read());
     }
 
+    [Fact]
+    public void PickerFindsTheNameOfALanguageInAPublishedFile()
+    {
+        using Folders folders = new();
+        folders.AddTestLanguage();
+        IReadOnlyList<LanguageChoice> working = LanguageList.Read();
+        folders.PublishTestLanguage();
+        Assert.Equal([new("en", Name: "English"), new(TestTag, Name: "Zuzuri")], working);
+        Assert.Equal(working, LanguageList.Read());
+    }
+
     [Theory]
     [InlineData("msgid \"One\"\nmsgstr \"two\" three\n", 2)]
     [InlineData("msgid \"One\"\nmsgstr \"never closed\n", 2)]
@@ -341,8 +503,12 @@ public sealed class LanguageFolderTests
         MainForm.ShowPendingMessages();
 
         string message = Assert.Single(shown);
-        Assert.StartsWith($"The language file {folders.HostPath("user/Text/zz/2-broken.po")} has an error in line {line} and is not used. ", message, comparisonType: StringComparison.Ordinal);
-        _ = Assert.Single(folders.Lines(LogLevel.Error), text => text == message);
+        Assert.Equal($"The language file {Path.Combine("Text", "zz", "2-broken.po")} has an error in line {line} and is not used. Texts without another translation appear in English.", message);
+        // The picker reads the file again and adds no line.
+        _ = LanguageList.Read();
+        _ = LanguageList.Read();
+        Assert.StartsWith($"The language file {folders.HostPath("user/Text/zz/2-broken.po")} has an error in line {line} and is not used. ", Assert.Single(folders.Lines(LogLevel.Warning)), comparisonType: StringComparison.Ordinal);
+        Assert.Empty(folders.Lines(LogLevel.Error));
     }
 
     [Fact]
@@ -355,7 +521,8 @@ public sealed class LanguageFolderTests
 
         Assert.Equal("One", Text("ResStr", text: "One"));
         string fault = Assert.Single(LocalizationRuntime.TakeFaults());
-        Assert.Contains("1-latin.po has an error in line 6 and is not used. The line is not UTF-8.", fault, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("1-latin.po has an error in line 6 and is not used. Texts", fault, comparisonType: StringComparison.Ordinal);
+        Assert.EndsWith("1-latin.po has an error in line 6 and is not used. The line is not UTF-8.", Assert.Single(folders.Lines(LogLevel.Warning)), comparisonType: StringComparison.Ordinal);
         Assert.Contains(folders.Lines(LogLevel.Information), text => text.Contains("2-empty.po (0 texts)", comparisonType: StringComparison.Ordinal));
     }
 
@@ -586,6 +753,15 @@ public sealed class LanguageFolderTests
             foreach (string name in s_testFiles)
             {
                 WriteRaw($"user/Text/{TestTag}/{name}", content: File.ReadAllBytes(Path.Combine(source, name)));
+            }
+        }
+
+        public void PublishTestLanguage()
+        {
+            string folder = HostPath($"user/Text/{TestTag}");
+            foreach (LanguageFile file in PublicForm.From(LanguageFolder.Read(folder), warnings: []).Files)
+            {
+                File.WriteAllBytes(Path.Combine(folder, file.Name), bytes: file.Document.ToBytes());
             }
         }
 
