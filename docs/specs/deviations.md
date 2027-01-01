@@ -3955,7 +3955,7 @@ failed import, is English. A failure before the settings are read shows English.
 
 A finger sends a left press when a tap ends or a drag starts, and a right press for a hold. The press carries its source (`ShiftStates.Finger`) and the completed tap carries `ShiftStates.Tap` too. A command on press accepts a mouse press or a completed tap (`AllowsCommand`). The second tap of a pair counts. The cursor on the screen does not decide where a press came from.
 
-This covers ending or cancelling a turn on either map, the items of a menu, automatic battle, Guard, repeating a production queue, inventory slots that move or swap items, and an ability on the unit banner. It also covers skipping a splash, the intro, the campaign introduction, the new turn message, the pyre and a page turn in a book.
+This covers ending or cancelling a turn on either map, the items of a menu, automatic battle, Guard, repeating a production queue, inventory slots that move or swap items, an ability on the unit banner and an ability in the unit panel of a battle. It also covers skipping a splash, the intro, the campaign introduction, the new turn message, the pyre and a page turn in a book.
 
 Ordinary selection, focus, scrolling and sliders still take the press. A hold still opens right-button help and popups. A button that clicks on release keeps that rule.
 
@@ -3965,7 +3965,7 @@ The place of the grip and the position come from one pair of functions (`GripSca
 
 | layer | handling |
 |---|---|
-| product tests | `TouchCommandTests` sends gestures and mouse clicks to both turn buttons, the End menu, automatic battle and the unit banner. `SmallSetupWindowTests` and `TouchGesturesTests` cover value selection and cancellation. `FingerGripTests` drags sliders and the bar of a list |
+| product tests | `TouchCommandTests` sends gestures and mouse clicks to both turn buttons, the End menu, automatic battle, the unit banner and an ability in the unit panel of a battle. `SmallSetupWindowTests` and `TouchGesturesTests` cover value selection and cancellation. `FingerGripTests` drags sliders and the bar of a list |
 | oracle, scenarios, frames | their mouse presses keep the original behavior |
 | persistence | the source travels only with the input event |
 
@@ -4134,3 +4134,19 @@ The places of the map window in the world and in a battle still get lost at each
 | product tests | `PanelMove799Tests` moves and resizes each of the three windows with the switch off and on. It also moves, resizes, minimizes and closes every panel of the map and of a battle on five images and compares the whole image with a redraw of it |
 | oracle, scenarios, frames | emulated. The hosts start with the switch |
 | persistence | the saved place of the map window is unaffected, because only a map with a free alignment has one |
+
+## 369. A shadow darkens the pixel beside a clear bit (issue 804)
+
+**Original.** `ShowShadow555` and `ShowShadow565` in `ImageLib.pas` darken two pixels when both bits of a pair are set, and they write that pair where they read it. When the first bit is set and the second is clear, and a later bit of the same mask word is still set, they read the first pixel, add 4 to the destination index and write the dark value there (`ShowShadow565` at `@@L6`, and the same instructions in `ShowShadow555`). The pixel of the set bit stays as it was, and the pixel two places to the right takes the dark color. A clipped row handles one bit at a time and, for a shadow, reads the pixel, adds 2 and writes (`@@L22`). That pixel lands one place to the right. The last set bit of a mask word is written where it was read (`@@L8`). `ShowBitMask16` writes a set bit and then moves. `GFXE.pas` has no shadow mask. Its pair loops write at the address from before the move.
+
+A left cut that falls inside a mask word loads that word and adds 4 to the mask pointer (`ShowShadow565` at 5354 to 5356, and the same instructions in `ShowShadow555`). After the word, `@@L19` adds 4 again. The next word of the row is skipped, and a word of the next row is drawn on this one when the skip runs past the row. `ShowBitMask16` adds 4 when it loads the next word, so the same cut keeps every word. A cut at the top starts at that row's own words. A cut of whole words on the left starts at the first word that is still visible.
+
+`words -= (right >> 5) + 1` measures the cut from the end of the last mask word (`ShowShadow565` in the clipped setup, and the same instructions in `ShowShadow555` and `ShowBitMask16`). A width that is not a multiple of 32 then draws a whole word across the right edge. Width 70 with 10 pixels past the edge leaves 60 pixels inside and draws 64, so four pixels outside the clip go dark. At the right end of a surface those pixels land at the left of the next row. When the part still inside the clip is shorter than one mask word and the left edge of the image sits on a word boundary, `words` becomes 0 and `left` is 0. The loop then throws `AccessViolationException`. Width 30 with 5 pixels past the edge does this, and so does width 96 with 65 pixels past the edge.
+
+**Port.** With the switch off, `Mask` walks each visible row and each visible column of the image. It reads the bit of that row and column, and a set bit writes that one pixel from its own old value. Clear bits of a word are skipped with `BitOperations.LeadingZeroCount`. The walk has no pair branch and no separate tail. The white mask uses the same walk and writes white. With the switch on, `MaskOfOriginal` runs the original routine, so the pair, the clipped tail, the skipped word, the word across the right edge and the throw all stay.
+
+| layer | handling |
+|---|---|
+| product tests | `ShadowEdge804Tests` draws every pattern of three bits, aligned and not aligned, in both formats, with guard pixels, and a clipped row and the last bit of a mask word. It also draws every right cut from 0 to 66 together with the left cuts 0, 1, 5, 31, 32, 33 and 64, for widths 30, 31, 32, 33, 64, 70 and 96, on three rows, in both formats, for the shadow and the white mask, including a clip of one column and a surface whose clip is its whole width. `ARealShadowCutShortOnTheRightDrawsTheVisiblePixels` draws through `Shadow` and `BitMask`. `BlitterTests` has the hash of the port, `440 600F8A70` and `440 314AF0BC`, and the white mask `440 5A430320`. With the switch on, the hashes stay `440 42D54B7D` and `440 235901A7` |
+| oracle, scenarios, frames | emulated. The hosts start with the switch |
+| persistence | unaffected |

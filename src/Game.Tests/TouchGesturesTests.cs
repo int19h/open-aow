@@ -109,6 +109,22 @@ public sealed class TouchGesturesTests
     }
 
     [Fact]
+    public void ATapThenADragOnTheSamePlaceSendsNoDouble()
+    {
+        Tap(1_000);
+        Pump(_touch, milliseconds: 1_090, viewport: s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+        _recorder.Drag = new FingerDrag(FingerDragTarget.Mouse, StepHeight: 20);
+        _touch.Down(finger: 7, milliseconds: 1_200, x: 401, y: 261, viewport: s_viewport, sink: _recorder);
+        _touch.Move(finger: 7, x: 601, y: 261, viewport: s_viewport, sink: _recorder);
+        _touch.Up(finger: 7, milliseconds: 1_300, viewport: s_viewport, sink: _recorder);
+        Assert.False(_recorder.PressedDouble);
+        string log = _recorder.Take();
+        Assert.Contains("down Left", log);
+        Assert.DoesNotContain("double", log);
+    }
+
+    [Fact]
     public void ACancelledFingerBreaksThePair()
     {
         Tap(1_000);
@@ -315,7 +331,17 @@ public sealed class TouchGesturesTests
         private readonly List<string> _calls = [];
         private int _x, _y;
 
-        public void MouseDown(MouseButton button, ShiftStates shift, int x, int y) => _calls.Add($"down {button} {x},{y}");
+        public bool PressedDouble { get; private set; }
+
+        public void MouseDown(MouseButton button, ShiftStates shift, int x, int y)
+        {
+            if (shift.Contains(ShiftStates.Double))
+            {
+                PressedDouble = true;
+            }
+
+            _calls.Add($"down {button} {x},{y}");
+        }
 
         public void MouseUp(MouseButton button, ShiftStates shift, int x, int y) => _calls.Add($"up {button} {x},{y}");
 
@@ -326,7 +352,11 @@ public sealed class TouchGesturesTests
         }
 
         // The double click carries no place. This is the place the receiver holds at that moment.
-        public void DoubleClick() => _calls.Add($"double {_x},{_y}");
+        public void DoubleClick()
+        {
+            PressedDouble = true;
+            _calls.Add($"double {_x},{_y}");
+        }
 
         public FingerDrag Drag { get; set; }
 
@@ -348,6 +378,7 @@ public sealed class TouchGesturesTests
         {
             string calls = string.Join('|', values: _calls);
             _calls.Clear();
+            PressedDouble = false;
             return calls;
         }
     }
