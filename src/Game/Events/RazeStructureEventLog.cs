@@ -9,7 +9,7 @@ namespace Aow.Game.Events;
 public class RazeStructureEventLog(CustomNode? owner, EngineObject holder) : MessageEventLog(owner, holder)
 {
     // The structure sets it when it creates the log.
-    public Structure Structure { get; set; } = null!;
+    public Structure Structure { get; init; } = null!;
 
     // Structur.PAS:3086
     // (Structure)

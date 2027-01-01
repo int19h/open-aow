@@ -17,12 +17,12 @@ public sealed class MoveTarget(CustomNode? owner) : EngineObject(owner), IOwned<
 
     void IOwnedSink<MoveTargetList>.SetOwner(MoveTargetList owner) => SetOwner(owner);
 
-    public AITargetData Data { get; set; }
+    public AITargetData Data { get; init; }
 
-    public MapCoordinate Location { get; internal set; }
+    public MapCoordinate Location { get; internal init; }
 
-    public int MovePoints { get; set; }
-    public Troop? Transporter { get; set; }
+    public int MovePoints { get; init; }
+    public Troop? Transporter { get; init; }
     // The creator of the target sets it next.
     public MovePath MovePath { get; set; } = null!;
 }

@@ -117,10 +117,7 @@ public sealed class AIMoveTargetSelector : EngineObject
         MovePointTable movePointTable = MovePointTable;
         movePointTable.Fill(-1);
         MovePointTable = movePointTable;
-        TargetInfo = new AITargetInfo();
-        AITargetInfo targetInfo = TargetInfo;
-        targetInfo.Player = null;
-        TargetInfo = targetInfo;
+        TargetInfo = new AITargetInfo { Player = null };
         MovePointsMax = 250;
         MovePointsMin = 100;
         SetTransporter(null);

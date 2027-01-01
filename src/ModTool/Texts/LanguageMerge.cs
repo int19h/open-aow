@@ -5,17 +5,7 @@ using Aow.Rtl.Localize;
 namespace Aow.ModTool.Texts;
 
 /// <summary>What a merge did with the entries of the translator.</summary>
-internal sealed record MergeCounts
-{
-    public int KeptCount { get; set; }
-    public int ToCheckCount { get; set; }
-    public int OldCount { get; set; }
-    public int UntranslatedCount { get; set; }
-
-    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
-    public override int GetHashCode()
-        => throw new NotSupportedException("MergeCounts does not support identity hashing on the game thread (issue 417).");
-}
+internal readonly record struct MergeCounts(int KeptCount, int ToCheckCount, int OldCount, int UntranslatedCount);
 
 /// <summary>
 /// Carries the work of a translator into a new export of the texts. Both are only read. The order of the entries and the
@@ -59,16 +49,9 @@ internal sealed class LanguageMerge
         }
     }
 
-    private MergeCounts Counts { get; } = new();
+    public static (LanguageFolder Folder, MergeCounts Counts) Merge(LanguageFolder old, LanguageFolder export) => new LanguageMerge(old, export).Run();
 
-    public static LanguageFolder Merge(LanguageFolder old, LanguageFolder export, out MergeCounts counts)
-    {
-        LanguageMerge merge = new(old, export);
-        counts = merge.Counts;
-        return merge.Run();
-    }
-
-    private LanguageFolder Run()
+    private (LanguageFolder Folder, MergeCounts Counts) Run()
     {
         List<(LanguageFile File, List<NewEntry> Entries)> files = [.. _export.Files.Select(file
             => (file, file.Document.Entries.SelectMany(SameText).ToList()))];
@@ -84,13 +67,15 @@ internal sealed class LanguageMerge
             document.Entries.AddRange(OldEntriesOf(file.Name, isFirst: i == 0));
             LabelSameTexts(document.Entries);
             results.Add(new(file.Name, document));
-            Counts.ToCheckCount += document.Entries.Count(entry => !entry.IsOld && entry.IsFuzzy);
-            Counts.KeptCount += document.Entries.Count(entry => !entry.IsOld && !entry.IsFuzzy && entry.HasTranslation);
-            Counts.UntranslatedCount += document.Entries.Count(entry => !entry.IsOld && !entry.HasTranslation);
-            Counts.OldCount += document.Entries.Count(entry => entry.IsOld);
         }
 
-        return new(results);
+        PoEntry[] merged = [.. results.SelectMany(file => file.Document.Entries)];
+        MergeCounts counts = new(
+            KeptCount: merged.Count(entry => !entry.IsOld && !entry.IsFuzzy && entry.HasTranslation),
+            ToCheckCount: merged.Count(entry => !entry.IsOld && entry.IsFuzzy),
+            OldCount: merged.Count(entry => entry.IsOld),
+            UntranslatedCount: merged.Count(entry => !entry.IsOld && !entry.HasTranslation));
+        return (new(results), counts);
     }
 
     // The entries for one text of the export. It becomes several when the translator has different entries for its places.

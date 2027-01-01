@@ -20,11 +20,11 @@ public partial class CombatTypeRequestEventLog(CustomNode? owner, EngineObject h
     public MapCoordinate Location { get; set; }
 
     /// <summary>The move that waits for the answer. Only the request that starts a new move names it.</summary>
-    public TokenEvent? TokenEvent { get; set; }
+    public TokenEvent? TokenEvent { get; init; }
 
-    public bool CreateNewMove { get; set; }
+    public bool CreateNewMove { get; init; }
     // Only the request that starts a new move names its army.
-    public ArmyId? ArmyId { get; set; }
+    public ArmyId? ArmyId { get; init; }
 
     // Combat2.pas:27
     public void Select(CombatType combatType) => CombatType = combatType;

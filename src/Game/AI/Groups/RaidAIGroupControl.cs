@@ -70,9 +70,7 @@ public class RaidAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 {
                     _ = finder.Setup(this);
                     finder.Selector.MovePointsMax = 100;
-                    AITargetInfo targetInfo = finder.Selector.TargetInfo;
-                    targetInfo.Mode = AITargetMode.Raid;
-                    finder.Selector.TargetInfo = targetInfo;
+                    finder.Selector.TargetInfo = finder.Selector.TargetInfo with { Mode = AITargetMode.Raid };
                 });
                 Enter(Step.MoveToRaidTarget);
                 break;
