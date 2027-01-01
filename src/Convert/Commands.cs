@@ -37,6 +37,15 @@ internal static class Commands
             : GameFiles.Import(bytes, classification.Profile, classification.Kind, fileName: path);
     }
 
+    // A map with a level less gets new level numbers, and a place on no level is lost.
+    private static void ReportRenumbering(ImportResult imported, string path, TextWriter errors)
+    {
+        foreach (string finding in imported.Renumbered?.Findings ?? [])
+        {
+            errors.WriteLine($"{path}: {finding}");
+        }
+    }
+
     internal static int ToOwn(Options options, TextWriter output, TextWriter errors)
     {
         if (options.Directory is not null)
@@ -58,6 +67,7 @@ internal static class Commands
         try
         {
             ImportResult imported = ImportOriginal(File.ReadAllBytes(input), path: input, options.Kind, options.Profile);
+            ReportRenumbering(imported, path: input, errors);
             SafeOutput.Replace(target, bytes: GameFiles.Write(imported.Document));
             output.WriteLine($"{input}: {Describe(imported.Document)} -> {target}");
             return Program.Success;
@@ -186,6 +196,7 @@ internal static class Commands
             try
             {
                 ImportResult imported = ImportOriginal(File.ReadAllBytes(input), path: input, entry.Kind, entry.Profile);
+                ReportRenumbering(imported, path: input, errors);
                 // A derived output name takes the kind's own extension (own-formats.md 3.2).
                 string target = Path.Combine(options.Out, DerivedName(relative, imported.Document, own: true));
                 if (SafeOutput.CheckFile(input, output: target, options.Overwrite) is { } refusal)
@@ -333,6 +344,7 @@ internal static class Commands
             else
             {
                 ImportResult imported = ImportOriginal(bytes, path: input, options.Kind, options.Profile);
+                ReportRenumbering(imported, path: input, errors);
                 importMilliseconds = watch.Elapsed.TotalMilliseconds;
                 document = imported.Document;
                 legacyRules = imported.LegacyRules;

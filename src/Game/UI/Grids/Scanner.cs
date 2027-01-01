@@ -1,4 +1,5 @@
 // Translated from Scanner.pas.
+using System.Diagnostics.CodeAnalysis;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.UI.Controls;
@@ -30,11 +31,11 @@ public sealed class Scanner(Component owner) : Control(owner)
     private int _tileBoxHeight = -1;
     private int _tileBoxLeft = -1;
     private int _tileBoxWidth = -1;
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
+    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private bool _buildings;
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
+    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private bool _armies;
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
+    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private bool _naturals;
     [Published]
     public event EventHandler? TileBoxChanged;
@@ -42,15 +43,17 @@ public sealed class Scanner(Component owner) : Control(owner)
     private GameMap? _map;
 
     // The engine of the map or the level that the scanner shows. Its battle map decides the border.
-    // SetMap and SetLevel set it before the window shows the scanner.
-    private GameEngine _engine = null!;
+    // SetMap and SetLevel set it before the window shows the scanner. Without a map it is null.
+    [AllowNull]
+    private GameEngine _engine;
     private InterfaceImageLibrary? _imageLibraryFrame;
     private int _imageLibraryIndexFrame;
     private int _mapWidth;
     private int _mapHeight;
 
-    // SetMap and SetLevel set it before the window shows the scanner.
-    public MapLevel Level { get; private set; } = null!;
+    // SetMap and SetLevel set it before the window shows the scanner. Without a map it is null.
+    [AllowNull]
+    public MapLevel Level { get; private set; }
 
     private bool _objectsDrawn;
 
@@ -463,6 +466,14 @@ public sealed class Scanner(Component owner) : Control(owner)
 
             Incremental = false;
             Sized = false;
+        }
+        else
+        {
+            // The level leads to the map, and the map to its battle and its world. Validate accepts the scanner again
+            // when it has a map.
+            Level = null;
+            _engine = null;
+            Valid = false;
         }
     }
 

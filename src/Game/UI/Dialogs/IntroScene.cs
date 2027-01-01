@@ -18,7 +18,13 @@ public sealed partial class IntroScene(UIContext ui) : UIModule(ui)
     }
 
     // AoWIntroScene.pas:192
-    public void WindowMouseDown(MouseButton button, ShiftStates shift, int x, int y) => Finish();
+    public void WindowMouseDown(MouseButton button, ShiftStates shift, int x, int y)
+    {
+        if (shift.AllowsCommand)
+        {
+            Finish();
+        }
+    }
 
     // AoWIntroScene.pas:197
     public void WindowKeyDown(in VirtualKey key, ShiftStates shift)

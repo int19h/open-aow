@@ -835,7 +835,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             upkeep = CountDomain.AddByte(upkeep, other: Units[i].GetUpkeep());
         }
 
+        // The army knows its new share before the player tells it, so a listener that fails cannot make it count twice.
         int previous = _upkeep;
+        _upkeep = upkeep;
         if (previous != upkeep && Status.Contains(ArmyStatuses.Activated))
         {
             int delta = upkeep - previous;
@@ -843,8 +845,6 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             Player player = strategicMap.Players[Player];
             strategicMap.Players[Player].SetArmyUpkeep(player.ArmyUpkeep + delta);
         }
-
-        _upkeep = upkeep;
     }
 
     // Army.PAS:719
@@ -996,30 +996,44 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         if (UpdateCount == 0 && Status.Contains(ArmyStatuses.Activated))
         {
-            LockChanged();
             try
             {
-                Units.Sort();
-                UpdateVisibilityRanges();
-                UpdateUnfog();
-                UpdateUpkeep();
-                UpdateConcealedUnits();
-                UpdateConcealment();
-                UpdateFormation();
-                UpdateIndependentRelation();
-                StrategicMap strategicMap = Engine.StrategicMap;
-                if (strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Location.IsPlaced)
-                {
-                    strategicMap.ScannerIconsChangedRadius(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), radius: 0);
-                }
+                UpdateState();
+                TriggerOnUpdateEvent();
             }
-            finally
+            catch when (!IsDisposed && Units.Count == 0)
             {
-                // An army that keeps the lock never updates again (deviations.md section 261).
-                UnlockChanged();
+                // The last unit is gone and no later update comes, so the army leaves the map now
+                // (deviations.md section 261).
+                TeardownSequence.RunRelease(name: "army without units", release: () => _update?.Invoke(this));
+                throw;
             }
+        }
+    }
 
-            TriggerOnUpdateEvent();
+    private void UpdateState()
+    {
+        LockChanged();
+        try
+        {
+            Units.Sort();
+            UpdateVisibilityRanges();
+            UpdateUnfog();
+            UpdateUpkeep();
+            UpdateConcealedUnits();
+            UpdateConcealment();
+            UpdateFormation();
+            UpdateIndependentRelation();
+            StrategicMap strategicMap = Engine.StrategicMap;
+            if (strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Location.IsPlaced)
+            {
+                strategicMap.ScannerIconsChangedRadius(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), radius: 0);
+            }
+        }
+        finally
+        {
+            // An army that keeps the lock never updates again (deviations.md section 261).
+            UnlockChanged();
         }
     }
 
@@ -1104,11 +1118,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         if (Status.Contains(ArmyStatuses.Activated))
         {
-            if (_unfogRange != 0)
-            {
-                _ = Engine.StrategicMap.FogArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), range: _unfogRange);
-                _unfogRange = 0;
-            }
+            FogView();
 
             for (int i = Units.Count - 1; i >= 0; i--)
             {
@@ -1643,12 +1653,18 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         if (Status.Contains(ArmyStatuses.Activated))
         {
-            int range = _unfogRange;
-            if (range != 0)
-            {
-                _ = Engine.StrategicMap.FogArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), range);
-                _unfogRange = 0;
-            }
+            FogView();
+        }
+    }
+
+    // The army forgets its view before the map tells it, so a listener that fails cannot make it fog the same hexes twice.
+    private void FogView()
+    {
+        int range = _unfogRange;
+        _unfogRange = 0;
+        if (range != 0)
+        {
+            _ = Engine.StrategicMap.FogArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), range: range);
         }
     }
 
@@ -1680,11 +1696,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
             if (range != _unfogRange)
             {
-                if (_unfogRange != 0)
-                {
-                    _ = strategicMap.FogArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), range: _unfogRange);
-                }
-
+                FogView();
                 _unfogRange = range.TruncateToByte();
                 if (Location.IsPlaced)
                 {

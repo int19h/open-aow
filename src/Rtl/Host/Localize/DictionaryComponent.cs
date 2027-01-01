@@ -34,7 +34,7 @@ public partial class IvDictionary
     }
 
     public string TranslateContext(string source, string form, string component)
-        => Reader.TranslateContext(source, form, component);
+        => LocalizationRuntime.Catalog(Reader.Language).Translate(source, place: new(Domain, Form: form, Component: component), dictionary: Reader);
 
     public override void Dispose()
     {

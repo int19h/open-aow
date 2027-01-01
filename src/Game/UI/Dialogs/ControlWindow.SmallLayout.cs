@@ -8,6 +8,7 @@ public sealed partial class ControlWindow
     public override void Loaded()
     {
         base.Loaded();
+        PartyGuardCheckBox.RequiresTap = true;
         MainWindow.SmallLayout = () => SidePanelStack.ArrangeTitleBar([NamedControl("CWMinIcon"), NamedControl("Close")], kept: [NamedControl("Center"), NamedControl("Help")]);
     }
 }

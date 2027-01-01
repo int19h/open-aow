@@ -375,7 +375,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                             // The join dialog gave the campaign its leader before the first map.
                             if (isNewRace && Campaign.TransferSettings.Leader!.SphereCount < (Campaign.RaceHistory.Count * NewSpheresPerRace) + 3)
                             {
-                                ShowSpheres();
+                                OpenOrReturnToTitle(this, open: ShowSpheres);
                             }
                             else
                             {
@@ -419,9 +419,12 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                                 campaign.State += 1;
                                 Campaign.StartScenario(nextScenario, progress: null);
                                 UI.TitleWindow.TitlePanel.Visible = true;
-                                WorldPanel.Visible = false;
-                                Campaign.SetupScenario();
-                                General.StartGame(UI.General);
+                                OpenOrReturnToTitle(this, open: () =>
+                                {
+                                    WorldPanel.Visible = false;
+                                    Campaign.SetupScenario();
+                                    General.StartGame(UI.General);
+                                });
                             }
                             else
                             {
@@ -766,13 +769,13 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:566
-    public void Path1MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(0);
+    public void Path1MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(0, shift: shift);
 
     // AoWWorldMap.pas:578
-    public void Path2MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(1);
+    public void Path2MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(1, shift: shift);
 
     // AoWWorldMap.pas:590
-    public void Path3MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(2);
+    public void Path3MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(2, shift: shift);
 
     // AoWWorldMap.pas:602
     public void CancelClick()
@@ -786,7 +789,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     // AoWWorldMap.pas:611. Bound to the player pawn.
     public void PPawnMouseDown(Image sender, MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (x > PawnEmptyColumns && !(General.IsTouch && IsPlaceAt(sender.WinLeft + x, sender.WinTop + y)))
+        bool onPawn = !General.IsTouch || (shift.Contains(ShiftStates.Tap) && !IsPlaceAt(sender.WinLeft + x, sender.WinTop + y));
+        if (onPawn && x > PawnEmptyColumns)
         {
             if (Campaign.State == WorldMapCampaignState.ChoosePath)
             {
@@ -804,7 +808,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     // shows the name.
     public void EPawnMouseDown(Image sender, MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (General.IsTouch)
+        if (shift.Contains(ShiftStates.Tap))
         {
             TapEnemyPawn(sender, x);
         }
@@ -1143,11 +1147,13 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
 
     // A campaign map that fails returns to the title. Each caller has left its own screen by then, so no other
     // screen is there to go back to. The original leaves the overlay (docs/specs/deviations.md section 240).
-    internal static void ShowCampaignMap(WorldMap dialog)
+    internal static void ShowCampaignMap(WorldMap dialog) => OpenOrReturnToTitle(dialog, open: () => OpenCampaignMap(dialog));
+
+    private static void OpenOrReturnToTitle(WorldMap dialog, Action open)
     {
         try
         {
-            OpenCampaignMap(dialog);
+            open();
         }
         catch when (!GateSwitches.EmulateOriginalBugs)
         {

@@ -725,9 +725,6 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     private static readonly string s_noLeaderText = "Hero has no Leader";
     private static readonly string s_leaderSpheresText = "Leaders magic spheres";
     private static readonly string s_itemsText = "Items";
-    // The original has no such tabs, so no language has these two texts.
-    private const string DescriptionTabText = "Description";
-    private const string SpheresTabText = "Spheres";
     private static readonly string s_levelText = "Level";
     private static readonly string s_experienceText = "Exp";
     private static readonly string s_disbandUnitText = "Disband this unit?";

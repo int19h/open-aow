@@ -120,5 +120,11 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
     }
 
     // AOWTitleWindow.pas:131
-    public void SplashPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y) => NextSplash();
+    public void SplashPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y)
+    {
+        if (shift.AllowsCommand)
+        {
+            NextSplash();
+        }
+    }
 }

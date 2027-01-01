@@ -1,0 +1,35 @@
+# References identify the places that use each text. Keep them with the entry.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. not checked by a native speaker
+#: AoW/TPopupWindows/EndMenu
+msgid "Exit to Desktop"
+msgstr "Torna al desktop"
+
+#. not checked by a native speaker
+#: AoW/TPopupWindows/HelpMenu AoW/TPopupWindows/TCHelpMenu
+msgid "Website"
+msgstr "Sito web"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.Description
+msgid "Description"
+msgstr "Descrizione"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.Spheres
+msgid "Spheres"
+msgstr "Sfere"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.Decrease
+msgid "Decrease"
+msgstr "Riduci"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.Increase
+msgid "Increase"
+msgstr "Aumenta"

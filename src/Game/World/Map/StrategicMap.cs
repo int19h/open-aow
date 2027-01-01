@@ -1102,14 +1102,10 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     }
 
     /// <summary>
-    /// A frame in which the game waits for the orders of a seat (deviations.md section 363). The message of the map
-    /// and the cursor change, and nothing else of the map does.
+    /// A frame in which the game waits for the orders of a seat (deviations.md section 363). Only the cursor
+    /// changes. A message of the map stays until the game goes on, so the player reads it however long the wait is.
     /// </summary>
-    internal void WaitFrame()
-    {
-        UpdateShowMessage();
-        UpdateCursor();
-    }
+    internal void WaitFrame() => UpdateCursor();
 
     // AoWHSMap.PAS:1554
     public override void SetSeatedPlayer(PlayerId? player) => PlayerControl.SetSeatedPlayer(player);

@@ -1,9 +1,9 @@
+using System.Globalization;
 using Aow.Game.Layout;
 using Aow.Game.Seats;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Graphics;
-using Aow.Rtl;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -83,22 +83,24 @@ public sealed class SeatPanel : UIModule
             return [.. lines, SeatText.NoOrders];
         }
 
-        lines.Add($"\"{reply.Why}\"");
+        lines.Add(Text(SeatText.ReasonLine, reply.Why));
         for (int i = 0; i < reply.Orders.Count; i++)
         {
             SeatReceipt receipt = reply.Orders[i].Receipt();
-            lines.Add($"{i + 1}. {receipt.Order}: {SeatText.StateName(receipt.State)}{(receipt.Reason is null ? "" : $". {receipt.Reason}")}");
+            string state = SeatText.StateName(receipt.State);
+            lines.Add(receipt.Reason is { } reason ? Text(SeatText.OrderLineWithReason, i + 1, receipt.Order, state, reason) : Text(SeatText.OrderLine, i + 1, receipt.Order, state));
         }
 
         return lines;
     }
 
+    private static string Text(string format, params object[] arguments) => string.Format(CultureInfo.InvariantCulture, format, args: arguments);
+
     private void PlayChanged(object? sender, EventArgs e) => ShowPlay();
 
     private void ShowPlay()
     {
-        // The fonts of the game hold code page 1252, and a model writes any character.
-        Lines = _play is null ? [] : [.. Describe(_play).Select(static line => string.Concat(line.Select(static character => character >= ' ' && Cp1252.IsMapped(character) ? character : '?')))];
+        Lines = _play is null ? [] : [.. Describe(_play).Select(SeatText.Readable)];
         _memo.Items.Clear();
         foreach (string line in Lines)
         {

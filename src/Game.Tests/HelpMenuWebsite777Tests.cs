@@ -40,7 +40,7 @@ public sealed class HelpMenuWebsite777Tests
     }
 
     [InstalledDictionaryFact("AoW.mld")]
-    public void TheThirdItemReadsWebsiteInEveryLanguage()
+    public void TheThirdItemUsesTheTranslationOfWebsite()
     {
         using MenuHost host = new();
         IvCustomTranslator layoutTranslator = Components(host.Popups).OfType<IvCustomTranslator>().Single();
@@ -51,21 +51,23 @@ public sealed class HelpMenuWebsite777Tests
             // The files of the fixture end at its own folder, and the dictionary is in the installed game.
             RtlHost.Files = new PhysicalFileSystem();
             dictionary.Open(Path.Combine(InstalledSave.Root, "Dict", "AoW.mld"));
+            using IvCustomTranslator translator = new() { Dictionary = dictionary };
+            foreach (TranslationTarget target in layoutTranslator.TargetsData)
+            {
+                translator.TargetsData.Add(target);
+            }
+
             for (int column = 1; column <= 5; column++)
             {
-                IvCustomTranslator translator = new() { Dictionary = dictionary, Language = column };
-                foreach (TranslationTarget target in layoutTranslator.TargetsData)
-                {
-                    translator.TargetsData.Add(target);
-                }
-
+                translator.Language = column;
                 translator.Translate(host.Popups);
                 Assert.Equal(column, dictionary.Language);
                 // The dictionary really translates in this language.
                 Assert.Equal(expected: column == 1, actual: dictionary.Translate("General Interface") == "General Interface");
                 foreach (string menuName in new[] { "HelpMenu", "TCHelpMenu" })
                 {
-                    Assert.Equal("Website", Texts(host.Menu(menuName))[2]);
+                    string? expected = FormListLanguage780Tests.PortMenuLine("Website", form: "TPopupWindows", component: menuName, column: column);
+                    Assert.Equal(expected, Texts(host.Menu(menuName))[2]);
                     Assert.Equal("Website", actual: dictionary.TranslateContext("Website", form: "TPopupWindows", component: menuName));
                 }
             }

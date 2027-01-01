@@ -16,6 +16,9 @@ public sealed class FileSeatExchange(string directory) : ISeatExchange
 
     private string? _unsent;
     private bool _hasUnreadReply;
+    private int _playCount;
+
+    public int StartPlay() => ++_playCount;
 
     public void Publish(SeatStatus status) => _unsent = status.ToJson();
 
@@ -37,6 +40,25 @@ public sealed class FileSeatExchange(string directory) : ISeatExchange
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             // The other side reads the file now. The next call sends it.
+        }
+    }
+
+    public bool DropReply()
+    {
+        _hasUnreadReply = false;
+        string reply = Path.Combine(directory, ReplyName);
+        try
+        {
+            if (File.Exists(reply))
+            {
+                File.Delete(reply);
+            }
+
+            return true;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            return false;
         }
     }
 

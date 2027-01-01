@@ -39,6 +39,9 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         }
     }
 
+    // Set on a check box that gives an order, or on a panel of such boxes.
+    internal bool RequiresTap { get; set; }
+
     public bool Valid { get; set; }
     public bool Aligned { get; set; }
     public bool Sized { get; set; }

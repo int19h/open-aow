@@ -11,6 +11,7 @@ public sealed partial class ProductionScreen
     public override void Loaded()
     {
         base.Loaded();
+        LoopQueueCheckBox.RequiresTap = true;
         FullWindowHeight = Window.WinHeight;
         FullPictureHeight = MapView.WinHeight;
         Window.SmallLayout = ArrangeSmall;

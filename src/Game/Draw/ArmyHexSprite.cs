@@ -844,17 +844,25 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     internal static MoveControlSettings FindPath(ArmyHexSprite armySprite, TroopSelection units, int x, int y, int mapLevel)
     {
         MoveControlSettings settings = new(null) { Holder = armySprite };
-        int hexLevel = armySprite.HexLevel;
-        int hexY = armySprite.HexY;
-        settings.SetSourcePosition(armySprite.HexX, hexY, hexLevel);
-        settings.Player = armySprite.Army.Player;
-        settings.ArmyHexSprite = armySprite;
-        settings.SelectedUnits = units;
-        settings.SetDestinationPosition(x, y, mapLevel);
-        _ = settings.MovePointTable;
-        MovePointTable movePointTable = armySprite.Army.CreateMovePointTable(units);
-        settings.MovePointTable = movePointTable;
-        settings.Engine.StrategicMap.MoveControl.ProcessMove(settings);
-        return settings;
+        try
+        {
+            int hexLevel = armySprite.HexLevel;
+            int hexY = armySprite.HexY;
+            settings.SetSourcePosition(armySprite.HexX, hexY, hexLevel);
+            settings.Player = armySprite.Army.Player;
+            settings.ArmyHexSprite = armySprite;
+            settings.SelectedUnits = units;
+            settings.SetDestinationPosition(x, y, mapLevel);
+            _ = settings.MovePointTable;
+            MovePointTable movePointTable = armySprite.Army.CreateMovePointTable(units);
+            settings.MovePointTable = movePointTable;
+            settings.Engine.StrategicMap.MoveControl.ProcessMove(settings);
+            return settings;
+        }
+        catch
+        {
+            settings.Dispose();
+            throw;
+        }
     }
 }

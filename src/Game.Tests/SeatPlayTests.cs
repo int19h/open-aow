@@ -44,7 +44,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         string[] headless = [await RunHeadless(), await RunHeadless()];
         Assert.Contains("Day 2 objective None gold 238 income 17 upkeep 14 mana 15", windows[0]);
         Assert.Contains("queued 1", windows[0]);
-        Assert.Contains("A0 98,100,0 0 Lundar/10/36, 1 Battering Ram/10/20, 2 Elf Archer/5/26", windows[0]);
+        Assert.Contains("A0 98,100,0 0 Leader Lundar/10/36, 1 Battering Ram/10/20, 2 Elf Archer/5/26", windows[0]);
         Assert.Contains("A1 97,99,0 0 Elven Scout/7/36", windows[0]);
         Assert.Equal(windows[0], actual: windows[1]);
         Assert.Equal(windows[0], actual: headless[0]);
@@ -111,6 +111,54 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         Press(form, button: "Seat00Btn");
         RunUntil(form, () => map.Day == 2);
         Assert.Equal(SeatOrderState.Done, rival.States[2]);
+    });
+
+    [InstalledCreateFact]
+    public Task AStepThatItsReplyDoesNotNeedStartsNothingOfTheNextReply() => RunAlone(static (form, rival) =>
+    {
+        // The last order runs when the player presses Step once more.
+        string request = rival.WaitForRequest(form);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        rival.Send(form, reply: Reply(request, orders: """{"offer":"A0.6","units":[1]}"""));
+        PressDuringOrder();
+        string second = WaitForNext(request);
+        AssertHeld(second);
+
+        // The player gives an order between the press of Step and the frame that runs it.
+        string third = WaitForNext(second);
+        rival.Send(form, reply: Reply(third, orders: """{"offer":"A1.6"},{"offer":"END"}"""));
+        Click(form, button: "Seat01Btn");
+        ArmyHexSprite army = map.Players[PlayerId.Player1].Armies[0].FindArmyHexSprite()!;
+        (int x, int y) = HexGeometry.CenterHexNumberToHex(army.HexX, army.HexY, hexNumber: 4);
+        Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(army, units: TroopSelection.Of(army.Army.Units, selected: [army.Army.Units[1]]), x, y, mapLevel: army.HexLevel, force: false));
+        Assert.All(form.SeatWatch!.Play!.LastReply!.Orders, static order => Assert.Equal(SeatOrderState.Cancelled, order.State));
+        AssertHeld(WaitForNext(third));
+
+        void PressDuringOrder()
+        {
+            Press(form, button: "Seat01Btn");
+            Assert.Equal(SeatOrderState.Running, form.SeatWatch!.Play!.LastReply!.Orders[0].State);
+            Press(form, button: "Seat01Btn");
+            Assert.Equal(SeatOrderState.Running, form.SeatWatch.Play.LastReply.Orders[0].State);
+        }
+
+        string WaitForNext(string previous)
+        {
+            RunUntil(form, () => rival.Status.Request is { } next && next != previous);
+            return rival.Status.Request!;
+        }
+
+        // The end of the turn waits for a Step of its own. The player then drops it, and a new view follows.
+        void AssertHeld(string open)
+        {
+            rival.Send(form, reply: Reply(open, orders: """{"offer":"END"}"""));
+            Run(form, count: 30);
+            Assert.Equal("paused", rival.Status.State);
+            Assert.Equal([SeatOrderState.Accepted], rival.States);
+            Assert.Equal(1, map.Day);
+            Press(form, button: "Seat10Btn");
+            Press(form, button: "Seat01Btn");
+        }
     });
 
     [InstalledCreateFact]
@@ -218,21 +266,52 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
             Run(form, count: 1);
         }
 
-        string[] View() => [.. SeatView.Read(map, seat: seat, decision: 1).Lines];
+        string[] View() => [.. SeatView.Read(map, seat: seat, play: 1, decision: 1).Lines];
     });
 
     [InstalledCreateFact]
-    public Task AnotherGameStartsWhileTheSeatWaits() => RunAlone(static (form, rival) =>
+    public Task AReplyForAnotherGameStaysOut() => RunAlone(static (form, rival) =>
     {
+        // A file that lies there before the first request.
+        _ = Directory.CreateDirectory(rival.Folder);
+        rival.Write(RecordedReply);
         string request = rival.WaitForRequest(form);
-        StrategicMap map = form.UI.Engine.StrategicMap;
-        rival.Send(form, reply: RecordedReply);
-        form.UI.FileDialogWindow.LoadSelectedGame(Path.Combine(Path.GetDirectoryName(rival.Folder)!, "Save", TestData.PlayedSaveName));
-        RunUntil(form, () => form.UI.Engine.StrategicMapOrNull is { } next && next != map);
-        Run(form, count: 1);
-        Assert.Equal(request, actual: rival.WaitForRequest(form));
+        Run(form, count: 2);
+        Assert.Equal("waiting", rival.Status.State);
         Assert.Empty(rival.Status.LastOrders);
-        Assert.True(form.SeatWatch!.Panel.Window.Visible);
+        Assert.False(File.Exists(Path.Combine(rival.Folder, FileSeatExchange.ReplyName)));
+
+        // The player loads the same position while a reply lies there, and while a reply waits for the player.
+        string second = Load(writesFirst: true);
+        Assert.Equal("waiting", rival.Status.State);
+        Assert.Empty(rival.Status.LastOrders);
+        Assert.NotEqual(request, actual: second);
+        Assert.Equal(request.Split('-')[^1], actual: second.Split('-')[^1]);
+        rival.Send(form, reply: RecordedReply);
+        Assert.Contains($"for request {request}, and the open request is {second}", rival.Status.RefusedReply);
+        rival.Send(form, reply: RecordedReply.Replace(request, newValue: second, comparisonType: StringComparison.Ordinal));
+        Assert.Equal("paused", rival.Status.State);
+        SeatPlay left = form.SeatWatch!.Play!;
+        string third = Load(writesFirst: false);
+        Assert.NotEqual(second, actual: third);
+        Assert.Empty(rival.Status.LastOrders);
+        Assert.Null(rival.Status.RefusedReply);
+        Assert.All(left.LastReply!.Orders, static order => Assert.Equal(SeatOrderState.Cancelled, order.State));
+        Assert.True(form.SeatWatch.Panel.Window.Visible);
+
+        string Load(bool writesFirst)
+        {
+            StrategicMap map = form.UI.Engine.StrategicMap;
+            if (writesFirst)
+            {
+                rival.Write(RecordedReply);
+            }
+
+            form.UI.FileDialogWindow.LoadSelectedGame(Path.Combine(Path.GetDirectoryName(rival.Folder)!, "Save", TestData.PlayedSaveName));
+            RunUntil(form, () => form.UI.Engine.StrategicMapOrNull is { } next && next != map);
+            Run(form, count: 1);
+            return rival.WaitForRequest(form);
+        }
 
         // Back to the title.
         form.UI.Engine.StrategicMap.ExecuteExitGame();
@@ -298,6 +377,12 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         _ = Assert.Throws<ArgumentException>(() => HostRequest.Parse([.. run, "--model-seat", "3", "--model-files", "files", "--cpu-humans"]));
     }
 
+    [Theory]
+    [InlineData("Go \u2192 north\u202fnow \u2212 \u201efast\u201f", "Go -> north now - \"fast\"")]
+    [InlineData("a\u2013b \u201cc\u201d d\u2026 \u00e9", "a\u2013b \u201cc\u201d d\u2026 \u00e9")]
+    [InlineData("\u4e2d \U0001f600\n!", "? ? !")]
+    public void ThePanelShowsCommonSignsInTheirPlainForm(string line, string expected) => Assert.Equal(expected, actual: SeatText.Readable(line));
+
     [Fact]
     public void OnlyTheseWindowsStopAHeadlessRun()
     {
@@ -310,9 +395,13 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         string first = rival.WaitForRequest(form);
         StrategicMap map = form.UI.Engine.StrategicMap;
 
-        // The wait changes nothing in the game.
+        // The wait changes nothing in the game, and a message of the map stays.
+        map.ShowWarning("A warning.");
+        string warning = form.UI.TaskBar.WorldMessageEdit.Text;
+        Assert.NotEqual("", warning);
         (int Seed, int Frame, int Gems) before = Snapshot(map);
-        Run(form, count: 25);
+        Run(form, count: 300);
+        Assert.Equal(warning, actual: form.UI.TaskBar.WorldMessageEdit.Text);
         Assert.Equal(before, actual: Snapshot(map));
         rival.Send(form, reply: RecordedReply);
         Press(form, button: "Seat00Btn");
@@ -340,7 +429,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         Assert.Equal(
             [
                 SeatText.Paused,
-                "\"Send the scout ? alone and train the cheapest guard so the main force can leave later.\"",
+                "\"Send the scout -> alone and train the cheapest guard so the main force can leave later.\"",
                 "1. Build Elf Swordsman in Toadwood: planned",
                 "2. Move Elven Scout to 97,99: planned",
                 "3. End the turn: planned",
@@ -359,11 +448,16 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
 
     private static void Press(MainForm form, string button)
     {
+        Click(form, button: button);
+        Run(form, count: 1);
+    }
+
+    private static void Click(MainForm form, string button)
+    {
         Button control = (Button)form.SeatWatch!.Panel.FindComponent(button)!;
         int x = control.Window.AbsoluteLeft + control.WinLeft + (control.WinWidth / 2), y = control.Window.AbsoluteTop + control.WinTop + (control.WinHeight / 2);
         form.MouseDown(MouseButton.Left, shift: ShiftStates.Left, x, y);
         form.MouseUp(MouseButton.Left, shift: default, x, y);
-        Run(form, count: 1);
     }
 
     private static ArmyHexSprite Raise(StrategicMap map, PlayerId player, bool isConcealed)

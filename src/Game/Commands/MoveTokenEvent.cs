@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
+using Aow.Engine.Storage;
 using Aow.Formats.Tree;
 using Aow.Game.Net;
 using Aow.Game.World.Map;
@@ -21,6 +22,12 @@ public partial class MoveTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
+        if (persister is TranslatePersister visit)
+        {
+            MovePlaces(visit);
+            return;
+        }
+
         bool isPresent = persister.Has("Path");
         List<int> items = [with(Path.Count)];
         for (int index = 0; index < Path.Count; index++)
@@ -39,6 +46,22 @@ public partial class MoveTokenEvent(CustomNode? owner) : TokenEvent(owner)
         for (int index = 0; index < items.Count; index++)
         {
             _ = Path.Add(Step(items[index]));
+        }
+    }
+
+    // A path with a step on no level leads nowhere, so all of it goes.
+    private void MovePlaces(TranslatePersister visit)
+    {
+        for (int i = 0; i < Path.Count; i++)
+        {
+            MapCoordinate location = visit.Moved("Path", place: Path[i].Location);
+            if (location == MapCoordinate.None && Path[i].Location != MapCoordinate.None)
+            {
+                Path.Clear();
+                return;
+            }
+
+            Path[i] = Path[i] with { Location = location };
         }
     }
 

@@ -1,3 +1,5 @@
+using Aow.Rtl;
+
 namespace Aow.Game.Seats;
 
 /// <summary>Every text of the seat orders (deviations.md section 363) for the player, the reader of the view and the status file.</summary>
@@ -8,6 +10,9 @@ public static class SeatText
     public const string PauseButton = "Pause";
     public const string ResumeButton = "Resume";
     public const string TakeOverButton = "Take over";
+    public const string ReasonLine = "\"{0}\"";
+    public const string OrderLine = "{0}. {1}: {2}";
+    public const string OrderLineWithReason = "{0}. {1}: {2}. {3}";
     public const string NoOrders = "No orders yet.";
 
     public const string Watching = "The game runs, or a window waits for an answer.";
@@ -41,6 +46,7 @@ public static class SeatText
     public const string StoppedByFailure = "An order before it failed.";
     public const string CancelledByPlayer = "The player gave an order.";
     public const string CancelledByTakeOver = "The player took over.";
+    public const string CancelledByLeaving = "The player left this game.";
     public const string CancelledByTurn = "The turn ended before it.";
     public const string CityIsGone = "The city is not yours anymore.";
     public const string CityIsBusy = "The city already builds something.";
@@ -63,7 +69,8 @@ public static class SeatText
     public const string ReplyForm = "Reply with JSON: {\"request\": \"the request id\", \"orders\": [{\"offer\": \"S0.0\"}, {\"offer\": \"A0.1\", \"units\": [0]}, {\"offer\": \"END\"}], \"why\": \"one sentence\"}.";
     public const string OrderRules = "Orders run in this order. Each offer and each unit has one order at most. A step without units moves the whole army. END ends the turn. Without END a new view follows.";
 
-    public const string Legend = "Offset x,y,level. Army: unit number, name/HP/MP. Neighbors clockwise from north, 1 to 6: x,y terrain/overlay, step cost or contact. ? unseen. City: queue and affordable builds, unit gold/upkeep/days. Only lines with an offer such as A0.1 or S0.0 take an order.";
+    public const string LeaderMark = "Leader ";
+    public const string Legend = "Offset x,y,level. Army: unit number, Leader for your leader, name/HP/MP. Neighbors clockwise from north, 1 to 6: x,y terrain/overlay, step cost or contact. ? unseen. City: queue and affordable builds, unit gold/upkeep/days. Only lines with an offer such as A0.1 or S0.0 take an order.";
 
     /// <summary>The word of the panel for the state of an order.</summary>
     public static string StateName(SeatOrderState state) => state switch
@@ -75,5 +82,34 @@ public static class SeatText
         SeatOrderState.Stopped => "stopped",
         SeatOrderState.Cancelled => "cancelled",
         _ => throw new ArgumentOutOfRangeException(nameof(state)),
+    };
+
+    /// <summary>
+    /// A line in the characters that the fonts of the game draw. A model writes any character: the common signs become
+    /// their plain forms, and another character outside code page 1252 becomes a question mark.
+    /// </summary>
+    public static string Readable(string line) => string.Concat(line.Select(Readable));
+
+    // The font itself knows the plain form of the curly quotes, the two dashes and the ellipsis of the code page.
+    private static string Readable(char character) => character switch
+    {
+        '\t' or '\n' or '\r' or '\u00a0' or (>= '\u2000' and <= '\u200a') or '\u202f' or '\u205f' or '\u3000' => " ",
+        (>= '\u200b' and <= '\u200d') or '\u2060' or '\ufe0f' or '\ufeff' => "",
+        '\u2010' or '\u2011' or '\u2012' or '\u2015' or '\u2212' => "-",
+        '\u201a' => ",",
+        '\u201b' or '\u2032' => "'",
+        '\u201e' or '\u201f' or '\u2033' => "\"",
+        '\u2039' => "<",
+        '\u203a' => ">",
+        '\u2190' => "<-",
+        '\u2192' => "->",
+        '\u2194' => "<->",
+        '\u21d2' => "=>",
+        '\u2264' => "<=",
+        '\u2265' => ">=",
+        // The second half of a character of two units. The first half already is a question mark.
+        >= '\udc00' and <= '\udfff' => "",
+        >= ' ' when Cp1252.IsMapped(character) => $"{character}",
+        _ => "?",
     };
 }

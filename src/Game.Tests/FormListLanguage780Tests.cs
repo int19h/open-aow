@@ -1,8 +1,12 @@
 using System.Buffers.Binary;
 using System.Reflection;
 using System.Text;
+using Aow.Engine;
+using Aow.Formats.Texts;
 using Aow.Game.Draw.Images;
 using Aow.Game.Layout;
+using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
@@ -121,7 +125,7 @@ public sealed class FormListLanguage780Tests
             Menu help = host.Menu("HelpMenu");
             Assert.Equal(3, help.Items.Count);
             Assert.NotEqual("General Interface", help.Items[0]);
-            Assert.Equal(Website, help.Items[2]);
+            Assert.Equal("Webseite", help.Items[2]);
             foreach (Menu menu in Children(host.Popups).OfType<Menu>())
             {
                 // StartMenu.CheckMouseDown reads a frame picture before the item click. This host has no dragon frame.
@@ -184,6 +188,43 @@ public sealed class FormListLanguage780Tests
         {
             dictionary.Close();
             RtlHost.Files = previousFiles;
+        }
+    }
+
+    [Fact]
+    public void EachPortFormLineHasAnExactTranslationAtItsOwnPlace()
+    {
+        using AllFormHost host = new();
+        List<FormList> lists = FormLists(host.Modules);
+        string[] texts = [.. TextCatalogTests.PortConstants().Values];
+        foreach (string tag in new[] { "en", "de", "fr", "it", "es" })
+        {
+            PoFile file = EmbeddedTexts.Read(tag);
+            foreach (TextEntry entry in file.Entries)
+            {
+                foreach (string reference in entry.References.Where(reference => reference.StartsWith("AoW/", comparisonType: StringComparison.Ordinal)))
+                {
+                    Assert.Contains(reference, collection: lists.Where(list => list.Lines.Contains(entry.Text))
+                        .Select(list => $"AoW/{NameTable.Delphi(list.Module.GetType())}/{list.Component.Name}"));
+                }
+            }
+
+            if (tag == "en")
+            {
+                continue;
+            }
+
+            foreach (string text in texts)
+            {
+                TextEntry entry = Assert.Single(file.Entries, entry => entry.Text == text);
+                // A later domain translation exposes a lookup that missed the exact place.
+                TextCatalog catalog = new([entry, new(text, Translation: "domain", References: ["AoW"], Flags: [])]);
+                foreach (FormList list in lists.Where(list => list.Lines.Contains(text)))
+                {
+                    TextPlace place = new("AoW", Form: NameTable.Delphi(list.Module.GetType()), Component: list.Component.Name);
+                    Assert.Equal(entry.Translation, catalog.Translate(text, place: place));
+                }
+            }
         }
     }
 
@@ -276,6 +317,11 @@ public sealed class FormListLanguage780Tests
     // The line the file stores for this form and component. This does not call TranslateContext.
     private static string ExpectedLine(Dictionary<string, MldEntry> entries, string source, string form, string component, int column)
     {
+        if (PortMenuLine(source, form: form, component: component, column: column) is { } translation)
+        {
+            return translation;
+        }
+
         if (source.Length == 0 || !entries.TryGetValue(source + "\u007f" + form + component, out MldEntry? entry))
         {
             return source;
@@ -289,6 +335,29 @@ public sealed class FormListLanguage780Tests
         string translated = entry.Translations[column - 1];
         return translated.Length == 0 ? source : translated;
     }
+
+    // Column order is English, German, French, Italian, Spanish.
+    internal static string? PortMenuLine(string source, string form, string component, int column)
+        => (form, component, source) switch
+        {
+            ("TPopupWindows", "EndMenu", "Exit to Desktop") => column switch
+            {
+                2 => "Zurück zum Desktop",
+                3 => "Revenir au bureau",
+                4 => "Torna al desktop",
+                5 => "Salir al escritorio",
+                _ => source,
+            },
+            ("TPopupWindows", "HelpMenu" or "TCHelpMenu", Website) => column switch
+            {
+                2 => "Webseite",
+                3 => "Site web",
+                4 => "Sito web",
+                5 => "Sitio web",
+                _ => source,
+            },
+            _ => null,
+        };
 
     private static List<FormList> FormLists(IReadOnlyList<Component> modules)
     {
@@ -355,7 +424,8 @@ public sealed class FormListLanguage780Tests
             Assert.Equal(english.Length, actual.Length);
             for (int line = 0; line < english.Length; line++)
             {
-                string translated = dictionary.TranslateContext(english[line], form, component: name);
+                string translated = PortMenuLine(english[line], form: form, component: name, column: dictionary.Language)
+                    ?? dictionary.TranslateContext(english[line], form, component: name);
                 Assert.True(condition: actual[line] == translated, userMessage: $"{form}.{name} [{line}] {actual[line]} expected {translated}");
             }
         }
@@ -453,6 +523,14 @@ public sealed class FormListLanguage780Tests
 
     private static void Translate(Component module, params (string Source, string Translated)[] entries)
     {
+        MldDictionary dictionary = SampleDictionary(entries);
+        using IvCustomTranslator translator = new(module) { Dictionary = dictionary, Language = 1 };
+        translator.TargetsData.Add(new TranslationTarget("", PropertyName: "Items"));
+        translator.Translate(module);
+    }
+
+    internal static MldDictionary SampleDictionary(params (string Source, string Translated)[] entries)
+    {
         using MemoryStream stream = new();
         using (BinaryWriter writer = new(stream, encoding: Encoding.ASCII, leaveOpen: true))
         {
@@ -462,9 +540,7 @@ public sealed class FormListLanguage780Tests
         stream.Position = 0;
         MldDictionary dictionary = new();
         dictionary.Read(stream);
-        using IvCustomTranslator translator = new(module) { Dictionary = dictionary, Language = 1 };
-        translator.TargetsData.Add(new TranslationTarget("", PropertyName: "Items"));
-        translator.Translate(module);
+        return dictionary;
     }
 
     private static void WriteDictionary(BinaryWriter writer, (string Source, string Translated)[] entries)
@@ -596,8 +672,13 @@ public sealed class FormListLanguage780Tests
     {
         private readonly List<Component> _modules = [];
 
+        // The world map gives these classes to the engine that all tests share. Another test can leave them there.
+        private static readonly EngineClass[] s_worldMapClasses = [EngineClass.Of<CampaignScenarioPage>(), EngineClass.Of<WorldMapCampaignScenario>(), EngineClass.Of<WorldMapCampaign>()];
+        private readonly EngineClass[] _earlierClasses = [.. s_worldMapClasses.Where(EngineFixture.Engine.EngineClasses.Contains)];
+
         public AllFormHost()
         {
+            EngineFixture.Engine.UnregisterEngineClasses(s_worldMapClasses);
             string previousImagePath = ImageLibraries.BaseImageLibraryPath;
             Action<string> previousMessage = LegacyApplication.MessageHandler;
             try
@@ -717,6 +798,8 @@ public sealed class FormListLanguage780Tests
             }
 
             _modules.Clear();
+            EngineFixture.Engine.UnregisterEngineClasses(s_worldMapClasses);
+            EngineFixture.Engine.RegisterEngineClasses(_earlierClasses);
         }
 
         private void Load<T>(LayoutSession session, T module) where T : DataModule, ILayoutModule

@@ -62,6 +62,15 @@ public class TranslateVisit(GameEngine engine)
     {
     }
 
+    /// <summary>
+    /// Whether the objects take this for the translate stream of the original, which visits a live
+    /// object as a load does. False visits them as a save does.
+    /// </summary>
+    internal virtual bool TranslatesText => true;
+
+    /// <summary>The value for a member that holds a place of the map. The base leaves every place.</summary>
+    internal virtual (int X, int Y, int Level) Place(EngineObject holder, string member, (int X, int Y, int Level) place) => place;
+
     // Engine.pas:10905
     public virtual void TranslateString(ref string value)
     {

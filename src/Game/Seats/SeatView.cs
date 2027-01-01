@@ -27,7 +27,7 @@ public sealed class SeatView
         Offers = offers;
     }
 
-    /// <summary>The number of the decision and a hash of the text. A reply for another position never matches it.</summary>
+    /// <summary>The number of the play, the number of the decision and a hash of the text. A reply for another position or another game of this run never matches it.</summary>
     public string Id { get; }
 
     public int Day { get; }
@@ -39,7 +39,7 @@ public sealed class SeatView
     public SeatOffer? FindOffer(string handle) => Offers.FirstOrDefault(offer => offer.Handle == handle);
 
     /// <summary>Reads the view of the seated player.</summary>
-    internal static SeatView Read(StrategicMap map, PlayerId seat, int decision)
+    internal static SeatView Read(StrategicMap map, PlayerId seat, int play, int decision)
     {
         List<string> lines = [SeatText.Goal, SeatText.ReplyForm, SeatText.OrderRules];
         List<SeatOffer> offers = [];
@@ -52,14 +52,14 @@ public sealed class SeatView
         {
             if (player.Armies[i].FindArmyHexSprite() is { } sprite)
             {
-                AddArmy(map, seat: seat, sprite: sprite, name: Line($"A{i}"), lines: lines, offers: offers);
+                AddArmy(map, seat: seat, sprite: sprite, name: Line($"A{i}"), leader: player.Leader, lines: lines, offers: offers);
             }
         }
 
         offers.Add(new SeatEndOffer(map.Day));
         lines.Add($"{SeatEndOffer.EndHandle} {SeatText.EndDescription}");
         string hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', values: lines))));
-        return new SeatView(Line($"{decision}-{hash[..RequestHashLength]}"), day: map.Day, lines: lines, offers: offers);
+        return new SeatView(Line($"{play}-{decision}-{hash[..RequestHashLength]}"), day: map.Day, lines: lines, offers: offers);
     }
 
     private static string Line(FormattableString text) => FormattableString.Invariant(text);
@@ -124,11 +124,11 @@ public sealed class SeatView
         }
     }
 
-    private static void AddArmy(StrategicMap map, PlayerId seat, ArmyHexSprite sprite, string name, List<string> lines, List<SeatOffer> offers)
+    private static void AddArmy(StrategicMap map, PlayerId seat, ArmyHexSprite sprite, string name, Leader? leader, List<string> lines, List<SeatOffer> offers)
     {
         Army army = sprite.Army;
         SeatUnit[] units = [.. army.Units.Select(static troop => new SeatUnit(troop.UnitId, Name: troop.GetName()))];
-        lines.Add(Line($"{name} {sprite.HexX},{sprite.HexY},{sprite.HexLevel} {string.Join(", ", values: army.Units.Select(static (troop, index) => Line($"{index} {troop.GetName()}/{troop.GetHitPoints()}/{troop.MovePoints}")))}"));
+        lines.Add(Line($"{name} {sprite.HexX},{sprite.HexY},{sprite.HexLevel} {string.Join(", ", values: army.Units.Select((troop, index) => Line($"{index} {(troop == leader ? SeatText.LeaderMark : "")}{troop.GetName()}/{troop.GetHitPoints()}/{troop.MovePoints}")))}"));
         MapLevel level = map.MapContainer[sprite.HexLevel];
         for (int number = 1; number <= HexGeometry.NeighborCount; number++)
         {

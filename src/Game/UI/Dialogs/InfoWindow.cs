@@ -83,6 +83,9 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
     public Label PopulationLabel { get; private set; } = null!;
 
     public ItemHexSprite? ItemBag { get; set; }
+
+    internal override void ForgetWorld() => ItemBag = null;
+
     // Renderers of the structure views (Structure.Views.cs): the panel of each InfoPanel key and the
     // screen of each InfoButton key. ClassRegistry adds the original renderers.
     public static Catalog<StructureView, Action<InfoWindow, Structure>> StructurePanels { get; } = new("structure info panel");

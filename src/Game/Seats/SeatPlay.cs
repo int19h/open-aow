@@ -19,13 +19,19 @@ public sealed class SeatPlay : IDisposable
     private readonly EngineHooks _hooks;
     private readonly PlayerId _seat;
     private readonly ISeatExchange _exchange;
+    private readonly int _number;
     private readonly string? _unsupported;
+    private bool _isReplyPlaceEmpty;
+
+    // The open decision. EndDecision clears all of it, so nothing of one reply reaches the next.
     private SeatView? _view;
     private SeatReply? _reply;
-    private SeatOrder? _running;
     private int _nextOrder;
-    private bool _startsOrder;
     private bool _isStepRequested;
+
+    // An order that the game carries out goes to its end, also when the player drops the rest of its reply.
+    private SeatOrder? _running;
+    private bool _startsOrder;
     private bool _hasNews = true;
     private bool _isDisposed;
 
@@ -37,6 +43,7 @@ public sealed class SeatPlay : IDisposable
         _hooks = map.Engine.Hooks;
         _seat = PlayerId.FromInt32(seat);
         _exchange = exchange;
+        _number = exchange.StartPlay();
         IsPaused = isPaused;
         _unsupported = Refusal(map, seat: seat);
         Stage = _unsupported is null ? SeatStage.Watching : SeatStage.Unsupported;
@@ -64,7 +71,7 @@ public sealed class SeatPlay : IDisposable
     /// <summary>The newest accepted reply, with the state of each order.</summary>
     public SeatReply? LastReply { get; private set; }
 
-    /// <summary>Why the newest reply was refused, or null.</summary>
+    /// <summary>Why the newest reply since the last view was refused, or null.</summary>
     public string? RefusedReply { get; private set; }
 
     /// <summary>Why a model cannot play a seat of this map, or null when it can.</summary>
@@ -86,8 +93,14 @@ public sealed class SeatPlay : IDisposable
     public void Exchange()
     {
         _exchange.Send();
-        // Before the first view no reply can fit. One that lies there already stays for it.
-        if (DecisionCount == 0 || _exchange.TakeReply() is not { } text)
+        if (DecisionCount == 0)
+        {
+            // Before the first view no reply can fit. One that lies there is for another game.
+            _isReplyPlaceEmpty = _exchange.DropReply();
+            return;
+        }
+
+        if (_exchange.TakeReply() is not { } text)
         {
             return;
         }
@@ -108,7 +121,6 @@ public sealed class SeatPlay : IDisposable
         {
             _reply = reply;
             LastReply = reply;
-            _nextOrder = 0;
             Log($"reply {reply.Request}: {reply.Why}");
         }
         else
@@ -166,6 +178,13 @@ public sealed class SeatPlay : IDisposable
 
         _isDisposed = true;
         _hooks.TokenEventAdded -= TokenEventAdded;
+        DropOrders(SeatText.CancelledByLeaving);
+        if (_running is { } running)
+        {
+            Finish(running, state: SeatOrderState.Cancelled, reason: SeatText.CancelledByLeaving);
+            _running = null;
+        }
+
         if (_unsupported is null)
         {
             Enter(SeatStage.Closed);
@@ -225,14 +244,20 @@ public sealed class SeatPlay : IDisposable
     {
         if (_reply is { } finished && _nextOrder == finished.Orders.Count)
         {
-            _reply = null;
-            _view = null;
+            EndDecision();
         }
 
         if (_view is null)
         {
+            if (!_isReplyPlaceEmpty)
+            {
+                // The other program holds an old reply open. The next call of Exchange tries again.
+                return false;
+            }
+
             DecisionCount++;
-            _view = SeatView.Read(_map, seat: _seat, decision: DecisionCount);
+            _view = SeatView.Read(_map, seat: _seat, play: _number, decision: DecisionCount);
+            RefusedReply = null;
             _hasNews = true;
             Log($"request {_view.Id} on day {_view.Day} with {_view.Offers.Count} offers");
         }
@@ -320,9 +345,20 @@ public sealed class SeatPlay : IDisposable
             }
         }
 
-        _hasNews |= _view is not null;
-        _reply = null;
+        if (_view is not null)
+        {
+            EndDecision();
+            _hasNews = true;
+        }
+    }
+
+    private void EndDecision()
+    {
         _view = null;
+        _reply = null;
+        _nextOrder = 0;
+        _isStepRequested = false;
+        RefusedReply = null;
     }
 
     private void GiveBack()

@@ -186,6 +186,13 @@ public sealed class FormListPicture780Tests(ITestOutputHelper output)
         }
     }
 
+    internal static int MenuTextRoom(Menu menu)
+    {
+        LibraryImage left = FramePiece(menu, offset: 3);
+        LibraryImage right = FramePiece(menu, offset: menu is StartMenu ? 2 : 4);
+        return menu.WinWidth - menu.BorderWidth - left.Width - right.Width;
+    }
+
     private void NoteMenu(Menu menu, List<string> clipped)
     {
         if (menu.ImageLibraryFrame is null || menu.FontOrNull is null)
@@ -194,9 +201,7 @@ public sealed class FormListPicture780Tests(ITestOutputHelper output)
             return;
         }
 
-        LibraryImage left = FramePiece(menu, offset: 3);
-        LibraryImage right = FramePiece(menu, offset: menu is StartMenu ? 2 : 4);
-        int room = menu.WinWidth - menu.BorderWidth - left.Width - right.Width;
+        int room = MenuTextRoom(menu);
         for (int index = 0; index < menu.Items.Count; index++)
         {
             string item = menu.Items[index];

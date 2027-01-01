@@ -9,6 +9,13 @@ public interface ISeatExchange
     /// <summary>Sends the kept status. One that cannot go out now stays for the next call.</summary>
     void Send();
 
+    /// <summary>Starts a play and returns its number, from 1 on. Each request of the play has the number, so a reply for another play never fits.</summary>
+    int StartPlay();
+
+    /// <summary>Throws away a reply that nobody asked for.</summary>
+    /// <returns>Whether no reply is there now.</returns>
+    bool DropReply();
+
     /// <summary>Takes the next reply, or null when there is none.</summary>
     string? TakeReply();
 }

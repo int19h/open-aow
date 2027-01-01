@@ -36,6 +36,22 @@ public sealed class ImportResult
 {
     public required JsonObject Document { get; init; }
     public required IReadOnlyDictionary<string, int> LegacyRules { get; init; }
+
+    /// <summary>
+    /// Set when the levels of the map got new numbers (deviations.md section 356). The document then
+    /// differs from the file, and the comparison takes <see cref="RenumberedLevels.StoredImage"/>.
+    /// </summary>
+    public RenumberedLevels? Renumbered { get; init; }
+}
+
+/// <summary>An import that gave the levels of a map new numbers.</summary>
+/// <param name="StoredImage">The engine image with the numbers of the file.</param>
+/// <param name="Findings">A line for the map and one for each place on a level that nothing names now.</param>
+public sealed record RenumberedLevels(byte[] StoredImage, IReadOnlyList<string> Findings)
+{
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("RenumberedLevels does not support identity hashing on the game thread (issue 417).");
 }
 
 public sealed class ExportResult
@@ -108,7 +124,7 @@ public static class GameFiles
         }
 
         (JsonObject? container, JsonObject? root) = profile.Import(file, session);
-        return new ImportResult { Document = NewDocument(kind, container, root), LegacyRules = legacyRules };
+        return new ImportResult { Document = NewDocument(kind, container, root), LegacyRules = legacyRules, Renumbered = session.Renumbered };
     }
 
     /// <summary>Strict export: refuses unrepresentable state, writes nothing partial.</summary>
@@ -166,7 +182,7 @@ public static class GameFiles
         }
 
         (JsonObject? container, JsonObject? root) = profile.ImportImage(image, session);
-        return new ImportResult { Document = NewDocument(kind, container, root), LegacyRules = legacyRules };
+        return new ImportResult { Document = NewDocument(kind, container, root), LegacyRules = legacyRules, Renumbered = session.Renumbered };
     }
 
     /// <summary>

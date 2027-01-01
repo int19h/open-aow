@@ -1,7 +1,8 @@
 // Translated from HSEngine.pas.
 using Aow.Engine;
-
 using Aow.Engine.Nodes;
+using Aow.Engine.Storage;
+using Aow.Formats.Mapping;
 using Aow.Formats.Tree;
 
 namespace Aow.Game.World.Map;
@@ -95,6 +96,8 @@ public partial class MapContainer(CustomNode? owner) : OwningNode(owner), IChild
     }
 
     // HSEngine.pas:3249
+    // The original leaves the numbers of the other levels, so its map has a gap that no load of the
+    // port takes (deviations.md section 356). This edits a map and not a game that is running.
     public virtual void RemoveLevel(int index)
     {
         if (index >= 0 && index < Count)
@@ -102,7 +105,22 @@ public partial class MapContainer(CustomNode? owner) : OwningNode(owner), IChild
             this[index].DestroyHexSprite();
             this[index].Dispose();
             LevelCount -= 1;
+            RenumberLevels();
         }
+    }
+
+    private void RenumberLevels()
+    {
+        int[] stored = new int[LevelCount];
+        for (int i = 0; i < stored.Length; i++)
+        {
+            stored[i] = this[i].HexLevel;
+            this[i].Renumber(i);
+        }
+
+        LevelNumbers numbers = new(stored);
+        Map.MainPersist(new TranslatePersister(new LevelMove(Engine, numbers), node: Map));
+        Map.LevelsRenumbered(numbers);
     }
 
     // HSEngine.pas:3259
