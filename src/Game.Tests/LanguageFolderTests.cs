@@ -220,6 +220,77 @@ public sealed class LanguageFolderTests
         Assert.Equal(expected, folders.Lines(LogLevel.Warning));
     }
 
+    /// <summary>The folder of one language, or the folder of all languages, of the player or of the game.</summary>
+    [Theory]
+    [InlineData("user/Text/nl", "user/Text/nl")]
+    [InlineData("user/Text", "user/Text/nl")]
+    [InlineData("game/Text/nl", "game/Text/nl")]
+    [InlineData("game/Text", "game/Text/nl")]
+    public void FolderThatTheGameIsNotAllowedToReadGivesOneLineAndTheGameGoesOn(string refused, string language)
+    {
+        using Folders folders = new();
+        folders.Write($"{language}/a.po", Entry("One", translation: "een"));
+        using (new RefusedPath(folders.HostPath(refused)))
+        {
+            folders.NewFileSystem();
+            folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: "nl");
+            string text = Text("ResStr", text: "One");
+            IReadOnlyList<LanguageChoice> first = LanguageList.Read();
+            IReadOnlyList<LanguageChoice> second = LanguageList.Read();
+            if (!RefusedPath.IsEffective)
+            {
+                return;
+            }
+
+            Assert.Equal("One", text);
+            Assert.Equal([new("en", Name: "English")], first);
+            Assert.Equal(first, second);
+            string line = Assert.Single(folders.Lines(LogLevel.Warning));
+            Assert.StartsWith("A folder or a file cannot be read, and the game goes on without it. ", line, comparisonType: StringComparison.Ordinal);
+            Assert.Contains($"'{folders.HostPath(refused)}'", line, comparisonType: StringComparison.Ordinal);
+            Assert.Empty(LocalizationRuntime.TakeFaults());
+        }
+
+        folders.NewFileSystem();
+        Assert.Equal("een", Text("ResStr", text: "One"));
+    }
+
+    [Fact]
+    public void FileThatTheGameIsNotAllowedToReadIsNamedInTheLogAndToThePlayerOfItsLanguage()
+    {
+        using Folders folders = new();
+        folders.Write("user/Text/nl/a.po", Entry("One", translation: "een"));
+        folders.Write("user/Text/nl/b.po", Entry("Two", translation: "twee"));
+        string file = folders.HostPath("user/Text/nl/b.po");
+        using RefusedPath refused = new(file);
+        IReadOnlyList<LanguageChoice> languages = LanguageList.Read();
+        Assert.Equal([new("en", Name: "English"), new("nl", Name: "Nederlands")], languages);
+        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: "nl");
+        Assert.Equal("een", Text("ResStr", text: "One"));
+        if (!RefusedPath.IsEffective)
+        {
+            return;
+        }
+
+        Assert.Equal("Two", Text("ResStr", text: "Two"));
+        string sentence = $"The language file {file} was not read. ";
+        Assert.StartsWith(sentence, Assert.Single(folders.Lines(LogLevel.Warning)), comparisonType: StringComparison.Ordinal);
+        Assert.StartsWith(sentence, Assert.Single(folders.Lines(LogLevel.Error)), comparisonType: StringComparison.Ordinal);
+        Assert.StartsWith(sentence, Assert.Single(LocalizationRuntime.TakeFaults()), comparisonType: StringComparison.Ordinal);
+    }
+
+    /// <summary>A folder can allow the list of its names and nothing more. Windows has no such folder.</summary>
+    [UnixModeFact]
+    public void OnLinuxAndMacOSAFolderThatShowsOnlyItsNamesGivesOneLineForEachFile()
+    {
+        using Folders folders = new();
+        folders.Write("user/Text/nl/a.po", Entry("One", translation: "een"));
+        using RefusedPath refused = new(folders.HostPath("user/Text/nl"), mode: UnixFileMode.UserRead);
+        IReadOnlyList<LanguageChoice> languages = LanguageList.Read();
+        Assert.Equal([new("en", Name: "English")], languages);
+        Assert.Contains(folders.HostPath("user/Text/nl/a.po"), Assert.Single(folders.Lines(LogLevel.Warning)), comparisonType: StringComparison.Ordinal);
+    }
+
     [Fact]
     public void EmptyTextFolderChangesNothing()
     {
@@ -443,6 +514,11 @@ public sealed class LanguageFolderTests
         Assert.True(LocalizationRuntime.HasLanguageFolder);
         folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: "de");
         Assert.False(LocalizationRuntime.HasLanguageFolder);
+    }
+
+    private sealed class UnixModeFactAttribute : FactAttribute
+    {
+        public UnixModeFactAttribute() => Skip = OperatingSystem.IsWindows() || !RefusedPath.IsEffective ? "Windows has no such folder, and a privileged process ignores the mode." : null;
     }
 
     private static string Text(string domain, string text)

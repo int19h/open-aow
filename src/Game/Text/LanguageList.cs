@@ -45,7 +45,7 @@ internal static class LanguageList
         }
         catch (Exception error) when (LanguageFiles.IsFileFailure(error))
         {
-            HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+            LanguageFiles.NoteUnreadFolder(folder, error);
             return [];
         }
     }
@@ -60,13 +60,13 @@ internal static class LanguageList
             {
                 if (HoldsName(path))
                 {
-                    entries.AddRange(LanguageFiles.ReadFile(path, file: path).Entries);
+                    entries.AddRange(LanguageFiles.ReadFile(path, file: RtlHost.Files.HostPath(path)).Entries);
                 }
             }
             catch (Exception error) when (LanguageFiles.IsFileFailure(error))
             {
-                // The game names the broken files of its own language when it starts.
-                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+                // The player sees the broken files of the running language when the game starts.
+                HostLog.Warning(RtlHost.Logger, text: LanguageFiles.Sentence(RtlHost.Files.HostPath(path), error));
             }
         }
 
