@@ -14,6 +14,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
+using Aow.Game.UI.Windows;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
@@ -223,6 +224,12 @@ internal sealed class FrameFixture
             if (!OperatingSystem.IsWindows() && fixture._defaults.TryGetValue("drive_name", out string? driveName))
             {
                 form.UI.FileDialogWindow.ShownDrive = (Name: driveName, Root: gameRoot.Replace('/', '\\'));
+            }
+
+            // The End menu of the port says "Exit to Desktop" (deviations.md section 361). The captures have the words of the original.
+            if (fixture._defaults.TryGetValue("exit_text", out string? exitText))
+            {
+                ((Menu)form.UI.PopupWindows.FindComponent("EndMenu")!).Items[^1] = exitText;
             }
 
             // The native capture seats this combat slot after tactical setup (fixture key seated_combat).
