@@ -1,5 +1,4 @@
 using Aow.Formats;
-using Aow.ModTool.Texts;
 using Aow.Rtl.Host;
 
 namespace Aow.ModTool;
@@ -9,6 +8,9 @@ public static class Program
 {
     public const int Success = 0;
     public const int Error = 2;
+
+    /// <summary>The option without a value: the export has the texts of the maps that the player added to the game.</summary>
+    internal const string AddedMaps = "--added-maps";
 
     public static int Main(string[] arguments)
     {
@@ -29,7 +31,7 @@ public static class Program
             switch (command)
             {
                 case "export":
-                    commands.Export(Options.Parse(rest, "--game", "--out", "--language"));
+                    commands.Export(Options.Parse(rest, "--game", "--out", "--language", AddedMaps));
                     break;
                 case "merge":
                     commands.Merge(Options.Parse(rest, "--old", "--new", "--out"));
@@ -51,7 +53,7 @@ public static class Program
             errors.WriteLine(error.Message);
             errors.WriteLine("""
                 Usage:
-                  aowmod text export --game <game folder> --out <folder> [--language <tag>]
+                  aowmod text export --game <game folder> --out <folder> [--language <tag>] [--added-maps]
                   aowmod text merge --old <language folder> --new <export> --out <folder>
                   aowmod text publish --in <language folder> --out <folder>
                   aowmod text open --in <published folder> --game <game folder> --out <folder>
@@ -74,7 +76,7 @@ public static class Program
 
 internal sealed class UsageException(string message) : Exception(message);
 
-/// <summary>The options of one command, each with a value.</summary>
+/// <summary>The options of one command.</summary>
 internal sealed class Options
 {
     private readonly Dictionary<string, string> _values = [];
@@ -82,7 +84,7 @@ internal sealed class Options
     public static Options Parse(string[] arguments, params ReadOnlySpan<string> names)
     {
         Options options = new();
-        for (int i = 0; i < arguments.Length; i += 2)
+        for (int i = 0; i < arguments.Length; i++)
         {
             string name = arguments[i];
             if (!names.Contains(name))
@@ -90,7 +92,11 @@ internal sealed class Options
                 throw new UsageException($"Unknown option {name}.");
             }
 
-            if (i + 1 == arguments.Length || !options._values.TryAdd(name, value: arguments[i + 1]))
+            if (name == Program.AddedMaps)
+            {
+                options._values[name] = "";
+            }
+            else if (++i == arguments.Length || !options._values.TryAdd(name, value: arguments[i]))
             {
                 throw new UsageException($"{name} needs one value.");
             }
@@ -100,6 +106,8 @@ internal sealed class Options
     }
 
     public string this[string name] => Find(name) ?? throw new UsageException($"{name} is missing.");
+
+    public bool Has(string name) => _values.ContainsKey(name);
 
     public string? Find(string name) => _values.GetValueOrDefault(name);
 }

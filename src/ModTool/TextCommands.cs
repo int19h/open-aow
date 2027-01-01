@@ -16,7 +16,7 @@ internal sealed class TextCommands(TextWriter output)
         }
 
         LanguageFolder.RequireEmpty(folder);
-        LanguageFolder export = InstalledGame.Export(options["--game"], tag);
+        LanguageFolder export = InstalledGame.Export(options["--game"], tag, includesAddedMaps: options.Has(Program.AddedMaps), progress: output);
         export.Write(folder);
         output.WriteLine($"{export.Files.Sum(file => file.Document.Entries.Count)} texts in {export.Files.Count} files.");
         output.WriteLine("The folder holds texts of the original game. Keep it to yourself, and pass on what \"text publish\" writes.");
@@ -30,7 +30,13 @@ internal sealed class TextCommands(TextWriter output)
             throw new ToolException("The new folder has codes in place of texts. Use \"text export\" to make it.");
         }
 
-        Merge(LanguageFolder.Read(options["--old"]), export, folder: options["--out"]);
+        LanguageFolder old = LanguageFolder.Read(options["--old"]);
+        if (HasAddedMaps(old) && !HasAddedMaps(export))
+        {
+            throw new ToolException($"The translation has texts of added maps in {LanguageExport.AddedMapsFile}, and the export has none. Make the export with {Program.AddedMaps}.");
+        }
+
+        Merge(old, export, folder: options["--out"]);
     }
 
     public void Publish(Options options)
@@ -53,8 +59,10 @@ internal sealed class TextCommands(TextWriter output)
         string folder = options["--out"];
         LanguageFolder.RequireEmpty(folder);
         LanguageFolder published = LanguageFolder.Read(options["--in"]);
-        Merge(published, export: InstalledGame.Export(options["--game"], tag: ""), folder);
+        Merge(published, export: InstalledGame.Export(options["--game"], tag: "", includesAddedMaps: HasAddedMaps(published), progress: output), folder);
     }
+
+    private static bool HasAddedMaps(LanguageFolder folder) => folder.Files.Any(file => file.Name == LanguageExport.AddedMapsFile);
 
     private void Merge(LanguageFolder old, LanguageFolder export, string folder)
     {

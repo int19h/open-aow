@@ -1,0 +1,35 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Aow.Game;
+using Aow.Rtl.Localize;
+
+namespace Aow.ModTool.Texts;
+
+/// <summary>
+/// The names of the texts in the code of the game, such as <c>ResStr/GameText.HillText</c>. The name tells the translator
+/// what a text is for, and it stays when the wording changes. The game does not look for it.
+/// </summary>
+internal static class CodeTexts
+{
+    private const string PropertyFieldStart = "<";
+    private const string StaticFieldStart = "s_";
+
+    /// <summary>The places of each text, from the started game.</summary>
+    public static ILookup<string, string> Read()
+        => typeof(GameEngine).Assembly.GetTypes()
+            .Where(type => !type.ContainsGenericParameters && !type.IsEnum && type.GetCustomAttribute<PortTextsAttribute>() is null)
+            .SelectMany(type => type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+            .Where(field => field.FieldType == typeof(string) && (field.IsLiteral || field.IsInitOnly))
+            .Select(field => (Text: (string?)field.GetValue(null), Name: $"{GameTexts.Messages}/{TypeName(field.DeclaringType!)}.{MemberName(field)}"))
+            .Where(text => text.Text is { Length: > 0 })
+            .OrderBy(text => text.Name, comparer: StringComparer.Ordinal)
+            .ToLookup(text => GameTexts.Lines(text.Text!), elementSelector: text => text.Name);
+
+    private static string TypeName(Type type) => type.DeclaringType is { } outer ? $"{TypeName(outer)}.{type.Name}" : type.Name;
+
+    // The field behind a property has the name of the property between two signs.
+    private static string MemberName(FieldInfo field)
+        => field.GetCustomAttribute<CompilerGeneratedAttribute>() is not null && field.Name.StartsWith(PropertyFieldStart, comparisonType: StringComparison.Ordinal)
+            ? field.Name[1..field.Name.IndexOf('>')]
+            : field.Name.StartsWith(StaticFieldStart, comparisonType: StringComparison.Ordinal) ? $"{char.ToUpperInvariant(field.Name[2])}{field.Name[3..]}" : field.Name;
+}

@@ -16,7 +16,9 @@ namespace Aow.ModTool.Texts;
 /// </summary>
 internal static class InstalledGame
 {
-    public static LanguageFolder Export(string gameFolder, string tag)
+    /// <param name="includesAddedMaps">Whether the texts of maps that did not come with the game belong to the export.</param>
+    /// <param name="progress">Receives a line for each map, because the export takes about a minute.</param>
+    public static LanguageFolder Export(string gameFolder, string tag, bool includesAddedMaps, TextWriter progress)
     {
         string root = Path.GetFullPath(gameFolder);
         if (!Directory.Exists(root))
@@ -24,16 +26,16 @@ internal static class InstalledGame
             throw new ToolException($"The folder {root} does not exist.");
         }
 
-        Dictionary<string, MldDictionary> dictionaries = Dictionaries(root);
+        Dictionary<string, IReadOnlyList<MldEntry>> dictionaries = Dictionaries(root);
         return dictionaries.Count == 0
             ? throw new ToolException($"The folder {root} has no dictionary of the original game in its folder Dict.")
-            : LanguageExport.From(GameTexts.Collect(dictionaries, asked: AskedTexts(root)), tag: tag);
+            : LanguageExport.From(GameTexts.Collect(dictionaries, asked: AskedTexts(root, progress), codeNames: CodeTexts.Read(), includesAddedMaps: includesAddedMaps), tag: tag);
     }
 
     // The names of the files have other letter cases in some copies of the game.
-    private static Dictionary<string, MldDictionary> Dictionaries(string root)
+    internal static Dictionary<string, IReadOnlyList<MldEntry>> Dictionaries(string root)
     {
-        Dictionary<string, MldDictionary> dictionaries = [];
+        Dictionary<string, IReadOnlyList<MldEntry>> dictionaries = [];
         string? folder = Directory.EnumerateDirectories(root).FirstOrDefault(path => Path.GetFileName(path).Equals("Dict", comparisonType: StringComparison.OrdinalIgnoreCase));
         foreach (string domain in folder is null ? [] : GameTexts.Domains)
         {
@@ -42,7 +44,7 @@ internal static class InstalledGame
                 using FileStream stream = File.OpenRead(path);
                 MldDictionary dictionary = new();
                 dictionary.Read(stream);
-                dictionaries.Add(domain, value: dictionary);
+                dictionaries.Add(domain, value: dictionary.Entries);
             }
         }
 
@@ -50,69 +52,72 @@ internal static class InstalledGame
     }
 
     // The game runs in English with a user folder of its own, so a language folder of the player does not matter.
-    private static List<(string Text, TextPlace Place)> AskedTexts(string root)
+    private static IReadOnlyCollection<AskedText> AskedTexts(string root, TextWriter progress)
     {
-        List<(string Text, TextPlace Place)> texts = [];
-        HashSet<(string Text, TextPlace Place)> known = [];
         DirectoryInfo userFolder = Directory.CreateTempSubdirectory("openaow-aowmod-");
         try
         {
             RtlHost.InstallHost(new QuietHost(root, files: new LayeredFileSystem(root, userDirectory: userFolder.FullName)));
-            LocalizationRuntime.Recorder = (text, place) =>
-            {
-                if (known.Add((text, place)))
-                {
-                    texts.Add((text, place));
-                }
-            };
+            using TextRecorder recorder = new();
             using MainForm form = MainForm.Create(new HeadlessDisplayHost(userFolder.FullName) { CaptureWhen = static () => false }, mute: true, audioOutput: false);
-            ReadStories(form.UI.Engine, root);
-            return texts;
+            ReadStories(form.UI.Engine, paths: Stories(root), recorder: recorder, progress: progress);
+            return recorder.Texts;
         }
         finally
         {
-            LocalizationRuntime.Recorder = null;
             userFolder.Delete(recursive: true);
         }
     }
 
-    // A campaign and a map translate their texts when they are read. Many texts of the maps are in no dictionary.
-    private static void ReadStories(GameEngine engine, string root)
+    /// <summary>The files of the campaigns and the maps, in a fixed order.</summary>
+    internal static IReadOnlyList<string> Stories(string root)
     {
         string? folder = Directory.EnumerateDirectories(root).FirstOrDefault(path => Path.GetFileName(path).Equals("Scenario", comparisonType: StringComparison.OrdinalIgnoreCase));
-        if (folder is null)
-        {
-            return;
-        }
-
-        foreach (string path in Directory.EnumerateFiles(folder, searchPattern: "*", searchOption: SearchOption.AllDirectories).Order(StringComparer.OrdinalIgnoreCase).ThenBy(path => path, comparer: StringComparer.Ordinal))
-        {
-            switch (Path.GetExtension(path).ToLowerInvariant())
-            {
-                case ".cam":
-                    (WorldMapCampaign? campaign, FileLogRecord? record) = engine.TryReadCampaign(path, tree: FileBoundary.OpenOrRaise(path, profile: GameProfile.Campaign), dropped: []);
-                    using (campaign ?? throw Unread(path, record))
-                    {
-                    }
-
-                    break;
-                case ".hsm" or ".csm":
-                    // A map that is read is closed only as the map of the game. The next one does that.
-                    (GameMap? map, FileLogRecord? mapRecord) = engine.LoadHsm(path, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: []);
-                    if (map is null)
-                    {
-                        throw Unread(path, record: mapRecord);
-                    }
-
-                    break;
-                default:
-                    break;
-            }
-        }
+        return folder is null ? [] : [.. Directory.EnumerateFiles(folder, searchPattern: "*", searchOption: SearchOption.AllDirectories)
+            .Where(path => IsCampaign(path) || Path.GetExtension(path).ToLowerInvariant() is ".hsm" or ".csm")
+            .OrderBy(path => path, comparer: StringComparer.OrdinalIgnoreCase).ThenBy(path => path, comparer: StringComparer.Ordinal)];
     }
 
-    // A file left out would lose its translations in the next merge, so the tool stops.
-    private static ToolException Unread(string path, FileLogRecord? record) => new($"The file {path} was not read. {record}");
+    /// <summary>Reads campaigns and maps, which looks up their texts. Some texts of the maps are in no dictionary.</summary>
+    internal static void ReadStories(GameEngine engine, IReadOnlyList<string> paths, TextRecorder recorder, TextWriter progress)
+    {
+        for (int i = 0; i < paths.Count; i++)
+        {
+            string path = paths[i];
+            progress.WriteLine($"{i + 1} of {paths.Count}: {Path.GetFileName(path)}");
+            recorder.Map = Path.GetFileName(path);
+            if (Failure(engine, path) is { } reason)
+            {
+                // One damaged map of the player does not stop the export.
+                progress.WriteLine($"The file {path} was not read, and a text that only this file has is not in the export. {reason}");
+            }
+        }
+
+        recorder.Map = null;
+    }
+
+    private static bool IsCampaign(string path) => Path.GetExtension(path).Equals(".cam", comparisonType: StringComparison.OrdinalIgnoreCase);
+
+    private static string? Failure(GameEngine engine, string path)
+    {
+        try
+        {
+            if (IsCampaign(path))
+            {
+                (WorldMapCampaign? campaign, FileLogRecord? record) = engine.TryReadCampaign(path, tree: FileBoundary.OpenOrRaise(path, profile: GameProfile.Campaign), dropped: []);
+                campaign?.Dispose();
+                return campaign is null ? $"{record}" : null;
+            }
+
+            // A map closes only as the map of the game. The next one and the end of the game do that.
+            (GameMap? map, FileLogRecord? mapRecord) = engine.LoadHsm(path, edit: false, progress: null, profile: GameProfile.WorldMap, dropped: []);
+            return map is null ? $"{mapRecord}" : null;
+        }
+        catch (Exception error) when (error is GameFileErrorException or ConversionException or IOException or UnauthorizedAccessException)
+        {
+            return error.Message;
+        }
+    }
 
     private sealed class QuietHost : IRtlHost, IDialogService, IClock
     {

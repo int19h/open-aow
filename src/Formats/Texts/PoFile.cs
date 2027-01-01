@@ -17,7 +17,7 @@ public sealed class PoFile
     public string? ContentType { get; private set; }
     public string? PluralForms { get; private set; }
 
-    /// <summary>Whether the file has codes in place of the English texts.</summary>
+    /// <summary>Whether the file has codes in place of the English texts. An entry that a person adds to it with its text works too.</summary>
     public bool IsPublic { get; private set; }
 
     public ImmutableArray<TextEntry> Entries { get; private set; }
@@ -120,7 +120,7 @@ public sealed class PoFile
                         if (isComplete)
                         {
                             document.Entries.AddRange(OldEntries(comments, references, flags)
-                                .Select(entry => entry with { Text = entry.Text with { IsCode = result.IsPublic } }));
+                                .Select(entry => entry with { Text = entry.Text with { IsCode = result.IsPublic && TextCode.IsCode(entry.Text.Text) } }));
                             comments = new();
                             references.Clear();
                             flags.Clear();
@@ -165,12 +165,12 @@ public sealed class PoFile
                     }
                     while (_current?.StartsWith("msgstr[", comparisonType: StringComparison.Ordinal) == true);
                     entries.Add(new(text, Translation: "", References: [.. references], Flags: [.. flags], Label: label,
-                        Plural: plural, PluralTranslations: [.. translations], Line: start.Line, IsCode: result.IsPublic));
+                        Plural: plural, PluralTranslations: [.. translations], Line: start.Line, IsCode: result.IsPublic && TextCode.IsCode(text)));
                     document.Entries.Add(Complete(entries[^1], comments));
                 }
                 else
                 {
-                    entries.Add(new(text, Translation: Field("msgstr"), References: [.. references], Flags: [.. flags], Label: label, Line: start.Line, IsCode: result.IsPublic));
+                    entries.Add(new(text, Translation: Field("msgstr"), References: [.. references], Flags: [.. flags], Label: label, Line: start.Line, IsCode: result.IsPublic && TextCode.IsCode(text)));
                     document.Entries.Add(Complete(entries[^1], comments));
                 }
 

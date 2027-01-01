@@ -11,12 +11,16 @@ using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
 using Aow.Game.World.Terrain;
+using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
 /// <summary>What the view tells besides the sightings: the news, the harm of a field, relations, carriers and names that stay.</summary>
-public sealed partial class SeatPlayTests
+public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBase(output)
 {
+    private static readonly PlayerId s_seat = PlayerId.Player1;
+    private static readonly PlayerId s_enemy = PlayerId.Player2;
+
     [InstalledCreateFact]
     public Task TheViewSaysWhatHarmsTheUnitsAndTheReceiptSaysWhatItCost() => RunAlone(static (form, rival) =>
     {

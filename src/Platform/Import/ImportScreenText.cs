@@ -1,6 +1,7 @@
 using Aow.Game.Saves;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 
 namespace Aow.Platform.Import;
 
@@ -16,8 +17,6 @@ public static class ImportScreenText
     public const string Incomplete = "The copy of the game is not complete.";
 
     public const string DamagedCopy = "This copy of the game is damaged. Download or copy it again.";
-
-    public const string FailedStartEnding = "Open OpenAoW again to add the game files again. Your saved games are kept.";
 
     public const string ExplanationLead =
         """
@@ -42,15 +41,15 @@ public static class ImportScreenText
             : mode == MobileStart.ImportIncomplete ? (refusal ?? Incomplete) + "\n\n" + body : body;
     }
 
-    public static string FailedStartMessage() => "The Age of Wonders game files cannot be read.\n\n" + FailedStartEnding;
+    public static string FailedStartMessage() => PortMessage.Translate(HostText.GameFilesNotRead) + "\n\n" + PortMessage.Translate(HostText.OpenAgain);
 
     /// <summary>A start that failed before any file was recorded. The phone still offers the files again.</summary>
     public static string FailedStartMessage(Exception error)
-        => DidNotStart(error) + "\n\nThe game files can be added again at the next start if they are the cause.";
+        => DidNotStart(error) + "\n\n" + PortMessage.Translate(HostText.FilesCanBeAddedAgain);
 
     /// <summary>The desktop sentence after the engine is up and a game file from this start did not read.</summary>
     public static string DamagedFiles()
-        => "The game files are damaged or incomplete: " + GameReadFailures.StartText + ".";
+        => PortMessage.Format(HostText.GameFilesDamaged, arguments: [GameReadFailures.StartText]);
 
     /// <summary>The desktop message when this start recorded a file, or null when it recorded none.</summary>
     public static string? DesktopDamagedFiles()
@@ -86,7 +85,7 @@ public static class ImportScreenText
 
         string names = fileNames.Count == 1 ? Bare(fileNames[0]) : Listed(fileNames);
         string message = Sentence(names, kind: kind, one: fileNames.Count == 1);
-        return offerAgain ? message + "\n\nThe next start offers to add the game files again." : message;
+        return offerAgain ? message + "\n\n" + PortMessage.Translate(HostText.NextStartOffersFiles) : message;
     }
 
     public static void WatchLateFiles(string gameFolder, bool offerAgain)
@@ -144,12 +143,12 @@ public static class ImportScreenText
     private static string DidNotStart(Exception error)
     {
         string detail = error is GameFileErrorException fileError ? FileDetail(fileError) : error.Message;
-        return "The game did not start.\n\n" + detail;
+        return PortMessage.Translate(HostText.NotStarted) + "\n\n" + detail;
     }
 
     private static string FileDetail(GameFileErrorException error)
     {
-        string sentence = error.Record.Report.Error?.PlayerSentence() ?? "The file was not read.";
+        string sentence = error.Record.Report.Error?.PlayerSentence() ?? PortMessage.Translate(HostText.FileNotRead);
         string bare = Bare(error.Record.Path);
         return sentence.Contains(bare, comparisonType: StringComparison.OrdinalIgnoreCase) ? sentence : sentence + " " + bare;
     }
@@ -160,13 +159,17 @@ public static class ImportScreenText
         : Bare(fileName).EndsWith(".mld", comparisonType: StringComparison.OrdinalIgnoreCase) ? "texts" : "";
 
     private static string Sentence(string names, string kind, bool one)
-        => kind switch
+        => PortMessage.Format((kind, one) switch
         {
-            "pictures" => one ? $"The game file {names} is damaged. Its pictures are missing." : $"The game files {names} are damaged. Their pictures are missing.",
-            "texts" => one ? $"The game file {names} is damaged. Its texts are missing." : $"The game files {names} are damaged. Their texts are missing.",
-            "player" => one ? $"The file {names} in the player folder is damaged." : $"The files {names} in the player folder are damaged.",
-            _ => one ? $"The game file {names} is damaged." : $"The game files {names} are damaged.",
-        };
+            ("pictures", true) => HostText.PictureFileDamaged,
+            ("pictures", false) => HostText.PictureFilesDamaged,
+            ("texts", true) => HostText.TextFileDamaged,
+            ("texts", false) => HostText.TextFilesDamaged,
+            ("player", true) => HostText.PlayerFileDamaged,
+            ("player", false) => HostText.PlayerFilesDamaged,
+            (_, true) => HostText.OtherFileDamaged,
+            (_, false) => HostText.OtherFilesDamaged,
+        }, arguments: [names]);
 
     private static string Bare(string fileName)
     {
@@ -184,7 +187,7 @@ public static class ImportScreenText
             bare[i] = Bare(fileNames[i]);
         }
 
-        return string.Join(", ", values: bare[..^1]) + " and " + bare[^1];
+        return PortMessage.Format(HostText.FileList, arguments: [string.Join(", ", values: bare[..^1]), bare[^1]]);
     }
 }
 

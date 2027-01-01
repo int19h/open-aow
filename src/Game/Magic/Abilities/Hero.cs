@@ -21,6 +21,7 @@ using Aow.Game.World.Movement;
 using Aow.Graphics;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiAssert;
 using static Aow.Rtl.DelphiStrings;
 
@@ -103,6 +104,12 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public string HeroName { get; set; } = "";
 
     private string _nickname = "";
+
+    internal void TranslateNames(IvDictionary dictionary)
+    {
+        HeroName = HeroName.Length == 0 ? "" : dictionary.Translate(HeroName);
+        _nickname = _nickname.Length == 0 ? "" : dictionary.Translate(_nickname);
+    }
 
     public int? Race { get; private set; } = 0;
 

@@ -21,6 +21,9 @@ internal sealed class LanguageMerge
 {
     private const string Fuzzy = "fuzzy";
 
+    // "The list has %d lines." and "The list has %0:d lines." are above it, and two names of four letters are below it.
+    private const double SameTextLikeness = 0.75;
+
     private readonly List<OldEntry> _oldEntries = [];
     private readonly Dictionary<string, List<OldEntry>> _oldByCode = [];
     private readonly Dictionary<string, string> _textsByCode = [];
@@ -200,9 +203,30 @@ internal sealed class LanguageMerge
             pairs.AddRange(entry.Text.References.Distinct().SelectMany(place => byPlace.GetValueOrDefault(place, defaultValue: []))
                 .GroupBy(old => old.Index)
                 .Where(group => (group.First().Entry.Text.Plural is null) == (entry.Text.Plural is null))
-                .Select(group => (group.First(), i, group.Count(), Likeness(group.First().Entry.Text.Text, entry.Text.Text))));
+                .Select(group => (group.First(), i, group.Count(), Likeness(LetterPairs(group.First().Entry.Text.Text), LetterPairs(entry.Text.Text)))));
         }
 
+        Assign(entries, pairs);
+        pairs.Clear();
+
+        // A text of the code or of a map has no place of its own. Only a small change shows that it is the same text.
+        List<(OldEntry Old, HashSet<(char, char)> Letters)> restEntries = [.. goneEntries.Where(old => !old.IsTaken).Select(old => (old, LetterPairs(old.Entry.Text.Text)))];
+        for (int i = 0; i < entries.Count && restEntries.Count != 0; i++)
+        {
+            if (!entries[i].IsFilled)
+            {
+                PoEntry entry = entries[i].Entry;
+                HashSet<(char, char)> letters = LetterPairs(entry.Text.Text);
+                pairs.AddRange(restEntries.Where(rest => (rest.Old.Entry.Text.Plural is null) == (entry.Text.Plural is null) && ShareDomain(rest.Old.Entry, entry))
+                    .Select(rest => (rest.Old, i, 0, Likeness(rest.Letters, letters))).Where(pair => pair.Item4 >= SameTextLikeness));
+            }
+        }
+
+        Assign(entries, pairs);
+    }
+
+    private void Assign(List<NewEntry> entries, List<(OldEntry Old, int Entry, int PlacesCount, double Likeness)> pairs)
+    {
         foreach ((OldEntry old, int index, _, _) in pairs.OrderByDescending(pair => pair.Likeness).ThenByDescending(pair => pair.PlacesCount)
             .ThenBy(pair => pair.Old.Index).ThenBy(pair => pair.Entry))
         {
@@ -214,13 +238,16 @@ internal sealed class LanguageMerge
         }
     }
 
+    private static HashSet<(char, char)> LetterPairs(string text) => [.. text.Zip(text.Skip(1))];
+
+    private static bool ShareDomain(PoEntry old, PoEntry entry)
+        => old.Text.References.IsEmpty || entry.Text.References.Any(reference => old.Text.References.Any(other => Domain(other) == Domain(reference)));
+
     private static bool IsPlace(string reference) => reference.Contains('/');
 
     // The share of the pairs of letters that both texts have.
-    private static double Likeness(string left, string right)
+    private static double Likeness(HashSet<(char, char)> leftPairs, HashSet<(char, char)> rightPairs)
     {
-        HashSet<(char, char)> leftPairs = [.. left.Zip(left.Skip(1))];
-        HashSet<(char, char)> rightPairs = [.. right.Zip(right.Skip(1))];
         int pairsCount = leftPairs.Count + rightPairs.Count;
         return pairsCount == 0 ? 0 : 2.0 * leftPairs.Count(rightPairs.Contains) / pairsCount;
     }

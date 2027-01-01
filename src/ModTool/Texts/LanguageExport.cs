@@ -8,6 +8,9 @@ namespace Aow.ModTool.Texts;
 /// <summary>Writes the texts of a game as a language folder without translations (texts.md section 11).</summary>
 internal static partial class LanguageExport
 {
+    /// <summary>The file for the maps that did not come with the game. It is only in an export that asks for them.</summary>
+    public const string AddedMapsFile = "8-added-maps.po";
+
     private static readonly ImmutableArray<(string Name, string Title)> s_files =
     [
         ("1-screens.po", "Age of Wonders: Screens, buttons, menus and hints"),
@@ -17,6 +20,7 @@ internal static partial class LanguageExport
         ("5-map-texts.po", "Age of Wonders: Texts on the maps"),
         ("6-names.po", "Age of Wonders: Names of heroes and places"),
         ("7-untranslated-so-far.po", "Age of Wonders: Texts that the original does not translate, and texts of the port"),
+        (AddedMapsFile, "Age of Wonders: Texts of the maps that were added to this installed game"),
     ];
 
     private static readonly ImmutableArray<string> s_officialTags = ["de", "fr", "it", "es"];
@@ -33,6 +37,11 @@ internal static partial class LanguageExport
         List<LanguageFile> files = [];
         for (int i = 0; i < s_files.Length; i++)
         {
+            if (s_files[i].Name == AddedMapsFile && entries[i].Count == 0)
+            {
+                continue;
+            }
+
             PoDocument document = new();
             document.HeaderNotes.AddRange(
             [
@@ -64,13 +73,13 @@ internal static partial class LanguageExport
     private static List<Group> Groups(IReadOnlyList<PlacedText> texts)
     {
         List<Group> groups = [];
-        Dictionary<(string Text, bool IsOfPort, string Official), Group> byTranslation = [];
+        Dictionary<(string Text, bool IsOfPort, bool IsOfAddedMap, string Official), Group> byTranslation = [];
         foreach (PlacedText text in texts)
         {
-            (string, bool, string) key = (text.Text, text.Domain == TextPlace.PortDomain, string.Join('\0', values: text.Official));
+            (string, bool, bool, string) key = (text.Text, text.Domain == TextPlace.PortDomain, text.IsOfAddedMap, string.Join('\0', values: text.Official));
             if (!byTranslation.TryGetValue(key, out Group? group))
             {
-                group = new(text.Text, text.Official);
+                group = new(text.Text, text.Official, text.IsOfAddedMap);
                 byTranslation.Add(key, value: group);
                 groups.Add(group);
             }
@@ -86,7 +95,7 @@ internal static partial class LanguageExport
     {
         string official = string.Join(separator: " | ", values: group.Official
             .Select((text, index) => (Tag: s_officialTags[index], Text: text))
-            .Where(translation => translation.Text.Length != 0 && translation.Text != group.Text)
+            .Where(translation => !string.IsNullOrWhiteSpace(translation.Text) && translation.Text != group.Text)
             .Select(translation => $"{translation.Tag}: {OneLine(translation.Text)}"));
         return new(new(group.Text, Translation: "", References: [.. group.References], Flags: Value.IsMatch(group.Text) ? ["object-pascal-format"] : []),
             Notes: [], TextNotes: [.. group.Notes.Select(note => $" {note}"), .. official.Length == 0 ? [] : new[] { $" {official}" }]);
@@ -97,7 +106,7 @@ internal static partial class LanguageExport
     private static int FileOf(Group group)
     {
         string domain = Domain(group.References[0]);
-        return group.Official.IsEmpty || domain == TextPlace.PortDomain ? 6
+        return group.IsOfAddedMap ? 7 : group.Official.IsEmpty || domain == TextPlace.PortDomain ? 6
             : group.References.All(IsPlaceOfNames) && IsName(group.Text) ? 5
             : domain switch
             {
@@ -121,10 +130,11 @@ internal static partial class LanguageExport
     [GeneratedRegex(@"%(\d+:)?-?\d*(\.\d+)?[a-zA-Z]", RegexOptions.CultureInvariant)]
     private static partial Regex Value { get; }
 
-    private sealed class Group(string text, ImmutableArray<string> official)
+    private sealed class Group(string text, ImmutableArray<string> official, bool isOfAddedMap)
     {
         public string Text { get; } = text;
         public ImmutableArray<string> Official { get; } = official;
+        public bool IsOfAddedMap { get; } = isOfAddedMap;
         public List<string> References { get; } = [];
         public List<string> Notes { get; } = [];
     }

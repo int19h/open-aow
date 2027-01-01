@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using Aow.Game.UI.Controls;
+using Aow.Game.UI.Windows;
 using Aow.Platform;
 using Microsoft.Extensions.Logging;
 using SDL;
@@ -93,10 +93,12 @@ public sealed class SuspendSettingsTests(ITestOutputHelper output)
                 form.UI.SoundDialog.EffectsVolumeSlider.Position = music + 1;
                 form.UI.SoundDialog.SoundQuality = 2;
                 form.UI.MultiWindow.TcpNameEdit.Text = "Lundar";
-                Alignment realm = form.UI.RealmWindow.Window.Alignment;
-                realm.AlignWidth = AlignWidth.Left;
-                realm.LeftOffset = 31;
-                realm.TopOffset = 47;
+                Window realm = form.UI.RealmWindow.Window;
+                realm.WinLeft = 31;
+                realm.WinTop = 47;
+
+                // The window tells in this way that the player moved it.
+                realm.RaiseChange();
 
                 long start = Stopwatch.GetTimestamp();
                 Send(SDL_EventType.SDL_EVENT_DID_ENTER_BACKGROUND);

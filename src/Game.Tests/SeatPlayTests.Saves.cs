@@ -8,12 +8,16 @@ using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 using Aow.Game.World.Terrain;
 using Aow.Platform;
+using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
 /// <summary>Saves of what the seat knows, and saves in the middle of a journey and of an attack.</summary>
-public sealed partial class SeatPlayTests
+public sealed class SeatPlaySaveTests(ITestOutputHelper output) : SeatPlayTestBase(output)
 {
+    private static readonly PlayerId s_seat = PlayerId.Player1;
+    private static readonly PlayerId s_enemy = PlayerId.Player2;
+
     [InstalledCreateFact]
     public Task ALoadGivesTheWholeRecordBack() => RunAlone(static (form, rival) =>
     {
@@ -73,6 +77,13 @@ public sealed partial class SeatPlayTests
         (int breakCount, _) = CompareBreaks(form, rival: rival, start: start, orders: orders, strideOfFrames: 23);
         Assert.True(breakCount > 4, userMessage: $"{breakCount} breaks");
     });
+}
+
+/// <summary>A save in the middle of the end of a turn and around a battle.</summary>
+public sealed class SeatPlayTurnEndSaveTests(ITestOutputHelper output) : SeatPlayTestBase(output)
+{
+    private static readonly PlayerId s_seat = PlayerId.Player1;
+    private static readonly PlayerId s_enemy = PlayerId.Player2;
 
     [InstalledCreateFact]
     public Task ASaveInTheMiddleOfTheEndOfATurnWalksEachJourneyOnce() => RunAlone(static (form, rival) =>
@@ -150,13 +161,16 @@ public sealed partial class SeatPlayTests
             return army;
         }
     });
+}
 
+public abstract partial class SeatPlayTestBase
+{
     // Plays one reply from a save without a break, and then with a save and a load after each of some counts of frames.
     // All runs end with the same view, the same receipts and the same journeys. A save between the start and the end of
     // a step makes the game walk that step again, so a battle that comes after it has other dice. Then the battles are
     // only counted. A save between the battle and the step into the place leaves the winners beside it, so an order that
     // ends with a battle compares the receipts. Returns the count of the breaks and the end of the run without one.
-    private static (int BreakCount, string End) CompareBreaks(MainForm form, Rival rival, string start, string orders, int strideOfFrames, bool endsWithBattle = false)
+    private protected static (int BreakCount, string End) CompareBreaks(MainForm form, Rival rival, string start, string orders, int strideOfFrames, bool endsWithBattle = false)
     {
         string? expected = null;
         int battleCount = 0;

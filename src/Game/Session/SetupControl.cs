@@ -1462,6 +1462,7 @@ public sealed class SetupControl : Component
                     Settings.TacticalBattleAvailability = preview.VictoryMode;
                 }
 
+                preview.TranslateLeaderNames();
                 bool isFirstHuman = true;
                 RemotePlayer.PreferredRace = null;
                 RemotePlayer.MapValidation = MapValidationInfo.Valid;

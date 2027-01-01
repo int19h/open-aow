@@ -125,6 +125,8 @@ msgstr "jbobau"
 
 The entry needs its place `OpenAoW`. Without a place it translates the word "English" everywhere, on maps too.
 
+A translation program can break the word "English" into parts on two lines, and the picker still finds the entry.
+
 The file has the last word. A language whose files do not have the entry gets its name from a short list in the game,
 such as "Nederlands" for `nl` and "Português (pt-BR)" for `pt-BR`. A language that is not on the list shows its tag. The
 list is a part of the game because the game runs without the culture data of .NET on every system (`strings.md`).
@@ -161,18 +163,27 @@ The log has these lines:
   it, so the list grows with the windows that the player opens:
   `The language nl has no text for AoW/TPopupWindows/EndMenu: Exit to Desktop`
 - one line lists the characters that the fonts do not have, at most 40 of them, and the number of the rest
-- one line for each folder or file that the game is not allowed to read, with its path and the reason. The game goes on
-  without it, and a language without a readable file is not in the picker. A link to a folder or a file counts as one
+- one line for each folder or file that the game is not allowed to read, and for each broken file, with its path and the
+  reason. The line comes once, also when the player opens the settings again. The game goes on without the file, and a language without a readable file is not in the picker. A link to a folder or a file counts as one
   that the game does not read
+- one line for two folders or files whose names differ only in the letter case, as Linux allows. It names the one that the
+  game uses, the first in the order of the letters with capitals first, and the one that it ignores
 - one line for each text with two different translations for one place in one file, with both lines of the file and the
   one that counts
 
 ## 7. A broken file
 
-A file with an error is not used. The game shows one sentence when it starts, with the file, the line and the reason,
-and it goes on with the other files of the language:
+A file with an error is not used, and a file that ends in the middle of an entry has an error too. The game shows one
+sentence when it starts, in the language of the game, and it goes on with the other files of the language:
+
+`The language file Text\nl\2-messages.po has an error in line 17 and is not used. Texts without another translation appear in English.`
+
+The log has the whole path and the reason:
 
 `The language file ...\Text\nl\2-messages.po has an error in line 17 and is not used. Expected msgid and a quoted string.`
+
+When the settings name a language without a readable file, because its folder is gone or refused, the game shows
+English and says so with the name of the language and its folder. The player picks another language in the settings.
 
 A file whose header names another language than its folder is probably in the wrong folder. The game uses it, and it shows
 a sentence with the file and both languages. `pt_BR` and `pt-BR` are the same, a file for `pt` fits the folder `pt-BR`,
@@ -204,6 +215,7 @@ language of the running game. So a save opens in every language.
 | the one lookup of a text of the port, with the values of a message | `src/Rtl/Host/Localize/PortMessage.cs` |
 | the permanent name of a rules text | `ICatalogText` in `src/Engine/Storage` |
 | the texts of the port in the five languages | `src/Game/Text` |
+| the sentences of the hosts at the start and the stop | `src/Platform/HostText.cs` |
 | the code of an English text | `src/Rtl/Host/Localize/TextCode.cs` |
 | the writer of PO files | `src/Formats/Texts/PoDocument.cs` |
 | the tool `aowmod` | `src/ModTool` |
@@ -213,41 +225,59 @@ Tests: `LanguageFolderTests` needs no installed game and reads the invented lang
 every control of every form, every message, the rules and the first day of a map. It also checks the picker and its
 layout at every size of the image.
 
-`LanguageToolTests` checks the tool with invented texts.
+`LanguageToolTests` checks the tool with invented texts. `LanguageExportTests` exports the installed game and finds every
+row of its dictionaries at its place, and no published line has an English text.
 
 ## 11. The tool for language files
 
 `aowmod` writes the files, carries the translations into a new version, and makes the form that is passed on. It is a
-program for a desktop computer. It reads its input folders and never changes them. Each command writes one new or empty
-folder.
+program for a desktop computer and runs from the sources: `dotnet run --project src/ModTool -- text export ...`. It reads
+its input folders and never changes them. Each command writes one new or empty folder.
 
 | command | work |
 |---|---|
-| `aowmod text export --game <folder> --out <folder> [--language <tag>]` | writes a language folder with every text of the installed game and no translation |
+| `aowmod text export --game <folder> --out <folder> [--language <tag>] [--added-maps]` | writes a language folder with every text of the installed game and no translation |
 | `aowmod text merge --old <folder> --new <folder> --out <folder>` | carries the translations of the old folder into a new export |
 | `aowmod text publish --in <folder> --out <folder>` | writes the form that is passed on |
 | `aowmod text open --in <folder> --game <folder> --out <folder>` | makes a working folder from a published one, with the texts of the own game |
 
 **Export.** The tool starts the game without a window and without sound, and it notes each text that the game looks up. It
-reads the campaigns and the maps too. So the places are those of the game. The official translations stand in the notes
-`#.`. A text that the original translates in different ways has one entry for each way. The seven files have a fixed
-order, and a second export of the same game is the same byte for byte.
+reads the campaigns and the maps too, which takes about a minute, and the console shows each map. So the places are those
+of the game. The official translations stand in the notes `#.`. A text that the original translates in different ways has
+one entry for each way. The seven files have a fixed order, and a second export of the same game is the same byte for
+byte.
+
+- A text of the program has the place `ResStr`, which the game looks for, and a second one with its name in the code, such
+  as `ResStr/GameText.HillText`. The name is a hint for the translator.
+- A text that is in no dictionary is in `7-untranslated-so-far.po`. When it comes from a map, a note names the map.
+- The texts of maps that did not come with the game are left out. They can be many times as long as all else. With
+  `--added-maps` they are in `8-added-maps.po`. A map counts as added when its dictionary has less than three quarters of
+  its texts.
+- A damaged map gives a message, and the export goes on.
+- Two damaged rows of the original dictionary have zero characters, and the export leaves them out.
+- Texts that the game shows without a lookup, such as the lines of the credits, are not in the export. A translation has no
+  effect there.
 
 **Merge.** The order of the entries, the places and the notes `#.` come from the export. The translations, the notes `#`,
 the labels and the header come from the old folder.
 
 - A text takes the entry that the game takes for its place (section 4).
 - A translation that the old folder has for another place only is marked `fuzzy`.
-- A changed English text is found by its place. It keeps the old translation with the mark `fuzzy`, and `#|` has the
-  earlier text. The translator checks the entry and removes the mark.
+- A changed English text is found by its place, or by its likeness when only a small part of it changed. It keeps the old
+  translation with the mark `fuzzy`, and `#|` has the earlier text. The translator checks the entry and removes the mark.
+  The game shows English until then.
 - A translation whose text is gone stays as an old entry `#~` at the end of the file. When the text comes back, so does
   the translation.
+- A file that the export does not have gives its notes and its old entries to the first file.
+- When the old folder has `8-added-maps.po`, the export needs it too. The tool stops otherwise.
 - A merge of the result with the same export changes nothing.
 
 **The two forms.** A working folder has the English texts of the original game, so it stays with the translator. The
 published folder has a code in place of each English text, and the game reads both. The code is `#` and the first 16
 hexadecimal digits of the SHA-256 hash of the text in UTF-8 and Unicode form C, with a line feed for each line break. The
-header has the line `X-OpenAoW-Form: public`. The notes `#.` are left out, because they have the official translations.
+header has the line `X-OpenAoW-Form: public`. An entry with an English text in such a file works too. The notes `#.` are left out, because they have the official translations.
 The places, the translations, the marks `fuzzy`, the labels and the notes `#` stay. The tool warns about a note, a label
 or a translation that has an English sentence of the game in it, and it names the place. `open` makes the working folder
-again. An English text that the own game does not have stays a code.
+again, byte for byte when both games are the same. Two things of an old entry do not come back: its notes `#.`, and its
+English text, because the own game does not have it. It stays a code, and the entry still finds its text when the text
+comes back. The same holds for the earlier text in `#|`.

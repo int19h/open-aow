@@ -3939,6 +3939,10 @@ error. Only its copy of a message that the game showed in a message box has the 
 the message. A reason that comes from the reader of a file inside such a message stays
 English, and so do the sentences of the import on a phone.
 
+The sentences that a host shows when the game starts or stops have the language of the game too (`HostText`): a start that
+failed, damaged files of the game or of the player, folders that cannot be made, and the sentence after an error that ends
+the game. A failure before the settings are read shows English. The lines of the command line stay English.
+
 | layer | handling |
 |---|---|
 | product tests | `TextCatalogTests` measures the three menu lines, the small unit tabs and the touch buttons in both windows in five languages, and it reads the two tooltips. `FormListLanguage780Tests` checks the exact places of the menu lines. `PortMessageTests` checks the values of each translation and the failures of the lookup. `PortMessageFitTests` measures the messages in the message dialog and the file dialog at four sizes. `RefusalTextWidth733Tests` measures the refusals in five languages. The tests of each window read one message in German |
@@ -4043,8 +4047,11 @@ The headless host (`SeatRun`) has nobody at its windows. It answers each window 
 - On a phone and a tablet the first start makes the empty folder `Text` beside `Save`, so the player sees where a language goes.
 - The setting `Language Tag` names the language. `Language` keeps the number of the original beside it, with 1 for a language that the original does not know.
 - A text of the rules has the permanent name of its catalog entry as its place. So two units with one English name have two translations, which the dictionary of the original cannot give.
-- A broken file is not used. The game names the file and the line in one sentence when it starts, and goes on. A file whose header names another language is used, and one sentence says so.
-- A language folder or a file in it that the game is not allowed to read gives a warning in the log with its path and the reason. The game starts without it.
+- A broken file is not used. The game names the file and the line in one sentence when it starts, in the language of the game, and goes on. The log has the whole path and the reason. A file whose header names another language is used, and one sentence says so.
+- A language folder or a file in it that the game is not allowed to read gives one warning in the log with its path and the reason. The game starts without it.
+- When the settings name a language that has no readable file, one sentence at each start says so, and the game shows English.
+- The names of the leaders in the setup of the players and at the start of a campaign follow the language. The original reads the preview of a map without translation, so the setup shows the English names there and the map the translated ones. A map of a running game keeps its names.
+- A language file that a translator passes on has a code in place of each English text, so it holds no text of the original. The game reads it like any other (`texts.md` section 11).
 - Two translations of one text for one place in one file give one line in the log. The last one counts.
 - A character outside Windows code page 1252 shows as a question mark, and the log names it once.
 - A translated sentence with a wrong placeholder shows without its values. `Format` of Delphi raises an error there. A message of the port with a wrong placeholder shows in English (section 361).
@@ -4054,7 +4061,7 @@ There is no emulation switch. English has the same texts and pixels as before, e
 
 | layer | handling |
 |---|---|
-| product tests | `LanguageFolderTests` reads the invented language of `testdata/language/zz`. `LanguageRunTests` checks every form, every message, the rules, the first day of a map, the picker and its layout at every size of the image |
+| product tests | `LanguageFolderTests` reads the invented language of `testdata/language/zz`, also in the form with codes. `LanguageRunTests` checks every form, every message, the rules, the first day of a map, the picker and its layout at every size of the image |
 | forms | the recovered form keeps its controls. The row, the two moved groups and the height are a declared change of the form, and the layout has them |
 | oracle, scenarios, frames | unaffected. They run in English and do not open the settings |
 | persistence | the two settings. A save keeps what it kept |
