@@ -1,5 +1,3 @@
-using System.Buffers.Binary;
-using System.Text;
 using Aow.Engine.Storage;
 using Aow.Formats;
 using Aow.Game.Audio;
@@ -7,7 +5,6 @@ using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
 using Aow.Game.Saves;
 using Aow.Game.Session;
-using Aow.Game.UI.Controls;
 using Aow.Game.World.Map;
 using Aow.Platform;
 using Aow.Rtl.Localize;
@@ -64,37 +61,6 @@ public sealed class TranslateTextStreamTests
     {
         Assert.Equal(["a\rb"], Split(translation: "a\rb"));
         Assert.Equal(["a\r", "b"], Split(translation: "a\r<eol>b"));
-    }
-
-    // IvCustomTranslator.Split. A Memo Items list is joined on <eol> and the dictionary returns a different string.
-    [Fact]
-    public void AMemoItemsListDropsACarriageReturnBeforeALineFeed()
-        => Assert.Equal(["a", "b"], MemoSplit(translated: "a\r\nb"));
-
-    [Fact]
-    public void AMemoItemsListDropsACarriageReturnAfterALineFeed()
-        => Assert.Equal(["a", "b"], MemoSplit(translated: "a\n\rb"));
-
-    [Fact]
-    public void AMemoItemsListDropsEveryCarriageReturnBeforeALineFeed()
-        => Assert.Equal(["a", "b"], MemoSplit(translated: "a\r\r\nb"));
-
-    [Fact]
-    public void AMemoItemsListDropsEveryCarriageReturnAfterALineFeed()
-        => Assert.Equal(["a", "b"], MemoSplit(translated: "a\n\r\rb"));
-
-    [Fact]
-    public void AMemoItemsListDropsCarriageReturnsAfterAFinalLineFeed()
-    {
-        Assert.Equal(["a"], MemoSplit(translated: "a\n\r"));
-        Assert.Equal(["a"], MemoSplit(translated: "a\n\r\r"));
-    }
-
-    [Fact]
-    public void AMemoItemsListKeepsACarriageReturnThatDoesNotTouchALineFeed()
-    {
-        Assert.Equal(["a\rb"], MemoSplit(translated: "a\rb"));
-        Assert.Equal(["a\r", "b"], MemoSplit(translated: "a\r<eol>b"));
     }
 
     // Every installed dictionary, every language column. The game pack reaches the line-feed
@@ -222,68 +188,6 @@ public sealed class TranslateTextStreamTests
         _ = lines.Add(translation);
         translator.TranslateStrings(lines);
         return [.. lines];
-    }
-
-    // The form translator writes Split back only when the lookup differs from the joined source.
-    private static List<string> MemoSplit(string translated)
-    {
-        using Memo memo = new(owner: null);
-        _ = memo.Items.Add("source");
-        using MemoryStream stream = new();
-        using (BinaryWriter writer = new(stream, encoding: Encoding.ASCII, leaveOpen: true))
-        {
-            WriteDictionary(writer, source: "source", translated: translated);
-        }
-
-        stream.Position = 0;
-        MldDictionary dictionary = new();
-        dictionary.Read(stream);
-        using IvCustomTranslator translator = new(memo) { Dictionary = dictionary, Language = 1 };
-        translator.TargetsData.Add(new TranslationTarget("", PropertyName: "Items"));
-        translator.Translate(memo);
-        return LinesOf(memo.Items);
-    }
-
-    private static void WriteDictionary(BinaryWriter writer, string source, string translated)
-    {
-        byte[] header = new byte[42];
-        "MLD\x03"u8.CopyTo(header);
-        header[4] = header[5] = header[6] = 1;
-        BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(12), value: 3);
-        BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(14), value: 42);
-        BinaryPrimitives.WriteUInt16LittleEndian(header.AsSpan(18), value: 1);
-        BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(20), value: 120);
-        writer.Write(header);
-        for (ushort language = 0; language < 3; language++)
-        {
-            writer.Write((ushort)26);
-            writer.Write(language);
-            writer.Write("en"u8);
-            writer.Write((ushort)1);
-            writer.Write("US"u8);
-            writer.Write((ushort)0);
-            writer.Write((ushort)0);
-            writer.Write((ushort)0);
-            writer.Write((ushort)1252);
-            writer.Write((byte)0);
-            writer.Write((ushort)0);
-            writer.Write((ushort)0);
-            writer.Write((ushort)0);
-            writer.Write((byte)0);
-        }
-
-        void Text(string value)
-        {
-            byte[] bytes = Encoding.ASCII.GetBytes(value);
-            writer.Write((ushort)bytes.Length);
-            writer.Write(bytes);
-        }
-
-        Text(source);
-        Text("");
-        Text("");
-        Text(translated);
-        Text("");
     }
 
     // The same break the port uses, written out here so the installed counts are not the method under test.

@@ -101,9 +101,10 @@ All three are transpiled code; the port only supplies the dictionary classes und
    and `TargetsData`, the list of property names to translate per class (`Items`, `Text`,
    `ToolTipText` in the game's forms). After the module loads, `Translate` walks the module's
    components and, for each listed string property, replaces the value by the context lookup
-   (source, form class, component name) with the source-only fallback. A list property is joined on `<eol>` for the
-   lookup and split with the same line-feed rule as path 2. The dictionary is `AoW.mld`
-   opened once per process and shared by the 62 translators.
+   (source, form class, component name) with the source-only fallback. A list property is looked up one line at a
+   time, with that same context lookup. The line count stays. `AoW.mld` has no entry that contains `<eol>`.
+   `AoW.mld` has no entry for a few lines (Website, numbers, the legal notice), and such a line stays as it is.
+   The dictionary is `AoW.mld` opened once per process and shared by the 62 translators.
 
 In the shipped English game paths 1 and 3 are identities except `Undead(plural)`, and path 2 is an
 identity, because every English translation equals its source. The port behaves the same by
