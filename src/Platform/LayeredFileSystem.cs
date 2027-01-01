@@ -30,7 +30,7 @@ public sealed class LayeredFileSystem : IFileSystem
     private readonly string[] _userOnly;
     private readonly string _canonicalGameRoot;
     private readonly string _canonicalUserDirectory;
-    private readonly HashSet<string> _notedRefusals = [];
+    private readonly HashSet<string> _notedLines = [];
 
     public LayeredFileSystem(string gameRoot, string userDirectory, IEnumerable<string>? userOnlyDirectories = null)
     {
@@ -187,15 +187,37 @@ public sealed class LayeredFileSystem : IFileSystem
     {
         // Most messages of the host name the path, and then it is the folder or the file that the host refused.
         string text = new[] { path, GameRoot, UserDirectory }.Any(known => reason.Contains(known, comparisonType: StringComparison.Ordinal)) ? reason : $"{path}: {reason}";
-        lock (_notedRefusals)
+        NoteOnce($"A folder or a file cannot be read, and the game goes on without it. {text}");
+    }
+
+    private void NoteOnce(string line)
+    {
+        lock (_notedLines)
         {
-            if (!_notedRefusals.Add(text))
+            if (!_notedLines.Add(line))
             {
                 return;
             }
         }
 
-        HostLog.Warning(RtlHost.Logger, text: $"A folder or a file cannot be read, and the game goes on without it. {text}");
+        HostLog.Warning(RtlHost.Logger, text: line);
+    }
+
+    // Linux can hold both names. The game sees one of them, and the player sees two in the folder.
+    private void NoteIgnoredTwin(string used, string ignored)
+        => NoteOnce($"Two names differ only in the letter case. The game uses {used} and ignores {ignored}.");
+
+    // The entries that the game sees, with a line for each other one.
+    private IReadOnlyList<string> EntriesWithoutTwins(string directory)
+    {
+        string[] entries = Directory.GetFileSystemEntries(directory);
+        IReadOnlyList<string> kept = OrdinalFirstEntries(entries);
+        foreach (string ignored in kept.Count == entries.Length ? [] : entries.Except(kept))
+        {
+            NoteIgnoredTwin(kept.First(entry => Same(Path.GetFileName(entry), Path.GetFileName(ignored))), ignored);
+        }
+
+        return kept;
     }
 
     // The stamp of a deleted file is not a valid file time, and the error is the same for a file that is still there.
@@ -247,7 +269,7 @@ public sealed class LayeredFileSystem : IFileSystem
             {
                 if (isLanguage)
                 {
-                    NoteRefusal(entry, reason: $"Another name differs from it only in the letter case: {_rootTree[key]}");
+                    NoteIgnoredTwin(used: _rootTree[key], ignored: entry);
                     continue;
                 }
 
@@ -1504,7 +1526,7 @@ public sealed class LayeredFileSystem : IFileSystem
         try
         {
             List<RtlFileEntry> listed = [];
-            foreach (string path in OrdinalFirstEntries(Directory.EnumerateFileSystemEntries(directory)))
+            foreach (string path in EntriesWithoutTwins(directory))
             {
                 current = path;
                 bool isDirectory = Directory.Exists(path);
@@ -1568,7 +1590,7 @@ public sealed class LayeredFileSystem : IFileSystem
             IEnumerable<string> overlayEntries;
             try
             {
-                overlayEntries = OrdinalFirstEntries(Directory.EnumerateFileSystemEntries(overlay));
+                overlayEntries = EntriesWithoutTwins(overlay);
             }
             catch (Exception error) when (error is DirectoryNotFoundException or IOException or UnauthorizedAccessException or OverflowException)
             {

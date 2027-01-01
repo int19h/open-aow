@@ -60,7 +60,35 @@ internal sealed class LanguageFiles : ITextSource
             HostLog.Information(RtlHost.Logger, text: $"The language {tag} comes from {string.Join(separator: ", ", values: read)}.");
         }
 
+        // A variant such as pt-BR reads pt too, and only the language of the game is missed.
+        if (entries.Count == 0 && paths.Count == 0 && LocalizationLanguage.TagComparer.Equals(tag, LocalizationRuntime.RunningTag) && !HasOtherTexts(tag, folder))
+        {
+            // The file system has a warning of its own for a folder that the host refuses.
+            HostLog.Information(RtlHost.Logger, text: $"The language {tag} has no readable files in {ShownPath(DelphiPaths.Combine(folder, name: tag))}, and the texts are in English.");
+            faults.Add(new(PortText.LanguageWithoutFiles, LanguageNames.Of(tag), Path.Combine("Text", tag)));
+        }
+
         return new([.. entries], HasFolder: paths.Count != 0, Faults: [.. faults]);
+    }
+
+    // Another language than English answers for a variant: pt for pt-BR.
+    private static bool HasOtherTexts(string tag, string folder)
+    {
+        for (string? next = tag; next is not null; next = LocalizationLanguage.Next(next))
+        {
+            if (LocalizationLanguage.TagComparer.Equals(next, LocalizationLanguage.English))
+            {
+                // A variant of English and English itself lose nothing.
+                return LocalizationLanguage.TagComparer.Equals(tag.Split('-', '_')[0], LocalizationLanguage.English);
+            }
+
+            if (!EmbeddedTexts.Entries(next).IsEmpty || Paths(next, folder).Count != 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>The files in the folder of the language, in the order of their names.</summary>

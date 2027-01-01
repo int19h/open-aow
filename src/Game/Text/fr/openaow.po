@@ -251,13 +251,18 @@ msgstr "Pas de place pour projeter le groupe."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.LanguageFileBroken
-msgid "The language file %0:s has an error in line %1:s. The game does not use it. Texts that are only in this file appear in English."
-msgstr "Le fichier de langue %0:s contient une erreur à la ligne %1:s. Le jeu ne l'utilise pas. Les textes qui ne se trouvent que dans ce fichier s'affichent en anglais."
+msgid "The language file %0:s has an error in line %1:s and is not used. Texts without another translation appear in English."
+msgstr "Le fichier de langue %0:s contient une erreur à la ligne %1:s et n'est pas utilisé. Les textes sans autre traduction s'affichent en anglais."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.LanguageFileNotRead
-msgid "The game cannot read the language file %0:s. Texts that are only in this file appear in English."
-msgstr "Le jeu ne peut pas lire le fichier de langue %0:s. Les textes qui ne se trouvent que dans ce fichier s'affichent en anglais."
+msgid "The language file %0:s cannot be read. Texts without another translation appear in English."
+msgstr "Impossible de lire le fichier de langue %0:s. Les textes sans autre traduction s'affichent en anglais."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LanguageWithoutFiles
+msgid "The game finds no readable files of the language %0:s in the folder %1:s. The texts appear in English."
+msgstr "Le jeu ne trouve aucun fichier lisible de la langue %0:s dans le dossier %1:s. Les textes s'affichent en anglais."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.LanguageFileElsewhere

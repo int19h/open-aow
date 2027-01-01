@@ -85,10 +85,11 @@ internal static class LanguageList
     // Translation programs break a long text into parts on lines of their own, and a part can end inside the word.
     private static bool HoldsName(ReadOnlySpan<byte> content)
     {
+        const byte Quote = 0x22;
         ReadOnlySpan<byte> name = "English"u8;
         for (int start = 0; start < content.Length; start++)
         {
-            if (content[start] != '"')
+            if (content[start] != Quote)
             {
                 continue;
             }
@@ -102,7 +103,7 @@ internal static class LanguageList
                     matchedCount++;
                     position++;
                 }
-                else if (content[position] != '"')
+                else if (content[position] != Quote)
                 {
                     break;
                 }
@@ -114,7 +115,7 @@ internal static class LanguageList
                 {
                     // The part ends here. The word goes on only behind the quote that opens the next part.
                     int gapLength = content[(position + 1)..].IndexOfAnyExcept(" \t\r\n"u8);
-                    if (gapLength < 0 || content[position + 1 + gapLength] != '"')
+                    if (gapLength < 0 || content[position + 1 + gapLength] != Quote)
                     {
                         break;
                     }

@@ -4049,6 +4049,7 @@ The headless host (`SeatRun`) has nobody at its windows. It answers each window 
 - A text of the rules has the permanent name of its catalog entry as its place. So two units with one English name have two translations, which the dictionary of the original cannot give.
 - A broken file is not used. The game names the file and the line in one sentence when it starts, in the language of the game, and goes on. The log has the whole path and the reason. A file whose header names another language is used, and one sentence says so.
 - A language folder or a file in it that the game is not allowed to read gives one warning in the log with its path and the reason. The game starts without it.
+- When the settings name a language that has no readable file, one sentence at each start says so, and the game shows English.
 - The names of the leaders in the setup of the players and at the start of a campaign follow the language. The original reads the preview of a map without translation, so the setup shows the English names there and the map the translated ones. A map of a running game keeps its names.
 - Two translations of one text for one place in one file give one line in the log. The last one counts.
 - A character outside Windows code page 1252 shows as a question mark, and the log names it once.

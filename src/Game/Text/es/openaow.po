@@ -251,13 +251,18 @@ msgstr "No hay sitio para teletransportar el grupo."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.LanguageFileBroken
-msgid "The language file %0:s has an error in line %1:s. The game does not use it. Texts that are only in this file appear in English."
-msgstr "El archivo de idioma %0:s tiene un error en la línea %1:s. El juego no lo usa. Los textos que solo están en este archivo aparecen en inglés."
+msgid "The language file %0:s has an error in line %1:s and is not used. Texts without another translation appear in English."
+msgstr "El archivo de idioma %0:s tiene un error en la línea %1:s y no se usa. Los textos sin otra traducción aparecen en inglés."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.LanguageFileNotRead
-msgid "The game cannot read the language file %0:s. Texts that are only in this file appear in English."
-msgstr "El juego no puede leer el archivo de idioma %0:s. Los textos que solo están en este archivo aparecen en inglés."
+msgid "The language file %0:s cannot be read. Texts without another translation appear in English."
+msgstr "No se puede leer el archivo de idioma %0:s. Los textos sin otra traducción aparecen en inglés."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LanguageWithoutFiles
+msgid "The game finds no readable files of the language %0:s in the folder %1:s. The texts appear in English."
+msgstr "El juego no encuentra archivos legibles del idioma %0:s en la carpeta %1:s. Los textos aparecen en inglés."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.LanguageFileElsewhere

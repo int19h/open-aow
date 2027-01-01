@@ -251,13 +251,18 @@ msgstr "Kein Platz, um die Gruppe zu verlegen."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.LanguageFileBroken
-msgid "The language file %0:s has an error in line %1:s. The game does not use it. Texts that are only in this file appear in English."
-msgstr "Die Sprachdatei %0:s hat einen Fehler in Zeile %1:s. Das Spiel benutzt sie nicht. Texte, die nur in dieser Datei stehen, erscheinen auf Englisch."
+msgid "The language file %0:s has an error in line %1:s and is not used. Texts without another translation appear in English."
+msgstr "Die Sprachdatei %0:s hat einen Fehler in Zeile %1:s und wird nicht benutzt. Texte ohne andere Übersetzung erscheinen auf Englisch."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.LanguageFileNotRead
-msgid "The game cannot read the language file %0:s. Texts that are only in this file appear in English."
-msgstr "Das Spiel kann die Sprachdatei %0:s nicht lesen. Texte, die nur in dieser Datei stehen, erscheinen auf Englisch."
+msgid "The language file %0:s cannot be read. Texts without another translation appear in English."
+msgstr "Die Sprachdatei %0:s kann nicht gelesen werden. Texte ohne andere Übersetzung erscheinen auf Englisch."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LanguageWithoutFiles
+msgid "The game finds no readable files of the language %0:s in the folder %1:s. The texts appear in English."
+msgstr "Das Spiel findet keine lesbaren Dateien der Sprache %0:s im Ordner %1:s. Die Texte erscheinen auf Englisch."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.LanguageFileElsewhere

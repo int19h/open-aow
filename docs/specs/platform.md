@@ -326,7 +326,8 @@ for it.
    and never lists a shipped file that a marker hides. A folder or a file that the host refuses to read, and a link, is
    missing from the list, and one warning in the log gives its path and the reason. The same path and reason come once. A
    folder in the installed `Text` that fails for any reason does not stop the start, and of two names there that differ
-   only in the letter case the first one counts. Any other refused folder of the install stops the start.
+   only in the letter case the first one counts. Two such names in a listed folder of the player follow the same rule, and
+   one warning names the one that counts and the one that does not. Any other refused folder of the install stops the start.
 5. The directories the game uses: `Release\` (`RELEASE.HSS`, `GENERAL.PFS`), `Scenario\Custom\`,
    `Scenario\Campaign\`, `TCMaps`, `Save\` (saves and autosaves, user layer), `User\` (`.ahl` hero
    and `.ail` item lists, user layer), `EmailIn\` and `EmailOut\` (play by e-mail, user layer),

@@ -165,6 +165,8 @@ The log has these lines:
 - one line for each folder or file that the game is not allowed to read, and for each broken file, with its path and the
   reason. The line comes once, also when the player opens the settings again. The game goes on without the file, and a language without a readable file is not in the picker. A link to a folder or a file counts as one
   that the game does not read
+- one line for two folders or files whose names differ only in the letter case, as Linux allows. It names the one that the
+  game uses, the first in the order of the letters with capitals first, and the one that it ignores
 - one line for each text with two different translations for one place in one file, with both lines of the file and the
   one that counts
 
@@ -173,11 +175,14 @@ The log has these lines:
 A file with an error is not used, and a file that ends in the middle of an entry has an error too. The game shows one
 sentence when it starts, in the language of the game, and it goes on with the other files of the language:
 
-`The language file Text\nl\2-messages.po has an error in line 17. The game does not use it. Texts that are only in this file appear in English.`
+`The language file Text\nl\2-messages.po has an error in line 17 and is not used. Texts without another translation appear in English.`
 
 The log has the whole path and the reason:
 
 `The language file ...\Text\nl\2-messages.po has an error in line 17 and is not used. Expected msgid and a quoted string.`
+
+When the settings name a language without a readable file, because its folder is gone or refused, the game shows
+English and says so with the name of the language and its folder. The player picks another language in the settings.
 
 A file whose header names another language than its folder is probably in the wrong folder. The game uses it, and it shows
 a sentence with the file and both languages. `pt_BR` and `pt-BR` are the same, a file for `pt` fits the folder `pt-BR`,
