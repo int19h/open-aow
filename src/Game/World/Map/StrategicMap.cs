@@ -591,8 +591,8 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     /// </summary>
     internal void TranslateLeaderNames()
     {
-        // A running game keeps the names of the language that made it.
-        if (Day != 0)
+        // A running game keeps the names of the language that made it. The leaders of the original keep their English names.
+        if (Day != 0 || GateSwitches.EmulateOriginalBugs)
         {
             return;
         }
