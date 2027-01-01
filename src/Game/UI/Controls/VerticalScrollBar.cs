@@ -113,22 +113,14 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                         LibraryImage decrementUpFace = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
                         SizedRectangle trackRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + decrementUpFace.Height, tileBack.Width, TrackLength);
                         ImageLibraryTileBack!.DrawTiled(ImageLibraryIndexBack, area: trackRectangle, ref lockedSurface);
-                        thumbPosition = TrackLength * Position / PositionCount;
-                        if (ThumbLength + thumbPosition > TrackLength)
-                        {
-                            thumbPosition = TrackLength - ThumbLength;
-                        }
+                        thumbPosition = GripPlace();
 
                         ThumbStrip!.DrawVerticalStrip(ThumbImageIndex, area: new SizedRectangle(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + decrementUpFace.Height + thumbPosition, WinWidth, ThumbLength), ref lockedSurface);
                         break;
                     case Style.Slider:
                         SizedRectangle sliderTrackRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                         ImageLibraryLineBack!.DrawVerticalStrip(ImageLibraryIndexBack, area: sliderTrackRectangle, ref lockedSurface);
-                        thumbPosition = TrackLength * Position / PositionCount;
-                        if (ThumbLength + thumbPosition > TrackLength)
-                        {
-                            thumbPosition = TrackLength - ThumbLength;
-                        }
+                        thumbPosition = GripPlace();
 
                         ThumbStrip!.DrawVerticalStrip(ThumbImageIndex, area: new SizedRectangle(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + thumbPosition, WinWidth, ThumbLength), ref lockedSurface);
                         break;
@@ -192,11 +184,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
             {
                 HeldUpdateCount = 1;
                 HeldPart = 5;
-                int thumbPosition = TrackLength * Position / PositionCount;
-                if (thumbPosition + ThumbLength > TrackLength)
-                {
-                    thumbPosition = TrackLength - ThumbLength;
-                }
+                int thumbPosition = GripPlace();
 
                 if (ScrollType != Style.Slider)
                 {
@@ -215,7 +203,16 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                     }
                 }
 
-                if (HeldPart == 5)
+                if (HeldPart == 5 && IsFingerDrag(shift))
+                {
+                    int trackOffset = ScrollType == Style.Scroll ? ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp).Height : 0;
+                    if (TakeGrip(y, trackStart: Window.AbsoluteTop + WinTop + trackOffset))
+                    {
+                        IsDrawn = false;
+                        RaiseChange();
+                    }
+                }
+                else if (HeldPart == 5)
                 {
                     switch (ScrollType)
                     {
@@ -339,19 +336,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
         Handled = false;
         if (HeldPart == 5 && HeldUpdateCount > 0)
         {
-            SetPositionUnclamped(((y - TrackClickTarget) * PositionCount / TrackLength) + Min);
-            if (Position < Min)
-            {
-                SetPositionUnclamped(Min);
-            }
-
-            if (Max + 1 - NumberVisible < Position)
-            {
-                SetPositionUnclamped(Max + 1 - NumberVisible);
-            }
-
-            IsDrawn = false;
-            RaiseChange();
+            DragGrip(y);
         }
 
         if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)

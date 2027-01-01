@@ -565,6 +565,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:434
     public void DlgResize()
     {
+        UI.General.FreeDialog(Window);
         Window.Alignment.AlignWidth = AlignWidth.Left;
         Window.Alignment.AlignHeight = AlignHeight.Top;
         Window.Alignment.LeftOffset = Window.WinLeft;

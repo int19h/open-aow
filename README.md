@@ -236,7 +236,7 @@ stays in the folder and is not listed.
 On an iPhone or iPad the user directory is the folder of the app in the Files app.
 
 A translation of the game into another language is a folder of PO files in the user directory.
-`docs/specs/texts.md` says how to make one and how to pick the language.
+`docs/specs/texts.md` says how to make one, how to pick the language, and how the tool `aowmod` writes the files.
 
 ## Linux
 

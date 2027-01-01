@@ -91,6 +91,7 @@ public sealed class SeatPlay : IDisposable
         _hooks.TokenEventAdded += TokenEventAdded;
         _hooks.TokenEventExecuted += TokenEventExecuted;
         _hooks.GameSaved += GameSaved;
+        _hooks.EventLogOpening += EventLogOpening;
     }
 
     /// <summary>The state of the play changed. The window draws it again.</summary>
@@ -237,6 +238,7 @@ public sealed class SeatPlay : IDisposable
         _hooks.TokenEventAdded -= TokenEventAdded;
         _hooks.TokenEventExecuted -= TokenEventExecuted;
         _hooks.GameSaved -= GameSaved;
+        _hooks.EventLogOpening -= EventLogOpening;
         DropOrders(SeatText.CancelledByLeaving);
         if (_running is { State: SeatOrderState.Running } running)
         {
@@ -382,7 +384,13 @@ public sealed class SeatPlay : IDisposable
     {
         _reply = reply;
         LastReply = reply;
-        _scout.MarkTold();
+
+        // Nobody read a view that the game answered itself, so the next one tells its news again.
+        if (!reply.IsDefault)
+        {
+            _scout.MarkTold(_view!.News);
+        }
+
         _hasNews = true;
         Log($"{(reply.IsDefault ? "default" : "reply")} {reply.Request}: {reply.Why}");
         Record(new SeatJournalEntry.Replied(
@@ -456,7 +464,15 @@ public sealed class SeatPlay : IDisposable
     {
         SetState(order, state: state, reason: reason);
         DoneCount += state == SeatOrderState.Done ? 1 : 0;
-        _scout.DropWalkers();
+        if (order.Offer.EndsTurn)
+        {
+            _scout.RestWalkers();
+        }
+        else
+        {
+            _scout.DropWalkers();
+        }
+
         _hasNews = true;
         Log($"{order.Offer.Handle} {order.Offer.Describe(order.Units)}: {state}{(reason is null ? "" : $", {reason}")}");
     }
@@ -610,6 +626,10 @@ public sealed class SeatPlay : IDisposable
             DropOrders(SeatText.CancelledByPlayer);
         }
     }
+
+    // A question that the running order raised has the fixed answer of that order, in the window and without one.
+    private void EventLogOpening(object? sender, EventLogOpeningEventArgs e)
+        => e.IsAnswered |= sender == _map && _running is { State: SeatOrderState.Running } running && running.Offer.Answers(e.Log);
 
     // The receipt tells what the order did at this moment. An event or the player can change it before the seat is idle.
     // An order of several commands looks around after each of them and says itself when it is over.

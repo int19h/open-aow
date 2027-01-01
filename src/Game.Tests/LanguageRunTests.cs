@@ -2,11 +2,16 @@ using System.Reflection;
 using System.Text;
 using Aow.Engine.Nodes;
 using Aow.Engine.Storage;
+using Aow.Formats;
 using Aow.Game.Events;
+using Aow.Game.Saves;
+using Aow.Game.Session;
 using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
+using Aow.Game.World.Map;
+using Aow.ModTool.Texts;
 using Aow.Platform;
 using Aow.Rtl.Localize;
 using Xunit.Abstractions;
@@ -26,8 +31,25 @@ public sealed class LanguageRunTests(ITestOutputHelper output)
     private static readonly string[] s_domains = ["AoW", "ResStr", "Release", "Campaign", "CampMaps", "CustMaps"];
 
     [InstalledFact]
-    public void EveryFormTextEveryMessageAndTheFirstDayOfAMapFollowTheLanguage()
-        => WindowLayoutCheck.Boot(640, 480, prepare: WriteMarkedLanguage, body: (form, _) =>
+    public void EveryFormTextEveryMessageAndTheFirstDayOfAMapFollowTheLanguage() => CheckWholeGame(WriteMarkedLanguage);
+
+    /// <summary>The form that a translator passes on has codes in place of the English texts, and no screen shows a difference.</summary>
+    [InstalledFact]
+    public void EveryFormTextEveryMessageAndTheFirstDayOfAMapFollowAPublishedLanguage()
+        => CheckWholeGame(static (userDirectory, settings) =>
+        {
+            WriteMarkedLanguage(userDirectory, settings);
+            string folder = Path.Combine(userDirectory, "Text", MarkedTag);
+            LanguageFolder published = PublicForm.From(LanguageFolder.Read(folder), warnings: []);
+            foreach (LanguageFile file in published.Files)
+            {
+                File.WriteAllBytes(Path.Combine(folder, file.Name), bytes: file.Document.ToBytes());
+                Assert.All(file.Document.Entries, action: entry => Assert.True(TextCode.IsCode(entry.Text.Text)));
+            }
+        });
+
+    private void CheckWholeGame(Action<string, ISettingsStore> prepare)
+        => WindowLayoutCheck.Boot(640, 480, prepare: prepare, body: (form, _) =>
         {
             TitleSceneSizeTests.Step(form);
             WindowLayoutCheck.Draw(form, pictureName: "language-title");
@@ -46,6 +68,92 @@ public sealed class LanguageRunTests(ITestOutputHelper output)
             CheckTree(form.UI.Engine.StrategicMap, domain: "CustMaps", minimumCount: 5);
             Assert.Empty(LocalizationRuntime.TakeFaults());
         });
+
+    /// <summary>The setup of the players reads a map before the game loads it, and the names of the leaders follow the language there too.</summary>
+    [InstalledFact]
+    public void LeaderNamesInTheSetupOfThePlayersFollowTheLanguage()
+        => WindowLayoutCheck.Boot(640, 480, prepare: WriteMarkedLanguage, body: (form, _) =>
+        {
+            GameEngine engine = form.UI.Engine;
+            HashSet<string> texts = [.. s_domains.SelectMany(Texts)];
+            int translatedCount = 0;
+            foreach (RtlFileEntry entry in RtlHost.Files.FindEntries(@"Scenario\Custom\*.hsm", attributes: 0))
+            {
+                string fileName = $@"Scenario\Custom\{entry.Name}";
+                string[] names;
+                using (StrategicMap preview = Preview(engine, fileName: fileName))
+                {
+                    Assert.Equal(0, preview.Day);
+                    names = [.. preview.Players.Skip(1).Where(static player => player.Status != PlayerStatus.Terminated).Select(static player => player.LeaderSetup.HeroName)];
+                }
+
+                using SetupControl control = new(new SetupEvents(form.UI));
+                Assert.True(control.PickMap(fileName, stored: static record => Assert.Fail(record.ToJson())), userMessage: fileName);
+                string[] shown = [.. Enumerable.Range(0, count: control.Settings.Count).Select(i => control.Settings[i].Leader.HeroName)];
+                Assert.Equal(names.Select(name => texts.Contains(name) ? Marked(name) : name), shown);
+                translatedCount += names.Count(texts.Contains);
+            }
+
+            output.WriteLine($"{translatedCount} names of leaders");
+            Assert.NotEqual(0, translatedCount);
+        });
+
+    /// <summary>
+    /// The German names come from the dictionary of the shipped game and not from a folder. Four leaders of the maps in
+    /// <c>Scenario/Custom</c> have a German name of their own.
+    /// </summary>
+    [InstalledFact]
+    public void LeaderNamesInTheSetupOfThePlayersComeFromTheShippedGermanDictionary()
+        => WindowLayoutCheck.Boot(640, 480, language: GameSettings.Language.German, body: (form, _) =>
+        {
+            Assert.False(LocalizationRuntime.HasLanguageFolder);
+            GameEngine engine = form.UI.Engine;
+            SortedSet<string> translatedNames = [with(StringComparer.Ordinal)];
+            foreach (RtlFileEntry entry in RtlHost.Files.FindEntries(@"Scenario\Custom\*.hsm", attributes: 0))
+            {
+                string fileName = $@"Scenario\Custom\{entry.Name}";
+                string[] names;
+                using (StrategicMap preview = Preview(engine, fileName: fileName))
+                {
+                    names = [.. preview.Players.Skip(1).Where(static player => player.Status != PlayerStatus.Terminated).Select(static player => player.LeaderSetup.HeroName)];
+                }
+
+                using SetupControl control = new(new SetupEvents(form.UI));
+                Assert.True(control.PickMap(fileName, stored: static record => Assert.Fail(record.ToJson())), userMessage: fileName);
+                string[] shown = [.. Enumerable.Range(0, count: control.Settings.Count).Select(i => control.Settings[i].Leader.HeroName)];
+                Assert.Equal(names.Select(static name => Shipped("CustMaps", language: "German", text: name)), shown);
+                translatedNames.UnionWith(names.Where(static name => Shipped("CustMaps", language: "German", text: name) != name));
+            }
+
+            Assert.Equal(["Bottom", "Brag", "King Grimstone", "Snout"], actual: translatedNames);
+        });
+
+    /// <summary>
+    /// The start of a campaign shows the leader of its first map before the load of that map. The shipped dictionaries keep the
+    /// English names of both leaders, so a dictionary of the test in the folder of the player translates them.
+    /// </summary>
+    [InstalledFact]
+    public void LeaderNameAtTheStartOfACampaignComesFromTheDictionary()
+    {
+        CheckCampaignLeader(side: 0, englishName: "Elric", germanName: "Elrich");
+        CheckCampaignLeader(side: 1, englishName: "Talic", germanName: "Talich");
+    }
+
+    private static void CheckCampaignLeader(int side, string englishName, string germanName)
+    {
+        Assert.Equal(englishName, Shipped("CampMaps", language: "German", text: englishName));
+        WindowLayoutCheck.Boot(640, 480, language: GameSettings.Language.German, prepare: (userDirectory, settings) =>
+        {
+            string folder = Path.Combine(userDirectory, "Dict");
+            _ = Directory.CreateDirectory(folder);
+            using BinaryWriter writer = new(File.Create(Path.Combine(folder, "CampMaps.mld")));
+            RelationBandTests.WriteDictionary(writer, source: englishName, translated: englishName, secondTranslated: germanName);
+        }, body: (form, _) =>
+        {
+            Assert.False(LocalizationRuntime.HasLanguageFolder);
+            Assert.Equal(germanName, SmallCampaignPagesTests.OpenIntro(form, side: side).Leader.HeroName);
+        });
+    }
 
     /// <summary>A translator can write a wrong placeholder. The player sees the unfinished sentence, and the turn goes on.</summary>
     [InstalledFact]
@@ -290,14 +398,34 @@ public sealed class LanguageRunTests(ITestOutputHelper output)
 
     private static string Marked(string text) => $"{StartMark}{text}{EndMark}";
 
+    private static StrategicMap Preview(GameEngine engine, string fileName)
+    {
+        (StrategicMap? preview, FileLogRecord? refusal) = engine.CreatePreviewHsm<StrategicMap>(engine.StartupDirectory + fileName, profile: GameProfile.WorldMap);
+        Assert.Null(refusal);
+        Assert.NotNull(preview);
+        return preview;
+    }
+
+    // Reads the file of the game without the code of the game that picks and opens a dictionary.
+    private static string Shipped(string domain, string language, string text)
+    {
+        MldDictionary dictionary = Read(domain);
+        int column = dictionary.Languages.ToList().FindIndex(candidate => candidate.EnglishName.StartsWith(language, comparisonType: StringComparison.Ordinal));
+        Assert.True(column > 0, userMessage: language);
+        string? translation = dictionary.Entries.FirstOrDefault(entry => entry.Native == text)?.Translations[column - 1];
+        return string.IsNullOrEmpty(translation) ? text : translation;
+    }
+
     private static IEnumerable<string> Texts(string domain) => Entries(domain).Select(entry => entry.Native).Where(text => text.Length != 0).Distinct();
 
-    private static IReadOnlyList<MldEntry> Entries(string domain)
+    private static IReadOnlyList<MldEntry> Entries(string domain) => Read(domain).Entries;
+
+    private static MldDictionary Read(string domain)
     {
         using FileStream stream = File.OpenRead(Path.Combine(InstalledSave.Root, "Dict", $"{domain}.mld"));
         MldDictionary dictionary = new();
         dictionary.Read(stream);
-        return dictionary.Entries;
+        return dictionary;
     }
 
     private static void CopyTestLanguage(string userDirectory)

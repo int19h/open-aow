@@ -358,13 +358,19 @@ public partial class ExplorationSite : Structure
     {
         if (log.CombatType != CombatType.None)
         {
-            StructureTokenEvent tokenEvent = CreateTokenEvent();
-            SetupTokenEvent(tokenEvent);
-            tokenEvent.Action = 0;
-            tokenEvent.Param = (int)log.CombatType;
-            TokenControl eventControl = Engine.StrategicMap.TokenManager.GetTokenControl(tokenEvent.Player);
-            eventControl.AddEvent(tokenEvent);
+            AddSearchCommand(log.CombatType);
         }
+    }
+
+    /// <summary>Gives the command that the player gives after the choice of the battle.</summary>
+    internal void AddSearchCommand(CombatType combatType)
+    {
+        StructureTokenEvent tokenEvent = CreateTokenEvent();
+        SetupTokenEvent(tokenEvent);
+        tokenEvent.Action = 0;
+        tokenEvent.Param = (int)combatType;
+        TokenControl eventControl = Engine.StrategicMap.TokenManager.GetTokenControl(tokenEvent.Player);
+        eventControl.AddEvent(tokenEvent);
     }
 
     // ExploreS.pas:246

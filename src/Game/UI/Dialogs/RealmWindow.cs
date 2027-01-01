@@ -570,6 +570,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     // AoWRealm.pas:592
     public void OverWindowResize()
     {
+        UI.General.FreeDialog(Window);
         Window.Alignment.AlignWidth = AlignWidth.Left;
         Window.Alignment.AlignHeight = AlignHeight.Top;
         Window.Alignment.LeftOffset = Window.WinLeft;

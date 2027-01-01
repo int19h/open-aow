@@ -87,6 +87,24 @@ public static class SeatText
     public const string BattleWithoutWinner = "{0}. The target is still there.";
     public const string BattleWithoutReport = "The battle has no winner";
 
+    public const string NobodyTalks = "They do not want to talk to these units now.";
+    public const string PriceIsDifferent = "They ask for {0} gold, and the order was for {1}. Nobody paid.";
+    public const string OtherUnitsJoin = "Not the same units want to join now.";
+    public const string NotEnoughGold = "They ask for {0} gold, and you have {1}.";
+    public const string NobodyJoined = "Nobody joined.";
+    public const string TalkDone = "Joined: {0}. Paid {1} gold.";
+
+    public const string NotAtThePlace = "The units do not stand at the place.";
+    public const string EverybodySearches = "The whole army searches. Name no units, and move others away first.";
+    public const string NothingToSearch = "Nothing is left to search there.";
+    public const string NobodyGuards = "Nobody guarded it.";
+    public const string SearchWithoutWinner = "{0}. The guards are still inside.";
+    public const string NothingFound = "Nothing was inside.";
+    public const string ItemsFound = "Found {0}.";
+    public const string ItemStays = "stays on the ground, no hero here has room";
+    public const string PrisonersJoin = "The prisoners offered to join, and the default answer is yes: {0}.";
+    public const string SearchNote = "the whole army fights what is inside, guards unknown";
+
     public const string NeedsCarrier = "Unit {0} {1} has to come along. It carries these units there.";
     public const string PassengersNeedCarrier = "Unit {0} {1} carries the units that stay, so it does not go without them.";
 
@@ -94,13 +112,15 @@ public static class SeatText
     public const string StepDescription = "Move {0} to {1},{2}";
     public const string GoDescription = "Send {0} to {1}";
     public const string AttackDescription = "Attack {0} with {1}";
+    public const string TalkDescription = "Talk to {0} with {1} and pay {2} gold";
+    public const string SearchDescription = "Search {0} with {1}";
     public const string HaltDescription = "Stop the way to {0}";
     public const string EndDescription = "End the turn";
 
     // The first lines of each view. They tell the reader what to do and how to answer.
     public const string Goal = "Play one classic turn. Protect your leader. Scout for towns and take them. Avoid blind attacks. Leave a garrison.";
     public const string ReplyForm = "Reply with JSON: {\"request\": \"the request id\", \"orders\": [{\"offer\": \"S3.0\"}, {\"offer\": \"A7.go.U1\", \"units\": [1]}, {\"offer\": \"END\"}], \"why\": \"one sentence\"}.";
-    public const string OrderRules = "Orders run in this order. Each offer and each unit has one order at most. Without units the whole army goes. A go order lasts until the arrival: END walks its next part each day. It stops, and the turn stays open, when an enemy comes near or the way changes. Only an attack order starts a fight, a fast battle. END ends the turn. Without END a new view follows.";
+    public const string OrderRules = "Orders run in this order. Each offer and each unit has one order at most. Without units the whole army goes. A go order lasts until the arrival: END walks its next part each day. It stops, and the turn stays open, when an enemy comes near or the way changes. Only an attack or a search starts a fight, a fast battle. END ends the turn. Without END a new view follows.";
 
     public const string UnknownTown = "Town";
     public const string Independents = "Independents";
@@ -109,7 +129,7 @@ public static class SeatText
     public const string NoWarYet = "no war with {0} yet";
 
     public const string LeaderMark = "Leader ";
-    public const string Legend = "Offset x,y,level. News: what the game told you since your last view. S your towns, numbered like the places P: builds unit gold/upkeep/days. E foreign armies: unit/HP, sums of HP, attack and defense. An old sighting and an army seen now can be the same army. ready to talk: units that join without a fight, and no order does that yet. P places. U edges of the land that you never saw. A your armies, numbered after their oldest unit: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. harms: what takes HP of these units on the field. go: arrival and field tonight. reach: armies without a treaty, seen in the last 3 days, that can walk over known land to your field of tonight or your town, d with the day of an old sighting. No reach means only that none of these can. Older sightings, hidden units and enemies that you never saw are not in it. unseen: fields within 6 steps of it that you do not see now, left out for none. Only a name with a point, such as A7.1, A7.go.P2 or S3.0, takes an order.";
+    public const string Legend = "Offset x,y,level. News: what the game told you since your last view. S your towns, numbered like the places P: builds unit gold/upkeep/days. E foreign armies: unit/HP, sums of HP, attack and defense. An old sighting and an army seen now can be the same army. ready to talk: independents that join without a fight for that gold. talk: pays and takes them, offered when you can pay. search: a second order once the army stands on a ruin. A hero of the army takes the items, prisoners join. P places. U edges of the land that you never saw. A your armies, numbered after their oldest unit: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. harms: what takes HP of these units on the field. go: arrival and field tonight. reach: armies without a treaty, seen in the last 3 days, that can walk over known land to your field of tonight or your town, d with the day of an old sighting. No reach means only that none of these can. Older sightings, hidden units and enemies that you never saw are not in it. unseen: fields within 6 steps of it that you do not see now, left out for none. Only a name with a point, such as A7.1, A7.go.P2 or S3.0, takes an order.";
 
     /// <summary>The relation of the seat to another player. The screen calls the last one unknown.</summary>
     public static string RelationName(DiplomaticRelation relation) => relation switch

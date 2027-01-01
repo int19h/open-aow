@@ -50,7 +50,7 @@ public sealed class SeatPlaySightingTests(ITestOutputHelper output) : SeatPlayTe
             SeatRoute route = new SeatLand(scout).FindRoute(source, walker: walker, isGoal: field => field == goal)!;
             Assert.InRange(route.Cost, low: 3, high: walker.PointsToday);
             int expectedPoints = sprite.Army.MovePoints(TroopSelection.All(sprite.Army)) - route.Cost;
-            SeatProgress progress = Walk(form, scout: scout, errand: new SeatTravel(scout, journey: new SeatJourney { Units = UnitsOf(sprite.Army), Target = new SeatTarget("a field", Place: goal), Place = source, KnownArmies = scout.KnownArmies() }));
+            SeatProgress progress = Walk(form, scout: scout, errand: new SeatTravel(scout, journey: new SeatJourney { Group = new SeatGroup(UnitsOf(sprite.Army)), Target = new SeatTarget("a field", Place: goal), Place = source, KnownArmies = scout.KnownArmies() }));
             Assert.Equal(SeatOrderState.Done, progress.State);
             Army arrived = SeatUnits.FindArmy(map, location: goal)!.Army;
             Assert.Equal(expectedPoints, actual: arrived.MovePoints(TroopSelection.All(arrived)));
@@ -110,7 +110,7 @@ public sealed class SeatPlaySightingTests(ITestOutputHelper output) : SeatPlayTe
             Assert.NotEqual(0, goalCost);
             int expectedPoints = sprite.Army.MovePoints(all) - goalCost;
             SeatUnit[] travelers = UnitsOf(sprite.Army);
-            SeatProgress progress = Walk(form, scout: scout, errand: new SeatTravel(scout, journey: new SeatJourney { Units = travelers, Target = new SeatTarget("a field", Place: goal), Place = sprite.Army.Location, KnownArmies = scout.KnownArmies() }));
+            SeatProgress progress = Walk(form, scout: scout, errand: new SeatTravel(scout, journey: new SeatJourney { Group = new SeatGroup(travelers), Target = new SeatTarget("a field", Place: goal), Place = sprite.Army.Location, KnownArmies = scout.KnownArmies() }));
             Assert.Equal(SeatOrderState.Done, progress.State);
             Army arrived = SeatUnits.FindArmy(map, location: goal)!.Army;
             Assert.Equal(expectedPoints, actual: arrived.MovePoints(TroopSelection.All(arrived)));
@@ -420,7 +420,11 @@ public abstract partial class SeatPlayTestBase
             }
 
             Run(form, count: 1);
-            RunUntil(form, () => !scout.Player.IsBusy);
+            RunUntil(form, () =>
+            {
+                CloseNotices(form);
+                return !scout.Player.IsBusy;
+            });
         }
 
         throw new InvalidOperationException("The units do not arrive.");

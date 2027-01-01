@@ -290,8 +290,12 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             return false;
         }
 
-        dialog.Leader.Assign(humanPlayer.LeaderSetup, dialog.UI.Engine);
-        hexSpriteMap.Dispose();
+        using (hexSpriteMap)
+        {
+            hexSpriteMap.TranslateLeaderNames();
+            dialog.Leader.Assign(humanPlayer.LeaderSetup, dialog.UI.Engine);
+        }
+
         dialog.ResetCampaignJoin();
         dialog.Faction = faction;
         dialog.Stage = CampaignJoinStage.Introduction;
