@@ -432,7 +432,7 @@ public sealed class FormListLanguage780Tests
         PropertyInfo highlighted = typeof(Menu).GetProperty(nameof(Menu.Highlighted))!;
         _ = highlighted.GetSetMethod(nonPublic: true)!.Invoke(menu, parameters: [row]);
         Assert.Equal(row, actual: menu.Highlighted);
-        menu.CheckMouseDown(MouseButton.Left, shift: default, X: 20, Y: 20);
+        menu.CheckMouseDown(MouseButton.Left, shift: default, x: 20, y: 20);
         Assert.True(
             menu.SelectedItem == row,
             userMessage: $"{menu.Name} selected {menu.SelectedItem} highlight {menu.Highlighted} handled {menu.Handled} visible {menu.Visible} at {menu.WinLeft},{menu.WinTop} {menu.WinWidth}x{menu.WinHeight}");
