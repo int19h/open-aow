@@ -19,7 +19,7 @@ internal static class SaveDocument
         // what SaveCampaign writes) starts with a root table of one short entry, id 0 at offset 0.
         // A world save starts with CFS or with the HSM header. Every other original image stays a
         // world map, as the host has always opened it.
-        if (!GameFiles.IsGzip(bytes) && !GameFiles.IsJsonCandidate(bytes))
+        if (!GameFiles.IsOwnDocument(bytes))
         {
             return IsOriginalCampaign(bytes) ? SaveKind.Campaign : SaveKind.WorldMap;
         }

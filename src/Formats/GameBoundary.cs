@@ -39,6 +39,12 @@ public sealed class GameProfile
 
     public string WriteKind => Kinds[0];
 
+    /// <summary>
+    /// Whether the caller writes a saved game. A host with little room compresses these and no other
+    /// document (own-formats.md 2.1).
+    /// </summary>
+    public bool WritesSave => WriteKind == DocumentKind.Save.Name || WriteKind == DocumentKind.CampaignSave.Name;
+
     /// <summary>World maps and saves: THSEngine.LoadHSM, SaveHSM and the previews.</summary>
     public static GameProfile WorldMap { get; } = new("world-map", profile: "world-hsm", kinds: ["save", "map", "campaign-map"]);
 
@@ -147,7 +153,7 @@ public static class GameBoundary
         GameFileReport report = new() { Operation = operation, Profile = use };
         try
         {
-            return GameFiles.IsGzip(bytes) || GameFiles.IsJsonCandidate(bytes)
+            return GameFiles.IsOwnDocument(bytes)
                 ? LoadOwn(bytes, fileName, use, validators, report)
                 : LoadOriginal(bytes, fileName, use, validators, report);
         }
@@ -227,7 +233,7 @@ public static class GameBoundary
 
     private static GameFileResult LoadOwn(byte[] bytes, string? fileName, GameProfile use, IReadOnlyList<IDocumentValidator> validators, GameFileReport report)
     {
-        report.Format = (GameFiles.IsGzip(bytes) ? DetectedFormat.GzipOwnJson : DetectedFormat.OwnJson).ToString();
+        report.Format = GameFiles.FormatOf(PackedDocument.PackingOf(bytes) ?? DocumentPacking.Open).ToString();
         report.OriginalRoundTrip = "not applicable: own document";
         ReadResult read = GameFiles.Read(bytes, fileName);
         report.Version = read.DeclaredVersion;
@@ -558,9 +564,10 @@ public static class GameBoundary
     /// document backend writes the root under the profile's root class, and the document is
     /// validated and serialized. <paramref name="className"/> is the stored class of the root,
     /// which a profile with a class in its root stores as $class. <paramref name="headerName"/> is
-    /// the name a scenario set stores in its header.
+    /// the name a scenario set stores in its header. <paramref name="compressed"/> packs the bytes
+    /// of the same document.
     /// </summary>
-    public static GameFileResult PrepareSave(ObjectNode root, string className, string? fileName, GameProfile use, IReadOnlyList<IDocumentValidator> validators, string? headerName = null)
+    public static GameFileResult PrepareSave(ObjectNode root, string className, string? fileName, GameProfile use, IReadOnlyList<IDocumentValidator> validators, string? headerName = null, bool compressed = false)
     {
         GameFileReport report = new()
         {
@@ -580,7 +587,14 @@ public static class GameBoundary
             JsonObject rootDocument = profile.WriteRoot(root, classValue, context);
             JsonObject document = GameFiles.NewDocument(use.WriteKind, container: profile.SaveContainer(headerName), root: rootDocument);
             _ = Validate(document, fileName: fileName, validators: validators, report: report);
-            return new GameFileResult { Bytes = GameFiles.Write(document), Document = document, Report = report };
+            byte[] bytes = GameFiles.Write(document);
+            if (compressed)
+            {
+                bytes = PackedDocument.Pack(bytes);
+                report.Format = GameFiles.FormatOf(PackedDocument.PackingOf(bytes) ?? DocumentPacking.Open).ToString();
+            }
+
+            return new GameFileResult { Bytes = bytes, Document = document, Report = report };
         }
         catch (ConversionException error)
         {

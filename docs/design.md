@@ -369,8 +369,9 @@ Milestone 9.7 (`specs/own-formats.md`) adopted them. The decisions:
 - A document is canonical JSON: UTF-8 without a byte order mark, LF line ends, always pretty
   printed with two-space indentation for hand editing, members in schema order, with one
   exception: each row of a map's `Fields` takes one line. It carries `$format`, `$version`,
-  `$kind` and `$container`, and the same state always writes the same bytes. Readers also accept a
-  document the user compressed with gzip.
+  `$kind` and `$container`, and the same state always writes the same bytes. The
+  game on a phone or a tablet compresses its saves with Zstandard, with the same JSON inside, and
+  readers accept that form and gzip on every system.
 - The game writes only own documents and reads both formats. An original passes through the
   converter on every open and must reproduce itself byte for byte (G1, unmasked) before the
   engine sees it. A document that fails validation, or an original that fails G1, is a load

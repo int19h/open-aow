@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.IO.Compression;
 using Aow.Formats.Json;
 using Aow.Formats.Original;
 using Aow.Formats.Schema;
@@ -18,6 +17,7 @@ public enum DetectedFormat
 {
     OwnJson,
     GzipOwnJson,
+    ZstandardOwnJson,
     Original,
     MalformedOwn,
     UnsupportedVersion,
@@ -67,7 +67,7 @@ public sealed class ReadResult
 {
     public required JsonObject Document { get; init; }
     public required int DeclaredVersion { get; init; }
-    public required bool Gzip { get; init; }
+    public required DocumentPacking Packing { get; init; }
 }
 
 /// <summary>
@@ -278,25 +278,26 @@ public static class GameFiles
         return (profile, kind.Value, container, root);
     }
 
-    /// <summary>The canonical own bytes. Writers never emit gzip or a byte order mark.</summary>
+    /// <summary>The canonical own bytes: open JSON without a byte order mark. <see cref="PackedDocument.Pack"/> compresses them.</summary>
     public static byte[] Write(JsonObject document) => JsonWriter.ToUtf8(document);
 
-    public static bool IsGzip(ReadOnlySpan<byte> bytes) => bytes.Length >= 2 && bytes[0] == 0x1F && bytes[1] == 0x8B;
+    /// <summary>
+    /// Whether the bytes are an own document and not an original file, by their content (own-formats.md
+    /// 2.9). The first bytes of a file are enough.
+    /// </summary>
+    public static bool IsOwnDocument(ReadOnlySpan<byte> bytes) => PackedDocument.PackingOf(bytes) is not null;
 
-    /// <summary>Whether the first non-whitespace character after an optional BOM is '{'.</summary>
-    public static bool IsJsonCandidate(ReadOnlySpan<byte> bytes)
+    /// <summary>What a file log and a classification call an own document in this packing.</summary>
+    public static DetectedFormat FormatOf(DocumentPacking packing) => packing switch
     {
-        int byteIndex = bytes.StartsWith("\uFEFF"u8) ? 3 : 0;
-        while (byteIndex < bytes.Length && bytes[byteIndex] is (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n')
-        {
-            byteIndex++;
-        }
-
-        return byteIndex < bytes.Length && bytes[byteIndex] == (byte)'{';
-    }
+        DocumentPacking.Open => DetectedFormat.OwnJson,
+        DocumentPacking.Gzip => DetectedFormat.GzipOwnJson,
+        DocumentPacking.Zstandard => DetectedFormat.ZstandardOwnJson,
+        _ => throw new ArgumentOutOfRangeException(nameof(packing)),
+    };
 
     /// <summary>
-    /// Reads an own document: bounded gunzip when gzip magic is present, strict parsing and the
+    /// Reads an own document: bounded decompression by the mark of the file, strict parsing and the
     /// envelope check. Own formats are not stable yet, so only the current version reads. A
     /// document of another version fails with both numbers, and an older one says where it comes
     /// from (<see cref="DocumentKind.OlderAdvice"/>). Nothing here falls back to the original formats.
@@ -304,53 +305,23 @@ public static class GameFiles
     public static ReadResult Read(byte[] bytes, string? fileName = null, FormatLimits? limits = null)
     {
         limits ??= FormatLimits.Default;
-        bool gzip = IsGzip(bytes);
-        if (gzip)
-        {
-            bytes = Gunzip(bytes, limits, fileName);
-        }
-
-        JsonValue value = JsonReader.Parse(bytes, file: fileName, decompressed: gzip, limits);
+        DocumentPacking packing = PackedDocument.PackingOf(bytes) ?? DocumentPacking.Open;
+        bool packed = packing != DocumentPacking.Open;
+        JsonValue value = JsonReader.Parse(PackedDocument.Unpack(bytes, fileName, limits), file: fileName, decompressed: packed, limits);
         return value is not JsonObject document
-            ? throw new ConversionException(new FormatDiagnostic(Codes.Format, Message: "The document is not a JSON object.") { File = fileName, Span = value.Span, Decompressed = gzip })
+            ? throw new ConversionException(new FormatDiagnostic(Codes.Format, Message: "The document is not a JSON object.") { File = fileName, Span = value.Span, Decompressed = packed })
             : document["$format"] is not JsonString { Value: OwnFormat.FormatName }
             ? throw new ConversionException(new FormatDiagnostic(Codes.Format, Message: "$format is not \"OpenAoW\".")
-            { File = fileName, Span = (document["$format"] ?? document).Span, Path = "$format", Decompressed = gzip })
+            { File = fileName, Span = (document["$format"] ?? document).Span, Path = "$format", Decompressed = packed })
             : document["$version"] is not JsonInteger { Value: >= 1 } versionValue
             ? throw new ConversionException(new FormatDiagnostic(Codes.Version, Message: "$version is a positive integer.")
-            { File = fileName, Span = (document["$version"] ?? document).Span, Path = "$version", Decompressed = gzip })
+            { File = fileName, Span = (document["$version"] ?? document).Span, Path = "$version", Decompressed = packed })
             : versionValue.Value != OwnFormat.CurrentVersion
             ? throw new ConversionException(new FormatDiagnostic(Codes.Version, Message: versionValue.Value > OwnFormat.CurrentVersion
                 ? $"The document has version {versionValue.Value}, newer than the supported version {OwnFormat.CurrentVersion}."
                 : $"The document has version {versionValue.Value}, older than the supported version {OwnFormat.CurrentVersion}. {(DocumentKind.Find((document["$kind"] as JsonString)?.Value ?? "") ?? DocumentKind.Map).OlderAdvice}")
-            { File = fileName, Span = versionValue.Span, Path = "$version", Value = versionValue.Value.ToString(CultureInfo.InvariantCulture), Decompressed = gzip })
-            : new ReadResult { Document = document, DeclaredVersion = (int)versionValue.Value, Gzip = gzip };
-    }
-
-    private static byte[] Gunzip(byte[] bytes, FormatLimits limits, string? fileName)
-    {
-        try
-        {
-            using MemoryStream input = new(bytes, writable: false);
-            using GZipStream gz = new(input, mode: CompressionMode.Decompress);
-            using MemoryStream output = new();
-            byte[] buffer = new byte[81_920];
-            int read;
-            while ((read = gz.Read(buffer, offset: 0, count: buffer.Length)) > 0)
-            {
-                if (output.Length + read > limits.DecompressedBytes)
-                {
-                    throw new ConversionException(new FormatDiagnostic(Codes.Limit, Message: $"The decompressed document exceeds {limits.DecompressedBytes} bytes.") { File = fileName, Offset = 0 });
-                }
-
-                output.Write(buffer, offset: 0, count: read);
-            }
-            return output.ToArray();
-        }
-        catch (InvalidDataException error)
-        {
-            throw new ConversionException(new FormatDiagnostic(Codes.Compression, Message: $"The gzip document is corrupt: {error.Message}") { File = fileName, Offset = 0 });
-        }
+            { File = fileName, Span = versionValue.Span, Path = "$version", Value = versionValue.Value.ToString(CultureInfo.InvariantCulture), Decompressed = packed })
+            : new ReadResult { Document = document, DeclaredVersion = (int)versionValue.Value, Packing = packing };
     }
 
     /// <summary>
@@ -372,13 +343,13 @@ public static class GameFiles
     /// <summary>Content detection (own-formats.md 2.9). It never retries binary after a JSON error.</summary>
     public static Classification Classify(byte[] bytes, string? extension, string? kind = null, string? profileName = null)
     {
-        if (IsGzip(bytes) || IsJsonCandidate(bytes))
+        if (IsOwnDocument(bytes))
         {
             try
             {
                 ReadResult read = Read(bytes);
                 (FileProfile? profile, string? docKind, JsonObject _, JsonValue _) = Envelope(read.Document, fileName: null);
-                return new Classification(read.Gzip ? DetectedFormat.GzipOwnJson : DetectedFormat.OwnJson, profile, Kind: docKind, Version: read.DeclaredVersion, Error: null);
+                return new Classification(FormatOf(read.Packing), profile, Kind: docKind, Version: read.DeclaredVersion, Error: null);
             }
             catch (ConversionException error)
             {

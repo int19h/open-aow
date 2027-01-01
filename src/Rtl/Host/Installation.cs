@@ -69,6 +69,24 @@ public static class RtlHost
         return new PlayerSeesFilesScope(previous);
     }
 
+    // The installed host's choice (IRtlHost.CompressesSaves). A test on one flow does not change another.
+    private static readonly AsyncLocal<bool?> s_compressesSaves = new();
+
+    private static bool ProcessCompressesSaves { get; set; }
+
+    public static bool CompressesSaves
+    {
+        get => s_compressesSaves.Value ?? ProcessCompressesSaves;
+        set => ProcessCompressesSaves = value;
+    }
+
+    public static IDisposable IsolateCompressesSaves(bool compresses)
+    {
+        bool? previous = s_compressesSaves.Value;
+        s_compressesSaves.Value = compresses;
+        return new CompressesSavesScope(previous);
+    }
+
     public static void InstallHost(IRtlHost host)
     {
         Files = host.Files;
@@ -77,6 +95,7 @@ public static class RtlHost
         Dialogs = host.Dialogs;
         WritesOwnExtensions = host.WritesOwnExtensions;
         PlayerSeesFiles = host.PlayerSeesFiles;
+        CompressesSaves = host.CompressesSaves;
         Shell = host.Shell;
         Clipboard = host.Clipboard;
         LoggerFactory = host.LoggerFactory;
@@ -107,5 +126,10 @@ public static class RtlHost
     private sealed class PlayerSeesFilesScope(bool? previous) : IDisposable
     {
         public void Dispose() => s_playerSeesFiles.Value = previous;
+    }
+
+    private sealed class CompressesSavesScope(bool? previous) : IDisposable
+    {
+        public void Dispose() => s_compressesSaves.Value = previous;
     }
 }

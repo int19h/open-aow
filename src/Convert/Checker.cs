@@ -212,7 +212,7 @@ public sealed class Checker(TextWriter output, TextWriter errors)
             case DetectedFormat.Original:
                 CheckOriginal(path, bytes, classification.Profile, classification.Kind!, inCensus: false);
                 break;
-            case DetectedFormat.OwnJson or DetectedFormat.GzipOwnJson:
+            case DetectedFormat.OwnJson or DetectedFormat.GzipOwnJson or DetectedFormat.ZstandardOwnJson:
                 CheckOwn(path, bytes);
                 break;
             case DetectedFormat.MalformedOwn:

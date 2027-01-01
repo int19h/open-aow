@@ -72,6 +72,10 @@ Saves and e-mail games are in the app's `Documents` folder. The Files app shows 
 load window. The settings and the log are in `Library/Application Support/OpenAoW`, which neither of
 them shows. An earlier version kept the saves there too, and the app moves them at its first start.
 
+The app compresses its saves (`docs/specs/own-formats.md`, section 2.1). The game on a computer loads
+them as they are, and the app loads the open saves of a computer. `aowconv decompress` makes an open
+JSON file of one.
+
 ## Touch
 
 | gesture | effect |

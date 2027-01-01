@@ -82,7 +82,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     // On a phone the system sizes and places the one window, and SDL answers a size, a minimum size or
     // a position with an unsupported error. Text input there opens the on-screen keyboard, so it does
     // not follow the focus.
-    private static bool IsMobile => OperatingSystem.IsIOS() || OperatingSystem.IsAndroid();
+    internal static bool IsMobile => OperatingSystem.IsIOS() || OperatingSystem.IsAndroid();
 
     public SdlDisplayHost(string title, int width = 640, int height = 480, int scale = 1, bool hidden = false)
     {

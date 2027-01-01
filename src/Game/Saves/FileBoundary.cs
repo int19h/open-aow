@@ -209,7 +209,8 @@ public static class FileBoundary
     /// writer, the document backend, the validation, the serialization and the atomic replacement.
     /// Everything before the replacement finishes before anything is written. A failure raises
     /// EGameFileError and keeps the old file. <paramref name="headerName"/> is the name a scenario
-    /// set stores in its header.
+    /// set stores in its header. A saved game is compressed where the host asks for it
+    /// (IRtlHost.CompressesSaves).
     /// </summary>
     public static void Save(string fileName, GameProfile profile, EngineObject root, ProgressEvent? progress = null, string? headerName = null)
     {
@@ -226,7 +227,7 @@ public static class FileBoundary
             GameFileResult result;
             try
             {
-                result = GameBoundary.PrepareSave(TreeWriter.Write(root, factory: new EnginePersistableFactory(root.Engine, progress: progress)), className: NameTable.Stored(root.GetType()), fileName: fileName, use: profile, validators: FormatMapping.Validators, headerName: headerName);
+                result = GameBoundary.PrepareSave(TreeWriter.Write(root, factory: new EnginePersistableFactory(root.Engine, progress: progress)), className: NameTable.Stored(root.GetType()), fileName: fileName, use: profile, validators: FormatMapping.Validators, headerName: headerName, compressed: RtlHost.CompressesSaves && profile.WritesSave);
             }
             catch (ConversionException error)
             {
@@ -286,7 +287,7 @@ public static class FileBoundary
             // An unreadable file lists nothing and logs nothing, as before.
             return new FileOutcome<byte[]>.Worked([]);
         }
-        if (!GameFiles.IsGzip(head) && !GameFiles.IsJsonCandidate(head))
+        if (!GameFiles.IsOwnDocument(head))
         {
             // An original lists its leading bytes without a preflight. The open is logged like
             // every other one.

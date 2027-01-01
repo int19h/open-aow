@@ -366,6 +366,40 @@ public sealed class FileDialogPreviewErrorTests
         Assert.Equal(shownBefore, run.Shown.Count);
     }
 
+    // Issue 797. A save of a phone.
+    [Fact]
+    public void ACompressedSaveFillsTheStatsAndLoads()
+    {
+        using DialogRun run = new();
+        StrategicMap prior = run.InstallGame();
+        run.PrepareLoadSurface();
+        SetMember(run.Ui.Add(new TargetSelectionDialog(run.Ui)), nameof(TargetSelectionDialog.Window), new Window(run.Owner));
+        File.WriteAllBytes(Path.Combine(run.User, "Save", "phone.oasg"), bytes: PackedDocument.Pack(GameFiles.Write(SaveDocument())));
+        run.List("phone.oasg");
+        run.Dialog.FileLBChange(run.Dialog.FileList);
+        Assert.Equal("1", run.Dialog.SavedPlayersLabel.Text);
+        Assert.Equal("4", run.Dialog.SavedTurnsLabel.Text);
+
+        run.Dialog.OpenbutClick();
+        Assert.Empty(run.Shown);
+        Assert.NotSame(prior, EngineFixture.Engine.StrategicMap);
+        Assert.Equal(4, EngineFixture.Engine.StrategicMap?.Day);
+    }
+
+    [Fact]
+    public void ACutCompressedSaveShowsTheErrorInTheWindowAndOnOpen()
+    {
+        using DialogRun run = new();
+        StrategicMap map = run.InstallGame();
+        File.WriteAllBytes(Path.Combine(run.User, "Save", "cut.oasg"), bytes: PackedDocument.Pack(GameFiles.Write(SaveDocument()))[..^9]);
+        run.List("cut.oasg");
+        run.Dialog.FileLBChange(run.Dialog.FileList);
+        AssertInline(run, fileName: "cut.oasg", code: "E_COMPRESSION");
+        run.Dialog.OpenbutClick();
+        Assert.Contains("The Zstandard document is corrupt", run.Shown[^1], comparisonType: StringComparison.Ordinal);
+        Assert.Same(map, EngineFixture.Engine.StrategicMap);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

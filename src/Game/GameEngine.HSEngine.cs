@@ -619,7 +619,8 @@ public partial class GameEngine : OwningNode
         stream.Position = 0;
         compressed.LoadFromStream(stream, byteLimit: FormatLimits.Default.DecompressedBytes);
         byte[] payload = compressed.ToArray();
-        return IsOwnMapDocument(payload)
+        // An own document is not an HSM image. CompressStream leaves those bytes unchanged.
+        return GameFiles.IsOwnDocument(payload)
             ? ReadOwnMap(payload)
             : GameBoundary.ReadImageTree(payload, use: GameProfile.WorldMap);
     }
@@ -809,10 +810,6 @@ public partial class GameEngine : OwningNode
             Status &= ~HexSpriteEngineStatuses.SavingHsm;
         }
     }
-
-    // An own document is not an HSM image. CompressStream leaves those bytes unchanged.
-    private static bool IsOwnMapDocument(byte[] payload)
-        => GameFiles.IsGzip(payload) || GameFiles.IsJsonCandidate(payload);
 
     private static GameFileTree ReadOwnMap(byte[] payload)
     {
