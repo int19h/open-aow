@@ -491,12 +491,12 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         {
             if (RtlHost.Settings?.TakeUnreadFile() is { } unread)
             {
-                LegacyApplication.ShowMessage(PortMessage.Format(HostText.SettingsUnread, arguments: [unread]));
+                LegacyApplication.ShowMessage(RtlHost.PlayerText(HostText.SettingsUnread, closed: HostText.SettingsUnreadClosed, path: unread));
             }
 
             if (RtlHost.Settings?.TakeRefusedFile() is var (file, copy))
             {
-                LegacyApplication.ShowMessage(PortMessage.Format(HostText.SettingsRefused, arguments: [file, copy]));
+                LegacyApplication.ShowMessage(RtlHost.PlayerText(HostText.SettingsRefused, closed: HostText.SettingsRefusedClosed, first: file, second: copy));
             }
         }
         catch (Exception error)

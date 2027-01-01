@@ -5,6 +5,7 @@ using Aow.Formats.Schema;
 using Aow.Formats.Tree;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 
 namespace Aow.Formats;
 
@@ -175,7 +176,7 @@ public static class GameBoundary
         HostLog.Fallback(RtlHost.Logger, error: error, location: $"preflight of {fileName ?? "an unnamed file"}");
         FormatDiagnostic diagnostic = IsProgramFailure(error)
             ? ProgramReadFailure(fileName, error)
-            : new FormatDiagnostic(Codes.Corrupt, Message: $"The file cannot be decoded: {FormatDiagnostic.WithoutPath(error, fileName: fileName ?? "")}") { File = fileName };
+            : new FormatDiagnostic(Codes.Corrupt, Message: ShownDetail(open: "The file cannot be decoded: ", closed: ReadFailureText.FileNotDecoded, detail: FormatDiagnostic.WithoutPath(error, fileName: fileName ?? ""))) { File = fileName };
         return new ConversionException(diagnostic);
     }
 
@@ -196,7 +197,7 @@ public static class GameBoundary
 
         return !IsFileDamage(error) && IsProgramFailure(error)
             ? ProgramReadFailure(fileName, error)
-            : new FormatDiagnostic(Codes.Corrupt, Message: $"{operation} did not read the file: {FormatDiagnostic.WithoutPath(error, fileName: fileName ?? "")}") { File = fileName };
+            : new FormatDiagnostic(Codes.Corrupt, Message: ShownDetail(open: $"{operation} did not read the file: ", closed: ReadFailureText.FileLeftUnread, detail: FormatDiagnostic.WithoutPath(error, fileName: fileName ?? ""))) { File = fileName };
     }
 
     /// <summary>True when <paramref name="error"/> is an error of the program, including one wrapped inside another.</summary>
@@ -225,10 +226,38 @@ public static class GameBoundary
     private static FormatDiagnostic ProgramReadFailure(string? fileName, Exception error)
     {
         string blame = GameReadFailures.LoadBlameText;
-        string message = blame.Length > 0
-            ? $"The game files are damaged or incomplete: {blame}. The save was not read."
-            : $"The program failed to read the file: {error.Message}";
+        string message;
+        if (RtlHost.PlayerSeesFiles)
+        {
+            message = blame.Length > 0
+                ? $"The game files are damaged or incomplete: {blame}. The save was not read."
+                : $"The program failed to read the file: {error.Message}";
+        }
+        else if (blame.Length > 0)
+        {
+            message = PortMessage.Translate(ReadFailureText.SaveNotRead);
+        }
+        else
+        {
+            string reason = RtlHost.PlayerReason(error.Message);
+            message = reason.Length == 0
+                ? PortMessage.Translate(ReadFailureText.ProgramFailed)
+                : $"The program failed to read the file: {reason}";
+        }
+
         return new FormatDiagnostic(Codes.Type, Message: message) { File = fileName };
+    }
+
+    // A desktop keeps the open sentence and the detail. A phone keeps the detail when it names no folder.
+    private static string ShownDetail(string open, string closed, string detail)
+    {
+        if (RtlHost.PlayerSeesFiles)
+        {
+            return open + detail;
+        }
+
+        string shown = RtlHost.PlayerReason(detail);
+        return shown.Length == 0 ? PortMessage.Translate(closed) : open + shown;
     }
 
     private static GameFileResult LoadOwn(byte[] bytes, string? fileName, GameProfile use, IReadOnlyList<IDocumentValidator> validators, GameFileReport report)

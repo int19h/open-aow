@@ -98,6 +98,12 @@ public sealed class DroppedObjectReport(string fileName)
             string detail = dropped.Error is ConversionException conversion
                 ? (conversion.Diagnostic with { Path = null }).PlayerSentence()
                 : dropped.Message;
+            if (!RtlHost.PlayerSeesFiles)
+            {
+                string shown = RtlHost.PlayerReason(detail);
+                detail = shown.Length == 0 ? PortMessage.Translate(PortText.DroppedDetailHidden) : shown;
+            }
+
             lines.Add(Cp1252.Normalize(Short(PortMessage.Format(PortText.DroppedObjectLine, arguments: [dropped.ClassName, dropped.Path, FirstLine(detail)]))));
         }
 
@@ -106,7 +112,12 @@ public sealed class DroppedObjectReport(string fileName)
             lines.Add(PortMessage.Format(PortText.MoreDroppedObjects, arguments: [Dropped.Count - ListedCount]));
         }
 
-        lines.Add(PortMessage.Translate(PortText.FullDroppedList));
+        // The log has the full list. A phone cannot open that file.
+        if (RtlHost.PlayerSeesFiles)
+        {
+            lines.Add(PortMessage.Translate(PortText.FullDroppedList));
+        }
+
         return lines.ToImmutable();
     }
 

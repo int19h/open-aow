@@ -34,7 +34,7 @@ internal sealed class LanguageFiles : ITextSource
         foreach (string path in paths)
         {
             string file = ShownPath(path);
-            string shortName = Path.Combine("Text", tag, DelphiPaths.ExtractFileName(path));
+            string shortName = RtlHost.PlayerFileName(Path.Combine("Text", tag, DelphiPaths.ExtractFileName(path)));
             try
             {
                 PoFile texts = ReadFile(path, file: file);
@@ -65,7 +65,9 @@ internal sealed class LanguageFiles : ITextSource
         {
             // The file system has a warning of its own for a folder that the host refuses.
             HostLog.Information(RtlHost.Logger, text: $"The language {tag} has no readable files in {ShownPath(DelphiPaths.Combine(folder, name: tag))}, and the texts are in English.");
-            faults.Add(new(PortText.LanguageWithoutFiles, LanguageNames.Of(tag), Path.Combine("Text", tag)));
+            faults.Add(RtlHost.PlayerSeesFiles
+                ? new(PortText.LanguageWithoutFiles, LanguageNames.Of(tag), Path.Combine("Text", tag))
+                : new(PortText.LanguageWithoutFilesClosed, LanguageNames.Of(tag)));
         }
 
         return new([.. entries], HasFolder: paths.Count != 0, Faults: [.. faults]);

@@ -104,7 +104,7 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
             catch (Exception error)
             {
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [RtlHost.PlayerHostPath(log.FileName)]);
                 Engine.StrategicMap.ShowWarning(message);
                 return;
             }

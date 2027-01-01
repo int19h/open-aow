@@ -43,6 +43,8 @@ internal static unsafe class Program
 
     private static int Run()
     {
+        // Before the folders and the import. InstallHost sets the same choice again from the host.
+        RtlHost.ChoosePlayerSeesFiles(sees: false);
         GameReadFailures.Open();
         string library = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library");
         string gameRoot = Path.Combine(library, "Application Support", "GameData");
@@ -55,6 +57,8 @@ internal static unsafe class Program
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
+            // No log file is open yet, and the null logger drops this line. The path stays in the exception.
+            HostLog.HostError(RtlHost.Logger, error: error, location: "Ios.Run");
             string parent = Path.GetDirectoryName(settingsDirectory) ?? library;
             ShowError(HostSentences.FoldersNotCreated(parent, error));
             return 1;

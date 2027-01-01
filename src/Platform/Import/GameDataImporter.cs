@@ -263,7 +263,17 @@ public static class GameDataImporter
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             RemoveQuietly(unfinished);
-            throw new GameImportException($"The game files cannot be written. The device needs about 400 MB of free space.\n\n{error.Message}", innerException: error);
+            if (RtlHost.PlayerSeesFiles)
+            {
+                throw new GameImportException($"The game files cannot be written. The device needs about 400 MB of free space.\n\n{error.Message}", innerException: error);
+            }
+
+            string reason = RtlHost.PlayerReason(error.Message);
+            throw new GameImportException(
+                reason.Length == 0
+                    ? "The game files cannot be written. The device needs about 400 MB of free space."
+                    : $"The game files cannot be written. The device needs about 400 MB of free space.\n\n{reason}",
+                innerException: error);
         }
         catch
         {

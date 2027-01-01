@@ -151,7 +151,7 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
                     bool isCopyKnown = stagedPresence == NamePresence.Taken || RtlHost.Files.PresenceOf(emailIn) != NamePresence.Unreadable;
                     if (isCopyKnown && _reportedStaged.Add(staged))
                     {
-                        Report(PortText.StagedCopyExists, arguments: [RtlHost.Files.HostPath(name), RtlHost.Files.HostPath(staged)]);
+                        Report(PortText.StagedCopyExists, closed: PortText.StagedCopyClosed, first: RtlHost.Files.HostPath(name), second: RtlHost.Files.HostPath(staged));
                     }
 
                     continue;
@@ -384,13 +384,17 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
 
     // The kept copy is the only turn file left. The log and the message both name its host path.
     private static void ReportKeptCopy(string kept)
-        => Report(PortText.KeptTurnFile, arguments: [RtlHost.Files.HostPath(kept)]);
+        => Report(PortText.KeptTurnFile, closed: PortText.KeptTurnClosed, first: RtlHost.Files.HostPath(kept));
 
-    // The log line is English. The message has the language of the game.
-    private static void Report(string text, params ReadOnlySpan<FormatArg> arguments)
+    // The log line is English and keeps the host path. The message has the language of the game.
+    private static void Report(string text, string closed, string first, string? second = null)
     {
-        HostLog.Error(RtlHost.Logger, text: PortMessage.FormatEnglish(text, arguments: arguments));
-        LegacyApplication.ShowMessage(PortMessage.Format(text, arguments: arguments));
+        HostLog.Error(RtlHost.Logger, text: second is null
+            ? PortMessage.FormatEnglish(text, arguments: [first])
+            : PortMessage.FormatEnglish(text, arguments: [first, second]));
+        LegacyApplication.ShowMessage(second is null
+            ? RtlHost.PlayerText(text, closed: closed, path: first)
+            : RtlHost.PlayerText(text, closed: closed, first: first, second: second));
     }
 
     // The game path of the attachment folder. The folder lies inside the user directory, given by
@@ -405,7 +409,18 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     // The message for an attachment folder Check E-mail cannot use. It names the user directory
     // and how to set the folder.
     public string AttachmentFolderText()
-        => PortMessage.Format(PortText.AttachmentFolder, arguments: [RtlHost.Files.UserDirectory ?? RtlHost.Files.HostPath(UI.Engine.StartupDirectory)]);
+    {
+        string folder = RtlHost.Files.UserDirectory ?? RtlHost.Files.HostPath(UI.Engine.StartupDirectory);
+        return RtlHost.PlayerText(PortText.AttachmentFolder, closed: PortText.AttachmentFolderClosed, path: folder);
+    }
+
+    internal static string AttachmentDirectoryLabelText(string translatedFormat, string attachmentDirectory)
+    {
+        string named = RtlHost.PlayerSeesFiles ? attachmentDirectory : RtlHost.PlayerPath(attachmentDirectory);
+        return named.Length == 0
+            ? PortMessage.Translate(PortText.AttachmentDirectoryClosed)
+            : AbilityRules.Format(translatedFormat, arguments: [named]);
+    }
 
     private const string StagingSuffix = ".openaow-incoming";
 
@@ -422,7 +437,7 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
         // The label names the folder where the player finds it (platform.md section 9).
         string? folder = AttachmentFolder();
         string attachmentDirectory = folder is null ? UI.Engine.Registry.ReadAttachmentDirectory() : RtlHost.Files.HostPath(folder);
-        string directoryText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_attachmentDirectoryFormat), arguments: [attachmentDirectory]);
+        string directoryText = AttachmentDirectoryLabelText(UI.Engine.TranslateResourceString(s_attachmentDirectoryFormat), attachmentDirectory: attachmentDirectory);
         AttachmentDirectoryLabel.Text = $"({directoryText})";
         if (folder is null)
         {

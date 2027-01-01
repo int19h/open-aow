@@ -49,7 +49,9 @@ public static class ImportScreenText
 
     /// <summary>The desktop sentence after the engine is up and a game file from this start did not read.</summary>
     public static string DamagedFiles()
-        => PortMessage.Format(HostText.GameFilesDamaged, arguments: [GameReadFailures.StartText]);
+        => RtlHost.PlayerSeesFiles
+            ? PortMessage.Format(HostText.GameFilesDamaged, arguments: [GameReadFailures.StartText])
+            : PortMessage.Translate(HostText.GameFilesDamagedClosed);
 
     /// <summary>The desktop message when this start recorded a file, or null when it recorded none.</summary>
     public static string? DesktopDamagedFiles()
@@ -138,12 +140,30 @@ public static class ImportScreenText
         return FailedStartMessage();
     }
 
-    public static string Failure(Exception error) => error is GameImportException ? error.Message : $"The import failed.\n\n{error.Message}";
+    public static string Failure(Exception error)
+    {
+        string message = error is GameImportException ? error.Message : $"The import failed.\n\n{error.Message}";
+        if (RtlHost.PlayerSeesFiles)
+        {
+            return message;
+        }
+
+        string shown = RtlHost.PlayerReason(message);
+        return shown.Length == 0 ? PortMessage.Translate(HostText.ImportFailed) : shown;
+    }
 
     private static string DidNotStart(Exception error)
     {
         string detail = error is GameFileErrorException fileError ? FileDetail(fileError) : error.Message;
-        return PortMessage.Translate(HostText.NotStarted) + "\n\n" + detail;
+        if (RtlHost.PlayerSeesFiles)
+        {
+            return PortMessage.Translate(HostText.NotStarted) + "\n\n" + detail;
+        }
+
+        string shown = RtlHost.PlayerReason(detail);
+        return shown.Length == 0
+            ? PortMessage.Translate(HostText.NotStarted)
+            : PortMessage.Translate(HostText.NotStarted) + "\n\n" + shown;
     }
 
     private static string FileDetail(GameFileErrorException error)

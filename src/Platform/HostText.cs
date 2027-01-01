@@ -19,7 +19,13 @@ internal static class HostText
     internal const string OpenAgain = "Open OpenAoW again to add the game files again. Your saved games are kept.";
     internal const string FileNotRead = "The file was not read.";
     internal const string SettingsUnread = "The settings file %0:s cannot be read. The game starts with its standard settings and does not write over the file. Changes of the settings are not kept this time.";
+    internal const string SettingsUnreadClosed = "The settings file cannot be read. The game starts with the standard settings, and changes of the settings are not kept this time.";
     internal const string SettingsRefused = "The settings file %0:s is damaged. The game goes on without it. A copy of the damaged file is at %1:s.";
+    internal const string SettingsRefusedClosed = "The settings file was damaged. The game starts with the standard settings.";
+    internal const string FoldersNotCreatedClosed = "The game folders cannot be created. The game cannot start.";
+    internal const string StoppedClosed = "OpenAoW stopped. Start the game again.";
+    internal const string GameFilesDamagedClosed = "The game files are damaged or incomplete.";
+    internal const string ImportFailed = "The import failed. The game files were not added.";
 
     // A list of file names. The first value is the names before the last one, with commas between them.
     internal const string FileList = "%0:s and %1:s";

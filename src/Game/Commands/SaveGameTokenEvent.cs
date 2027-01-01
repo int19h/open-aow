@@ -60,7 +60,7 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 catch (Exception error)
                 {
                     HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                    string errorMessage = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_errorSavingFormat), arguments: [RtlHost.Files.HostPath(FileName)]);
+                    string errorMessage = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_errorSavingFormat), arguments: [RtlHost.PlayerHostPath(FileName)]);
                     Engine.StrategicMap.ShowMessage(errorMessage);
                 }
                 finally

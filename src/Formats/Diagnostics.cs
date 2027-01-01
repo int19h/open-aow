@@ -1,5 +1,8 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using Aow.Rtl;
+using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 
 namespace Aow.Formats;
 
@@ -85,7 +88,18 @@ public sealed record FormatDiagnostic(string Code, string Message)
             sentence = $"{sentence} {path}.";
         }
 
-        return Value is { Length: > 0 } value ? $"{sentence} Value: {value}." : sentence;
+        if (Value is { Length: > 0 } value)
+        {
+            sentence = $"{sentence} Value: {value}.";
+        }
+
+        if (RtlHost.PlayerSeesFiles)
+        {
+            return sentence;
+        }
+
+        string shown = RtlHost.PlayerReason(sentence);
+        return shown.Length == 0 ? PortMessage.Translate(ReadFailureText.FileLeftUnread) : shown;
     }
 
     /// <summary>
