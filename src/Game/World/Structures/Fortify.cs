@@ -2,7 +2,6 @@ using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
-using Aow.Rtl;
 using Aow.Rtl.Host;
 
 namespace Aow.Game.World.Structures;
@@ -90,7 +89,7 @@ public sealed record Fortify : ProductionOrder
                 break;
         }
 
-        Log(control, city, text: DelphiFormat.Format(AbilityRules.TranslateResourceString(control.Engine, text: s_cityFortifiedFormat), args: [city.GetName()]));
+        Log(control, city, text: AbilityRules.Format(AbilityRules.TranslateResourceString(control.Engine, text: s_cityFortifiedFormat), arguments: [city.GetName()]));
         city.UpdateImages();
         ChangeRelation(control, city, change: 5);
         control.ProductionDone();

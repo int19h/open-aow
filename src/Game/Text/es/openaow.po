@@ -33,3 +33,23 @@ msgstr "Disminuir"
 #: OpenAoW/PortText.Increase
 msgid "Increase"
 msgstr "Aumentar"
+
+#. not checked by a native speaker
+#: AoW/TUnitWindow/GroundL
+msgid "Shows the previous items on the ground."
+msgstr "Muestra los elementos anteriores en el suelo."
+
+#. not checked by a native speaker
+#: AoW/TUnitWindow/GroundR
+msgid "Shows the next items on the ground."
+msgstr "Muestra los elementos siguientes en el suelo."
+
+#. the name of this language in the language itself
+#: OpenAoW/PortText.LanguageName
+msgid "English"
+msgstr "Español"
+
+#. not checked by a native speaker
+#: AoW/TGamePlayDlg/LanguageLbl
+msgid "Language"
+msgstr "Idioma"

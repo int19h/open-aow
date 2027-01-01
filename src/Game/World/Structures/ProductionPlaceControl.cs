@@ -50,7 +50,7 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
             log.Player = productionPlace.Player;
             string unitName = Settings.Unit!.GetName();
             string placeName = ProductionPlace.GetName();
-            log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducedFormat), args: [unitName, placeName]);
+            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducedFormat), arguments: [unitName, placeName]);
             log.SetLocation(y: productionPlace.HexY, x: productionPlace.HexX, level: productionPlace.HexLevel);
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
             EventLogbook logbook = strategicMap.Players[log.Player].EventLogbook;
@@ -71,7 +71,7 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
         UnitProduction? unitProduction = UnitProductions[Settings.UnitProductionIndex];
         string unitName = Engine.GamePack.UnitResources[unitProduction.UnitIndex].GetUnitName();
         string placeName = ProductionPlace.GetName();
-        log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.InstalledFormat), args: [unitName, placeName]);
+        log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.InstalledFormat), arguments: [unitName, placeName]);
         log.SetLocation(y: productionPlace.HexY, x: productionPlace.HexX, level: productionPlace.HexLevel);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
         EventLogbook logbook = strategicMap.Players[log.Player].EventLogbook;

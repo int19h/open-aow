@@ -37,6 +37,7 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
     public CheckBox Classic7CheckBox { get; private set; } = null!;
     public CheckBox Simultaneous7CheckBox { get; private set; } = null!;
     public ComboBox MovementSpeedComboBox { get; private set; } = null!;
+    public ComboBox LanguageComboBox { get; private set; } = null!;
     public CheckBox Classic8CheckBox { get; private set; } = null!;
     public CheckBox Simultaneous8CheckBox { get; private set; } = null!;
 
@@ -100,10 +101,10 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
     // AoWGamePlayDlg.pas:100
     public void WindowShow()
     {
-        bool autoSave = UI.Engine.Registry.ReadAutoSave();
-        AutoSaveCheckBox.Checked = autoSave;
-        bool skipIntro = UI.Engine.Registry.ReadSkipIntro();
-        SkipIntroCheckBox.Checked = skipIntro;
+        bool isAutoSaveOn = UI.Engine.Registry.ReadAutoSave();
+        AutoSaveCheckBox.Checked = isAutoSaveOn;
+        bool skipsIntro = UI.Engine.Registry.ReadSkipIntro();
+        SkipIntroCheckBox.Checked = skipsIntro;
         GameSettings.MovementSpeed movementSpeed = UI.Engine.Registry.ReadMovementSpeed();
         MovementSpeedComboBox.Selected = (int)movementSpeed;
         CombatResolveModeComboBox.Items.Clear();
@@ -117,6 +118,7 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
         GameSettings.CombatResolveMode savedResolveMode = UI.Engine.Registry.ReadCombatResolveMode();
         int indexOfObject = CombatResolveModeComboBox.Items.IndexOfObject(IntToObject((int)savedResolveMode));
         CombatResolveModeComboBox.Selected = indexOfObject;
+        ShowLanguages();
         WindowPopupEvents events = UI.Engine.Registry.ReadClassicWindowPopupEvents();
         Classic1CheckBox.Checked = events.Contains(WindowPopupEvents.Combat);
         Classic2CheckBox.Checked = events.Contains(WindowPopupEvents.Diplomacy);
@@ -189,6 +191,7 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
         UI.Engine.Registry.WriteMovementSpeed((GameSettings.MovementSpeed)MovementSpeedComboBox.Selected);
         object? objectValue = CombatResolveModeComboBox.Items.Objects[CombatResolveModeComboBox.Selected];
         UI.Engine.Registry.WriteCombatResolveMode((GameSettings.CombatResolveMode)ObjectToInt(objectValue));
+        SaveLanguage();
         WindowPopupEvents events = WindowPopupEvents.None;
         if (Classic1CheckBox.Checked)
         {

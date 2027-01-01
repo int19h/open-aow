@@ -3,7 +3,6 @@ using Aow.Engine.Nodes;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
-using Aow.Rtl;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -42,7 +41,7 @@ public class LifeMasteryEnchantment : GlobalEnchantment
     {
         Verdict verdict = base.CanActivate(player);
         return verdict.IsAllowed && Engine.StrategicMap.Players[player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery)
-            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+            ? new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), arguments: [GetName()]))
             : verdict;
     }
 

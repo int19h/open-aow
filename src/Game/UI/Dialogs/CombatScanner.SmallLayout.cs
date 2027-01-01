@@ -13,8 +13,8 @@ public sealed partial class CombatScanner
         ScannerField field = new(Scanner, frame: (Frame)NamedControl("ScannerFr"));
         CombatScannerWindow.SmallLayout = () =>
         {
-            SidePanelStack.ArrangeTitleBar([NamedControl("SMinIcon")]);
             field.Arrange(CombatScannerWindow.MinHeight);
+            SidePanelStack.ArrangePanel(CombatScannerWindow, removed: [NamedControl("SMinIcon")]);
         };
     }
 }

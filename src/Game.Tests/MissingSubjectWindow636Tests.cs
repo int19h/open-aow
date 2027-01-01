@@ -133,7 +133,7 @@ public sealed class MissingSubjectWindow636Tests
         log.ArmyView.Setup(windows.Army, units: TroopSelection.All(windows.Army));
         log.SelectCopies(TroopSelection.Of(log.ArmyView.Units, selected: [log.ArmyView.Units[slot]]));
         hero.Killed();
-        HeroInfoDialog.ShowHeroInfo(dialog, eventValue: log, done: static _ => { });
+        HeroInfoDialog.ShowHeroInfo(dialog, eventLog: log, done: static _ => { });
 
         dialog.U1MouseDown(MouseButton.Left, shift: ShiftStates.None, x: 0, y: 0, slot: slot);
 
@@ -152,7 +152,7 @@ public sealed class MissingSubjectWindow636Tests
         Hero second = windows.AddHero();
         EnterArenaEventLog log = new(null, holder: windows.UI.Engine);
         log.UnitIds.AddRange([first.UnitId, second.UnitId]);
-        ArenaDialog.ShowArena(dialog, eventValue: log, done: static _ => { });
+        ArenaDialog.ShowArena(dialog, eventLog: log, done: static _ => { });
 
         UpdateWindow(dialog.Window);
         Assert.True(dialog.Window.Visible);
@@ -180,7 +180,7 @@ public sealed class MissingSubjectWindow636Tests
         using Windows windows = new();
         ArenaDialog dialog = windows.Add(new ArenaDialog(windows.UI));
         EnterArenaEventLog log = new(null, holder: windows.UI.Engine);
-        ArenaDialog.ShowArena(dialog, eventValue: log, done: static _ => { });
+        ArenaDialog.ShowArena(dialog, eventLog: log, done: static _ => { });
         UpdateWindow(dialog.Window);
         string text = dialog.SelectionInfoLabel.Text;
 
@@ -248,14 +248,14 @@ public sealed class MissingSubjectWindow636Tests
         windows.General.SelectedUnits[0] = windows.Army.Units.Count + 4;
         windows.General.UnitList = windows.Army;
 
-        dialog.CheckStart();
-        dialog.CheckEnd();
+        dialog.ReadSelection();
+        dialog.ShowSelection();
 
         CheckBox[] checks = [dialog.Unit1CheckBox, dialog.Unit2CheckBox, dialog.Unit3CheckBox, dialog.Unit4CheckBox, dialog.Unit5CheckBox, dialog.Unit6CheckBox, dialog.Unit7CheckBox, dialog.Unit8CheckBox];
         Assert.All(checks, box => Assert.False(box.Checked));
         windows.General.UnitList = null;
-        dialog.CheckStart();
-        dialog.CheckEnd();
+        dialog.ReadSelection();
+        dialog.ShowSelection();
     }
 
     private static int QueuedOrders(Windows windows) => windows.Map.TokenManager.GetTokenControl(PlayerId.Player1).Count;
@@ -272,7 +272,7 @@ public sealed class MissingSubjectWindow636Tests
         hero.UpgradePending = true;
         HeroUpgradeEventLog log = new(null, holder: windows.UI.Engine) { UnitId = hero.UnitId, OldLevel = hero.GetLevel(), NewLevel = hero.GetLevel() + 1 };
         int completions = 0;
-        HeroUpgradeDialog.ShowHeroUpgrade(dialog, eventValue: log, completed: _ => completions++);
+        HeroUpgradeDialog.ShowHeroUpgrade(dialog, eventLog: log, completed: _ => completions++);
         UpdateWindow(dialog.Window);
         Assert.True(dialog.Window.Visible);
         int orders = QueuedOrders(windows);
@@ -312,7 +312,7 @@ public sealed class MissingSubjectWindow636Tests
         Hero hero = windows.AddHero();
         HeroJoinEventLog log = NewOffer(windows, hero: hero);
         int completions = 0;
-        HeroJoinDialog.ShowHeroJoin(dialog, eventValue: log, done: _ => completions++);
+        HeroJoinDialog.ShowHeroJoin(dialog, eventLog: log, done: _ => completions++);
         UpdateWindow(dialog.Window);
         Assert.True(dialog.Window.Visible);
         int orders = QueuedOrders(windows);
@@ -346,7 +346,7 @@ public sealed class MissingSubjectWindow636Tests
         hero.Killed();
         int completions = 0;
 
-        HeroJoinDialog.ShowHeroJoin(dialog, eventValue: log, done: _ => completions++);
+        HeroJoinDialog.ShowHeroJoin(dialog, eventLog: log, done: _ => completions++);
 
         Assert.False(dialog.Window.Visible);
         Assert.Equal(1, completions);
@@ -366,7 +366,7 @@ public sealed class MissingSubjectWindow636Tests
         log.SelectUnits([first.UnitId, second.UnitId]);
         log.UnitIds.AddRange([first.UnitId, second.UnitId]);
         int completions = 0;
-        PartyJoinDialog.ShowPartyJoin(dialog, eventValue: log, done: _ => completions++);
+        PartyJoinDialog.ShowPartyJoin(dialog, eventLog: log, done: _ => completions++);
         first.Killed();
         UpdateWindow(dialog.Window);
         Assert.True(dialog.Window.Visible);

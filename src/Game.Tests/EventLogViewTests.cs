@@ -528,7 +528,7 @@ public sealed class EventLogViewTests(ITestOutputHelper output)
         List<EventLog> withoutRenderer = [];
         List<EventLog> done = [];
         EventLog user = scene.Create(typeof(UserEventLog));
-        screen.TheMapExecuteEventLog(user, mode: true, done: done.Add);
+        screen.TheMapExecuteEventLog(user, isImmediate: true, done: done.Add);
         Assert.Equal(new[] { user }, done);
         foreach (Type type in EventLogTypes())
         {
@@ -539,7 +539,7 @@ public sealed class EventLogViewTests(ITestOutputHelper output)
             }
 
             withoutRenderer.Add(log);
-            screen.TheMapExecuteEventLog(log, mode: true, done: done.Add);
+            screen.TheMapExecuteEventLog(log, isImmediate: true, done: done.Add);
         }
 
         Assert.NotEmpty(withoutRenderer);

@@ -186,7 +186,7 @@ public sealed class TranslateTextStreamTests
         translator.FDictionary = dictionary;
         DelphiStringList lines = [];
         _ = lines.Add(translation);
-        translator.TranslateStrings(lines);
+        translator.TranslateStrings(EngineFixture.Engine, member: "Text", lines: lines);
         return [.. lines];
     }
 

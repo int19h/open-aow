@@ -582,10 +582,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                 ? $"{Engine.StartupDirectory}Dict\\CampMaps.mld"
                 : $"{Engine.StartupDirectory}Dict\\CustMaps.mld";
 
-            if (RtlHost.Files.FileExists(fileName))
-            {
-                Engine.TranslateEngineObjectFromFile(this, fileName);
-            }
+            Engine.TranslateEngineObjectFromFile(this, fileName);
         }
     }
 
@@ -2464,7 +2461,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             Combat = result;
             if (GameType == GameType.Tutorial && classId == TacticalBattle.ClassId)
             {
-                TutorialControl.ShowMessage(53, immediate: false, onceOnly: true, showsDuringBattle: true);
+                TutorialControl.ShowMessage(53, isImmediate: false, isShownOnce: true, showsDuringBattle: true);
             }
 
             if (classId == TacticalBattle.ClassId)

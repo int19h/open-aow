@@ -8,8 +8,6 @@ using Aow.Game.Session;
 
 using Aow.Game.World.Map;
 
-using Aow.Rtl;
-
 namespace Aow.Game.Events;
 
 // Location, CityName
@@ -31,7 +29,7 @@ public partial class CityRebellionEventLog(CustomNode? owner, EngineObject holde
     }
 
     // City.pas:2689
-    public override string GetText() => DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: s_cityRebellionFormat), args: [CityName]);
+    public override string GetText() => AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_cityRebellionFormat), arguments: [CityName]);
 
     // City.pas:2699
     public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)

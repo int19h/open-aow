@@ -78,11 +78,11 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
             LockedSurface lockedSurface = surface!.Lock().SurfaceOrDefault;
             if (UI.FactionSelectionWindow.FadeDirection == 0)
             {
-                ImageDraw.Required(UI.Graphics.FactionWindow, index: UI.FactionSelectionWindow.FadeImage).ShowBlended(UI.FactionSelectionWindow.PictureLeft, UI.FactionSelectionWindow.FactionPanel.AbsoluteTop, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[Percent.Whole - UI.FactionSelectionWindow.Fade]);
+                ImageDraw.Required(UI.Graphics.FactionWindow, index: UI.FactionSelectionWindow.FadeImage).ShowBlended(UI.FactionSelectionWindow.PictureLeft, UI.FactionSelectionWindow.PictureTop, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[Percent.Whole - UI.FactionSelectionWindow.Fade]);
             }
             else
             {
-                ImageDraw.Required(UI.Graphics.FactionWindow, index: UI.FactionSelectionWindow.FadeImage).ShowBlended(UI.FactionSelectionWindow.PictureLeft, UI.FactionSelectionWindow.FactionPanel.AbsoluteTop, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[UI.FactionSelectionWindow.Fade]);
+                ImageDraw.Required(UI.Graphics.FactionWindow, index: UI.FactionSelectionWindow.FadeImage).ShowBlended(UI.FactionSelectionWindow.PictureLeft, UI.FactionSelectionWindow.PictureTop, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[UI.FactionSelectionWindow.Fade]);
             }
 
             _ = surface.Unlock();
@@ -90,7 +90,7 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
     }
 
     // AOWTitleWindow.pas:61
-    public void TitlePnlDrawBack(LockedSurface lockedSurface) => ImageDraw.Required(UI.Graphics.FactionWindow, index: 0).Show(UI.FactionSelectionWindow.PictureLeft, UI.FactionSelectionWindow.FactionPanel.AbsoluteTop, lockedSurface);
+    public void TitlePnlDrawBack(LockedSurface lockedSurface) => ImageDraw.Required(UI.Graphics.FactionWindow, index: 0).Show(UI.FactionSelectionWindow.PictureLeft, UI.FactionSelectionWindow.PictureTop, lockedSurface);
 
     // AOWTitleWindow.pas:115
     public void SplashPnlUpdate()
@@ -120,5 +120,11 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
     }
 
     // AOWTitleWindow.pas:131
-    public void SplashPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y) => NextSplash();
+    public void SplashPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y)
+    {
+        if (shift.AllowsCommand)
+        {
+            NextSplash();
+        }
+    }
 }

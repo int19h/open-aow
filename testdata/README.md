@@ -41,3 +41,7 @@ Tests read these files through the shared accessor `Aow.Rtl.Host.TestData`.
 - `The Green Azaranor.hsm`. SHA-256 `f5b17c3798a1ed18d90b5cac2d15e880e15d91556a8f9b7b21faad2c52911645`.
 - `TheRiverlandWars.hsm`. SHA-256 `cf3e8f12e57738979782894dacf82b0ba318e0e38e98317075c87f7f292c2c39`.
 - `World of Paradise.hsm`. SHA-256 `9d32882aa9aa1b5d0c012799543f200bf5929d918910f7f99eb8eb27b33cff20`.
+
+## language
+
+`language/zz/` holds seven text files of an invented language for the tests of `docs/specs/texts.md`. They have the shapes of a complete translation: a text that occurs in several files, labels, line breaks, notes, an entry that waits for a check and an entry without a translation. Its words mean nothing.

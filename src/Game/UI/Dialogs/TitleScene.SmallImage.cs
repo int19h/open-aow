@@ -23,11 +23,22 @@ public sealed partial class TitleScene
 
     private int LogoTop() => Math.Max(SmallLogoTop, val2: _sceneRectangle.Top + LogoTopInScene);
 
-    // The name of a sphere has to be on the image too.
-    private void LiftButtons(int imageHeight)
+    // The name of a sphere has to be on the image too. On a narrow one the last name, which has this middle, has no room
+    // beside the version, so it stays above it (issue 788).
+    private void LiftButtons(int imageHeight, int lastNameCenter)
     {
         int nameBottom = _sceneRectangle.Bottom - ButtonAreaHeight + ButtonNameTop + ButtonNameHeight;
-        ButtonLift = Math.Max(0, val2: nameBottom - imageHeight);
+        int lowestRow = imageHeight;
+        if (UI.General is { Manager.IsSmallImage: true })
+        {
+            string lastName = UI.Engine.TranslateResourceString(TitleCaptions.TitleButtons[(int)TitleButton.Exit]);
+            if (lastNameCenter + (_font.GetTextWidth(lastName) / 2) >= VersionLabel.AbsoluteLeft)
+            {
+                lowestRow = VersionLabel.AbsoluteTop;
+            }
+        }
+
+        ButtonLift = Math.Max(0, val2: nameBottom - lowestRow);
     }
 
     // The pictures of the intro show together with the title, so on a small image they stand between it and the spheres.

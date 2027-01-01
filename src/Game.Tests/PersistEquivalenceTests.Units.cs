@@ -362,13 +362,13 @@ public sealed partial class PersistEquivalenceTests
             base.Object(objectValue, id);
         }
 
-        public override void TranslateString(ref string value)
+        public override void TranslateString(EngineObject holder, string member, ref string value)
         {
             Visited.Add(value);
             value = dictionary.GetValueOrDefault(value, value);
         }
 
-        public override void TranslateStrings(DelphiStringCollection lines)
+        public override void TranslateStrings(EngineObject holder, string member, DelphiStringCollection lines)
         {
             Visited.Add($"lines {lines.Count}");
             for (int index = 0; index < lines.Count; index++)

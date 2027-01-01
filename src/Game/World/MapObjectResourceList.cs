@@ -29,6 +29,12 @@ public sealed class MapObjectResourceList(CustomNode? owner) : ResourceCollectio
         return new(CatalogKey.BaseModId, Name: name);
     }
 
+    /// <summary>The place of the texts of the resource, or null when it has no permanent name.</summary>
+    internal string? TextEntryOf(MapObjectResource resource)
+        => CatalogMaps.MapObjects.NameOf(resource.ResourceId, library: ListName) is { } name
+            ? $"{(ListName == "combat" ? "battleObjects" : "mapObjects")}.{name}"
+            : null;
+
     public MapObjectResource? Find(CatalogKey key)
     {
         if (key.ModId == CatalogKey.BaseModId && CatalogMaps.MapObjects.FindName(key.Name, library: ListName) is { } row)

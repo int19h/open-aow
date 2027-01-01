@@ -3,6 +3,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Graphics;
+using Aow.Rtl;
 using Aow.Rtl.Localize;
 using static Aow.Rtl.IntegerObjects;
 
@@ -27,7 +28,7 @@ internal sealed class PointSelection
         (_values, _own, _available) = (values, own, available);
         foreach (PointValue value in values)
         {
-            value.Row.MousePressed += (_, _) => Select(value);
+            value.Row.MousePressed += (_, e) => Select(value, shift: e.Shift);
         }
 
         own.Selected += (_, _) => DeselectOthers(own);
@@ -81,9 +82,9 @@ internal sealed class PointSelection
         return _selectedValue is not null;
     }
 
-    private void Select(PointValue value)
+    private void Select(PointValue value, ShiftStates shift)
     {
-        if (General.IsTouch)
+        if (shift.Contains(ShiftStates.Tap))
         {
             _own.Deselect();
             _available.Deselect();

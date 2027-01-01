@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using System.Collections.Immutable;
 using Aow.Formats;
 using Aow.Formats.Texts;
 using Aow.Rtl;
@@ -6,19 +6,16 @@ using Aow.Rtl.Localize;
 
 namespace Aow.Game.Text;
 
+/// <summary>The texts that the port ships for its five languages.</summary>
 internal static class EmbeddedTexts
 {
-    [ModuleInitializer]
-    internal static void Install()
-    {
-        foreach (string tag in new[] { "en", "de", "fr", "es", "it" })
-        {
-            // Register before any form loads. Read on first use, once the host has installed its logger.
-            LocalizationRuntime.Install(tag, load: () => Load(tag));
-        }
-    }
+    private static readonly Dictionary<string, Lazy<ImmutableArray<TextEntry>>> s_entries = new[] { "en", "de", "fr", "es", "it" }
+        .ToDictionary(tag => tag, elementSelector: tag => new Lazy<ImmutableArray<TextEntry>>(() => Load(tag)), comparer: LocalizationLanguage.TagComparer);
 
-    private static IEnumerable<TextEntry> Load(string tag)
+    /// <summary>The entries of the language. A language that the port does not ship has none.</summary>
+    internal static ImmutableArray<TextEntry> Entries(string tag) => s_entries.GetValueOrDefault(tag)?.Value ?? [];
+
+    private static ImmutableArray<TextEntry> Load(string tag)
     {
         try
         {

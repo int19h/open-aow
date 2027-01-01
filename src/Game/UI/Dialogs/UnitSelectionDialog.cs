@@ -47,7 +47,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
         UnitShowInfo info;
         if (index < Event.Units.Count)
         {
-            Rect saveRectangle = lockedSurface.ClipRectangle;
+            Rect oldClip = lockedSurface.ClipRectangle;
             Rect rectangle = new(x + UnitSlot.OpeningLeft, y + UnitSlot.OpeningTop, x + UnitSlot.OpeningRight, y + UnitSlot.OpeningBottom);
             if (!lockedSurface.TryNarrowClip(rectangle))
             {
@@ -73,7 +73,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
                 image.ShowClipped(x + UnitSlot.CenterX - (image.Width / 2), y + UnitSlot.CenterY - (image.Height / 2), lockedSurface);
             }
 
-            lockedSurface.ClipRectangle = saveRectangle;
+            lockedSurface.ClipRectangle = oldClip;
         }
     }
 
@@ -189,10 +189,10 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
             }
         }
 
-        CheckBox[] checks = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
-        for (int i = 0; i < checks.Length; i++)
+        CheckBox[] checkBoxes = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
+        for (int i = 0; i < checkBoxes.Length; i++)
         {
-            checks[i].Checked = Event.Units.ItemOrNull(i) is { } listed && Event.SelectedUnits.Contains(listed);
+            checkBoxes[i].Checked = Event.Units.ItemOrNull(i) is { } listed && Event.SelectedUnits.Contains(listed);
         }
 
         if (!Event.SelectedUnits.IsEmpty)

@@ -47,12 +47,12 @@ public sealed class BookSmallLayoutTests
             {
                 WindowLayoutCheck.Resize(form, width, height);
                 _ = Fit(form, book, name: $"{name}-{kind}", covered: covered);
-                Assert.Equal(((width / 2) - (667 / 2), 0, 667, height), (book.WinLeft, book.WinTop, book.WinWidth, book.WinHeight));
+                Assert.Equal(((width / 2) - (BookWidth(width) / 2), 0, BookWidth(width), height), (book.WinLeft, book.WinTop, book.WinWidth, book.WinHeight));
                 Assert.Equal((0, 40, 61, 39), Place(dialog.InfoButton));
                 Assert.Equal((0, 100, 61, 39), Place(dialog.GlobalButton));
                 Assert.Equal((0, 146, 61, 39), Place(dialog.UnitButton));
                 Assert.Equal((0, 192, 61, 39), Place(dialog.CombatButton));
-                Assert.Equal((606, 40, 61, 39), Place(Child(book, name: "Cancel")));
+                Assert.Equal((RightBookmarkLeft(width), 40, 61, 39), Place(Child(book, name: "Cancel")));
                 if (kind == SpellBook.BookPageKind.SpellList)
                 {
                     Assert.False(dialog.Spell4Panel.Visible);
@@ -167,7 +167,7 @@ public sealed class BookSmallLayoutTests
                 covered = Fit(form, worldMap.Book, name: "campaign", covered: covered);
                 if (height < 480)
                 {
-                    Assert.Equal((606, 86, 61, 39), Place(worldMap.BookStartButton));
+                    Assert.Equal((RightBookmarkLeft(width), 86, 61, 39), Place(worldMap.BookStartButton));
                 }
 
                 // The book of a new scenario has long texts with a bar beside them, and both bookmarks.
@@ -175,9 +175,9 @@ public sealed class BookSmallLayoutTests
                 worldMap.LeftPageScrollBar.Visible = true;
                 worldMap.RightPageScrollBar.Visible = true;
                 _ = Fit(form, worldMap.Book, name: "campaign-bars", covered: covered);
-                Assert.True(height == 480 || Place(worldMap.CancelButton) == (606, 40, 61, 39));
-                // A page keeps its 16 lines.
-                Assert.Equal(16 * worldMap.LeftPageMemo.ItemHeight, worldMap.LeftPageMemo.WinHeight);
+                Assert.True(height == 480 || Place(worldMap.CancelButton) == (RightBookmarkLeft(width), 40, 61, 39));
+                // A page keeps its 16 lines. A very low image has room for 13, and the bar shows the others.
+                Assert.Equal((height < 350 ? 13 : 16) * worldMap.LeftPageMemo.ItemHeight, worldMap.LeftPageMemo.WinHeight);
                 worldMap.CancelButton.Visible = false;
                 worldMap.LeftPageScrollBar.Visible = false;
                 worldMap.RightPageScrollBar.Visible = false;
@@ -333,11 +333,12 @@ public sealed class BookSmallLayoutTests
                 covered = Fit(form, dialog.Book, name: "transfer", covered: covered);
                 if (height < 480)
                 {
-                    Assert.Equal((606, 40, 61, 39), Place(Child(dialog.Book, name: "Cancel")));
-                    Assert.Equal((606, 86, 61, 39), Place(Child(dialog.Book, name: "BookStart")));
-                    // Nothing on the pages moves to or from the other controls.
-                    Assert.Equal((4, 256, 257, 72), Place(dialog.TransferUnitPanel));
-                    Assert.Equal(333, Child(dialog.TransferPanel, name: "removeBtn").WinTop);
+                    Assert.Equal((RightBookmarkLeft(width), 40, 61, 39), Place(Child(dialog.Book, name: "Cancel")));
+                    Assert.Equal((RightBookmarkLeft(width), 86, 61, 39), Place(Child(dialog.Book, name: "BookStart")));
+                    // Nothing on the pages moves to or from the other controls, except on a very low image.
+                    (int unitTop, int buttonTop) = height < 350 ? (219, 293) : (256, 333);
+                    Assert.Equal((4, unitTop, 257, 72), Place(dialog.TransferUnitPanel));
+                    Assert.Equal(buttonTop, Child(dialog.TransferPanel, name: "removeBtn").WinTop);
                 }
             }
         });
@@ -481,6 +482,11 @@ public sealed class BookSmallLayoutTests
 
         static string Control(string fault) => fault[..fault.IndexOf(" at ", comparisonType: StringComparison.Ordinal)];
     }
+
+    // The book has up to 34 columns for the bookmarks at each side.
+    private static int BookWidth(int imageWidth) => 599 + (2 * Math.Min(34, val2: (imageWidth - 599) / 2));
+
+    private static int RightBookmarkLeft(int imageWidth) => BookWidth(imageWidth) - 61;
 
     private static (int Left, int Top, int Width, int Height) Place(UIComponent control) => (control.WinLeft, control.WinTop, control.WinWidth, control.WinHeight);
 

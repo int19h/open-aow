@@ -28,7 +28,7 @@ internal sealed class TranslatePersister(TranslateVisit stream, EngineObject nod
 
     // The string list of a member, translated in place as the stream's Lines and LinesWithObjects
     // translate it.
-    internal void Lines(DelphiStringCollection lines) => stream.TranslateStrings(lines);
+    internal void Lines(string name, DelphiStringCollection strings) => stream.TranslateStrings(node, member: name, lines: strings);
 
     public bool Has(string name) => false;
 
@@ -52,7 +52,7 @@ internal sealed class TranslatePersister(TranslateVisit stream, EngineObject nod
 
     public string String(string name, string value)
     {
-        stream.TranslateString(ref value);
+        stream.TranslateString(node, member: name, value: ref value);
         return value;
     }
 

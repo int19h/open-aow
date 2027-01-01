@@ -5,8 +5,6 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 
-using Aow.Rtl;
-
 namespace Aow.Game.World.Structures;
 
 public class ShipyardConstructionControl(CustomNode? owner) : StructureConstructionControl(owner)
@@ -16,7 +14,7 @@ public class ShipyardConstructionControl(CustomNode? owner) : StructureConstruct
     public override (string Text, int Gold, int Days) GetInfo(Troop troop)
     {
         string shipyard = AbilityRules.TranslateResourceString(Engine, text: GameText.ShipyardText);
-        string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.BuildFormat), args: [shipyard]);
+        string text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.BuildFormat), arguments: [shipyard]);
         return (text, Gold: 50, Days: 2);
     }
 

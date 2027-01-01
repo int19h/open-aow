@@ -18,11 +18,11 @@ public sealed partial class SetupEvents : ILayoutModule
         createdDirectPlay.SessionName = "No Name's Game";
         createdDirectPlay.MaxPlayers = 12;
         createdDirectPlay.PlayerName = "No Name";
-        createdDirectPlay.MessageReceived += (_, e) => DPlayMessage(e.Data, e.Size, e.ToId, e.FromId);
+        createdDirectPlay.MessageReceived += (_, e) => DPlayMessage(e.Data, byteCount: e.Size, e.ToId, e.FromId);
         createdDirectPlay.ChatMessageReceived += (_, e) => DPlayChatMessage(e.Message, e.ToId, e.FromId);
         createdDirectPlay.PingReceived += (_, e) => DPlayPingMessage(e.Milliseconds, e.Player);
-        createdDirectPlay.FileTransferStarting += (_, e) => DPlayFileStartMessage(e.Id, e.Name, e.Size, e.Response);
-        createdDirectPlay.FileTransferProgressed += (_, e) => DPlayFileProgressMessage(e.Id, e.Position, e.Size);
+        createdDirectPlay.FileTransferStarting += (_, e) => DPlayFileStartMessage(e.Id, e.Name, byteCount: e.Size, e.Response);
+        createdDirectPlay.FileTransferProgressed += (_, e) => DPlayFileProgressMessage(e.Id, e.Position, byteCount: e.Size);
         createdDirectPlay.FileTransferCompleted += (_, e) => DPlayFileDoneMessage(e.Id, fileData: e.File);
         createdDirectPlay.PlayerDestroyed += (_, e) => DPlayDestroyPlayer(e.Id, numberPlayers: e.PlayerCount);
         createdDirectPlay.SessionLost += (_, _) => DPlaySessionLost();

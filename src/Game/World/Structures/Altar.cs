@@ -269,7 +269,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
             _previewStorm = CreateStorm();
             _previewStorm.UpdateTargetSelection(Engine.StrategicMap.TargetSelection);
             string name = _previewStorm.Name();
-            string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), args: [name]);
+            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), arguments: [name]);
             selection.Text.Text = format;
             selection.Title = EditName();
             selection.CancelText = AbilityRules.TranslateResourceString(Engine, text: GameText.CancelText);

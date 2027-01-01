@@ -94,11 +94,11 @@ public sealed partial class CityJoinDialog(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static void ShowCityNegotiation(CityJoinDialog dialog, NegotiateRequestEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowCityNegotiation(CityJoinDialog dialog, NegotiateRequestEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.FinishDialog);
         dialog._done = done;
-        dialog.Event = eventValue;
+        dialog.Event = eventLog;
         NegotiateRequestEventLog log = dialog.Event;
         string text = log.JoinMessage.Text;
         dialog.Memo.Items.Text = text;
@@ -119,6 +119,6 @@ public sealed partial class CityJoinDialog(UIContext ui) : UIModule(ui)
         LibraryImage? bottomCityActionImage = town.GetBottomCityActionImage(null);
         dialog.CityPictureLine.ImageBottom = bottomCityActionImage;
         dialog.Window.Visible = true;
-        dialog.UI.Engine.StrategicMap.TutorialControl.ShowMessage(62, immediate: true, onceOnly: true);
+        dialog.UI.Engine.StrategicMap.TutorialControl.ShowMessage(62, isImmediate: true, isShownOnce: true);
     }
 }

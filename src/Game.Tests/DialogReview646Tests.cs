@@ -238,7 +238,7 @@ public sealed class DialogReview646Tests
         choice.Window.Hidden += (_, _) => choice.DlgHide();
         using CombatTypeRequestEventLog request = new(null, holder: EngineFixture.Engine);
 
-        CombatChoice.ShowCombatType(choice, eventValue: request, done: static _ => { });
+        CombatChoice.ShowCombatType(choice, eventLog: request, done: static _ => { });
         Assert.Equal(49, PendingOverlay(general.Manager));
         Assert.True(choice.Window.Visible);
         choice.Window.Visible = false;

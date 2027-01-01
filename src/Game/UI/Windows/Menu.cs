@@ -521,7 +521,7 @@ public partial class Menu : GenericWindow
                 }
             }
 
-            bool show = Visible;
+            bool isShown = Visible;
             Menu subMenu;
             if (x > WinLeft - 1 && x < WinLeft + WinWidth && y > WinTop - 1 && y < WinTop + WinHeight)
             {
@@ -529,15 +529,15 @@ public partial class Menu : GenericWindow
                 {
                     Redraw = true;
                     Handled = true;
-                    if (Highlighted > -1)
+                    if (Highlighted > -1 && shift.AllowsCommand)
                     {
-                        show = false;
+                        isShown = false;
                         for (int i = 0, last = SubMenus.Count - 1; i <= last; i++)
                         {
                             subMenu = SubMenus[i];
                             if (subMenu.Handled && subMenu.Visible)
                             {
-                                show = true;
+                                isShown = true;
                             }
 
                             if (subMenu.OwnerItem == Highlighted && !subMenu.Handled)
@@ -547,7 +547,7 @@ public partial class Menu : GenericWindow
                                 LibraryImage frameCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
                                 subMenu.SetWinTop(WinTop + frameCorner.Height + (ItemHeight * Highlighted));
                                 subMenu.SetVisible(true);
-                                show = true;
+                                isShown = true;
                                 Redraw = true;
                                 _subMenuItem = Highlighted;
                             }
@@ -560,8 +560,7 @@ public partial class Menu : GenericWindow
             }
             else
             {
-                show = false;
-                bool keep = true;
+                isShown = false;
                 foreach (Menu menu in SubMenus)
                 {
                     subMenu = menu;
@@ -569,27 +568,19 @@ public partial class Menu : GenericWindow
                     {
                         if (subMenu.Visible)
                         {
-                            show = true;
+                            isShown = true;
                             Redraw = true;
                         }
-                        else
-                        {
-                            keep = false;
-                        }
                     }
 
-                    if (!show)
+                    if (!isShown)
                     {
                         _subMenuItem = -1;
-                    }
-
-                    if (keep)
-                    {
                     }
                 }
             }
 
-            SetVisible(show);
+            SetVisible(isShown);
             if (Handled)
             {
                 RaiseMouseDown(button, shift, x, y);

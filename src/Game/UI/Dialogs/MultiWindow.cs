@@ -36,15 +36,15 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     public int ConnectProvider(ConnectionType kind)
     {
         // No slot of the connection list is empty.
-        int found = UI.SetupEvents.DirectPlay.ConnectionItems.FindIndex(
+        int connectionIndex = UI.SetupEvents.DirectPlay.ConnectionItems.FindIndex(
             kind,
             match: static (sought, connection) => connection.FType == sought);
         int connectStatus = 0;
 
-        if (found > -1)
+        if (connectionIndex > -1)
         {
             UI.SetupEvents.DirectPlay.TCPPort = IPAddressEdit.Text;
-            connectStatus = UI.SetupEvents.DirectPlay.Connect(found);
+            connectStatus = UI.SetupEvents.DirectPlay.Connect(connectionIndex);
             // The port's own message. The offline component never connects, and the caller
             // leaves the window as it is when the connection fails.
             if (connectStatus != 0)

@@ -10,7 +10,6 @@ using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
-using Aow.Rtl;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -64,7 +63,7 @@ public class AnimateHero : Spell
                 LocationTextEventLog log = new(null, holder: CreationHolder())
                 {
                     Player = source.Player,
-                    Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: s_animatedFormat), args: [hero.HeroName]),
+                    Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_animatedFormat), arguments: [hero.HeroName]),
                 };
                 log.SetLocation(level: armyHexSprite.HexLevel, y: armyHexSprite.HexY, x: armyHexSprite.HexX);
                 EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, mapLevel: armyHexSprite.HexLevel, x: armyHexSprite.HexX, log: log, player: source.Player, execute: false);

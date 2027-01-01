@@ -255,5 +255,5 @@ public sealed class OwnExtensionNameTests : IDisposable
     [InlineData(FileDialogMode.Load, false, ".ohsm", false)]
     [InlineData(FileDialogMode.Load, false, ".oahl", false)]
     public void TheDialogListsBothExtensions(FileDialogMode mode, bool campaign, string extension, bool listed)
-        => Assert.Equal(listed, actual: FileDialogWindow.ListsFile(mode, campaign, extension));
+        => Assert.Equal(listed, actual: FileDialogWindow.ListsFile(mode, isCampaign: campaign, extension));
 }

@@ -64,6 +64,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         if (_phase == Phase.Idle)
         {
             IsActive = false;
+            _lastTap = null;
         }
     }
 
@@ -109,12 +110,12 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
                 return;
             }
 
+            _lastTap = null;
             (_dragX, _dragY, bool inside) = viewport.Map(_startX, _startY);
             _drag = inside ? sink.DragAt(_dragX, _dragY) : default;
             if (_drag.Target != FingerDragTarget.Mouse)
             {
                 _phase = Phase.Scrolling;
-                _lastTap = null;
                 (_restX, _restY) = (0, 0);
                 // The finger points at nothing while it scrolls, and does not scroll the map at the edge too.
                 Pointer = null;
@@ -124,7 +125,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
             }
 
             _phase = Phase.Dragging;
-            input.Button(LeftButton, down: true, milliseconds: _start, _startX, _startY, viewport, sink);
+            input.FingerPress(LeftButton, _startX, _startY, viewport: viewport, sink: sink);
         }
 
         if (_phase == Phase.Scrolling)
@@ -150,21 +151,28 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
             case Phase.Undecided when milliseconds >= _start + HoldMilliseconds && AtEdge(viewport):
                 // The finger scrolled the map, so its lift clicks nothing.
                 _phase = Phase.Idle;
+                _lastTap = null;
                 LeaveEdge(viewport, sink);
                 break;
             case Phase.Undecided:
                 // A second tap clicks where the first tap was. The move was measured from this finger's own down.
                 // The double click reads the last motion, so the lift moves the pointer there before the press.
+                bool twice = false;
                 if (_lastTap is { } tap && _start - tap.Time <= DoubleTapMilliseconds && Distance(_startX - tap.X, _startY - tap.Y) <= 3 * Slop(viewport))
                 {
+                    twice = true;
+                    _lastTap = null;
                     (_x, _y) = (tap.X, tap.Y);
                     Pointer = (tap.X, tap.Y);
                     input.Motion(_x, _y, state: 0, viewport, sink);
                 }
+                else
+                {
+                    _lastTap = (_start, _x, _y);
+                }
 
                 _phase = Phase.Tapped;
-                _lastTap = (_start, _x, _y);
-                input.Button(LeftButton, down: true, milliseconds: _start, _x, _y, viewport, sink);
+                input.FingerPress(LeftButton, _x, _y, viewport: viewport, sink: sink, tap: true, twice: twice);
                 break;
             case Phase.Dragging:
                 Release(LeftButton, milliseconds, viewport, sink);
@@ -185,9 +193,15 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
     /// <summary>The system took the finger. A press that began ends, and one that did not never comes.</summary>
     public void Cancel(ulong finger, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
     {
-        if (finger == _finger && _phase == Phase.Undecided)
+        if (finger == _finger && _phase is Phase.Undecided or Phase.Dragging or Phase.Holding)
         {
+            if (_phase is Phase.Dragging or Phase.Holding)
+            {
+                input.ReleaseButtons(sink);
+            }
+
             _phase = Phase.Idle;
+            _lastTap = null;
             LeaveEdge(viewport, sink);
             return;
         }
@@ -221,7 +235,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         {
             _phase = Phase.Holding;
             _lastTap = null;
-            input.Button(RightButton, down: true, milliseconds: milliseconds, _x, _y, viewport, sink);
+            input.FingerPress(RightButton, _x, _y, viewport: viewport, sink: sink);
         }
     }
 

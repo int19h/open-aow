@@ -59,7 +59,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
             if (PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer) == tokenEvent.Param)
             {
                 Spell? spell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
-                string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: s_theyTaughtYouSpellFormat), args: [spell.SpellName]);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_theyTaughtYouSpellFormat), arguments: [spell.SpellName]);
                 Engine.StrategicMap.ShowMessage(format);
             }
         }

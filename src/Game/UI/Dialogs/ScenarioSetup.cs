@@ -148,10 +148,10 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         ScenarioSetupPanel.Visible = true;
         ChatMemo.Items.Clear();
         ChatEdit.Text = "";
-        bool remote = SetupControl.IsRemote;
-        ChatFogImage.Visible = !remote;
-        ChatMemo.CaptureInput = remote;
-        ChatEdit.CaptureInput = remote;
+        bool isRemote = SetupControl.IsRemote;
+        ChatFogImage.Visible = !isRemote;
+        ChatMemo.CaptureInput = isRemote;
+        ChatEdit.CaptureInput = isRemote;
         if (SetupControl.IsHost && IsEmpty(SetupControl.Settings.MapName))
         {
             PickMap();
@@ -406,8 +406,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     public void SidePlayerComboBoxChange(ComboBox sender, int slot)
     {
         ComboBox combo = sender;
-        string item = combo.Items[combo.Selected];
-        if (SetupControl.PlayerNameToPlayerId(item) is { } behavior)
+        string selectedName = combo.Items[combo.Selected];
+        if (SetupControl.PlayerNameToPlayerId(selectedName) is { } behavior)
         {
             int indexOfRace = SetupControl.Settings.IndexOfRace(slot.TruncateToByte());
             SetupControl.SetPlayerId(indexOfRace, behavior, isForced: true);
@@ -517,8 +517,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         }
         else
         {
-            string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_minutesFormat), arguments: [TurnTimeSlider.Position.ToString(CultureInfo.InvariantCulture)]);
-            TurnTimeValueLabel.Text = format;
+            string minutesText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_minutesFormat), arguments: [TurnTimeSlider.Position.ToString(CultureInfo.InvariantCulture)]);
+            TurnTimeValueLabel.Text = minutesText;
         }
     }
 
@@ -535,8 +535,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         }
         else
         {
-            string format = AbilityRules.Format(LowerCase(UI.Engine.TranslateResourceString(GameText.TurnsFormat)), arguments: [(TurnsSlider.Position * TurnsPerLimitStep).ToString(CultureInfo.InvariantCulture)]);
-            TurnsValueLabel.Text = format;
+            string turnsText = AbilityRules.Format(LowerCase(UI.Engine.TranslateResourceString(GameText.TurnsFormat)), arguments: [(TurnsSlider.Position * TurnsPerLimitStep).ToString(CultureInfo.InvariantCulture)]);
+            TurnsValueLabel.Text = turnsText;
         }
     }
 
@@ -613,9 +613,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             setup.UpdateTurnTime();
             bool canStart = setup.SetupControl.IsHost && setup.SetupControl.IsPlayerSetupValid();
             setup.StartButton.Visible = canStart;
-            bool host = setup.SetupControl.IsHost;
-            setup.PickScenarioButton.Visible = host;
             bool isHost = setup.SetupControl.IsHost;
+            setup.PickScenarioButton.Visible = isHost;
             setup.SettingsFogPanel.Visible = !isHost;
             setup.RestartSettingsFogPanel.Visible = !setup.SettingsFogPanel.Visible && setup.SetupControl.Settings.MapDay != 0;
             setup.LeadersOnMapCheckBox.Checked = setup.SetupControl.Settings.LeadersOnMap;
@@ -626,9 +625,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             setup.AlwaysViewTacticalCombatCheckBox.Checked = setup.SetupControl.Settings.AlwaysViewTacticalBattle;
             setup.AlwaysViewTacticalCombatLabel.Visible = setup.AlwaysViewTacticalCombatCheckBox.Visible;
             setup.LockNetworkOptions();
-            bool remote = setup.SetupControl.IsRemote;
-            setup.PreferredRaceLabel.Visible = remote;
             bool isRemote = setup.SetupControl.IsRemote;
+            setup.PreferredRaceLabel.Visible = isRemote;
             setup.PreferredRaceComboBox.Visible = isRemote;
             if (setup.PreferredRaceComboBox.Visible)
             {
@@ -655,30 +653,18 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                     : 0;
             }
 
-            int settingsIndexForSide1 = control.Settings.IndexOfRace(0);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide1), playerBox: setup.Side1PlayerComboBox, behaviorBox: setup.Side1BehaviorComboBox, icon: setup.Side1PlayerIcon, playerName: setup.Side1PlayerLabel, info: setup.Side1InfoLabel, fog: setup.Side1FogPanel);
-            int settingsIndexForSide2 = control.Settings.IndexOfRace(1);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide2), playerBox: setup.Side2PlayerComboBox, behaviorBox: setup.Side2BehaviorComboBox, icon: setup.Side2PlayerIcon, playerName: setup.Side2PlayerLabel, info: setup.Side2InfoLabel, fog: setup.Side2FogPanel);
-            int settingsIndexForSide3 = control.Settings.IndexOfRace(2);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide3), playerBox: setup.Side3PlayerComboBox, behaviorBox: setup.Side3BehaviorComboBox, icon: setup.Side3PlayerIcon, playerName: setup.Side3PlayerLabel, info: setup.Side3InfoLabel, fog: setup.Side3FogPanel);
-            int settingsIndexForSide4 = control.Settings.IndexOfRace(3);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide4), playerBox: setup.Side4PlayerComboBox, behaviorBox: setup.Side4BehaviorComboBox, icon: setup.Side4PlayerIcon, playerName: setup.Side4PlayerLabel, info: setup.Side4InfoLabel, fog: setup.Side4FogPanel);
-            int settingsIndexForSide5 = control.Settings.IndexOfRace(4);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide5), playerBox: setup.Side5PlayerComboBox, behaviorBox: setup.Side5BehaviorComboBox, icon: setup.Side5PlayerIcon, playerName: setup.Side5PlayerLabel, info: setup.Side5InfoLabel, fog: setup.Side5FogPanel);
-            int settingsIndexForSide6 = control.Settings.IndexOfRace(5);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide6), playerBox: setup.Side6PlayerComboBox, behaviorBox: setup.Side6BehaviorComboBox, icon: setup.Side6PlayerIcon, playerName: setup.Side6PlayerLabel, info: setup.Side6InfoLabel, fog: setup.Side6FogPanel);
-            int settingsIndexForSide7 = control.Settings.IndexOfRace(6);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide7), playerBox: setup.Side7PlayerComboBox, behaviorBox: setup.Side7BehaviorComboBox, icon: setup.Side7PlayerIcon, playerName: setup.Side7PlayerLabel, info: setup.Side7InfoLabel, fog: setup.Side7FogPanel);
-            int settingsIndexForSide8 = control.Settings.IndexOfRace(7);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide8), playerBox: setup.Side8PlayerComboBox, behaviorBox: setup.Side8BehaviorComboBox, icon: setup.Side8PlayerIcon, playerName: setup.Side8PlayerLabel, info: setup.Side8InfoLabel, fog: setup.Side8FogPanel);
-            int settingsIndexForSide9 = control.Settings.IndexOfRace(8);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide9), playerBox: setup.Side9PlayerComboBox, behaviorBox: setup.Side9BehaviorComboBox, icon: setup.Side9PlayerIcon, playerName: setup.Side9PlayerLabel, info: setup.Side9InfoLabel, fog: setup.Side9FogPanel);
-            int settingsIndexForSide10 = control.Settings.IndexOfRace(9);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide10), playerBox: setup.Side10PlayerComboBox, behaviorBox: setup.Side10BehaviorComboBox, icon: setup.Side10PlayerIcon, playerName: setup.Side10PlayerLabel, info: setup.Side10InfoLabel, fog: setup.Side10FogPanel);
-            int settingsIndexForSide11 = control.Settings.IndexOfRace(10);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide11), playerBox: setup.Side11PlayerComboBox, behaviorBox: setup.Side11BehaviorComboBox, icon: setup.Side11PlayerIcon, playerName: setup.Side11PlayerLabel, info: setup.Side11InfoLabel, fog: setup.Side11FogPanel);
-            int settingsIndexForSide12 = control.Settings.IndexOfRace(11);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide12), playerBox: setup.Side12PlayerComboBox, behaviorBox: setup.Side12BehaviorComboBox, icon: setup.Side12PlayerIcon, playerName: setup.Side12PlayerLabel, info: setup.Side12InfoLabel, fog: setup.Side12FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(control.Settings.IndexOfRace(0)), playerBox: setup.Side1PlayerComboBox, behaviorBox: setup.Side1BehaviorComboBox, icon: setup.Side1PlayerIcon, playerName: setup.Side1PlayerLabel, info: setup.Side1InfoLabel, fog: setup.Side1FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(control.Settings.IndexOfRace(1)), playerBox: setup.Side2PlayerComboBox, behaviorBox: setup.Side2BehaviorComboBox, icon: setup.Side2PlayerIcon, playerName: setup.Side2PlayerLabel, info: setup.Side2InfoLabel, fog: setup.Side2FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(control.Settings.IndexOfRace(2)), playerBox: setup.Side3PlayerComboBox, behaviorBox: setup.Side3BehaviorComboBox, icon: setup.Side3PlayerIcon, playerName: setup.Side3PlayerLabel, info: setup.Side3InfoLabel, fog: setup.Side3FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(control.Settings.IndexOfRace(3)), playerBox: setup.Side4PlayerComboBox, behaviorBox: setup.Side4BehaviorComboBox, icon: setup.Side4PlayerIcon, playerName: setup.Side4PlayerLabel, info: setup.Side4InfoLabel, fog: setup.Side4FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(control.Settings.IndexOfRace(4)), playerBox: setup.Side5PlayerComboBox, behaviorBox: setup.Side5BehaviorComboBox, icon: setup.Side5PlayerIcon, playerName: setup.Side5PlayerLabel, info: setup.Side5InfoLabel, fog: setup.Side5FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(control.Settings.IndexOfRace(5)), playerBox: setup.Side6PlayerComboBox, behaviorBox: setup.Side6BehaviorComboBox, icon: setup.Side6PlayerIcon, playerName: setup.Side6PlayerLabel, info: setup.Side6InfoLabel, fog: setup.Side6FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(control.Settings.IndexOfRace(6)), playerBox: setup.Side7PlayerComboBox, behaviorBox: setup.Side7BehaviorComboBox, icon: setup.Side7PlayerIcon, playerName: setup.Side7PlayerLabel, info: setup.Side7InfoLabel, fog: setup.Side7FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(control.Settings.IndexOfRace(7)), playerBox: setup.Side8PlayerComboBox, behaviorBox: setup.Side8BehaviorComboBox, icon: setup.Side8PlayerIcon, playerName: setup.Side8PlayerLabel, info: setup.Side8InfoLabel, fog: setup.Side8FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(control.Settings.IndexOfRace(8)), playerBox: setup.Side9PlayerComboBox, behaviorBox: setup.Side9BehaviorComboBox, icon: setup.Side9PlayerIcon, playerName: setup.Side9PlayerLabel, info: setup.Side9InfoLabel, fog: setup.Side9FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(control.Settings.IndexOfRace(9)), playerBox: setup.Side10PlayerComboBox, behaviorBox: setup.Side10BehaviorComboBox, icon: setup.Side10PlayerIcon, playerName: setup.Side10PlayerLabel, info: setup.Side10InfoLabel, fog: setup.Side10FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(control.Settings.IndexOfRace(10)), playerBox: setup.Side11PlayerComboBox, behaviorBox: setup.Side11BehaviorComboBox, icon: setup.Side11PlayerIcon, playerName: setup.Side11PlayerLabel, info: setup.Side11InfoLabel, fog: setup.Side11FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(control.Settings.IndexOfRace(11)), playerBox: setup.Side12PlayerComboBox, behaviorBox: setup.Side12BehaviorComboBox, icon: setup.Side12PlayerIcon, playerName: setup.Side12PlayerLabel, info: setup.Side12InfoLabel, fog: setup.Side12FogPanel);
             if (setup.SetupControl.IsRemote)
             {
                 string connection = setup.UI.SetupEvents.DirectPlay.ConnectionType switch
@@ -697,10 +683,10 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 setup.HostNameLabel.Visible = true;
                 setup.FileNameLabel.Visible = true;
                 setup.PlayerNameLabel.Visible = true;
-                string format = AbilityRules.Format(setup.UI.Engine.TranslateResourceString(GameText.HostFormat), arguments: [connection, hostName]);
-                setup.HostNameLabel.Text = format;
-                string formattedText = AbilityRules.Format(setup.UI.Engine.TranslateResourceString(GameText.PlayerNameFormat), arguments: [setup.SetupControl.RemotePlayer.Name]);
-                setup.PlayerNameLabel.Text = formattedText;
+                string hostText = AbilityRules.Format(setup.UI.Engine.TranslateResourceString(GameText.HostFormat), arguments: [connection, hostName]);
+                setup.HostNameLabel.Text = hostText;
+                string playerText = AbilityRules.Format(setup.UI.Engine.TranslateResourceString(GameText.PlayerNameFormat), arguments: [setup.SetupControl.RemotePlayer.Name]);
+                setup.PlayerNameLabel.Text = playerText;
                 string fileNameText = AbilityRules.Format(setup.UI.Engine.TranslateResourceString(GameText.FileNameFormat), arguments: [setup.SetupControl.Settings.MapName]);
                 setup.FileNameLabel.Text = fileNameText;
                 setup.FileNameLabel.TextColor = setup.SetupControl.RemotePlayer.MapValidation == MapValidationInfo.Invalid ? Color.Red : new Color(157, 157, 157);
@@ -722,10 +708,10 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     {
         if (settings is not null)
         {
-            bool visible = setup.SetupControl.IsHost && !settings.Status.Contains(PlayerSetupStatuses.Fixed);
-            if (visible != playerBox.Visible)
+            bool isVisible = setup.SetupControl.IsHost && !settings.Status.Contains(PlayerSetupStatuses.Fixed);
+            if (isVisible != playerBox.Visible)
             {
-                playerBox.Visible = visible;
+                playerBox.Visible = isVisible;
             }
 
             if (playerBox.Visible)

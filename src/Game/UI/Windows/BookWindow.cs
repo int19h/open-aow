@@ -1,5 +1,6 @@
 // Translated from AoWBookWindow.pas.
 using Aow.Game.Draw;
+using Aow.Game.UI.Controls;
 using Aow.Game.UI.Grids;
 using Aow.Rtl;
 
@@ -71,7 +72,7 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
         {
             base.CheckMouseDown(button, shift, x, y);
         }
-        else
+        else if (shift.AllowsCommand)
         {
             if (x > WinLeft - 1 && x < WinLeft + WinWidth && y > WinTop - 1 && y < WinTop + WinHeight)
             {

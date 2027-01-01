@@ -12,6 +12,7 @@ using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 
 namespace Aow.Platform;
 
@@ -462,11 +463,31 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
     }
 
-    /// <summary>Named files come first. A draw message that is still waiting follows them.</summary>
+    /// <summary>Named files come first, then the language files. A draw message that is still waiting follows them.</summary>
     internal static void ShowPendingMessages()
     {
         GameReadFailures.ShowPending();
+        ShowLanguageFaults();
         DrawFault.ShowPending();
+    }
+
+    // The game goes on without the files, so one message names them all.
+    private static void ShowLanguageFaults()
+    {
+        IReadOnlyList<string> faults = LocalizationRuntime.TakeFaults();
+        if (faults.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            LegacyApplication.ShowMessage(string.Join(separator: "\n\n", values: faults));
+        }
+        catch (Exception error)
+        {
+            HostLog.HostError(RtlHost.Logger, error: error, location: "MainForm.ShowLanguageFaults");
+        }
     }
 
     private int CursorIndex => FCursor == MapWindow.MapMouseCursor && UI.Engine.StrategicMapOrNull is not null ? UI.Engine.StrategicMap.Mouse.Cursor : FCursor;
@@ -558,23 +579,19 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         if (x <= 1)
         {
             UI.MapWindow.MapViewer.SceneX -= 16;
-            UI.ScannerWindow.Scanner.TileBoxLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
         }
         // DisplayUpdateFrame scrolls for a frame of the active controller, which has a front surface.
         if (x >= Display.ActiveDisplayController!.GetSurface(0)!.Width - 1)
         {
             UI.MapWindow.MapViewer.SceneX += 16;
-            UI.ScannerWindow.Scanner.TileBoxLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
         }
         if (y <= 1)
         {
             UI.MapWindow.MapViewer.SceneY -= 16;
-            UI.ScannerWindow.Scanner.TileBoxTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
         }
         if (y >= Display.ActiveDisplayController!.GetSurface(0)!.Height - 1)
         {
             UI.MapWindow.MapViewer.SceneY += 16;
-            UI.ScannerWindow.Scanner.TileBoxTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
         }
     }
 
@@ -608,8 +625,6 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         (int stepsY, _panY) = Math.DivRem(_panY, grain);
         UI.MapWindow.MapViewer.SceneX -= stepsX * grain;
         UI.MapWindow.MapViewer.SceneY -= stepsY * grain;
-        UI.ScannerWindow.Scanner.TileBoxLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
-        UI.ScannerWindow.Scanner.TileBoxTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
     }
 
     // The on-screen keyboard opens for a click in a text field, not for a field that a dialog

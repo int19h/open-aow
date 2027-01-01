@@ -72,7 +72,7 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
         {
             case 0:
                 // { Original opens the information book. }
-                ShowInformationBook(UI.WorldMap, eventValue: null, done: null);
+                ShowInformationBook(UI.WorldMap, eventLog: null, done: null);
                 break;
             case 1:
                 if (UI.Engine.Campaign is not null)
@@ -205,11 +205,11 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
         dialog.Window.Visible = true;
     }
 
-    internal static void ShowInformationBook(WorldMap dialog, ShowBookEventLog? eventValue, ExecuteDoneEvent? done)
+    internal static void ShowInformationBook(WorldMap dialog, ShowBookEventLog? eventLog, ExecuteDoneEvent? done)
     {
         dialog.CloseBookForNextLog();
         dialog.SetBookClosedHandler(DelegateRoutines.RebindDelegate<NotifyEvent<object>>(done));
-        dialog.BookContext = eventValue;
+        dialog.BookContext = eventLog;
         dialog.LeftPageLabel.Text = dialog.UI.Engine.StrategicMap.MapName;
         dialog.LeftPageMemo.Items.Clear();
         dialog.LeftPageMemo.Items.AddStrings((DelphiStringCollection)(object)dialog.UI.Engine.StrategicMap.Description);

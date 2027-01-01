@@ -19,18 +19,18 @@ namespace Aow.Game.Tests;
 /// </summary>
 internal static class WindowLayoutCheck
 {
-    /// <summary>The desktop preset, the iPhone app and the Pixel 3.</summary>
-    public static ImmutableArray<(int Width, int Height)> SmallImages { get; } = [(734, 372), (852, 393), (720, 360)];
+    // The limit of the Android host. No image of a test is lower, so one game can go through all sizes.
+    private static readonly (int Width, int Height) s_minimumImage = (640, 320);
 
-    // The limit of the host, lower than every image of the tests, so one game can go through all sizes.
-    private static readonly (int Width, int Height) s_minimumImage = (640, 350);
+    /// <summary>The desktop preset, the iPhone app, the Pixel 3, and the smallest image that the Android host allows.</summary>
+    public static ImmutableArray<(int Width, int Height)> SmallImages { get; } = [(734, 372), (852, 393), (720, 360), s_minimumImage];
 
     // A run with this variable shows every window with the texts of another language, for a look at the pictures.
     private static GameSettings.Language DefaultLanguage
         => Enum.TryParse(Environment.GetEnvironmentVariable("AOW_LAYOUT_LANGUAGE"), result: out GameSettings.Language language) ? language : GameSettings.Language.English;
 
     /// <summary>Starts the game with an image of this size. <see cref="Resize"/> changes it later.</summary>
-    public static void Boot(int width, int height, Action<MainForm, HeadlessDisplayHost> body, bool loadSave = false, GameSettings.Language? language = null)
+    public static void Boot(int width, int height, Action<MainForm, HeadlessDisplayHost> body, bool loadSave = false, GameSettings.Language? language = null, MemorySettingsStore? settings = null, Action<string, ISettingsStore>? prepare = null)
         => TitleSceneSizeTests.Boot(
             fullscreen: false,
             allowSwitches: false,
@@ -43,7 +43,9 @@ internal static class WindowLayoutCheck
             body: body,
             loadSave: loadSave,
             minimumImage: s_minimumImage,
-            language: language ?? DefaultLanguage);
+            language: language ?? DefaultLanguage,
+            settings: settings,
+            prepare: prepare);
 
     /// <summary>Gives the running game an image of another size, the way a resized desktop window does.</summary>
     public static void Resize(MainForm form, int width, int height)

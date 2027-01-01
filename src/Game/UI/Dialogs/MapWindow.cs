@@ -114,14 +114,8 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.SeatedPlayer is not null)
         {
-            UI.ScannerWindow.Scanner.SetTileBoxWidth(UI.MapWindow.MapViewer.SceneWidth / HexGeometry.ColumnPixels);
-            UI.ScannerWindow.Scanner.SetTileBoxHeight(UI.MapWindow.MapViewer.SceneHeight / HexGeometry.RowPixels);
-            UI.ScannerWindow.Scanner.TileBoxLeft = (MapViewer.SceneX / HexGeometry.ColumnPixels) - MapLevel.BorderWidth;
-            UI.ScannerWindow.Scanner.TileBoxTop = (MapViewer.SceneY / HexGeometry.RowPixels) - MapLevel.BorderWidth;
-            UI.CombatScanner.Scanner.SetTileBoxWidth(UI.MapWindow.MapViewer.SceneWidth / HexGeometry.ColumnPixels);
-            UI.CombatScanner.Scanner.SetTileBoxHeight(UI.MapWindow.MapViewer.SceneHeight / HexGeometry.RowPixels);
-            UI.CombatScanner.Scanner.TileBoxLeft = (UI.MapWindow.MapViewer.SceneX / HexGeometry.ColumnPixels) - MapLevel.BorderWidth;
-            UI.CombatScanner.Scanner.TileBoxTop = (UI.MapWindow.MapViewer.SceneY / HexGeometry.RowPixels) - MapLevel.BorderWidth;
+            UI.ScannerWindow.Scanner.ShowView(MapViewer);
+            UI.CombatScanner.Scanner.ShowView(MapViewer);
         }
 
         if (strategicMap.CombatMap is null)

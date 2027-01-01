@@ -6,25 +6,119 @@ public static class LocalizationRuntime
 {
     public const string LanguageKey = "\\Software\\Triumph Studios\\Age of Wonders\\General\\Language";
     private static readonly Dictionary<string, MldDictionary> s_dictionaries = [with(HostNameComparer.OrdinalIgnoreCase)];
-    private static readonly Dictionary<int, Lazy<TextCatalog>> s_catalogs = [];
-    private static readonly TextCatalog s_empty = new([]);
+    public const string LanguageTagKey = "\\Software\\Triumph Studios\\Age of Wonders\\General\\Language Tag";
+    private static readonly Lock s_lock = new();
+    private static readonly Dictionary<string, TextCatalog> s_catalogs = [with(LocalizationLanguage.TagComparer)];
+    private static readonly SortedSet<string> s_folderTags = [with(LocalizationLanguage.TagComparer)];
+    private static readonly List<string> s_faults = [];
+    private static (IFileSystem? Files, string Folder) s_loadedFrom = (null, "");
+    private static Running? s_running;
+    private static ITextSource? s_source;
 
-    internal static void Install(string tag, Func<IEnumerable<TextEntry>> load)
+    internal static void Install(ITextSource source) => s_source = source;
+
+    /// <summary>The folder with one folder for each language, as the game names it.</summary>
+    public static string TextFolder
+        => DelphiPaths.Combine(StartupDirectory.Length == 0 ? RtlHost.Files.CurrentDirectory : StartupDirectory, name: "Text");
+
+    /// <summary>The language of the settings. The tag comes first, and a settings file without one still has the number.</summary>
+    public static string ReadTag(ISettingsStore? settings)
+        => settings?.Read(LanguageTagKey) is string tag && LocalizationLanguage.IsTag(tag) ? tag
+            : LocalizationLanguage.Tag(settings?.Read(LanguageKey) is int number ? number : 1);
+
+    /// <summary>
+    /// The language of the running game. It is the language of the settings until the player picks another one, and
+    /// the picked one starts with the next start of the game.
+    /// </summary>
+    public static string RunningTag
+        => (s_running is { IsKept: true } running && ReferenceEquals(running.Settings, RtlHost.Settings) ? running
+            : s_running = new(RtlHost.Settings, tag: ReadTag(RtlHost.Settings), isKept: false)).Tag;
+
+    /// <summary>The dictionary column of the running language.</summary>
+    public static int RunningColumn => LocalizationLanguage.Column(LocalizationLanguage.FromTag(RunningTag));
+
+    /// <summary>Keeps the running language, so that a new language in the settings waits for the next start.</summary>
+    public static void KeepRunningLanguage() => s_running = new(RtlHost.Settings, tag: RunningTag, isKept: true);
+
+    /// <summary>Whether the running language, or one that answers for it, has a file in a language folder.</summary>
+    public static bool HasLanguageFolder
     {
-        int column = LocalizationLanguage.Column(LocalizationLanguage.FromTag(tag));
-        s_catalogs[column] = new(() => new TextCatalog(load(), english: column == 1 ? null : Catalog(1)));
+        get
+        {
+            lock (s_lock)
+            {
+                _ = Catalog(RunningTag);
+                for (string? tag = RunningTag; tag is not null; tag = LocalizationLanguage.Next(tag))
+                {
+                    if (s_folderTags.Contains(tag))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
     }
 
+    /// <summary>The sentences about language files that were left out. Each one comes once.</summary>
+    public static IReadOnlyList<string> TakeFaults()
+    {
+        lock (s_lock)
+        {
+            string[] faults = [.. s_faults];
+            s_faults.Clear();
+            return faults;
+        }
+    }
+
+    // A new language has no column. Its game reads the dictionaries in the column of English. The choice of a
+    // dictionary column has read the settings, so a single text does not read them again.
     internal static TextCatalog Catalog(int column)
-        => s_catalogs.GetValueOrDefault(column == 0 ? 1 : column)?.Value ?? s_empty;
+    {
+        string tag = s_running is { } running && ReferenceEquals(running.Settings, RtlHost.Settings) ? running.Tag : RunningTag;
+        return Catalog(column <= 0 || column == LocalizationLanguage.Column(LocalizationLanguage.FromTag(tag))
+            ? tag
+            : LocalizationLanguage.Tag(LocalizationLanguage.Setting(column)));
+    }
+
+    internal static TextCatalog Catalog(string tag)
+    {
+        lock (s_lock)
+        {
+            string folder = TextFolder;
+            if (!ReferenceEquals(s_loadedFrom.Files, RtlHost.Files) || s_loadedFrom.Folder != folder)
+            {
+                s_catalogs.Clear();
+                s_folderTags.Clear();
+                s_loadedFrom = (RtlHost.Files, folder);
+            }
+
+            if (!s_catalogs.TryGetValue(tag, out TextCatalog? catalog))
+            {
+                TextFiles files = s_source?.Read(tag, folder) ?? new([], HasFolder: false, Faults: []);
+                if (files.HasFolder)
+                {
+                    _ = s_folderTags.Add(tag);
+                }
+
+                s_faults.AddRange(files.Faults);
+                catalog = new(files.Entries, next: LocalizationLanguage.Next(tag) is { } next ? Catalog(next) : null, tag);
+                s_catalogs.Add(tag, value: catalog);
+            }
+
+            return catalog;
+        }
+    }
 
     public static string TranslatePortText(string text)
-        => Catalog(ReadLanguage(RtlHost.Settings)).Translate(text, place: new("OpenAoW"));
+        => Catalog(RunningTag).Translate(text, place: new(TextPlace.PortDomain));
 
     public static string StartupDirectory { get; set; } = "";
 
+    /// <summary>The dictionary column of the language in the settings.</summary>
     public static int ReadLanguage(ISettingsStore? settings)
-        => settings?.Read(LanguageKey) is int value && value is >= 2 and <= 5 ? LocalizationLanguage.Column(value) : 1;
+        => LocalizationLanguage.Column(LocalizationLanguage.FromTag(ReadTag(settings)));
 
     public static MldDictionary Dictionary(string name, int? language = null)
     {
@@ -34,13 +128,13 @@ public static class LocalizationRuntime
         if (!s_dictionaries.TryGetValue(key, out MldDictionary? dictionary))
         {
             dictionary = new();
-            dictionary.SetLanguage(language ?? ReadLanguage(RtlHost.Settings));
+            dictionary.SetLanguage(language ?? RunningColumn);
             dictionary.Open(path);
             s_dictionaries.Add(key, dictionary);
         }
-        else if (dictionary.Language != (language ?? ReadLanguage(RtlHost.Settings)))
+        else if (dictionary.Language != (language ?? RunningColumn))
         {
-            dictionary.SetLanguage(language ?? ReadLanguage(RtlHost.Settings));
+            dictionary.SetLanguage(language ?? RunningColumn);
         }
 
         return dictionary;
@@ -54,5 +148,12 @@ public static class LocalizationRuntime
         }
 
         s_dictionaries.Clear();
+    }
+
+    private sealed class Running(ISettingsStore? settings, string tag, bool isKept)
+    {
+        public ISettingsStore? Settings { get; } = settings;
+        public string Tag { get; } = tag;
+        public bool IsKept { get; } = isKept;
     }
 }
