@@ -73,6 +73,7 @@ public sealed class MapControl : Component
     public event EventHandler? HexSpriteMapLoaded;
     [Published]
     public event NotifyEvent<object>? HexSpriteMapClosing;
+    public event EventHandler? HexSpriteMapClosed;
     [Published]
     public event MapPlayerEvent? IncomeChanged;
     [Published]
@@ -137,6 +138,7 @@ public sealed class MapControl : Component
         {
             _engine.HexSpriteMapLoaded -= engine_HexSpriteMapLoaded;
             _engine.HexSpriteMapClosing -= engine_HexSpriteMapClosing;
+            _engine.HexSpriteMapClosed -= engine_HexSpriteMapClosed;
             ReleaseHexSpriteMap();
         }
 
@@ -153,6 +155,7 @@ public sealed class MapControl : Component
         {
             _engine.HexSpriteMapLoaded += engine_HexSpriteMapLoaded;
             _engine.HexSpriteMapClosing += engine_HexSpriteMapClosing;
+            _engine.HexSpriteMapClosed += engine_HexSpriteMapClosed;
             StrategicMap? strategicMap = _engine.StrategicMapOrNull;
             if (strategicMap is not null)
             {
@@ -290,6 +293,8 @@ public sealed class MapControl : Component
             ReleaseHexSpriteMap();
         }
     }
+
+    public void engine_HexSpriteMapClosed(object? sender, EventArgs e) => HexSpriteMapClosed?.Invoke(this, e: EventArgs.Empty);
 
     // MapCtrl.pas:309
     public void DoubleClick(object? sender, EventArgs e)

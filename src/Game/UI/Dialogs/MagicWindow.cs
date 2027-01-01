@@ -626,6 +626,14 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
         }
     }
 
+    // The next opening fills the lists. The other columns of a page hold only texts.
+    internal override void ForgetWorld()
+    {
+        EnchantmentList.Items.Clear();
+        GlobalEnchantmentList.Items.Clear();
+        PowerSourceList.Items.Clear();
+    }
+
     internal static void RefreshMagicWindow(MagicWindow window)
     {
         StrategicMap strategicMap = window.UI.Engine.StrategicMap;

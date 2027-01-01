@@ -15,10 +15,27 @@ public class StrikeAbility : AdjustableAbility
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.AttackItem;
         AbilityType = AbilityType.Combat;
         AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_strikeText);
-        MeleeRound = new MeleeRound(this);
+        _meleeRound = new MeleeRound(this);
     }
 
-    public MeleeRound MeleeRound { get; }
+    // Every estimate of the ability uses this round, so an estimate allocates none. The ability outlives each
+    // battle and each world, and the round keeps no unit after an estimate.
+    private readonly MeleeRound _meleeRound;
+
+    // The two values of the round that was calculated last. The round forgets its pair here.
+    private (int AttackerDamage, int DefenderDamage) TakeDamageValues()
+    {
+        (int AttackerDamage, int DefenderDamage) values = (_meleeRound.GetAttackerDamageValue(), _meleeRound.GetDefenderDamageValue());
+        _meleeRound.Reset();
+        return values;
+    }
+
+    /// <summary>The damage value of one strike that nothing answers.</summary>
+    internal int GetFreeSwingDamageValue(Troop attacker, Troop defender)
+    {
+        _meleeRound.CalculateFreeUnitSwing(attacker, defender);
+        return TakeDamageValues().AttackerDamage;
+    }
 
     // AoWAb.PAS:1349
     public override CombatMode GetCombatMode(AbilityOwner? owner) => CombatMode.Melee;
@@ -106,8 +123,8 @@ public class StrikeAbility : AdjustableAbility
     {
         if (!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying))
         {
-            MeleeRound.CalculateUnit(attacker, defender);
-            return MeleeRound.GetAttackerDamageValue();
+            _meleeRound.CalculateUnit(attacker, defender);
+            return TakeDamageValues().AttackerDamage;
         }
         else
         {
@@ -120,14 +137,15 @@ public class StrikeAbility : AdjustableAbility
     {
         if (wallSituation == WallSituation.None && (!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)))
         {
-            MeleeRound.CalculateUnit(attacker, defender);
+            _meleeRound.CalculateUnit(attacker, defender);
+            (int attackerDamage, int defenderDamage) = TakeDamageValues();
             DamageTypes immunityTypes = defender.ImmunityTypes;
             return new AbilityDamageValues(
-                SourceDamage: MeleeRound.GetAttackerDamageValue(),
+                SourceDamage: attackerDamage,
                 SourceCost: 0,
-                TargetDamage: MeleeRound.GetDefenderDamageValue(),
+                TargetDamage: defenderDamage,
                 TargetCost: 0,
-                DamageTypes: MeleeRound.AttackerDamageTypes & ~immunityTypes);
+                DamageTypes: _meleeRound.AttackerDamageTypes & ~immunityTypes);
         }
         else
         {
@@ -167,14 +185,15 @@ public class StrikeAbility : AdjustableAbility
     {
         if (wallSituation == WallSituation.None && (!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)))
         {
-            MeleeRound.Calculate(attacker, defender);
+            _meleeRound.Calculate(attacker, defender);
+            (int attackerDamage, int defenderDamage) = TakeDamageValues();
             DamageTypes immunityTypes = defender.ImmunityTypes;
             return new AbilityDamageValues(
-                SourceDamage: MeleeRound.GetAttackerDamageValue(),
+                SourceDamage: attackerDamage,
                 SourceCost: 0,
-                TargetDamage: MeleeRound.GetDefenderDamageValue(),
+                TargetDamage: defenderDamage,
                 TargetCost: 0,
-                DamageTypes: MeleeRound.AttackerDamageTypes & ~immunityTypes);
+                DamageTypes: _meleeRound.AttackerDamageTypes & ~immunityTypes);
         }
         else
         {
