@@ -1,7 +1,9 @@
 using System.Collections.Immutable;
 using Aow.Formats;
 using Aow.Formats.Tree;
+using Aow.Game.Text;
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 using Microsoft.Extensions.Logging;
 
 namespace Aow.Game.UI.Dialogs;
@@ -14,8 +16,7 @@ namespace Aow.Game.UI.Dialogs;
 /// and logs nothing. <see cref="Load"/> runs a load and its report as one step.
 /// </summary>
 /// <remarks>
-/// The strings are the port's own. They go through the resource dictionary like the dialog's
-/// other text, and the shipped dictionaries hold none of them, so every language shows the English.
+/// The texts are the port's own (deviations.md section 361). The log keeps the English lines.
 /// </remarks>
 public sealed class DroppedObjectReport(string fileName)
 {
@@ -34,16 +35,6 @@ public sealed class DroppedObjectReport(string fileName)
 
     /// <summary>Whether the player has been shown the list.</summary>
     public bool IsReported { get; private set; }
-
-    internal static string DroppedObjectText { get; } = "The game loaded with 1 object that could not be read:";
-
-    internal static string DroppedObjectsFormat { get; } = "The game loaded with %d objects that could not be read:";
-
-    internal static string DroppedObjectFormat { get; } = "%s at %s: %s";
-
-    internal static string MoreDroppedObjectsFormat { get; } = "... and %d more.";
-
-    internal static string FullListText { get; } = "The full list is in openaow.log.";
 
     /// <summary>
     /// Runs one player-facing load with a new report and reports once after it. Every engine
@@ -88,19 +79,18 @@ public sealed class DroppedObjectReport(string fileName)
             return false;
         }
 
-        Show(dialog, lines: Lines(ui.Engine));
+        Show(dialog, lines: Lines());
         IsReported = true;
         return true;
     }
 
     /// <summary>The lines of the message: the count, up to eight objects, the rest counted, and where the full list is.</summary>
-    internal ImmutableArray<string> Lines(GameEngine engine)
+    internal ImmutableArray<string> Lines()
     {
         ImmutableArray<string>.Builder lines = ImmutableArray.CreateBuilder<string>();
         lines.Add(Dropped.Count == 1
-            ? engine.TranslateResourceString(DroppedObjectText)
-            : DelphiFormat.Format(engine.TranslateResourceString(DroppedObjectsFormat), args: [Dropped.Count]));
-        string objectFormat = engine.TranslateResourceString(DroppedObjectFormat);
+            ? PortMessage.Translate(PortText.DroppedObject)
+            : PortMessage.Format(PortText.DroppedObjects, arguments: [Dropped.Count]));
         foreach (DroppedObject dropped in Dropped.Take(ListedCount))
         {
             // A conversion already logged its path and its code. The line names the object path, so the
@@ -108,15 +98,15 @@ public sealed class DroppedObjectReport(string fileName)
             string detail = dropped.Error is ConversionException conversion
                 ? (conversion.Diagnostic with { Path = null }).PlayerSentence()
                 : dropped.Message;
-            lines.Add(Cp1252.Normalize(Short(DelphiFormat.Format(objectFormat, args: [dropped.ClassName, dropped.Path, FirstLine(detail)]))));
+            lines.Add(Cp1252.Normalize(Short(PortMessage.Format(PortText.DroppedObjectLine, arguments: [dropped.ClassName, dropped.Path, FirstLine(detail)]))));
         }
 
         if (Dropped.Count > ListedCount)
         {
-            lines.Add(DelphiFormat.Format(engine.TranslateResourceString(MoreDroppedObjectsFormat), args: [Dropped.Count - ListedCount]));
+            lines.Add(PortMessage.Format(PortText.MoreDroppedObjects, arguments: [Dropped.Count - ListedCount]));
         }
 
-        lines.Add(engine.TranslateResourceString(FullListText));
+        lines.Add(PortMessage.Translate(PortText.FullDroppedList));
         return lines.ToImmutable();
     }
 

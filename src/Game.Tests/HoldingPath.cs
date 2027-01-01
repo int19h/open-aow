@@ -72,7 +72,7 @@ internal static class HoldingPath
         // A structure has no identity of its own, so its fields belong to the object around it.
         void Visit(object? value, object? holder, string field)
         {
-            if (value is null or string or Pointer or WeakReference or MemberInfo or Assembly || IsWeak(value.GetType()))
+            if (value is null or string or Pointer or WeakReference or MemberInfo or Assembly || IsSuspendedMethod(value) || IsWeak(value.GetType()))
             {
                 return;
             }
@@ -118,6 +118,21 @@ internal static class HoldingPath
             }
 
             return way;
+        }
+    }
+
+    // The runtime keeps a waiting async method in an object that refuses to tell its type. Its locals are, as those of a
+    // running method, not in the search.
+    private static bool IsSuspendedMethod(object value)
+    {
+        try
+        {
+            _ = value.GetType();
+            return false;
+        }
+        catch (NotSupportedException)
+        {
+            return true;
         }
     }
 

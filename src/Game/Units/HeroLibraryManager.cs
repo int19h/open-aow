@@ -7,8 +7,10 @@ using Aow.Formats.Tree;
 using Aow.Game.Magic.Abilities;
 
 using Aow.Game.Saves;
+using Aow.Game.Text;
 
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
@@ -99,7 +101,9 @@ public sealed class HeroLibraryManager : EngineObject
                 if (dropped.Count != 0)
                 {
                     _writeRefusals.Add(library);
-                    Engine.DeferUserMessage($"The hero list {listed} loaded without {dropped.Count} objects. Its file will not be written again.");
+                    // The player sees this sentence in the language of the game. The log line is English.
+                    HostLog.Warning(RtlHost.Logger, text: DelphiFormat.Format(PortText.HeroListIncomplete, args: [listed, dropped.Count]));
+                    Engine.DeferUserMessage(PortMessage.Format(PortText.HeroListIncomplete, arguments: [listed, dropped.Count]));
                 }
 
                 library.SetOwner(_libraries);
@@ -107,8 +111,8 @@ public sealed class HeroLibraryManager : EngineObject
             catch (GameFileErrorException error)
             {
                 HostLog.Error(RtlHost.Logger, text: error.Record.ToString());
-                string sentence = error.Record.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : "The list was not read.";
-                Engine.DeferUserMessage($"The hero list {listed} was not loaded: {sentence}");
+                string sentence = error.Record.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : PortMessage.Translate(PortText.ListNotRead);
+                Engine.DeferUserMessage(PortMessage.Format(PortText.HeroListNotLoaded, arguments: [listed, sentence]));
                 library.Dispose();
             }
             catch
@@ -129,10 +133,10 @@ public sealed class HeroLibraryManager : EngineObject
             string fileName = $"{name}{extension}";
             if (_writeRefusals.Contains(library))
             {
-                InvalidDataException error = new($"The hero list {fileName} has dropped objects and was not written over its old file.");
-                // The player sees this sentence. The record is the log line.
+                InvalidDataException error = new(DelphiFormat.Format(PortText.HeroListNotWritten, args: [fileName]));
+                // The player sees this sentence in the language of the game. The record is the English log line.
                 _ = FileBoundary.RecordRefusedWrite(fileName, profile: GameProfile.HeroList, error);
-                LegacyApplication.ShowMessage(error.Message);
+                LegacyApplication.ShowMessage(PortMessage.Format(PortText.HeroListNotWritten, arguments: [fileName]));
                 continue;
             }
 

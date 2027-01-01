@@ -141,7 +141,7 @@ public class UnitSpell : Spell
     public override Verdict CanActivateCombat(Troop source)
         => SpellControlTypes.Contains(SpellControlTypes.Combat)
             ? base.CanActivateCombat(source)
-            : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.CannotCastSpellInCombatText));
+            : new Verdict.Refused(AbilityRules.TranslateAddedRefusal(Engine, text: GameText.CannotCastSpellInCombatText));
 
     // Spells.PAS:1385
     public override CombatAction? CreateCombatAction(CombatObject source, CombatObject target, bool chargeMana)

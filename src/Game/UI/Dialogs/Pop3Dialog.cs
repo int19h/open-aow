@@ -3,10 +3,12 @@ using System.Runtime.CompilerServices;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Saves;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiStrings;
 
@@ -146,13 +148,7 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
                 {
                     if (_reportedStaged.Add(staged))
                     {
-                        string text = string.Format(
-                            CultureInfo.InvariantCulture,
-                            format: StagedCopyExistsFormat,
-                            arg0: RtlHost.Files.HostPath(staged),
-                            arg1: RtlHost.Files.HostPath(name));
-                        HostLog.Error(RtlHost.Logger, text: text);
-                        LegacyApplication.ShowMessage(text);
+                        Report(PortText.StagedCopyExists, arguments: [RtlHost.Files.HostPath(name), RtlHost.Files.HostPath(staged)]);
                     }
 
                     continue;
@@ -380,10 +376,13 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
 
     // The kept copy is the only turn file left. The log and the message both name its host path.
     private static void ReportKeptCopy(string kept)
+        => Report(PortText.KeptTurnFile, arguments: [RtlHost.Files.HostPath(kept)]);
+
+    // The log line is English. The message has the language of the game.
+    private static void Report(string text, params ReadOnlySpan<FormatArg> arguments)
     {
-        string text = string.Format(CultureInfo.InvariantCulture, format: KeptTurnFileFormat, arg0: RtlHost.Files.HostPath(kept));
-        HostLog.Error(RtlHost.Logger, text: text);
-        LegacyApplication.ShowMessage(text);
+        HostLog.Error(RtlHost.Logger, text: DelphiFormat.Format(text, args: arguments));
+        LegacyApplication.ShowMessage(PortMessage.Format(text, arguments: arguments));
     }
 
     // The game path of the attachment folder. The folder lies inside the user directory, given by
@@ -398,19 +397,13 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     // The message for an attachment folder Check E-mail cannot use. It names the user directory
     // and how to set the folder.
     public string AttachmentFolderText()
-        => string.Format(CultureInfo.InvariantCulture, format: AttachmentFolderFormat, arg0: RtlHost.Files.UserDirectory ?? RtlHost.Files.HostPath(UI.Engine.StartupDirectory));
-
-    public const string AttachmentFolderFormat = "Check E-mail reads turn files only from a folder inside the user directory {0}. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder.";
-
-    public const string KeptTurnFileFormat = "Check E-mail did not finish moving the turn file. The copy is still at {0}.";
+        => PortMessage.Format(PortText.AttachmentFolder, arguments: [RtlHost.Files.UserDirectory ?? RtlHost.Files.HostPath(UI.Engine.StartupDirectory)]);
 
     private const string StagingSuffix = ".openaow-incoming";
 
     // The same ceiling as FormatLimits.DecompressedBytes (item k671). A listed size above it,
     // and a size the directory entry stores as a negative int, is not allocated.
     private const int MaximumAttachmentBytes = 128 * 1_024 * 1_024;
-
-    private const string StagedCopyExistsFormat = "Check E-mail skipped {1} because an earlier copy is still at {0}. Move that file out of EmailIn to receive {1}.";
 
     // AoWPOP3Dlg.pas:121
     public void ShowDialog()
@@ -421,8 +414,8 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
         // The label names the folder where the player finds it (platform.md section 9).
         string? folder = AttachmentFolder();
         string attachmentDirectory = folder is null ? UI.Engine.Registry.ReadAttachmentDirectory() : RtlHost.Files.HostPath(folder);
-        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_attachmentDirectoryFormat), arguments: [attachmentDirectory]);
-        AttachmentDirectoryLabel.Text = $"({format})";
+        string directoryText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_attachmentDirectoryFormat), arguments: [attachmentDirectory]);
+        AttachmentDirectoryLabel.Text = $"({directoryText})";
         if (folder is null)
         {
             LegacyApplication.ShowMessage(AttachmentFolderText());
@@ -466,8 +459,8 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     {
         if (FoundEmailGamesList.Selected != -1)
         {
-            string item = FoundEmailGamesList.Items[FoundEmailGamesList.Selected];
-            string name = $"{UI.Engine.StartupDirectory}EmailIn\\{item}";
+            string selectedName = FoundEmailGamesList.Items[FoundEmailGamesList.Selected];
+            string name = $"{UI.Engine.StartupDirectory}EmailIn\\{selectedName}";
             (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(UI.General, name);
             if (loaded.Loaded)
             {

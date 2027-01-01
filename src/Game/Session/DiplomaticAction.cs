@@ -6,6 +6,7 @@ using Aow.Game.Commands;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
+using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
@@ -189,12 +190,12 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         (byte _, int gold, int mana) = Proposal.ToFields();
         if (Reaction != DiplomaticActionReaction.None)
         {
-            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.OfferAnsweredAlreadyText));
+            return new Verdict.Refused(AbilityRules.TranslatePortText(PortText.OfferAnsweredAlready));
         }
 
         if (_sent)
         {
-            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.MessageSentAlreadyText));
+            return new Verdict.Refused(AbilityRules.TranslatePortText(PortText.MessageSentAlready));
         }
 
         StrategicMap strategicMap = Engine.StrategicMap;
@@ -233,7 +234,7 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
 
     // Diplomacy.pas:920
     public virtual Verdict CanAccept()
-        => Reaction == DiplomaticActionReaction.None ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.OfferAnsweredAlreadyText));
+        => Reaction == DiplomaticActionReaction.None ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(PortText.OfferAnsweredAlready));
 
     // Diplomacy.pas:923
     public virtual Verdict Accept()
@@ -262,7 +263,7 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
 
     // Diplomacy.pas:974
     public virtual Verdict CanReject()
-        => Reaction == DiplomaticActionReaction.None ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.OfferAnsweredAlreadyText));
+        => Reaction == DiplomaticActionReaction.None ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(PortText.OfferAnsweredAlready));
 
     // Diplomacy.pas:977
     public virtual Verdict Reject()

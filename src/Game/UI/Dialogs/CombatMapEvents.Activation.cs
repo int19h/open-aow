@@ -1,8 +1,10 @@
 using Aow.Game.Audio;
 using Aow.Game.Combat;
 using Aow.Game.UI.Controls;
+using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -43,6 +45,12 @@ public sealed partial class CombatMapEvents
         UI.CombatScanner.Scanner.Incremental = false;
         UI.CombatScanner.Scanner.Sized = false;
         UI.CombatScanner.Scanner.UpdateStep = -1;
+        if (!GateSwitches.EmulateOriginalBugs)
+        {
+            // The title area of the original reaches two rows into the small map, so a drag that begins there took the window with it.
+            Window scannerWindow = UI.CombatScanner.CombatScannerWindow;
+            scannerWindow.DragHeight = Math.Min(scannerWindow.DragHeight, val2: UI.CombatScanner.Scanner.WinTop - scannerWindow.BorderHeight + 1);
+        }
 
         UI.MapWindow.MainWindow.Visible = true;
         StrategicMap strategicMap = UI.Engine.StrategicMap;

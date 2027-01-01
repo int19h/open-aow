@@ -68,14 +68,14 @@ public sealed partial class SynchronizeDialog(UIContext ui) : UIModule(ui)
 
             string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[settings.Race]);
             PlayerRaceLabel.Text = raceNamesPlural;
-            int dayNumber = UI.Engine.StrategicMap.Day;
-            if (dayNumber == 0)
+            int shownDay = UI.Engine.StrategicMap.Day;
+            if (shownDay == 0)
             {
-                dayNumber = 1;
+                shownDay = 1;
             }
 
             string day = UI.Engine.TranslateResourceString(GameText.DayText);
-            TurnLabel.Text = $"{day} {dayNumber.ToString(CultureInfo.InvariantCulture)}";
+            TurnLabel.Text = $"{day} {shownDay.ToString(CultureInfo.InvariantCulture)}";
             LeftShield.CurrentImage = settings.Race + UIGraphics.ShieldListRaceBase;
             RightShield.CurrentImage = settings.Race + UIGraphics.ShieldListRaceBase;
         }

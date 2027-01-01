@@ -251,6 +251,15 @@ public static class WindowActions
             alignment.BottomOffset = controller.UI.TaskBar.TaskWindow.WinHeight;
         }
 
-        controller.KeepSidePanelPlaces();
+        (Rect Rectangle, Window Window)[] panels =
+        [
+            (scannerRectangle, scanner),
+            (playerInfoRectangle, playerInfo),
+            (controlsRectangle, controls),
+            (infoRectangle, info),
+            (combatScannerRectangle, tacticalBattleScanner),
+            (combatUnitRectangle, tacticalBattleUnit),
+        ];
+        controller.KeepSidePanelPlaces([.. panels.Where(static panel => panel.Rectangle.Right != 0).Select(static panel => panel.Window)]);
     }
 }

@@ -5,6 +5,7 @@ using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
@@ -92,7 +93,7 @@ public sealed class Issue666WindowTests
         Assert.DoesNotContain("-", host.Dialog.DisjunctionManaLabel.Text);
         Verdict verdict = host.Caster.CanCast();
         Assert.False(verdict.IsAllowed);
-        Assert.Equal(DisjunctionSpellCaster.EnchantmentNoLongerActiveText, verdict.Text);
+        Assert.Equal(PortText.EnchantmentNoLongerActive, verdict.Text);
     }
 
     [Fact]
@@ -522,7 +523,7 @@ public sealed class Issue666WindowTests
 
         // UpdateInfo orders the list, then tells SelectAction that this call is a rebuild.
         screen.SortMigration();
-        screen.SelectAction(CityAction.Migrate, rebuilding: true);
+        screen.SelectAction(CityAction.Migrate, isRebuilding: true);
 
         MigrationItem selected = screen.MigrationRaceList.Items.Objects[screen.MigrationRaceList.Selected]!;
         Assert.Equal(expected: 2, actual: selected.Race);
@@ -665,7 +666,7 @@ public sealed class Issue666WindowTests
             AddMigration(screen, race: i + 1, time: i + 1);
         }
 
-        screen.SelectAction(CityAction.Migrate, rebuilding: true);
+        screen.SelectAction(CityAction.Migrate, isRebuilding: true);
 
         MigrationItem selected = screen.MigrationRaceList.Items.Objects[screen.MigrationRaceList.Selected]!;
         Assert.Equal(expected: 0, actual: screen.MigrationRaceList.Selected);

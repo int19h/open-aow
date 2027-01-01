@@ -15,6 +15,7 @@ using Aow.Game.Events;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -1666,10 +1667,10 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
         else
         {
-            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.CityHasRaceAlreadyText));
+            return new Verdict.Refused(AbilityRules.TranslatePortText(PortText.CityHasRaceAlready));
         }
 
-        return result ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.NoCityHasRaceText));
+        return result ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(PortText.NoCityHasRace));
     }
 
     // City.pas:1561

@@ -66,7 +66,7 @@ public sealed class HelpMenuWebsite777Tests
                 Assert.Equal(expected: column == 1, actual: dictionary.Translate("General Interface") == "General Interface");
                 foreach (string menuName in new[] { "HelpMenu", "TCHelpMenu" })
                 {
-                    string? expected = FormListLanguage780Tests.PortMenuLine("Website", form: "TPopupWindows", component: menuName, column: column);
+                    string? expected = FormListLanguage780Tests.PortLine("Website", form: "TPopupWindows", component: menuName, column: column);
                     Assert.Equal(expected, Texts(host.Menu(menuName))[2]);
                     Assert.Equal("Website", actual: dictionary.TranslateContext("Website", form: "TPopupWindows", component: menuName));
                 }

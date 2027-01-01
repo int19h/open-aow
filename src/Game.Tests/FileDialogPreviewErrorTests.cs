@@ -16,6 +16,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Grids;
@@ -24,6 +25,7 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Platform;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Tests;
 
@@ -152,7 +154,7 @@ public sealed class FileDialogPreviewErrorTests
         WarningLogger logs = new();
         using IDisposable scope = logs.Isolate();
         run.Dialog.FileLBChange(run.Dialog.FileList);
-        string inline = run.Dialog.InlineText(scenario: false);
+        string inline = run.Dialog.InlineText(isScenario: false);
         Assert.Contains("logged.asg", inline, comparisonType: StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("E_", inline, comparisonType: StringComparison.Ordinal);
         string logged = Assert.Single(logs.Texts, text => text.Contains("E_FORMAT", comparisonType: StringComparison.Ordinal));
@@ -846,6 +848,10 @@ public sealed class FileDialogPreviewErrorTests
         Assert.Equal("kept\\", run.Dialog.Directory);
         Assert.True(run.Dialog.Window.Visible);
         Assert.Equal(name, run.Dialog.SaveFileNameEdit.Text);
+        using SavedLanguage german = new(GameSettings.Language.German);
+        run.Dialog.OpenbutClick();
+        Assert.Equal(PortMessage.Translate(PortText.SaveNameRefused), run.Shown[^1]);
+        Assert.NotEqual(PortText.SaveNameRefused, run.Shown[^1]);
         if (saveEvent)
         {
             FieldInfo field = typeof(FileDialogWindow).GetField("_saveEvent", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
@@ -1230,8 +1236,8 @@ public sealed class FileDialogPreviewErrorTests
             run.Write("bad.asg", contents: "{ \"x\": 1 }\n");
             run.List("bad.asg");
             run.Dialog.FileLBChange(run.Dialog.FileList);
-            AssertReadableRows(font, rows: run.Dialog.InlineRows(scenario: false), fileName: "bad.asg");
-            WriteInlineFrame(font, rows: run.Dialog.InlineRows(scenario: false), fileName: "inline-error-save.png", top: 294 + 14);
+            AssertReadableRows(font, rows: run.Dialog.InlineRows(isScenario: false), fileName: "bad.asg");
+            WriteInlineFrame(font, rows: run.Dialog.InlineRows(isScenario: false), fileName: "inline-error-save.png", top: 294 + 14);
 
             Panel scenarioStrip = new(run.Owner) { WinWidth = 310, WinHeight = 60 };
             Label[] scenarioLabels =
@@ -1251,8 +1257,8 @@ public sealed class FileDialogPreviewErrorTests
             run.List("bad.oacg");
             run.Dialog.Mode = FileDialogMode.SelectMap;
             run.Dialog.FileLBChange(run.Dialog.FileList);
-            AssertReadableRows(font, rows: run.Dialog.InlineRows(scenario: true), fileName: "bad.oacg");
-            WriteInlineFrame(font, rows: run.Dialog.InlineRows(scenario: true), fileName: "inline-error-new.png", top: 294 + 14);
+            AssertReadableRows(font, rows: run.Dialog.InlineRows(isScenario: true), fileName: "bad.oacg");
+            WriteInlineFrame(font, rows: run.Dialog.InlineRows(isScenario: true), fileName: "inline-error-new.png", top: 294 + 14);
             MethodInfo wrap = typeof(FileDialogWindow).GetMethod("WrapInline", bindingAttr: BindingFlags.NonPublic | BindingFlags.Static)
                 ?? throw new InvalidOperationException("WrapInline is missing.");
             string longName = new string('p', count: 120) + ".oasg";
@@ -1312,7 +1318,7 @@ public sealed class FileDialogPreviewErrorTests
         Assert.False(scenario ? run.Dialog.ScenarioPlayersLabel.Visible : run.Dialog.SavedPlayersLabel.Visible);
     }
 
-    private static string Inline(DialogRun run) => run.Dialog.InlineText(scenario: run.Dialog.Mode == FileDialogMode.SelectMap);
+    private static string Inline(DialogRun run) => run.Dialog.InlineText(isScenario: run.Dialog.Mode == FileDialogMode.SelectMap);
 
     [Fact]
     public void ANullRetrieveThroughLoadCampaignKeepsTheInstalledCampaign()
@@ -1902,9 +1908,10 @@ public sealed class FileDialogPreviewErrorTests
     }
 
     [Fact]
-    public void AFactionStartWithoutAHumanPlayerReportsTheScenarioAndStartsNothing()
+    public void AFactionStartWithoutAHumanPlayerReportsTheScenarioInGermanAndStartsNothing()
     {
         using DialogRun run = new();
+        using SavedLanguage german = new(GameSettings.Language.German);
         _ = run.InstallGame();
         string saveDirectory = RtlHost.Files.CurrentDirectory;
         string previousStartup = EngineFixture.Engine.StartupDirectory;
@@ -1943,7 +1950,7 @@ public sealed class FileDialogPreviewErrorTests
             string shown = string.Join(separator: "\n", values: run.Shown);
             Assert.True(run.Shown.Count > shownBefore, userMessage: shown);
             Assert.Contains("nohuman.ohsm", shown, comparisonType: StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("no human player", shown, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Das Programm konnte die Datei nicht lesen: Das erste Szenario der Kampagne hat keinen menschlichen Spieler.", shown, comparisonType: StringComparison.Ordinal);
             Assert.Equal(CampaignJoinStage.Introduction, dialog.Stage);
             Assert.Equal("", dialog.Leader.HeroName);
             Assert.Equal(1, previewDisposals);

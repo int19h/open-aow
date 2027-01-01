@@ -21,7 +21,9 @@ public sealed class SmallLayoutTests
             foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
             {
                 WindowLayoutCheck.Resize(form, width, height);
-                Assert.Equal((fullHeight, (height / 2) - (fullHeight / 2)), (window.WinHeight, window.WinTop));
+                // The winged frame ends above the lower edge of the window. A very low image shows none of the rows below it.
+                int emptyRowCount = height < fullHeight ? UIGraphics.WingedFrameEmptyRows : 0;
+                Assert.Equal((fullHeight, (height + emptyRowCount - fullHeight + 1) / 2), (window.WinHeight, window.WinTop));
                 WindowLayoutCheck.Check(form, window: window, pictureName: "turn-start");
             }
 
@@ -57,14 +59,15 @@ public sealed class SmallLayoutTests
             {
                 WindowLayoutCheck.Resize(form, width, height);
                 Assert.True(window.Visible);
-                Assert.Equal((460, height), (window.WinWidth, window.WinHeight));
+                Assert.Equal((460, Math.Min(400, val2: height)), (window.WinWidth, window.WinHeight));
                 Assert.Equal(height - 350, label.WinLeft);
                 Assert.False(dialog.LeftShield.Visible);
             }
 
-            Assert.Equal(3, switchCount);
+            int smallImageCount = WindowLayoutCheck.SmallImages.Length;
+            Assert.Equal(smallImageCount, switchCount);
             WindowLayoutCheck.Resize(form, 640, 480);
-            Assert.Equal(4, switchCount);
+            Assert.Equal(smallImageCount + 1, switchCount);
             Assert.Equal(fullLeft, label.WinLeft);
             WindowLayoutCheck.AssertSameLayout(full, actual: WindowLayoutCheck.Layout(window));
 
@@ -130,6 +133,31 @@ public sealed class SmallLayoutTests
         window.Setup();
         Assert.False(window.IsDrawn);
         Assert.Equal(2, switchCount);
+    }
+
+    /// <summary>Issue 788. The smallest height is for a whole window. One that lost its lower rows is as high as it was told.</summary>
+    [Fact]
+    public void ACutWindowIsLowerThanItsSmallestHeight()
+    {
+        using WindowManager manager = new(null);
+        using Window window = new(null);
+        window.SetOwner(manager);
+        window.MinHeight = 170;
+        foreach (int openHeight in (ReadOnlySpan<int>)[300, 187, 171, 170, 169, 100])
+        {
+            SetUp(height: 17, cutRows: openHeight - 17);
+            Assert.Equal(17, window.WinHeight);
+            SetUp(height: openHeight, cutRows: 0);
+            Assert.Equal(Math.Max(170, val2: openHeight), window.WinHeight);
+        }
+
+        void SetUp(int height, int cutRows)
+        {
+            window.CutRows = cutRows;
+            window.WinHeight = height;
+            window.Sized = false;
+            window.Setup();
+        }
     }
 
     [InstalledFact]

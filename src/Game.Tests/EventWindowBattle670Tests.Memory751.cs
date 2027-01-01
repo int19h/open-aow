@@ -6,6 +6,7 @@ using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
@@ -209,7 +210,7 @@ public sealed partial class EventWindowBattle670Tests
         Hero hero = map.UnitControl.Units.OfType<Hero>().First(unit => unit.Player == human && unit.ArmyOwner is not null);
         hero.UpgradePending = true;
         HeroUpgradeEventLog upgrade = new(null, holder: map) { Player = human, UnitId = hero.UnitId, OldLevel = 1, NewLevel = 2, UpgradeDay = map.Day };
-        HeroUpgradeDialog.ShowHeroUpgrade(ui.HeroUpgradeDialog, eventValue: upgrade, completed: null);
+        HeroUpgradeDialog.ShowHeroUpgrade(ui.HeroUpgradeDialog, eventLog: upgrade, completed: null);
         Assert.True(ui.HeroUpgradeDialog.Window.Visible);
         ui.HeroUpgradeDialog.Window.Visible = false;
 
@@ -228,6 +229,15 @@ public sealed partial class EventWindowBattle670Tests
         ui.MapEvents.TheMapStructureSelected(structures[^1]);
         ItemHexSprite bag = new(null) { Holder = map };
         ui.InfoWindow.ItemBag = bag;
+
+        // An item in the hand of the unit window leads to the map.
+        Item item = SmallUnitWindowTests.PutItemsOnTheGround(map, hero: hero, count: 1)[0];
+        UnitWindow unitWindow = SmallUnitWindowTests.OpenItems(form, hero: hero);
+        CheckBox slot = unitWindow.InventoryPanel.Children.OfType<CheckBox>().First(box => box.Tag == item.ItemId);
+        slot.Checked = true;
+        unitWindow.Gnd1Change(slot);
+        Assert.Same(slot, unitWindow.HeldSlot);
+        unitWindow.MainWindow.Visible = false;
         ui.General.SelectedUnit = hero;
         ui.General.UnitList = hero.ArmyOwner;
         Assert.True(ui.RelationWindow.ActionsList.Items.Count > 0, userMessage: "actions");
@@ -239,7 +249,7 @@ public sealed partial class EventWindowBattle670Tests
         // A message waits behind a notice that has no log.
         _ = ui.MessageDialog.MessageMemo.Items.Add("notice");
         ui.MessageDialog.Window.Visible = true;
-        MessageDialog.ShowMessageEvent(ui.MessageDialog, eventValue: new MessageEventLog(null, holder: map), done: null);
+        MessageDialog.ShowMessageEvent(ui.MessageDialog, eventLog: new MessageEventLog(null, holder: map), done: null);
 
         // One spell of each kind that asks for a target on the map. The last choice is open when the world closes.
         Hero caster = map.UnitControl.Units.OfType<Hero>().First(static unit => unit.IsInPlay && unit.Location is { IsPlaced: true, MapLevel: 0 });

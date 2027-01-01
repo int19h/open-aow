@@ -9,6 +9,6 @@ public sealed partial class TargetSelectionDialog
     public override void Loaded()
     {
         base.Loaded();
-        Window.SmallLayout = () => SidePanelStack.ArrangeTitleBar([NamedControl("Close")]);
+        Window.SmallLayout = () => SidePanelStack.ArrangePanel(Window, removed: [NamedControl("Close")]);
     }
 }

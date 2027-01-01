@@ -550,8 +550,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
         UI.LeaderSetupWindow.DefaultButton.Visible = false;
         UI.LeaderSetupWindow.PreviousButton.Visible = false;
         UI.LeaderSetupWindow.SetFixedSpheres(picks);
-        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_assignNewSpheresFormat), arguments: [NewSpheresPerRace.ToString(CultureInfo.InvariantCulture)]);
-        UI.LeaderSetupWindow.Phase3Header.Text = format;
+        string headerText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_assignNewSpheresFormat), arguments: [NewSpheresPerRace.ToString(CultureInfo.InvariantCulture)]);
+        UI.LeaderSetupWindow.Phase3Header.Text = headerText;
         UI.LeaderSetupWindow.LeaderPanel.ImageLibraryTexture = UI.Graphics.WorldMap;
         UI.LeaderSetupWindow.LeaderPanel.ImageLibraryIndexTexture = 0;
     }
@@ -769,13 +769,13 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:566
-    public void Path1MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(0);
+    public void Path1MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(0, shift: shift);
 
     // AoWWorldMap.pas:578
-    public void Path2MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(1);
+    public void Path2MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(1, shift: shift);
 
     // AoWWorldMap.pas:590
-    public void Path3MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(2);
+    public void Path3MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(2, shift: shift);
 
     // AoWWorldMap.pas:602
     public void CancelClick()
@@ -789,7 +789,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     // AoWWorldMap.pas:611. Bound to the player pawn.
     public void PPawnMouseDown(Image sender, MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (x > PawnEmptyColumns && !(General.IsTouch && IsPlaceAt(sender.WinLeft + x, sender.WinTop + y)))
+        bool onPawn = !General.IsTouch || (shift.Contains(ShiftStates.Tap) && !IsPlaceAt(sender.WinLeft + x, sender.WinTop + y));
+        if (onPawn && x > PawnEmptyColumns)
         {
             if (Campaign.State == WorldMapCampaignState.ChoosePath)
             {
@@ -807,7 +808,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     // shows the name.
     public void EPawnMouseDown(Image sender, MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (General.IsTouch)
+        if (shift.Contains(ShiftStates.Tap))
         {
             TapEnemyPawn(sender, x);
         }
@@ -1101,9 +1102,9 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
             campaign.State = WorldMapCampaignState.Intro;
             campaign.Page = 0;
             int? path = WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.CurrentScenarioId).GetPath(index);
-            if (IndexOfScenario(campaign, pathId: path) is { } found)
+            if (IndexOfScenario(campaign, pathId: path) is { } scenarioIndex)
             {
-                campaign.SelectNextScenario(found);
+                campaign.SelectNextScenario(scenarioIndex);
             }
             else
             {

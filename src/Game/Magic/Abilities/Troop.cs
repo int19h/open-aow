@@ -15,6 +15,7 @@ using Aow.Game.Magic;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -1294,7 +1295,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         bool isSeatedPlayer = Engine.StrategicMap.SeatedPlayer == Player;
         // ArmyOwner is Owner as an army, which the condition tests.
         return isSeatedPlayer && IsTransporter() && Owner is Army && !ArmyOwner!.GetUnitsInTransporter().IsEmpty
-            ? new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.TransporterHasUnitsText))
+            ? new Verdict.Refused(AbilityRules.TranslatePortText(PortText.TransporterHasUnits))
             : isSeatedPlayer ? Verdict.Allow : new Verdict.Refused();
     }
 

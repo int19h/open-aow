@@ -18,6 +18,7 @@ using Aow.Game.Magic.Abilities.Passive;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
@@ -6210,7 +6211,7 @@ public sealed class FiveSiteTroopDisposalTests
 
         _ = typeof(UnitWindow).GetMethod("DisbandSelectedUnit", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, parameters: null);
 
-        Assert.Equal([emulatesOriginalBugs ? "" : GameText.TransporterHasUnitsText], lines);
+        Assert.Equal([emulatesOriginalBugs ? "" : PortText.TransporterHasUnits], lines);
         Assert.False(boat.IsDisposed);
         Assert.Contains(boat, collection: army.Units);
     }

@@ -7,9 +7,9 @@ public partial class ScrollBar
     internal bool HasWheelRange() => _max + 1 - _numberVisible > _min;
 
     // One arrow step. The wheel, the arrow buttons and a held arrow all come through here.
-    protected void ApplySmallStep(bool up)
+    protected void ApplySmallStep(bool isUp)
     {
-        if (up)
+        if (isUp)
         {
             _position -= _smallChange;
             if (_min > _position)

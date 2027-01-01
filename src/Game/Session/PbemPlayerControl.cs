@@ -9,9 +9,11 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Saves;
 
+using Aow.Game.Text;
 using Aow.Game.World.Map;
 
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
@@ -338,7 +340,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                 // send (SendEmailGameAutomatedCallback): the send dialog asks again for a manual save.
                 // The original shows the SMTP dialog first. The port skips it, and no game path
                 // raises SmtpEventLog until open question 7 is decided. Only tests reach that dialog.
-                LegacyApplication.ShowMessage(SmtpSender.NotAvailableText);
+                LegacyApplication.ShowMessage(PortMessage.Translate(PortText.EmailNotAvailable));
                 StrategicMap sendStrategicMap = Engine.StrategicMap;
                 SendEmailGameEventLog sendLog = new(null, holder: CreationHolder())
                 {

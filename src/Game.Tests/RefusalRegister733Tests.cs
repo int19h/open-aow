@@ -262,7 +262,7 @@ public sealed class RefusalRegister733Tests
         return flat is "" or "null" or "\"\"" or "string.Empty"
             ? ArgumentKind.Silent
             : Regex.IsMatch(flat, pattern: @"^\$?""([^""\\]|\\.)*""$") || flat.Contains("TranslateResourceString(", comparisonType: StringComparison.Ordinal)
-                || flat.Contains("TranslatePortText(", comparisonType: StringComparison.Ordinal) || flat.Contains("Format(", comparisonType: StringComparison.Ordinal)
+                || flat.Contains("TranslatePortText(", comparisonType: StringComparison.Ordinal) || flat.Contains("TranslateAddedRefusal(", comparisonType: StringComparison.Ordinal) || flat.Contains("Format(", comparisonType: StringComparison.Ordinal)
                 ? ArgumentKind.Worded
                 : ArgumentKind.Computed;
     }

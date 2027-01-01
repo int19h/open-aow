@@ -16,8 +16,8 @@ public sealed partial class VideoDialog
         // Cleared before the work, so a throw leaves the flag clear and the next frame does not apply again
         // (deviations.md section 130).
         ModeChanged = false;
-        bool full = form.Display.Host.Fullscreen;
-        if (_fullScreen == ScreenMode.Windowed || !full)
+        bool isFullScreen = form.Display.Host.Fullscreen;
+        if (_fullScreen == ScreenMode.Windowed || !isFullScreen)
         {
             ChangeResolution(0, 0);
         }

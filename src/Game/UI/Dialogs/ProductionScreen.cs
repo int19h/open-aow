@@ -149,8 +149,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         Oval.Visible = UI.Engine.AnimationDetail != 0;
         _queueIndex = -1;
         QueueList.Selected = -1;
-        string queue = UI.Engine.TranslateResourceString(GameText.QueueText);
-        QueueLabel.Text = queue;
+        string queueText = UI.Engine.TranslateResourceString(GameText.QueueText);
+        QueueLabel.Text = queueText;
         string repeat = UI.Engine.TranslateResourceString(GameText.RepeatText);
         RepeatLabel.Text = repeat;
         FreePreview();
@@ -191,10 +191,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 InfoPanel2.Visible = false;
                 ActivityPanel.Visible = true;
                 ActivityPanel2.Visible = true;
-                string info = UI.Engine.TranslateResourceString(GameText.InfoText);
-                MainButton1.Text = info;
-                string done = UI.Engine.TranslateResourceString(GameText.DoneText);
-                MainButton3.Text = done;
+                MainButton1.Text = UI.Engine.TranslateResourceString(GameText.InfoText);
+                MainButton3.Text = UI.Engine.TranslateResourceString(GameText.DoneText);
                 break;
             case PlacePage.Queue:
                 ResetChecks();
@@ -203,10 +201,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 InfoPanel2.Visible = false;
                 ActivityPanel.Visible = true;
                 ActivityPanel2.Visible = true;
-                string infoText = UI.Engine.TranslateResourceString(GameText.InfoText);
-                MainButton1.Text = infoText;
-                string doneText = UI.Engine.TranslateResourceString(GameText.DoneText);
-                MainButton3.Text = doneText;
+                MainButton1.Text = UI.Engine.TranslateResourceString(GameText.InfoText);
+                MainButton3.Text = UI.Engine.TranslateResourceString(GameText.DoneText);
                 break;
             default:
                 break;
@@ -222,10 +218,10 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     }
 
     // AoWProdScreen.pas:705
-    public void ProductionEvent(ProductionPlaceEventLog eventValue)
+    public void ProductionEvent(ProductionPlaceEventLog eventLog)
     {
         // The log opens the screen in the call that tested its place.
-        ShowPlace(eventValue.GetProductionPlace()!);
+        ShowPlace(eventLog.GetProductionPlace()!);
         SetMode(PlacePage.Activity);
         SelectDefaultAction();
     }
@@ -279,16 +275,16 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         {
             int power = Place.GetPower();
             string xPower = UI.Engine.TranslateResourceString(s_powerFormat);
-            string format = AbilityRules.Format(" " + xPower, arguments: [power.ToString(CultureInfo.InvariantCulture)]);
-            _ = IncomeHeader.Items.Add(format);
+            string powerText = AbilityRules.Format(" " + xPower, arguments: [power.ToString(CultureInfo.InvariantCulture)]);
+            _ = IncomeHeader.Items.Add(powerText);
         }
 
         if (Place.GetIncome() != 0)
         {
             int placeIncome = Place.GetIncome();
             string xGold = UI.Engine.TranslateResourceString(GameText.GoldFormat);
-            string format = AbilityRules.Format(" " + xGold, arguments: [placeIncome.ToString(CultureInfo.InvariantCulture)]);
-            _ = IncomeHeader.Items.Add(format);
+            string incomeText = AbilityRules.Format(" " + xGold, arguments: [placeIncome.ToString(CultureInfo.InvariantCulture)]);
+            _ = IncomeHeader.Items.Add(incomeText);
         }
 
         if (Place.MagicSphere != MagicSphere.None)
@@ -348,8 +344,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             ActiveActionLabel.Text = nameProgressive;
             if (Place.ProductionControl.Settings.TurnsLeft != -1)
             {
-                string formatTurnsLeftString = DurationText.FormatTurnsLeftString(UI.Engine, turns: Place.ProductionControl.Settings.TurnsLeft);
-                ActiveActionTurnsLabel.Text = formatTurnsLeftString;
+                string turnsLeftText = DurationText.FormatTurnsLeftString(UI.Engine, turns: Place.ProductionControl.Settings.TurnsLeft);
+                ActiveActionTurnsLabel.Text = turnsLeftText;
                 ActiveActionTurnsLabel.Visible = true;
                 ActiveActionTurnsLabel.TextColor = new Color(118, 131, 103);
                 ActiveActionTurnsBar.Min = 0;
@@ -396,8 +392,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 {
                     string nameProgressive = Place.ProductionControl.Queue[0].GetNameProgressive();
                     ActiveActionLabel.Text = nameProgressive;
-                    ProductionItem? queue = Place.ProductionControl.Queue[0];
-                    ActiveActionTurnsLabel.Text = Place.ProductionControl.CanExecuteProduction(queue).Text ?? "";
+                    ProductionItem? item = Place.ProductionControl.Queue[0];
+                    ActiveActionTurnsLabel.Text = Place.ProductionControl.CanExecuteProduction(item).Text ?? "";
                     ActiveActionTurnsLabel.TextColor = Color.Red;
                     ActiveActionTurnsLabel.Visible = true;
                     ActiveActionTurnsBar.Visible = false;

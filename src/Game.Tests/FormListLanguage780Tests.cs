@@ -1,9 +1,11 @@
 using System.Buffers.Binary;
 using System.Reflection;
 using System.Text;
+using Aow.Engine;
 using Aow.Formats.Texts;
 using Aow.Game.Draw.Images;
 using Aow.Game.Layout;
+using Aow.Game.Session;
 using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
@@ -315,7 +317,7 @@ public sealed class FormListLanguage780Tests
     // The line the file stores for this form and component. This does not call TranslateContext.
     private static string ExpectedLine(Dictionary<string, MldEntry> entries, string source, string form, string component, int column)
     {
-        if (PortMenuLine(source, form: form, component: component, column: column) is { } translation)
+        if (PortLine(source, form: form, component: component, column: column) is { } translation)
         {
             return translation;
         }
@@ -335,7 +337,7 @@ public sealed class FormListLanguage780Tests
     }
 
     // Column order is English, German, French, Italian, Spanish.
-    internal static string? PortMenuLine(string source, string form, string component, int column)
+    internal static string? PortLine(string source, string form, string component, int column)
         => (form, component, source) switch
         {
             ("TPopupWindows", "EndMenu", "Exit to Desktop") => column switch
@@ -352,6 +354,22 @@ public sealed class FormListLanguage780Tests
                 3 => "Site web",
                 4 => "Sito web",
                 5 => "Sitio web",
+                _ => source,
+            },
+            ("TUnitWindow", "GroundL", PortText.PreviousGroundItems) => column switch
+            {
+                2 => "Zeigt die vorherigen Gegenstände auf dem Boden.",
+                3 => "Affiche les articles précédents sur le sol.",
+                4 => "Mostra gli oggetti precedenti a terra.",
+                5 => "Muestra los elementos anteriores en el suelo.",
+                _ => source,
+            },
+            ("TUnitWindow", "GroundR", PortText.NextGroundItems) => column switch
+            {
+                2 => "Zeigt die nächsten Gegenstände auf dem Boden.",
+                3 => "Affiche les articles suivants sur le sol.",
+                4 => "Mostra gli oggetti successivi a terra.",
+                5 => "Muestra los elementos siguientes en el suelo.",
                 _ => source,
             },
             _ => null,
@@ -422,7 +440,7 @@ public sealed class FormListLanguage780Tests
             Assert.Equal(english.Length, actual.Length);
             for (int line = 0; line < english.Length; line++)
             {
-                string translated = PortMenuLine(english[line], form: form, component: name, column: dictionary.Language)
+                string translated = PortLine(english[line], form: form, component: name, column: dictionary.Language)
                     ?? dictionary.TranslateContext(english[line], form, component: name);
                 Assert.True(condition: actual[line] == translated, userMessage: $"{form}.{name} [{line}] {actual[line]} expected {translated}");
             }
@@ -670,8 +688,13 @@ public sealed class FormListLanguage780Tests
     {
         private readonly List<Component> _modules = [];
 
+        // The world map gives these classes to the engine that all tests share. Another test can leave them there.
+        private static readonly EngineClass[] s_worldMapClasses = [EngineClass.Of<CampaignScenarioPage>(), EngineClass.Of<WorldMapCampaignScenario>(), EngineClass.Of<WorldMapCampaign>()];
+        private readonly EngineClass[] _earlierClasses = [.. s_worldMapClasses.Where(EngineFixture.Engine.EngineClasses.Contains)];
+
         public AllFormHost()
         {
+            EngineFixture.Engine.UnregisterEngineClasses(s_worldMapClasses);
             string previousImagePath = ImageLibraries.BaseImageLibraryPath;
             Action<string> previousMessage = LegacyApplication.MessageHandler;
             try
@@ -791,6 +814,8 @@ public sealed class FormListLanguage780Tests
             }
 
             _modules.Clear();
+            EngineFixture.Engine.UnregisterEngineClasses(s_worldMapClasses);
+            EngineFixture.Engine.RegisterEngineClasses(_earlierClasses);
         }
 
         private void Load<T>(LayoutSession session, T module) where T : DataModule, ILayoutModule

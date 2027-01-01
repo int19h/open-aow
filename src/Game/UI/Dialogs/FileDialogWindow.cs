@@ -16,12 +16,14 @@ using Aow.Game.Magic.Abilities;
 
 using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiDateTime;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiStrings;
@@ -105,17 +107,17 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     public void FinishDialog()
     {
         ExecuteDoneEvent? done = _done;
-        SaveGameEventLog? eventValue = _saveEvent;
+        SaveGameEventLog? eventLog = _saveEvent;
         _done = null;
         _saveEvent = null;
         // The Show method sets the callback and the log together.
-        done?.Invoke(eventValue!);
+        done?.Invoke(eventLog!);
     }
 
     // AoWFileDialog.pas:132
-    public void ExitForLoad(ExitGameMode mode, bool success)
+    public void ExitForLoad(ExitGameMode mode, bool isSuccess)
     {
-        if (success)
+        if (isSuccess)
         {
             GameHost.DeferredSetupAction = DeferredSetupAction.OpenSelectedGame;
         }
@@ -139,7 +141,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 return;
             }
 
-            if (!AttemptMatches(name, campaign: true) && !TryPrepareCampaign(name))
+            if (!AttemptMatches(name, isCampaign: true) && !TryPrepareCampaign(name))
             {
                 UI.Engine.StrategicMapOrNull?.RecallExit();
                 return;
@@ -149,7 +151,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             return;
         }
 
-        if (!AttemptMatches(name, campaign: false) && !TryPrepareMap(name))
+        if (!AttemptMatches(name, isCampaign: false) && !TryPrepareMap(name))
         {
             UI.Engine.StrategicMapOrNull?.RecallExit();
             return;
@@ -224,21 +226,21 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         LegacyApplication.ShowMessage(ShownRecordText(name, record: recorded));
     }
 
-    internal string[] InlineRows(bool scenario)
+    internal string[] InlineRows(bool isScenario)
     {
-        List<Label>? rows = scenario ? _scenarioErrorRows : _saveErrorRows;
+        List<Label>? rows = isScenario ? _scenarioErrorRows : _saveErrorRows;
         return rows is null ? [] : [.. rows.Where(row => row.Visible && row.Text.Length > 0).Select(row => row.Text)];
     }
 
-    internal string InlineText(bool scenario) => string.Join(separator: " ", values: InlineRows(scenario));
+    internal string InlineText(bool isScenario) => string.Join(separator: " ", values: InlineRows(isScenario));
 
     private static string FileErrorText(string fileName, FileLogRecord? recorded)
         => recorded is not null
             ? ShownRecordText(fileName, record: recorded)
-            : PlayerFileText("The open did not read the file.", fileName: fileName);
+            : PlayerFileText(PortMessage.Translate(PortText.FileNotOpened), fileName: fileName);
 
     private static string DropNotice(string name, FileLogRecord failure)
-        => DroppedObjectReport.DroppedObjectText + "\n" + ShownRecordText(name, record: failure);
+        => PortMessage.Translate(PortText.DroppedObject) + "\n" + ShownRecordText(name, record: failure);
 
     // The player reads the sentence, then the save name. The log keeps the path and the code.
     private static string ShownRecordText(string fileName, FileLogRecord record)
@@ -256,8 +258,9 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             named = failed;
         }
 
-        string sentence = diagnostic?.PlayerSentence() is { Length: > 0 } text ? text : "The open did not read the file.";
-        return PlayerFileText(sentence, fileName: named);
+        // A sentence of the record that the port translates is a text of PortText. Any other stays English.
+        string sentence = diagnostic?.PlayerSentence() is { Length: > 0 } text ? text : PortText.FileNotOpened;
+        return PlayerFileText(PortMessage.Translate(sentence), fileName: named);
     }
 
     private static string PlayerFileText(string sentence, string fileName)
@@ -278,7 +281,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // more words remain. A good preview puts the cells back. The modal on Open keeps the full text.
     private void ShowPreviewError(string fileName, FileLogRecord? recorded)
     {
-        string message = "The open did not read the file.";
+        string message = PortText.FileNotOpened;
         if (recorded is not null && recorded.Report.Error is FormatDiagnostic diagnostic)
         {
             HostLog.Error(RtlHost.Logger, text: diagnostic.ToString());
@@ -289,14 +292,14 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             }
         }
 
-        ShowInline(message, fileName: ExtractFileName(fileName), scenario: Mode == FileDialogMode.SelectMap);
+        ShowInline(PortMessage.Translate(message), fileName: ExtractFileName(fileName), isScenario: Mode == FileDialogMode.SelectMap);
     }
 
     private void ShowDroppedPreview(string fileName, DroppedObject dropped)
     {
         string message = dropped.Error is ConversionException conversion
-            ? conversion.Diagnostic.PlayerSentence()
-            : dropped.Message.Length > 0 ? dropped.Message : DroppedObjectReport.DroppedObjectText;
+            ? PortMessage.Translate(conversion.Diagnostic.PlayerSentence())
+            : dropped.Message.Length > 0 ? dropped.Message : PortMessage.Translate(PortText.DroppedObject);
         if (dropped.ClassName.Length > 0 && Pos(dropped.ClassName, haystack: message) == 0)
         {
             message = message.Length == 0 ? dropped.ClassName : $"{dropped.ClassName}: {message}";
@@ -307,7 +310,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             HostLog.Error(RtlHost.Logger, text: logged.Diagnostic.ToString());
         }
 
-        ShowInline(message, fileName: ExtractFileName(fileName), scenario: Mode == FileDialogMode.SelectMap);
+        ShowInline(message, fileName: ExtractFileName(fileName), isScenario: Mode == FileDialogMode.SelectMap);
     }
 
     private const int InlineStripWidth = 310;
@@ -318,19 +321,19 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // cells used, so the name the player is opening stays visible.
     private const int InlineEditBand = 16;
 
-    private void ShowInline(string message, string fileName, bool scenario)
+    private void ShowInline(string message, string fileName, bool isScenario)
     {
-        ShowStatCells(scenario, visible: false);
+        ShowStatCells(isScenario, isVisible: false);
         // A dialog without its layout has no stat label, no strip and no font.
-        Label? source = scenario ? ScenarioPlayersLabel : SavedPlayersLabel;
+        Label? source = isScenario ? ScenarioPlayersLabel : SavedPlayersLabel;
         BaseWindow? strip = StripOf(source);
         int width = strip is { WinWidth: > 0 } ? strip.WinWidth : InlineStripWidth;
-        int top = EditBand(scenario, strip: strip);
+        int top = EditBand(isScenario, strip: strip);
         int height = strip is not null && strip.WinHeight > top ? strip.WinHeight - top : InlineStripHeight - top;
         int limit = Math.Max(1, width - 4);
         ImageLibraryFont? font = source?.FontOrNull;
         string[] lines = WrapInline(message, fileName: fileName, font: font, width: limit, height: height);
-        List<Label> rows = EnsureRows(scenario, count: lines.Length, source: source, strip: strip, width: width);
+        List<Label> rows = EnsureRows(isScenario, count: lines.Length, source: source, strip: strip, width: width);
         int rowHeight = RowHeight(font);
         for (int i = 0; i < rows.Count; i++)
         {
@@ -352,8 +355,8 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
 
     private void RestoreStatStrips()
     {
-        ShowStatCells(scenario: false, visible: true);
-        ShowStatCells(scenario: true, visible: true);
+        ShowStatCells(isScenario: false, isVisible: true);
+        ShowStatCells(isScenario: true, isVisible: true);
         HideRows(_saveErrorRows);
         HideRows(_scenarioErrorRows);
     }
@@ -372,23 +375,23 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         }
     }
 
-    private void ShowStatCells(bool scenario, bool visible)
+    private void ShowStatCells(bool isScenario, bool isVisible)
     {
-        if (scenario)
+        if (isScenario)
         {
-            SetStatVisible(ScenarioPlayersLabel, visible: visible);
-            SetStatVisible(ScenarioSizeLabel, visible: visible);
-            SetStatVisible(ScenarioTownsLabel, visible: visible);
+            SetStatVisible(ScenarioPlayersLabel, isVisible: isVisible);
+            SetStatVisible(ScenarioSizeLabel, isVisible: isVisible);
+            SetStatVisible(ScenarioTownsLabel, isVisible: isVisible);
             return;
         }
 
-        SetStatVisible(SavedPlayersLabel, visible: visible);
-        SetStatVisible(SavedSizeLabel, visible: visible);
-        SetStatVisible(SavedTownsLabel, visible: visible);
-        SetStatVisible(SavedTurnsLabel, visible: visible);
+        SetStatVisible(SavedPlayersLabel, isVisible: isVisible);
+        SetStatVisible(SavedSizeLabel, isVisible: isVisible);
+        SetStatVisible(SavedTownsLabel, isVisible: isVisible);
+        SetStatVisible(SavedTurnsLabel, isVisible: isVisible);
     }
 
-    private static void SetStatVisible(Label? label, bool visible)
+    private static void SetStatVisible(Label? label, bool isVisible)
     {
         if (label is null)
         {
@@ -397,23 +400,23 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
 
         // Setting Visible again runs the panel setup. A good preview leaves an already
         // visible cell alone, so its frame stays where the layout put it.
-        if (label.Visible != visible)
+        if (label.Visible != isVisible)
         {
-            label.Visible = visible;
+            label.Visible = isVisible;
         }
 
-        if (label.WindowOrNull is { } cell && cell.Visible != visible)
+        if (label.WindowOrNull is { } cell && cell.Visible != isVisible)
         {
-            cell.Visible = visible;
+            cell.Visible = isVisible;
         }
     }
 
     private static BaseWindow? StripOf(Label? stat)
         => stat?.WindowOrNull is Panel { WindowOrNull: { WinWidth: > 0 } strip } ? strip : null;
 
-    private int EditBand(bool scenario, BaseWindow? strip)
+    private int EditBand(bool isScenario, BaseWindow? strip)
     {
-        Edit? edit = scenario ? FileNameEdit : SaveFileNameEdit;
+        Edit? edit = isScenario ? FileNameEdit : SaveFileNameEdit;
         if (strip is null || edit?.Window != strip)
         {
             return 0;
@@ -423,11 +426,11 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         return band is > 0 and < InlineStripHeight ? band : InlineEditBand;
     }
 
-    private List<Label> EnsureRows(bool scenario, int count, Label? source, BaseWindow? strip, int width)
+    private List<Label> EnsureRows(bool isScenario, int count, Label? source, BaseWindow? strip, int width)
     {
-        List<Label>? rows = scenario ? _scenarioErrorRows : _saveErrorRows;
+        List<Label>? rows = isScenario ? _scenarioErrorRows : _saveErrorRows;
         rows ??= [];
-        if (scenario)
+        if (isScenario)
         {
             _scenarioErrorRows = rows;
         }
@@ -475,7 +478,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         AppendWrapped(lines, text: message, font: font, width: width, maxRows: maxRows);
         if (fileName.Length > 0 && lines.Count < maxRows)
         {
-            lines.Add(FitWidth(font, width: width, text: fileName, ellipsis: true));
+            lines.Add(FitWidth(font, width: width, text: fileName, hasEllipsis: true));
         }
 
         return [.. lines];
@@ -493,8 +496,8 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         int index = 0;
         while (lines.Count < maxRows && index < words.Length)
         {
-            bool last = lines.Count == maxRows - 1;
-            (string taken, index) = TakeWords(font, width: width, words: words, index: index, ellipsis: last);
+            bool isLast = lines.Count == maxRows - 1;
+            (string taken, index) = TakeWords(font, width: width, words: words, index: index, hasEllipsis: isLast);
             if (taken.Length == 0)
             {
                 break;
@@ -519,7 +522,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     }
 
     // The text of one line, and the index of the first word that it leaves out.
-    private static (string Line, int NextIndex) TakeWords(ImageLibraryFont? font, int width, string[] words, int index, bool ellipsis)
+    private static (string Line, int NextIndex) TakeWords(ImageLibraryFont? font, int width, string[] words, int index, bool hasEllipsis)
     {
         if (index >= words.Length)
         {
@@ -544,24 +547,24 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
 
             if (built.Length == 0)
             {
-                built = FitWidth(font, width: width, text: words[index], ellipsis: true);
+                built = FitWidth(font, width: width, text: words[index], hasEllipsis: true);
                 index++;
             }
 
             break;
         }
 
-        if (ellipsis && index < words.Length)
+        if (hasEllipsis && index < words.Length)
         {
-            built = FitWidth(font, width: width, text: built.Length == 0 ? "..." : $"{built} ...", ellipsis: true);
+            built = FitWidth(font, width: width, text: built.Length == 0 ? "..." : $"{built} ...", hasEllipsis: true);
         }
 
         return (built, index);
     }
 
-    private static string FitWidth(ImageLibraryFont? font, int width, string text, bool ellipsis)
+    private static string FitWidth(ImageLibraryFont? font, int width, string text, bool hasEllipsis)
     {
-        if (font is null || width <= 0 || text.Length == 0 || font.GetTextWidth(text) <= width || !ellipsis)
+        if (font is null || width <= 0 || text.Length == 0 || font.GetTextWidth(text) <= width || !hasEllipsis)
         {
             return text;
         }
@@ -607,12 +610,12 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static string SaveBaseName(string name, DocumentKind? kind, bool fromFile = false)
+    internal static string SaveBaseName(string name, DocumentKind? kind, bool isFromFile = false)
     {
         // deviations.md section 116.
         return GateSwitches.EmulateOriginalBugs && Pos(".", haystack: name) != 0
             ? Copy(name, index: 1, count: Pos(".", haystack: name) - 1)
-            : fromFile || kind?.HasExtension(ExtractFileExt(name)) == true ? RemoveFinalExtension(name) : name;
+            : isFromFile || kind?.HasExtension(ExtractFileExt(name)) == true ? RemoveFinalExtension(name) : name;
     }
 
     private static bool IsEmailExchangeFolder(string fileName)
@@ -643,17 +646,17 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
 
     // The file filter of FindFiles (AoWFileDialog.pas:233). Each family lists its original and its
     // own extension (own-formats.md 2.9), so the shown name tells the two apart.
-    public static bool ListsFile(FileDialogMode mode, bool campaign, string extension)
+    public static bool ListsFile(FileDialogMode mode, bool isCampaign, string extension)
     {
         bool isCampaignSave = DocumentKind.CampaignSave.HasExtension(extension);
         bool isSave = DocumentKind.Save.HasExtension(extension);
-        bool includeFile = false;
-        includeFile = includeFile || (mode == FileDialogMode.Save && campaign && isCampaignSave);
-        includeFile = includeFile || (mode == FileDialogMode.Save && !campaign && isSave);
-        includeFile = includeFile || (mode == FileDialogMode.Load && (isSave || isCampaignSave));
+        bool isListed = false;
+        isListed = isListed || (mode == FileDialogMode.Save && isCampaign && isCampaignSave);
+        isListed = isListed || (mode == FileDialogMode.Save && !isCampaign && isSave);
+        isListed = isListed || (mode == FileDialogMode.Load && (isSave || isCampaignSave));
         // { Original accepts .asg in every mode, including map selection. }
-        includeFile = includeFile || (mode == FileDialogMode.SelectMap && DocumentKind.Map.HasExtension(extension)) || isSave;
-        return includeFile;
+        isListed = isListed || (mode == FileDialogMode.SelectMap && DocumentKind.Map.HasExtension(extension)) || isSave;
+        return isListed;
     }
 
     // AoWFileDialog.pas:233
@@ -686,8 +689,8 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 else
                 {
                     string extension = LowerCase(ExtractFileExt(entry.Name));
-                    bool includeFile = ListsFile(Mode, campaign: UI.Engine.Campaign is not null, extension);
-                    if (includeFile)
+                    bool isListed = ListsFile(Mode, isCampaign: UI.Engine.Campaign is not null, extension);
+                    if (isListed)
                     {
                         FileTime stamp = new()
                         {
@@ -762,21 +765,21 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     }
 
                     string chosenFileName = path + SaveFileNameEdit.Text;
-                    bool campaignName = DocumentKind.CampaignSave.HasExtension(ExtractFileExt(SaveFileNameEdit.Text));
+                    bool isCampaignName = DocumentKind.CampaignSave.HasExtension(ExtractFileExt(SaveFileNameEdit.Text));
                     if (!RtlHost.Files.FileExists(SaveFileNameEdit.Text))
                     {
-                        FileOutcome<GameFileTree> opened = FileBoundary.Open(chosenFileName, profile: campaignName ? GameProfile.Campaign : GameProfile.WorldMap);
+                        FileOutcome<GameFileTree> opened = FileBoundary.Open(chosenFileName, profile: isCampaignName ? GameProfile.Campaign : GameProfile.WorldMap);
                         PresentFileError(FileErrorText(chosenFileName, recorded: opened.Refusal));
                         break;
                     }
 
-                    if (campaignName && UI.Engine.Demo)
+                    if (isCampaignName && UI.Engine.Demo)
                     {
                         ReleaseAttempt();
                         break;
                     }
 
-                    bool prepared = campaignName ? TryPrepareCampaign(chosenFileName) : TryPrepareMap(chosenFileName);
+                    bool prepared = isCampaignName ? TryPrepareCampaign(chosenFileName) : TryPrepareMap(chosenFileName);
                     if (!prepared)
                     {
                         break;
@@ -826,12 +829,12 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                         // The campaign save in this dialog runs only when no event is waiting (issue 714).
                         // An e-mail turn keeps the scenario extension. EmailIn and EmailOut keep that name.
                         // A name the host cannot expand is not an e-mail folder. The safety check refuses it.
-                        bool emailExchange = IsEmailExchangeFolder(path + typed);
-                        DocumentKind kind = !emailExchange && UI.Engine.Campaign is not null ? DocumentKind.CampaignSave : DocumentKind.Save;
+                        bool isEmailExchange = IsEmailExchangeFolder(path + typed);
+                        DocumentKind kind = !isEmailExchange && UI.Engine.Campaign is not null ? DocumentKind.CampaignSave : DocumentKind.Save;
                         string edited = SaveBaseName(typed, kind: kind);
                         if (IsEmpty(edited) || !IsSafeSaveName(edited))
                         {
-                            PresentFileError("The save name needs a letter or digit and must stay inside the shown folder.");
+                            PresentFileError(PortMessage.Translate(PortText.SaveNameRefused));
                             break;
                         }
 
@@ -1046,7 +1049,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 opened = OpenAskedFolder(Directory);
                 string savedFileName = opened ? ExtractFileName(LastFileName) : "";
                 DocumentKind kind = UI.Engine.Campaign is not null ? DocumentKind.CampaignSave : DocumentKind.Save;
-                SaveFileNameEdit.Text = SaveBaseName(savedFileName, kind: kind, fromFile: true);
+                SaveFileNameEdit.Text = SaveBaseName(savedFileName, kind: kind, isFromFile: true);
                 if (opened && !IsEmpty(SaveFileNameEdit.Text))
                 {
                     // The default name shows the file the save writes (own-formats.md 4.2).
@@ -1218,9 +1221,9 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     : (double)((FileTime)secondTime).Time > ((FileTime)firstTime).Time ? 1 : (double)((FileTime)secondTime).Time < ((FileTime)firstTime).Time ? -1 : 0;
     }
 
-    private bool AttemptMatches(string name, bool campaign)
+    private bool AttemptMatches(string name, bool isCampaign)
     {
-        if (_attemptName is null || CompareText(_attemptName, name) != 0 || _attemptIsCampaign != campaign || !_attemptStamped)
+        if (_attemptName is null || CompareText(_attemptName, name) != 0 || _attemptIsCampaign != isCampaign || !_attemptStamped)
         {
             return false;
         }
@@ -1558,23 +1561,23 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         dialog.LoadSelectedGame(name);
     }
 
-    internal static void ShowSaveGameEvent(FileDialogWindow dialog, SaveGameEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowSaveGameEvent(FileDialogWindow dialog, SaveGameEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog._saveEvent is not null, finish: dialog.FinishDialog);
         dialog._done = done;
-        dialog._saveEvent = eventValue;
+        dialog._saveEvent = eventLog;
         dialog.Mode = FileDialogMode.Save;
         dialog.Window.Visible = true;
-        if (!IsEmpty(eventValue.Directory) && !OpenAskedFolder(eventValue.Directory))
+        if (!IsEmpty(eventLog.Directory) && !OpenAskedFolder(eventLog.Directory))
         {
             dialog.SaveFileNameEdit.Text = "";
-            dialog.TitleLabel.Text = eventValue.Title;
+            dialog.TitleLabel.Text = eventLog.Title;
             dialog.ShowClosedFolder();
             return;
         }
 
-        dialog.SaveFileNameEdit.Text = eventValue.DefaultName;
-        dialog.TitleLabel.Text = eventValue.Title;
+        dialog.SaveFileNameEdit.Text = eventLog.DefaultName;
+        dialog.TitleLabel.Text = eventLog.Title;
         dialog.FindFiles();
     }
 
