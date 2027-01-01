@@ -33,7 +33,7 @@ public sealed class SeatPlayOrderSaveTests(ITestOutputHelper output) : SeatPlayT
             string request = rival.WaitForRequest(form);
             if (doneCount >= 0)
             {
-                rival.Send(form, reply: RecordedReply.Replace("1-1-6db67ed5", newValue: request, comparisonType: StringComparison.Ordinal));
+                rival.Send(form, reply: RecordedReply.Replace("1-1-3edeaa6e", newValue: request, comparisonType: StringComparison.Ordinal));
             }
 
             for (int i = 0; i < doneCount; i++)
@@ -68,7 +68,7 @@ public sealed class SeatPlayOrderSaveTests(ITestOutputHelper output) : SeatPlayT
                 Assert.Equal((open, "waiting"), actual: (rival.Status.Request, rival.Status.State));
                 if (doneCount == -1)
                 {
-                    rival.Send(form, reply: RecordedReply.Replace("1-1-6db67ed5", newValue: open, comparisonType: StringComparison.Ordinal));
+                    rival.Send(form, reply: RecordedReply.Replace("1-1-3edeaa6e", newValue: open, comparisonType: StringComparison.Ordinal));
                 }
             }
             else
@@ -300,7 +300,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
         {
             Load(form, save: rival.SavePath(TestData.PlayedSaveName));
             string open = rival.WaitForRequest(form);
-            rival.Send(form, reply: RecordedReply.Replace("1-1-6db67ed5", newValue: open, comparisonType: StringComparison.Ordinal));
+            rival.Send(form, reply: RecordedReply.Replace("1-1-3edeaa6e", newValue: open, comparisonType: StringComparison.Ordinal));
             for (int i = 0; i < doneCount; i++)
             {
                 Press(form, button: StepButton);
@@ -370,7 +370,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
                 .. File.ReadLines(journal).Where(static line => line.Contains("\"request\":\"1-1-", comparisonType: StringComparison.Ordinal))
                     .Select(static line => line.Replace("\"1-1-", newValue: "\"1-9-", comparisonType: StringComparison.Ordinal).Replace("\"decision\":1,", newValue: "\"decision\":9,", comparisonType: StringComparison.Ordinal)),
             ]);
-            Assert.Contains("The record has a reply for request 1-9-6db67ed5 on day 1, and this run never asked for it.", await Replay(Path.Combine(folder.FullName, "other"), source: longer, isComplete: false));
+            Assert.Contains("The record has a reply for request 1-9-3edeaa6e on day 1, and this run never asked for it.", await Replay(Path.Combine(folder.FullName, "other"), source: longer, isComplete: false));
         }
         finally
         {
@@ -429,13 +429,18 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
             int count = 0;
             ParameterInfo[] parameters = Assert.Single(kind.GetConstructors()).GetParameters();
             SeatOffer offer = (SeatOffer)Activator.CreateInstance(kind, args: [.. parameters.Select(parameter => Sample(parameter.ParameterType, number: ++count))])!;
-            SeatOffer read = JsonSerializer.Deserialize<SeatOffer>(JsonSerializer.Serialize(offer, options: SeatJson.LineOptions), options: SeatJson.LineOptions)!;
+            string text = JsonSerializer.Serialize(offer, options: SeatJson.LineOptions);
+            SeatOffer read = JsonSerializer.Deserialize<SeatOffer>(text, options: SeatJson.LineOptions)!;
             Assert.Equal(kind, actual: read.GetType());
+            Assert.Equal(text, actual: JsonSerializer.Serialize(read, options: SeatJson.LineOptions));
             foreach (ParameterInfo parameter in parameters)
             {
                 PropertyInfo? property = kind.GetProperty(parameter.Name!, bindingAttr: BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
                 Assert.True(property is not null, userMessage: $"{kind.Name} has no public property for {parameter.Name}.");
-                Assert.Equal(property.GetValue(offer), actual: property.GetValue(read));
+                if (parameter.ParameterType != typeof(SeatParley))
+                {
+                    Assert.Equal(property.GetValue(offer), actual: property.GetValue(read));
+                }
             }
         }
 
@@ -443,6 +448,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
             : type == typeof(int) ? number
             : type == typeof(SeatTarget) ? new SeatTarget($"P{number} a town", Place: new MapCoordinate(number, Y: 2, MapLevel: 0), Site: number, IsOwnerKnown: true, Owner: 2)
             : type == typeof(SeatPrey) ? new SeatPrey($"E{number}", Place: new MapCoordinate(number, Y: 3, MapLevel: 0), Contact: number, Site: null, UnitCount: 4)
+            : type == typeof(SeatParley) ? new SeatParley($"E{number}", Place: new MapCoordinate(number, Y: 3, MapLevel: 0), Contact: number, Site: null, Gold: 90, Joiners: [new SeatUnit(number, Name: $"unit {number}")])
             : type == typeof(MapCoordinate) ? new MapCoordinate(number, Y: number + 1, MapLevel: 1)
             : type == typeof(IReadOnlyList<SeatUnit>) ? new SeatUnit[] { new(number, Name: $"unit {number}") }
             : throw new InvalidOperationException($"Add a sample of {type} for the new kind of offer.");

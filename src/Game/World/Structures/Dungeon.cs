@@ -180,6 +180,16 @@ public partial class Dungeon : ExplorationSite
         }
     }
 
+    /// <summary>Gives the command that the player gives when the prisoners are welcome.</summary>
+    internal void AddLiberationCommand(PlayerId? player)
+    {
+        StructureTokenEvent tokenEvent = CreateTokenEvent();
+        SetupTokenEvent(tokenEvent);
+        tokenEvent.Param = PlayerIdExtensions.ToOriginal(player);
+        tokenEvent.Action = 1;
+        Engine.StrategicMap.TokenManager.GetTokenControl(player).AddEvent(tokenEvent);
+    }
+
     // Dungeon.pas:178
     public void LiberatePrisoners(PlayerId? player)
     {

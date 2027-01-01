@@ -1879,6 +1879,16 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         return false;
     }
 
+    /// <summary>Where a player can put the item: where the hero wears it, as in <see cref="AutoPlaceItem"/>, or the first free place of the inventory. Null without a place.</summary>
+    internal HeroItemPosition? FindFreePosition(Item item)
+    {
+        HeroItemPosition position = HeroItems.GetItemTypePosition(item.ItemType);
+        return HeroItems.CanPlaceItem(item, position)
+            ? position
+            : Enum.GetValues<HeroItemPosition>().Where(slot => slot is >= HeroItemPosition.InventorySlot1 and <= HeroItemPosition.InventorySlot8 && Inventory.GetSlot(slot) is null)
+                .Select(static slot => (HeroItemPosition?)slot).FirstOrDefault();
+    }
+
     // Hero.PAS:1852
     public bool ExecutePlaceItem(int itemId, HeroItemPosition position)
     {
