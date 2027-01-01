@@ -16,14 +16,23 @@ public sealed record SeatSightings
 
     public required int NextContactNumber { get; init; }
 
-    /// <summary>The newest event of the game that a view told the seat, as the id in the logbook of its player, or null before the first view.</summary>
+    /// <summary>The newest event of the game at the newest answered view, as the id in the logbook of its player, or null before the first answer.</summary>
     public int? ToldEvent { get; init; }
 
-    /// <summary>The own armies as the newest view named them. The next view says which of these names changed.</summary>
-    public IReadOnlyList<SeatToldArmy> ToldArmies { get; init; } = [];
+    /// <summary>The older events that no text showed yet, because a line had no room for them.</summary>
+    public IReadOnlyList<int> UntoldEvents { get; init; } = [];
+
+    /// <summary>The own armies as the newest answered view named them. The next view says which of these names changed.</summary>
+    public IReadOnlyList<SeatGroup> ToldArmies { get; init; } = [];
 
     /// <summary>The newest event of the game when the newest order started. The battles and the harm after it belong to that order.</summary>
     public int OrderEvent { get; init; }
+
+    /// <summary>What the search of that order found, or null.</summary>
+    public SeatFind? Find { get; init; }
+
+    /// <summary>What the windows of talks said on this day when it was not what a view said.</summary>
+    public IReadOnlyList<SeatAsking> Askings { get; init; } = [];
 
     /// <summary>The sites in the order of their numbers.</summary>
     public required IReadOnlyList<SeatSite> Sites { get; init; }
@@ -44,14 +53,6 @@ public sealed record SeatSightings
         => throw new NotSupportedException("SeatSightings does not support identity hashing on the game thread (issue 417).");
 }
 
-/// <summary>An own army under the name of a view: the id of its oldest unit, and the ids of all of its units.</summary>
-public sealed record SeatToldArmy(int Number, IReadOnlyList<int> Units)
-{
-    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
-    public override int GetHashCode()
-        => throw new NotSupportedException("SeatToldArmy does not support identity hashing on the game thread (issue 417).");
-}
-
 public sealed record SeatBridge(MapCoordinate Place, IReadOnlyList<FieldLink> Links)
 {
     // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
@@ -68,7 +69,7 @@ public enum SeatSiteKind
     /// <summary>A mine, a farm or another site that a player can own.</summary>
     Holding,
 
-    /// <summary>A site with guards and treasure inside. A search of it is no order of a seat.</summary>
+    /// <summary>A site with guards and treasure inside. A way ends on it, and a search is an order of its own.</summary>
     Ruin,
 }
 
@@ -163,7 +164,7 @@ public sealed record SeatContactUnit(string Name, bool IsHero, int HitPoints, in
 /// <summary>An order to go to a place that lasts for several days.</summary>
 public sealed record SeatJourney
 {
-    public required IReadOnlyList<SeatUnit> Units { get; init; }
+    public required SeatGroup Group { get; init; }
 
     public required SeatTarget Target { get; init; }
 
@@ -182,11 +183,14 @@ public sealed record SeatJourney
     /// <summary>The foreign armies that the seat knew when it gave the order or last ended a turn with it, and their fields.</summary>
     public required IReadOnlyList<SeatKnownArmy> KnownArmies { get; init; }
 
-    /// <summary>Why the journey does not go on, or null. It stays in the record until the turn ends.</summary>
+    /// <summary>Why the journey does not go on, or null. It stays in the record until the seat answered a view that says it.</summary>
     public string? StopReason { get; init; }
 
-    /// <summary>Whether a view told the seat about the stop.</summary>
+    /// <summary>Whether the seat answered a view that told about the stop.</summary>
     public bool IsStopShown { get; init; }
+
+    /// <summary>Whether the end of a turn already waited because of the stop. It waits once, also for a program that does not answer.</summary>
+    public bool IsStopReported { get; init; }
 
     // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
     public override int GetHashCode()

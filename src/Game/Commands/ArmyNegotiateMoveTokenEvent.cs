@@ -111,39 +111,31 @@ public class ArmyNegotiateMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent
         StrategicMap strategicMap = armyHexSprite.Engine.StrategicMap;
         if (strategicMap.Players[player].PlayerType == PlayerType.Human)
         {
-            if (player == strategicMap.SeatedPlayer)
+            if (player == strategicMap.SeatedPlayer && CreateRequest(player, armyHexSprite, units: units, x, y, mapLevel: mapLevel, movePoints: movePoints) is { IsAccepted: true, Request: var request })
             {
-                NegotiateRequestEventLog negotiateRequestEventLog = new(null, holder: armyHexSprite)
-                {
-                    ArmyId = armyHexSprite.Army.CreateId(units),
-                    MovePoints = movePoints,
-                    Hex = new MapCoordinate(unchecked((sbyte)(byte)x), unchecked((sbyte)(byte)y), unchecked((sbyte)(byte)mapLevel)),
-                    Player = PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(player)),
-                };
-                bool isAccepted = strategicMap.MapContainer.GetField(x, y, mapLevel).Fold<INegotiationParty, bool>(
-                    false,
-                    fold: (isAnyAccepted, party, visit) => party.IncomingNegotiateRequest(negotiateRequestEventLog, visit: visit) || isAnyAccepted);
-                if (isAccepted)
-                {
-                    _ = negotiateRequestEventLog.Execute(isImmediate: true, trigger: ExecuteTrigger.Event, done: null);
-                }
+                _ = request.Execute(isImmediate: true, trigger: ExecuteTrigger.Event, done: null);
             }
         }
-        else if (armyHexSprite.Engine.StrategicMap.Players[player].IsLocal)
+        else if (strategicMap.Players[player].IsLocal)
         {
-            NegotiateRequestEventLog negotiateRequestEventLog = new(null, holder: armyHexSprite)
-            {
-                ArmyId = armyHexSprite.Army.CreateId(units),
-                MovePoints = movePoints,
-                Hex = new MapCoordinate(unchecked((sbyte)(byte)x), unchecked((sbyte)(byte)y), unchecked((sbyte)(byte)mapLevel)),
-                Player = PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(player)),
-            };
-            bool isAccepted = armyHexSprite.Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).Fold<INegotiationParty, bool>(
-                false,
-                fold: (isAnyAccepted, party, visit) => party.IncomingNegotiateRequest(negotiateRequestEventLog, visit: visit) || isAnyAccepted);
-            _ = isAccepted && armyHexSprite.Engine.StrategicMap.Players[player].Gems >= negotiateRequestEventLog.Gold
-                ? negotiateRequestEventLog.Accept()
-                : negotiateRequestEventLog.Reject();
+            (NegotiateRequestEventLog request, bool isAccepted) = CreateRequest(player, armyHexSprite, units: units, x, y, mapLevel: mapLevel, movePoints: movePoints);
+            _ = isAccepted && strategicMap.Players[player].Gems >= request.Gold ? request.Accept() : request.Reject();
         }
+    }
+
+    /// <summary>Asks whoever holds the field. When somebody there wants to join, the request has the price, and the window shows it.</summary>
+    internal static (NegotiateRequestEventLog Request, bool IsAccepted) CreateRequest(PlayerId? player, ArmyHexSprite armyHexSprite, TroopSelection units, int x, int y, int mapLevel, int movePoints)
+    {
+        NegotiateRequestEventLog request = new(null, holder: armyHexSprite)
+        {
+            ArmyId = armyHexSprite.Army.CreateId(units),
+            MovePoints = movePoints,
+            Hex = new MapCoordinate(unchecked((sbyte)(byte)x), unchecked((sbyte)(byte)y), unchecked((sbyte)(byte)mapLevel)),
+            Player = PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(player)),
+        };
+        bool isAccepted = armyHexSprite.Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).Fold<INegotiationParty, bool>(
+            false,
+            fold: (isAnyAccepted, party, visit) => party.IncomingNegotiateRequest(request, visit: visit) || isAnyAccepted);
+        return (request, isAccepted);
     }
 }

@@ -15,6 +15,12 @@ public sealed partial class StrategicMap
         _executeEventLogCallBacks.GetItem(index).Showing = showing;
         ExecuteEventLogInfo info = _executeEventLogCallBacks.GetItem(index);
         info.Done = showing.ReportDone;
+        if (Engine.Hooks.IsAnswered(this, log: info.Log))
+        {
+            showing.ReportDone(info.Log);
+            return;
+        }
+
         ExecuteEventLogEventArgs arguments = new(info);
         try
         {
@@ -36,6 +42,12 @@ public sealed partial class StrategicMap
     // A log that opens beside the queue. Its callback gets one answer, also when the window fails.
     private void ShowImmediateEventLog(ExecuteEventLogInfo info)
     {
+        if (Engine.Hooks.IsAnswered(this, log: info.Log))
+        {
+            info.Done?.Invoke(info.Log);
+            return;
+        }
+
         EventLogShowing? showing = null;
         if (info.Done is { } done && !GateSwitches.EmulateOriginalBugs)
         {
