@@ -117,7 +117,7 @@ public sealed class DroppedObjectReportTests
     {
         DroppedObjectReport one = new("one.oacg");
         one.Dropped.Add(Dropped(index: 0));
-        string[] oneLines = [.. one.Lines(EngineFixture.Engine)];
+        string[] oneLines = [.. one.Lines()];
         Assert.Equal(
         [
             "The game loaded with 1 object that could not be read:",
@@ -133,7 +133,7 @@ public sealed class DroppedObjectReportTests
 
         many.Dropped[0] = many.Dropped[0] with { Path = "root", ClassName = nameof(WorldMapCampaign), Message = $"{new string('x', count: 120)}\nsecond line" };
         many.Dropped[1] = many.Dropped[1] with { Path = $"root.{new string('p', count: 200)}", Message = "short" };
-        string[] lines = [.. many.Lines(EngineFixture.Engine)];
+        string[] lines = [.. many.Lines()];
         Assert.Equal(11, lines.Length);
         Assert.Equal("The game loaded with 10 objects that could not be read:", lines[0]);
         // The finished line is cut, whatever part of it is long.
@@ -156,7 +156,7 @@ public sealed class DroppedObjectReportTests
         ConversionException error = new(diagnostic);
         DroppedObjectReport report = new(path);
         report.Dropped.Add(new DroppedObject(nameof(Unit), Path: "root.Units[0]", Message: error.Message, Error: error));
-        string[] lines = [.. report.Lines(EngineFixture.Engine)];
+        string[] lines = [.. report.Lines()];
         Assert.Equal("Unit at root.Units[0]: The unit list has no member.", lines[1]);
         Assert.DoesNotContain("E_TYPE", string.Join(separator: "\n", values: lines), comparisonType: StringComparison.Ordinal);
         using DialogHost host = new();
@@ -190,7 +190,7 @@ public sealed class DroppedObjectReportTests
             Assert.True(dialog.Window.Visible);
             Assert.True(dialog.OKPanel.Visible);
             Assert.False(dialog.YesNoPanel.Visible);
-            string[] expected = [.. report.Lines(EngineFixture.Engine)];
+            string[] expected = [.. report.Lines()];
             string[] shown = [.. dialog.MessageMemo.Items];
             Assert.Equal(expected, shown);
 

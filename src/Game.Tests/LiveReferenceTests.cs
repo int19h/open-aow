@@ -5,6 +5,7 @@ using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 
 namespace Aow.Game.Tests;
@@ -205,7 +206,7 @@ public sealed class LiveReferenceTests
         Assert.Null(caster.SelectedEnchantment());
         Verdict verdict = caster.CanCast();
         Assert.False(verdict.IsAllowed);
-        Assert.Equal(DisjunctionSpellCaster.EnchantmentNoLongerActiveText, verdict.Text);
+        Assert.Equal(PortText.EnchantmentNoLongerActive, verdict.Text);
         chosen.Dispose();
     }
 

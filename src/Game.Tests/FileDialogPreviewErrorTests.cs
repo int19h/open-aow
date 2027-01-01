@@ -16,6 +16,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Grids;
@@ -24,6 +25,7 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Platform;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Tests;
 
@@ -846,6 +848,10 @@ public sealed class FileDialogPreviewErrorTests
         Assert.Equal("kept\\", run.Dialog.Directory);
         Assert.True(run.Dialog.Window.Visible);
         Assert.Equal(name, run.Dialog.SaveFileNameEdit.Text);
+        using SavedLanguage german = new(GameSettings.Language.German);
+        run.Dialog.OpenbutClick();
+        Assert.Equal(PortMessage.Translate(PortText.SaveNameRefused), run.Shown[^1]);
+        Assert.NotEqual(PortText.SaveNameRefused, run.Shown[^1]);
         if (saveEvent)
         {
             FieldInfo field = typeof(FileDialogWindow).GetField("_saveEvent", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
@@ -1902,9 +1908,10 @@ public sealed class FileDialogPreviewErrorTests
     }
 
     [Fact]
-    public void AFactionStartWithoutAHumanPlayerReportsTheScenarioAndStartsNothing()
+    public void AFactionStartWithoutAHumanPlayerReportsTheScenarioInGermanAndStartsNothing()
     {
         using DialogRun run = new();
+        using SavedLanguage german = new(GameSettings.Language.German);
         _ = run.InstallGame();
         string saveDirectory = RtlHost.Files.CurrentDirectory;
         string previousStartup = EngineFixture.Engine.StartupDirectory;
@@ -1943,7 +1950,7 @@ public sealed class FileDialogPreviewErrorTests
             string shown = string.Join(separator: "\n", values: run.Shown);
             Assert.True(run.Shown.Count > shownBefore, userMessage: shown);
             Assert.Contains("nohuman.ohsm", shown, comparisonType: StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("no human player", shown, comparisonType: StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Das Programm konnte die Datei nicht lesen: Das erste Szenario der Kampagne hat keinen menschlichen Spieler.", shown, comparisonType: StringComparison.Ordinal);
             Assert.Equal(CampaignJoinStage.Introduction, dialog.Stage);
             Assert.Equal("", dialog.Leader.HeroName);
             Assert.Equal(1, previewDisposals);

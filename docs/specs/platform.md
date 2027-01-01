@@ -590,7 +590,7 @@ E-mail play. `ims.dpl`'s `TmsSMTP`, `TmsPOP3` and `TmsMessage` components get st
 from the form files, pending `../design.md` open question 7. The message stand-in keeps its
 recipients, attachments and body as data. Every send fails. The send dialog's automated send
 (mode 0 of `PbemPlayerControl.SendEmailGameCallback`) tells the player "Sending games by e-mail
-(SMTP) is not available in this version." (`SmtpSender.NotAvailableText`) through `ShowMessage`,
+(SMTP) is not available in this version." (`PortText.EmailNotAvailable`, translated as `deviations.md` section 361 says) through `ShowMessage`,
 as the networking stand-in does, and asks again for a manual send, as the original does after a
 failed send. The original shows the SMTP dialog before that question. The port skips the dialog,
 and no game path raises `SmtpEventLog` until open question 7 is decided. Only tests reach the SMTP

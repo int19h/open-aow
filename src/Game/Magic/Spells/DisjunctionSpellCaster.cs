@@ -4,6 +4,7 @@ using Aow.Game.Commands;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.World.Map;
 using static Aow.Rtl.DelphiRounding;
 
@@ -56,7 +57,7 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
 
         if (SelectedEnchantment() is not { } enchantment)
         {
-            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: EnchantmentNoLongerActiveText));
+            return new Verdict.Refused(AbilityRules.TranslatePortText(PortText.EnchantmentNoLongerActive));
         }
 
         if (Engine.StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard) && enchantment.EnchantmentType != GlobalEnchantmentType.SpellWard)
@@ -159,7 +160,5 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
     }
 
     internal static string CannotDispelWhenSpellWardIsActiveText { get; } = "Cannot dispel when Spell Ward is active";
-
-    internal static string EnchantmentNoLongerActiveText { get; } = "The enchantment can no longer be chosen";
 
 }

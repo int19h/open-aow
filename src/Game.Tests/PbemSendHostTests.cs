@@ -20,7 +20,7 @@ public sealed class PbemSendHostTests(ITestOutputHelper output)
 {
     private const string GameName = "oracle-pbem";
 
-    // The text of SmtpSender.NotAvailableText, as the host's dialog log records it.
+    // The text of PortText.EmailNotAvailable, as the host's dialog log records it.
     private const string SmtpNotAvailableText = "Sending games by e-mail (SMTP) is not available in this version.";
 
     private static readonly TimeSpan s_runLimit = TimeSpan.FromMinutes(10);

@@ -26,3 +26,7 @@ msgstr "Zuzuri"
 #: AoW/TGamePlayDlg/LanguageLbl
 msgid "Language"
 msgstr "Zungo"
+
+#: OpenAoW/PortText.LanguageNextStart
+msgid "The new language starts with the next start of the game."
+msgstr "Zungo novu estu poste."

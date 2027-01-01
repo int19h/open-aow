@@ -11,7 +11,7 @@ internal static class LanguageList
 
     /// <summary>
     /// English, the languages whose dictionary is installed, and every language with a file in the language folders.
-    /// A language without a name for itself shows its tag.
+    /// A language whose files do not name it has the name of <see cref="LanguageNames"/> or else its tag.
     /// </summary>
     internal static IReadOnlyList<LanguageChoice> Read()
     {
@@ -71,7 +71,7 @@ internal static class LanguageList
         }
 
         return new TextCatalog(entries.Where(entry => entry.Text == PortText.LanguageName), tag: tag).OwnPortText(PortText.LanguageName)
-            ?? (LocalizationLanguage.TagComparer.Equals(tag, LocalizationLanguage.English) ? PortText.LanguageName : tag);
+            ?? LanguageNames.Of(tag);
     }
 
     private static bool HoldsName(string path)

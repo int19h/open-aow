@@ -15,7 +15,16 @@ public static class LocalizationRuntime
     private static Running? s_running;
     private static ITextSource? s_source;
 
-    internal static void Install(ITextSource source) => s_source = source;
+    // The texts of another source replace the ones that are read.
+    internal static void Install(ITextSource source)
+    {
+        lock (s_lock)
+        {
+            s_source = source;
+            s_catalogs.Clear();
+            s_folderTags.Clear();
+        }
+    }
 
     /// <summary>The folder with one folder for each language, as the game names it.</summary>
     public static string TextFolder
@@ -110,9 +119,6 @@ public static class LocalizationRuntime
             return catalog;
         }
     }
-
-    public static string TranslatePortText(string text)
-        => Catalog(RunningTag).Translate(text, place: new(TextPlace.PortDomain));
 
     public static string StartupDirectory { get; set; } = "";
 

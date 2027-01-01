@@ -53,3 +53,198 @@ msgstr "Français"
 #: AoW/TGamePlayDlg/LanguageLbl
 msgid "Language"
 msgstr "Langue"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LanguageNextStart
+msgid "The new language starts with the next start of the game."
+msgstr "La nouvelle langue sera utilisée au prochain démarrage du jeu."
+
+#. not checked by a native speaker
+#: OpenAoW/InputFaultText.ContinuedWithSave
+msgid "The game hit an error and continued. A postmortem save was written to %0:s."
+msgstr "Une erreur est survenue. La partie continue. Elle a été enregistrée dans %0:s pour analyse."
+
+#. not checked by a native speaker
+#: OpenAoW/InputFaultText.ContinuedWithoutSave
+msgid "The game hit an error and continued. The postmortem save failed."
+msgstr "Une erreur est survenue. La partie continue. Elle n'a pas pu être enregistrée pour analyse."
+
+#. not checked by a native speaker
+#: OpenAoW/InputFaultText.DrawLeftOutWithLog
+msgid "The game hit an error while drawing and left that part out. The detail is in %0:s."
+msgstr "Une erreur est survenue pendant l'affichage. Cette partie de l'image manque. Les détails sont dans %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/InputFaultText.DrawLeftOut
+msgid "The game hit an error while drawing and left that part out."
+msgstr "Une erreur est survenue pendant l'affichage. Cette partie de l'image manque."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.DroppedObject
+msgid "The game loaded with 1 object that could not be read:"
+msgstr "La partie a été chargée. 1 objet n'a pas pu être lu :"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.DroppedObjects
+msgid "The game loaded with %0:d objects that could not be read:"
+msgstr "La partie a été chargée. %0:d objets n'ont pas pu être lus :"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.DroppedObjectLine
+msgid "%0:s at %1:s: %2:s"
+msgstr "%0:s dans %1:s : %2:s"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.MoreDroppedObjects
+msgid "... and %0:d more."
+msgstr "... et encore %0:d."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.FullDroppedList
+msgid "The full list is in openaow.log."
+msgstr "La liste complète est dans openaow.log."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.FileNotOpened
+msgid "The open did not read the file."
+msgstr "Impossible de lire le fichier."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.SaveNameRefused
+msgid "The save name needs a letter or digit and must stay inside the shown folder."
+msgstr "Le nom de la partie doit contenir une lettre ou un chiffre et rester dans le répertoire affiché."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.NoHumanPlayer
+msgid "The program failed to read the file: The first campaign scenario has no human player."
+msgstr "Le programme n'a pas pu lire le fichier : le premier scénario de la campagne n'a pas de joueur humain."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CampaignWithoutMap
+msgid "The campaign holds no map."
+msgstr "La campagne ne contient pas de carte."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CampaignMapRefused
+msgid "The campaign map document was refused."
+msgstr "La carte de la campagne n'a pas pu être utilisée."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.NetworkPlayNotAvailable
+msgid "Network play is not available in this version."
+msgstr "Le jeu en réseau n'est pas disponible dans cette version."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailNotAvailable
+msgid "Sending games by e-mail (SMTP) is not available in this version."
+msgstr "L'envoi de parties par e-mail (SMTP) n'est pas disponible dans cette version."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.AttachmentFolder
+msgid "Check E-mail reads turn files only from a folder inside the user directory %0:s. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder."
+msgstr "Les fichiers de tour sont lus uniquement dans un dossier du répertoire utilisateur %0:s. Dans les paramètres e-mail, choisis comme répertoire des pièces jointes un dossier qui s'y trouve, par exemple Attachments, et fais enregistrer les pièces jointes des tours dans ce dossier par ton programme d'e-mail."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.KeptTurnFile
+msgid "Check E-mail did not finish moving the turn file. The copy is still at %0:s."
+msgstr "Le déplacement du fichier de tour n'est pas terminé. La copie est toujours ici : %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.StagedCopyExists
+msgid "Check E-mail skipped %0:s because an earlier copy is still at %1:s. Move that file out of EmailIn to receive %0:s."
+msgstr "Une copie précédente se trouve toujours ici : %1:s. Le fichier %0:s a donc été ignoré. Déplace cette copie hors d'EmailIn pour recevoir %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.ScenarioSetNotLoaded
+msgid "The scenario set %0:s was not loaded: %1:s"
+msgstr "Le jeu de scénarios %0:s n'a pas été chargé : %1:s"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.ScenarioSetNotRead
+msgid "The set was not read."
+msgstr "Le jeu de scénarios n'a pas été lu."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.HeroListIncomplete
+msgid "The hero list %0:s loaded without %1:d objects. Its file will not be written again."
+msgstr "La liste de héros %0:s a été chargée, mais elle est incomplète. Objets manquants : %1:d. Son fichier ne sera plus modifié."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.HeroListNotLoaded
+msgid "The hero list %0:s was not loaded: %1:s"
+msgstr "La liste de héros %0:s n'a pas été chargée : %1:s"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.HeroListNotWritten
+msgid "The hero list %0:s has dropped objects and was not written over its old file."
+msgstr "Il manque des objets dans la liste de héros %0:s. Son ancien fichier n'a pas été remplacé."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.ItemListIncomplete
+msgid "The item list %0:s loaded without %1:d objects. Its file will not be written again."
+msgstr "La liste d'articles %0:s a été chargée, mais elle est incomplète. Objets manquants : %1:d. Son fichier ne sera plus modifié."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.ItemListNotLoaded
+msgid "The item list %0:s was not loaded: %1:s"
+msgstr "La liste d'articles %0:s n'a pas été chargée : %1:s"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.ItemListNotWritten
+msgid "The item list %0:s has dropped objects and was not written over its old file."
+msgstr "Il manque des objets dans la liste d'articles %0:s. Son ancien fichier n'a pas été remplacé."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.ListNotRead
+msgid "The list was not read."
+msgstr "La liste n'a pas été lue."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EnchantmentNoLongerActive
+msgid "The enchantment can no longer be chosen"
+msgstr "Cet enchantement ne peut plus être choisi"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CannotTrainUnit
+msgid "A selected unit can no longer be trained."
+msgstr "Une des unités ne peut plus être formée."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.TowerHasNoSpell
+msgid "This tower has no spell for sale."
+msgstr "Cette tour n'a pas de sort à vendre."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.TransporterHasUnits
+msgid "Unload the transporter first."
+msgstr "Décharge d'abord l'unité de transport."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.MessageSentAlready
+msgid "This message has been sent already."
+msgstr "Ce message a déjà été envoyé."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.OfferAnsweredAlready
+msgid "This offer is no longer open."
+msgstr "Cette offre n'est plus valable."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CityHasRaceAlready
+msgid "The city has this race already."
+msgstr "La ville a déjà cette race."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.NoCityHasRace
+msgid "No own or allied city has this race."
+msgstr "Aucune ville amie n'a cette race."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.PlaceProducesNoMerchandise
+msgid "This place produces no merchandise."
+msgstr "Ce lieu ne produit pas de marchandises."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.NoPlaceToWarp
+msgid "There is no place to warp the party to."
+msgstr "Pas de place pour projeter le groupe."

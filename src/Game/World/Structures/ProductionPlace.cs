@@ -13,6 +13,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Abilities.Passive;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
@@ -563,7 +564,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         MagicSphere magicSphere = MagicSphere;
         if (magicSphere == MagicSphere.None)
         {
-            return BaseIncome != 0 ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.PlaceProducesNoMerchandiseText));
+            return BaseIncome != 0 ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(PortText.PlaceProducesNoMerchandise));
         }
 
         // The owner asks this for its own node, and an owner has a leader.

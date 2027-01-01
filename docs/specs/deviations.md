@@ -2104,7 +2104,7 @@ Restoring a saved song seeks its order but does not restore a tempo change made 
 
 **Before this change.** A draw catch logged the exception and showed a message on every failure, including the same failure on the next frame. A cursor draw that threw left the frame procedure, so that frame did not scroll the map, and the exception ended the process when it reached the display loop. A battle effect whose NewFrame threw for a reason other than a checked overflow stayed not done, and a ranged attack waiting on that flag did not go on.
 
-**Port.** The playable host records each distinct failure once. The key is the kind of item, the exception type and the first port frame outside the throw helpers and outside ImageDraw. The list holds 64 keys and then one line that further errors are not logged. Installing a game clears the keys. The player sees one message in the process, after the frame. The sentence and the default log name live with the other host messages (`InputFault.DrawLeftOut`, `InputFault.DrawLogName`). The host fills in the open log path. A host whose player cannot open the folders leaves that place out (`InputFault.DrawLeftOutNoFolder`). A test host and the headless host do not catch, so the same failure fails the run.
+**Port.** The playable host records each distinct failure once. The key is the kind of item, the exception type and the first port frame outside the throw helpers and outside ImageDraw. The list holds 64 keys and then one line that further errors are not logged. Installing a game clears the keys. The player sees one message in the process, after the frame. The sentence and the default log name live with the other host messages (`InputFaultText.DrawLeftOutWithLog`, `InputFault.DrawLogName`). The host fills in the open log path. A host whose player cannot open the folders leaves that place out (`InputFaultText.DrawLeftOut`). The sentence has the language of the game (section 361). A test host and the headless host do not catch, so the same failure fails the run.
 
 A failed window, control, map sprite or scanner strip counts as drawn, and the frame goes on to the next item. A cursor that cannot be drawn is not drawn, and its rectangle is stored once after the lock. A scroll failure, the window draw and a cursor failure are three records. ProcessSound, ShowFrameRate and ApplyMode are skipped for that frame when they throw. ApplyMode clears its changed flag before it works, so a failed mode change does not run again. A setup or an update records the kind Update. A deferred setup action and the return to the title stay fatal.
 
@@ -3398,11 +3398,11 @@ The search is for a step in a window that needs a living player and fails when t
 
 **Original.** The save and e-mail dialogs change to `Save`, `EmailIn` and `EmailOut` and ignore a failed directory change. A missing folder then offers a name in the previous directory, and a sent turn takes the own extension.
 
-**Port.** `PlayerFolders` creates the three folders on the first start on iOS and on Android. The file dialog reads `Save`, `EmailIn` and `EmailOut` with `DelphiPaths.ExtractFileName`, creates a missing one of those three, and offers a name only after the directory has opened. A folder that does not open shows an empty list and an empty path, in the save event, in the dialog show and in the e-mail load. It also clears the save name and the file name. Opening that empty name does not load a file and leaves the directory and the list unchanged. The campaign folder that does not open shows the message that the folder did not open. The sound search clears its song list and returns when `Songs` does not open. A restore of a directory the process had already opened stays a restore.
+**Port.** `PlayerFolders` creates the three folders on the first start on iOS and on Android, and the folder `Text` for the languages of section 364. The file dialog reads `Save`, `EmailIn` and `EmailOut` with `DelphiPaths.ExtractFileName`, creates a missing one of those three, and offers a name only after the directory has opened. A folder that does not open shows an empty list and an empty path, in the save event, in the dialog show and in the e-mail load. It also clears the save name and the file name. Opening that empty name does not load a file and leaves the directory and the list unchanged. The campaign folder that does not open shows the message that the folder did not open. The sound search clears its song list and returns when `Songs` does not open. A restore of a directory the process had already opened stays a restore.
 
 | layer | handling |
 |---|---|
-| product tests | `PlayerFoldersTests.TheFirstUseMakesTheSaveAndEmailFolders`, `EmailTurnFolderTests.ATurnGoesToEmailOutAndTheReceiverFindsIt`, `ASaveOffersNoNameWhenTheFolderDoesNotOpen`, `AClosedFolderShowsNoListAndNoPath`, `AClosedCustomFolderShowsNoListAndNoPath` and `AClosedEmailInShowsNoListAndNoPath`. `WorldMapLoadFailureTests.AClosedCampaignFolderShowsItsMessage` |
+| product tests | `PlayerFoldersTests.TheFirstUseMakesTheFoldersOfSavesEmailAndLanguages`, `EmailTurnFolderTests.ATurnGoesToEmailOutAndTheReceiverFindsIt`, `ASaveOffersNoNameWhenTheFolderDoesNotOpen`, `AClosedFolderShowsNoListAndNoPath`, `AClosedCustomFolderShowsNoListAndNoPath` and `AClosedEmailInShowsNoListAndNoPath`. `WorldMapLoadFailureTests.AClosedCampaignFolderShowsItsMessage` |
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected. The turn file keeps the `.asg` name |
 
@@ -3580,7 +3580,7 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 
 **Original.** A refusal of an order carries a text or none. Where it carries none, the window calls `ShowWarning` or `ShowMessage` with an empty string. That plays no sound and clears the line of the task bar, so an earlier message vanishes and the click looks dead. The census of the item counts 23 places where a player reaches this: 20 empty lines and 3 empty labels under a waiting order. Examples are Select in the arena window with a unit that left the game, Buy at a tower that holds no spell, Disband of a transporter that carries units, Accept of an offer that has its answer, Produce Merchandise at a shipyard, Warp Party where no hex takes the party, a prepared Concealment in the spell book of a battle, and an order while the player is busy.
 
-**Port.** A refusal without a text is silent: `GameMap.ShowRefusalWarning` and `ShowRefusalMessage` show nothing for it and leave the line as it is. `WarnUnlessAllowed` and the ten other places that showed `Text ?? ""` use them. A label under a queue order still shows an empty text, because an empty label is no window. Eleven refusals that a player can reach and learn from have a text, through `AbilityRules.TranslatePortText`, which translates like every other text and gives no text while the original is emulated:
+**Port.** A refusal without a text is silent: `GameMap.ShowRefusalWarning` and `ShowRefusalMessage` show nothing for it and leave the line as it is. `WarnUnlessAllowed` and the ten other places that showed `Text ?? ""` use them. A label under a queue order still shows an empty text, because an empty label is no window. Eleven refusals that a player can reach and learn from have a text, through `AbilityRules.TranslatePortText` and `TranslateAddedRefusal`. The first shows a text of the port in the language of the game (section 361), the second translates a text of the original with the installed dictionaries, and both give no text while the original is emulated:
 
 | window | text |
 |---|---|
@@ -3596,7 +3596,7 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 | production screen, Produce Merchandise at a shipyard, and at a production place that is razed or in construction | This place produces no merchandise. |
 | spell book, Cast of a prepared Warp Party where no hex takes the party | There is no place to warp the party to. |
 
-The two texts of the game (`Cannot cast spell in combat` and `Max. fortify level reached.`) are texts that a neighbor already used. Warp Party answers through its own verdict (`Spell.ActivateWithVerdict`). Its refusal changes nothing: no mana is taken, no order goes out, and the army stays selected. The mode that reproduces the original unselects the army, as the original does before it finds that no hex takes the party. The answer of every verdict stays as it was. Only `IsAllowed` decides, and a computer player and the rules never read a text. The refusals that stay silent are the order of a busy player (an order runs, it is not the turn, the game is over, the turn timer ran out) and the guards that no click reaches. `RefusalRegister733Tests` lists each of them with its reason, fails when a new refusal without a text is not on the list, fails when a window reads the text of a verdict in a place that is not on its list of readers, and fails when a new member hands on the answer of a silent member. The English text of issue 666 for a Disjunction that lost its enchantment now passes the translation too.
+The two texts of the game (`Cannot cast spell in combat` and `Max. fortify level reached.`) are texts that a neighbor already used. Warp Party answers through its own verdict (`Spell.ActivateWithVerdict`). Its refusal changes nothing: no mana is taken, no order goes out, and the army stays selected. The mode that reproduces the original unselects the army, as the original does before it finds that no hex takes the party. The answer of every verdict stays as it was. Only `IsAllowed` decides, and a computer player and the rules never read a text. The refusals that stay silent are the order of a busy player (an order runs, it is not the turn, the game is over, the turn timer ran out) and the guards that no click reaches. `RefusalRegister733Tests` lists each of them with its reason, fails when a new refusal without a text is not on the list, fails when a window reads the text of a verdict in a place that is not on its list of readers, and fails when a new member hands on the answer of a silent member. The text of issue 666 for a Disjunction that lost its enchantment is translated in the same way.
 
 Each text fits the line that shows it. `RefusalTextWidth733Tests` loads the task bar with the real fonts, sets the screen to 640 and to 734 pixels and eight playing players, which leave 259 and 353 pixels of the line after the insets of the edit, and measures every text of the item in the font of the control. The widest text is 234 pixels. The three labels under a waiting order in the city screen and the production screen have room for every text. The two labels of the info window sit in a panel of 114 pixels at the left of a window of 200 pixels. Its centred text runs over the left edge of the window by 16 pixels for the city that has the race already, by 29 pixels for the missing race and by 6 pixels for the finished wall, which is the original text. The layout stays as it is, and the test names these three overflows.
 
@@ -3927,9 +3927,23 @@ of place and domain, and finally the source text. The English
 file gives the resource string `Undead(plural)` its display text "Undead" even when the
 dictionary is closed. No rule reads these labels, so there is no emulation switch.
 
+The messages of the port have the language of the game too: an error that the game went
+on from, a picture that could not be drawn, objects left out of a load, a file or a save
+name that is refused, lists of heroes and items and scenario sets that do not load,
+network play and e-mail that are not available, the messages of Check E-mail, and the
+refusals of section 342. `PortMessage` looks a text up and fills in its values. A value
+has a number (`%0:s`), so a translation can put the values in another order. A message is
+one text and never a sentence built from parts. A lookup that fails, or a translation whose
+values do not fit, shows the English text and throws nothing. Values that do not fit the
+English text either leave its numbered places as they are, with one line in the log. This holds also before the
+texts are loaded and during a start that fails. `openaow.log` gets the English text of an
+error. Only its copy of a message that the game showed in a message box has the language of
+the message. A reason that comes from the reader of a file inside such a message stays
+English, and so do the sentences of the import on a phone.
+
 | layer | handling |
 |---|---|
-| product tests | `TextCatalogTests` measures the three menu lines, the small unit tabs and the touch buttons in both windows in five languages, and it reads the two tooltips. `FormListLanguage780Tests` checks the exact places of the menu lines |
+| product tests | `TextCatalogTests` measures the three menu lines, the small unit tabs and the touch buttons in both windows in five languages, and it reads the two tooltips. `FormListLanguage780Tests` checks the exact places of the menu lines. `PortMessageTests` checks the values of each translation and the failures of the lookup. `PortMessageFitTests` measures the messages in the message dialog and the file dialog at four sizes. `RefusalTextWidth733Tests` measures the refusals in five languages. The tests of each window read one message in German |
 | forms | the original form keeps its wording. The generator emits the constants of the port for the three changed lines and the two tooltips |
 | localization | the original dictionary rows and their lookups stay the same |
 | persistence | unaffected |
@@ -3948,18 +3962,66 @@ Ordinary selection, focus, scrolling and sliders still take the press. A hold st
 | oracle, scenarios, frames | their mouse presses keep the original behavior |
 | persistence | the source travels only with the input event |
 
+## 363. Another program plays a human seat, and the player watches it (issue 229)
+
+**Original.** A seat belongs to a human player or to the computer players of the game.
+
+**Port.** An addition that is off by default. Another program, for example one that asks a language model, gives the orders of one human seat. The classic computer players do not change. Without the option no code of this section runs.
+
+| part | what it does |
+|---|---|
+| option of `OpenAoW` and of the headless host | `--model-seat NUMBER --model-files FOLDER`, both or none (`SeatRequest`) |
+| view (`SeatView`) | the turn as text: day, treasury, the sites, cities and armies of the seat, the leader, the six neighbors of each army with terrain, cost and contact, and the affordable units of each idle city. It reads what the seat sees at this moment. A neighbor under fog is `?`. Each unit that the seat does not detect is left out, and a fully concealed army leaves no trace |
+| offer (`SeatOffer`) | one legal order with a handle such as `S0.1`, `A0.6` or `END`. A handle is valid for its view only. The orders are: build one unit, move one step with the whole army or with chosen units, end the turn. A step never attacks or negotiates |
+| reply (`SeatReplyDocument`) | JSON with `request`, `orders` and `why`. Unknown properties, a wrong request id, a handle that the view does not have, a unit with two orders and an order after the end of the turn refuse the whole reply, and nothing of it runs |
+| play (`SeatPlay`) | checks each order again at the moment when it runs. The receipt says accepted, running, done, refused, stopped or cancelled, with the reason. After an order that fails, the orders of the same army or city and the end of the turn are stopped |
+| files (`FileSeatExchange`) | the game writes `request.json` (format `openaow-seat-1`: state, text, view, offers, receipts) and reads `reply.json`, which it renames to `reply-read.json`. Each side writes another name first and renames it, so nobody reads half a file |
+
+The request id is the number of the play, the number of the decision and a hash of the view. Each new or loaded game is a play of its own, counted from 1 when the program starts. So an old reply never fits a later position or another game of the same run of the program. A play throws away a reply that lies in the folder before its first request.
+
+While the seat has to decide, the map runs no frame. The window still draws and takes input, and the random numbers, the animations of the map and the clock of the turn do not move. A message of the map stays until the game goes on. The player can look at the map, open windows and give orders. An order of the player cancels the orders that did not run, and the next view shows the result.
+
+The panel in the window (`SeatPanel`) shows the state, the reason of the reply and each order with its state. A new game or a loaded one starts paused, so the orders of a reply are visible before they run.
+
+| button | effect |
+|---|---|
+| Step | runs the next order and pauses again |
+| Pause | the order that runs ends, and no other starts |
+| Resume | runs the orders, and after a take over gives the seat back with a new view |
+| Take over | cancels the rest. The player plays the seat, and no reply is open |
+
+Only a local game with classic turns and no turn timer works. Other games run as always, and the panel and `request.json` say why no orders are taken. Every text that the player sees in the window is in `SeatText`. The texts of the command line are in `SeatRequest` and the two hosts, and the texts of the log are where they are written. The panel shows arrows, spaces and other common signs of a model in their plain form, because the fonts of the game hold code page 1252.
+
+The headless host (`SeatRun`) has nobody at its windows. It answers each window of the seat and logs the answer:
+
+| window | answer |
+|---|---|
+| notices, among them the new turn, a battle report and a learned spell | read |
+| how to fight a battle | fast battle |
+| a unit that offers to join, a treaty, a ransom, the places that sell something, the cave | declined |
+| a spell to research, a new ability of a hero, a message of another player | left open |
+| password, save a game, email a game | the run stops with the name of the window in the log |
+
+| layer | handling |
+|---|---|
+| product tests | `SeatPlayTests` plays the recorded reply `testdata/seats/after-the-fall-day-1.json` in the window host and in the headless host, each twice, to the same view of day 2. It checks refused replies, a reply that was left for another game, a Step that outlives its reply, Step, Pause and Take over, an order that became illegal, an order of the player in the middle, the view against changes under fog and a concealed unit, and the panel at 640x480 and 1280x720 |
+| oracle, scenarios, frames | unaffected. The option is off |
+| persistence | unaffected. A save holds nothing of the play |
+
 ## 364. Any language from text files, and a row for the language in the settings (issue 536)
 
 **Original.** The language is a number in the registry, and the game knows five of them. `AoWUnit.pas` 497 picks the column of the dictionary for it. No window of the game changes it. A text without a translation stays English.
 
 **Port.** A folder of PO files in `Text` of the user directory or of the installed game adds a language or corrects one of the five (`texts.md`). The lookup asks the exact place, the same domain, the dictionary of the original, any other place, and then the next language down to English.
 
-- `GamePlayDialog` has a third row "Language" under "Combat" and "Movement". The controls below it move down by 30 rows, and the window is 320 rows high instead of 290. The list shows each language by its own name and scrolls after six. "OK" saves the choice, and the running game keeps its language until the next start.
+- `GamePlayDialog` has a third row "Language" under "Combat" and "Movement". The controls below it move down by 30 rows, and the window is 320 rows high instead of 290. The list shows each language by its own name and scrolls after six. "OK" saves the choice, and the running game keeps its language until the next start. A message says so when the chosen language is not the running one.
+- A language that does not name itself in its files has its name from a list of the port (`LanguageNames`), or else its tag.
+- On a phone and a tablet the first start makes the empty folder `Text` beside `Save`, so the player sees where a language goes.
 - The setting `Language Tag` names the language. `Language` keeps the number of the original beside it, with 1 for a language that the original does not know.
 - A text of the rules has the permanent name of its catalog entry as its place. So two units with one English name have two translations, which the dictionary of the original cannot give.
 - A broken file is not used. The game names the file and the line in one sentence when it starts, and goes on.
 - A character outside Windows code page 1252 shows as a question mark, and the log names it once.
-- A translated sentence with a wrong placeholder shows without its values. `Format` of Delphi raises an error there.
+- A translated sentence with a wrong placeholder shows without its values. `Format` of Delphi raises an error there. A message of the port with a wrong placeholder shows in English (section 361).
 - The check boxes "Auto" in the bar of a battle and "Guard" in the side panel follow the language. The original translates them from `AoW.mld`, and the port left them English in every language.
 
 There is no emulation switch. English has the same texts and pixels as before, except in `GamePlayDialog`.

@@ -4,6 +4,7 @@ using Aow.Game.Audio;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
 using Aow.Game.Units;
@@ -188,8 +189,14 @@ public sealed class OfflineStubTests
         window.FindClick();
         window.HostClick();
 
-        Assert.Equal([MultiWindow.NetworkPlayNotAvailableText, MultiWindow.NetworkPlayNotAvailableText], messages);
-        Assert.Equal("Network play is not available in this version.", MultiWindow.NetworkPlayNotAvailableText);
+        Assert.Equal([PortText.NetworkPlayNotAvailable, PortText.NetworkPlayNotAvailable], messages);
+        using (SavedLanguage german = new(GameSettings.Language.German))
+        {
+            window.FindClick();
+            Assert.Equal("Netzwerkspiele sind in dieser Version nicht verfügbar.", messages[^1]);
+        }
+
+        Assert.Equal("Network play is not available in this version.", PortText.NetworkPlayNotAvailable);
         Assert.True(window.MultiPanel.Visible);
         Assert.True(window.TcpPanel.Visible);
         Assert.False(window.GamePanel.Visible);

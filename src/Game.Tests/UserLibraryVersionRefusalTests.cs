@@ -78,6 +78,9 @@ public sealed class UserLibraryVersionRefusalTests
             string message = Assert.Single(messages);
             Assert.Contains("old.ohss", message, comparisonType: StringComparison.Ordinal);
             Assert.Contains("version 11", message, comparisonType: StringComparison.Ordinal);
+            using SavedLanguage german = new(GameSettings.Language.German);
+            _ = EngineFixture.Engine.GetHexSpriteSetFiles("*.ohss");
+            Assert.StartsWith("Der Szenariosatz old.ohss wurde nicht geladen: ", messages[1], comparisonType: StringComparison.Ordinal);
         }
         finally
         {
@@ -206,6 +209,21 @@ public sealed class UserLibraryVersionRefusalTests
             Assert.False(File.Exists(Path.Combine(EngineFixture.Root, "User", "partial.oahl")));
             Assert.Contains(messages, message => message.Contains("not be written", comparisonType: StringComparison.Ordinal)
                 || message.Contains("not written", comparisonType: StringComparison.Ordinal));
+
+            using SavedLanguage german = new(GameSettings.Language.German);
+            WarningLogger logger = new();
+            using (logger.Isolate())
+            {
+                messages.Clear();
+                manager.ReadUserLibraries();
+                manager.WriteUserLibraries();
+            }
+
+            Assert.Equal(2, messages.Count);
+            Assert.Contains("unvollständig geladen. Fehlende Objekte: 1.", messages[0], comparisonType: StringComparison.Ordinal);
+            Assert.Contains("fehlen Objekte. Die alte Datei wurde nicht überschrieben.", messages[1], comparisonType: StringComparison.Ordinal);
+            Assert.Contains(logger.Texts, filter: text => text.Contains("loaded without 1 objects", comparisonType: StringComparison.Ordinal));
+            Assert.DoesNotContain(logger.Texts, filter: text => text.Contains("Heldenliste", comparisonType: StringComparison.Ordinal));
         }
         finally
         {

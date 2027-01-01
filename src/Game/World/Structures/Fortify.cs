@@ -31,7 +31,7 @@ public sealed record Fortify : ProductionOrder
 
         // A finished wall has no price. The old -1 compared as enough gold and then paid -1.
         return city.FortifyCost() is not { } fortifyCost
-            ? new Verdict.Refused(AbilityRules.TranslatePortText(control.Engine, text: City.MaxFortifyLevelReachedText))
+            ? new Verdict.Refused(AbilityRules.TranslateAddedRefusal(control.Engine, text: City.MaxFortifyLevelReachedText))
             : control.Engine.StrategicMap.Players[control.GetPlayer()].Gems >= fortifyCost
                 ? Verdict.Allow
                 : new Verdict.Refused(AbilityRules.TranslateResourceString(control.Engine, text: GameText.NotEnoughGoldText));

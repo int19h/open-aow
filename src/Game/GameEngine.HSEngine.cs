@@ -11,10 +11,12 @@ using Aow.Formats.Tree;
 using Aow.Game.Draw;
 using Aow.Game.Saves;
 
+using Aow.Game.Text;
 using Aow.Game.World.Map;
 
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiTextCompare;
 using static Aow.Rtl.RtlHost;
@@ -350,8 +352,8 @@ public partial class GameEngine : OwningNode
                         HostLog.Error(Logger, text: diagnostic.ToString());
                     }
 
-                    string sentence = failure.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : "The set was not read.";
-                    DeferUserMessage($"The scenario set {entry.Name} was not loaded: {sentence}");
+                    string sentence = failure.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : PortMessage.Translate(PortText.ScenarioSetNotRead);
+                    DeferUserMessage(PortMessage.Format(PortText.ScenarioSetNotLoaded, arguments: [entry.Name, sentence]));
                 }
 
                 if (head.Length == 52)
@@ -608,7 +610,7 @@ public partial class GameEngine : OwningNode
 
     private static GameFileTree OpenNestedMap(NestedDocumentNode? document)
         => document is null
-            ? throw new ConversionException(new FormatDiagnostic(Codes.MissingMember, Message: "The campaign holds no map."))
+            ? throw new ConversionException(new FormatDiagnostic(Codes.MissingMember, Message: PortText.CampaignWithoutMap))
             : GameBoundary.ReadNested(document);
 
     private static GameFileTree OpenStreamMap(Stream stream)
@@ -816,7 +818,7 @@ public partial class GameEngine : OwningNode
     {
         GameFileResult prepared = GameBoundary.PrepareLoad(payload, fileName: null, use: GameProfile.WorldMap, validators: FormatMapping.Validators);
         return !prepared.Succeeded
-            ? throw new ConversionException(prepared.Report.Error ?? new FormatDiagnostic(Codes.Format, Message: "The campaign map document was refused."))
+            ? throw new ConversionException(prepared.Report.Error ?? new FormatDiagnostic(Codes.Format, Message: PortText.CampaignMapRefused))
             : GameBoundary.ReadTree(prepared, use: GameProfile.WorldMap);
     }
 

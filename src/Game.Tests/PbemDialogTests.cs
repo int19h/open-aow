@@ -18,10 +18,10 @@ namespace Aow.Game.Tests;
 [EngineState]
 public sealed class PbemDialogTests : IDisposable
 {
-    // The text of SmtpSender.NotAvailableText, written out so this test also builds on the tree before issue 577.
+    // The text of PortText.EmailNotAvailable, written out so this test also builds on the tree before issue 577.
     private const string SmtpNotAvailableText = "Sending games by e-mail (SMTP) is not available in this version.";
 
-    // The text of Pop3Dialog.AttachmentFolderFormat, written out for the same reason.
+    // The text of PortText.AttachmentFolder, written out for the same reason.
     private const string AttachmentFolderFormat = "Check E-mail reads turn files only from a folder inside the user directory {0}. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder.";
 
     private readonly DirectoryInfo _user = Directory.CreateTempSubdirectory("openaow-pbem-user-");
@@ -136,6 +136,11 @@ public sealed class PbemDialogTests : IDisposable
         // A second opening says it once more.
         dialog.ShowDialog();
         Assert.Equal(2, _messages.Count);
+
+        // The player reads it in the language of the game.
+        using SavedLanguage german = new(GameSettings.Language.German);
+        dialog.ShowDialog();
+        Assert.StartsWith($"Rundendateien werden nur aus einem Ordner im Benutzerverzeichnis {_user.FullName} gelesen.", _messages[2], comparisonType: StringComparison.Ordinal);
     }
 
     // The attachment folder is a link to a download folder. The layer refuses the link, so the
@@ -229,6 +234,11 @@ public sealed class PbemDialogTests : IDisposable
         Assert.False(log.Success);
         dialog.DlgHide();
         _ = Assert.Single(done);
+
+        using SavedLanguage german = new(GameSettings.Language.German);
+        SmtpDialog.ShowSmtpEvent(dialog, eventLog: new(null, holder: EngineFixture.Engine), done: done.Add);
+        dialog.DlgUpdate();
+        Assert.Equal("Spiele können in dieser Version nicht per E-Mail (SMTP) geschickt werden.", _messages[^1]);
     }
 
     // On Windows a folder on another drive than the user directory's. Linux and macOS have no

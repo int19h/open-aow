@@ -8,7 +8,8 @@ specification of the lookup. `localization.md` describes the dictionaries of the
 
 1. Make a folder with the tag of the language in the folder `Text` of the user directory, and put the PO files into it.
 2. Start the game and open a map. Open the settings menu, choose the settings of the game and pick the language in the
-   row "Language". The button "OK" saves the choice.
+   row "Language". The button "OK" saves the choice, and a message says that the new language starts with the next
+   start of the game.
 3. Start the game again. It now speaks the new language.
 
 The running game keeps its language until it ends.
@@ -20,7 +21,11 @@ The user directory is where the game keeps its saves:
 | Windows | `%LOCALAPPDATA%\OpenAoW\Text\xy` |
 | Linux | `$XDG_DATA_HOME/openaow/Text/xy`, by default `.local/share/openaow/Text/xy` in the home directory |
 | macOS | `Library/Application Support/OpenAoW/Text/xy` in the home directory |
-| iPhone and iPad | `Text/xy` in the folder of the app in the Files app |
+| iPhone and iPad | `Text/xy` in the folder of the app. Open the Files app, then On My iPhone or On My iPad, then OpenAoW, then Text |
+| Android | `Android/data/io.github.int19h.openaow/files/user/Text/xy` on the shared storage. This is the folder `user` of the app, and a computer reaches it over USB |
+
+On a phone or a tablet the first start makes the empty folder `Text`, so the player sees where a language goes. It
+changes nothing until it holds a language.
 
 The same folder `Text` in the folder of the installed game works too. A file of the user directory hides a file with
 the same name there. The game reads the list of the installed folder once, when it starts.
@@ -60,7 +65,8 @@ msgstr "Sluiten"
   file without a header works.
 - `%s`, `%d` and `%0:s` stand for a name or a number that the game puts in. A translation has the same ones. A number
   before the colon names the position, so `%1:s` before `%0:s` turns the order around. A wrong placeholder does not
-  stop the game. The player sees the sentence without its values.
+  stop the game. The player sees the sentence without its values. In a message that the port added (`OpenAoW`) the
+  player sees the English sentence with its values.
 - An entry with `msgid_plural` is read and not used yet.
 
 ## 3. Places
@@ -101,17 +107,19 @@ German game.
 ## 5. The name of the language
 
 The picker shows each language by its own name. The name is the translation of the word "English" for the place
-`OpenAoW`. Without it the picker shows the tag. The second entry here is the label of the row.
+`OpenAoW`. This is the entry of Lojban:
 
 ```
 #: OpenAoW
 msgid "English"
-msgstr "Nederlands"
-
-#: AoW/TGamePlayDlg/LanguageLbl
-msgid "Language"
-msgstr "Taal"
+msgstr "jbobau"
 ```
+
+The file has the last word. A language whose files do not have the entry gets its name from a short list in the game,
+such as "Nederlands" for `nl` and "Português (pt-BR)" for `pt-BR`. A language that is not on the list shows its tag. The
+list is a part of the game because the game runs without the culture data of .NET on every system (`strings.md`).
+
+The label of the row is an entry too, with the place `AoW/TGamePlayDlg/LanguageLbl` and the text "Language".
 
 The picker lists English, then German, French, Italian and Spanish when the installed game has the dictionaries, then
 the folders in the order of their names. A language of the settings whose folder is gone stays in the list, and the
@@ -159,6 +167,8 @@ language of the running game. So a save opens in every language.
 | the reader of PO files | `src/Formats/Texts/PoFile.cs` |
 | the folders and the sentences for a broken file | `src/Game/Text/LanguageFiles.cs` |
 | the list of the picker | `src/Game/Text/LanguageList.cs` |
+| the names of languages that do not name themselves | `src/Game/Text/LanguageNames.cs` |
+| the one lookup of a text of the port, with the values of a message | `src/Rtl/Host/Localize/PortMessage.cs` |
 | the permanent name of a rules text | `ICatalogText` in `src/Engine/Storage` |
 | the texts of the port in the five languages | `src/Game/Text` |
 

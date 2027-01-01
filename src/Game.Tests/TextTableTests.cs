@@ -60,6 +60,9 @@ public sealed partial class TextTableTests
         ["Aow.Game.Saves.FormatMapping.Validators"] = "This property returns the validators registered at startup. Their names identify rules, not game text.",
         ["Aow.Game.Draw.Images.ImageDraw.s_seen"] = "ImageDraw adds a file name and an index when a draw asks for an image that is not there.",
         ["Aow.Game.Audio.AudioPlayback.s_unreadableSamples"] = "AudioPlayback adds a file name when a sample does not play. The set holds run time names, not fixed text.",
+        ["Aow.Game.Text.EmbeddedTexts.s_entries"] = "The entries of the PO files of the port. TextCatalogTests checks each file, and an entry without a label or a plural is complete.",
+        ["Aow.Game.Text.LanguageList.s_originalTags"] = "The tags of the languages of the original. A tag is the name of a folder, not game text.",
+        ["Aow.Game.Text.LanguageNames.s_names"] = "The names of languages that the original does not have, so there is no original text to pin. LanguageFolderTests reads them.",
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     // Members of an unknown shape whose value is not a text table. Each entry names one member.
@@ -119,6 +122,9 @@ public sealed partial class TextTableTests
         Add(shapes, reason: catalog, type: "Aow.Game.Catalog.CatalogMaps",
             "Abilities", "Spells", "CityEnchantments", "ProductionOrders", "ConstructionControls", "DiplomaticProposals",
             "Units", "Races", "Items", "Heroes", "HeroLibrary", "Text", "MapObjects", "Faces", "UnitGraphics", "ItemGraphics");
+        Add(shapes, reason: "The options of the JSON files of a seat. They hold no text.", type: "Aow.Game.Seats.SeatJson", "Options");
+        Add(shapes, reason: "The answers to the windows of a run without a player. Its keys are the view keys, not game text.", type: "Aow.Game.Seats.SeatQuestions", "s_answers");
+        Add(shapes, reason: "A state of the play of a seat. Its texts are constants of SeatText.", type: "Aow.Game.Seats.SeatStage", "Watching", "Waiting", "Paused", "Running", "TakenOver", "Over", "Unsupported", "Closed");
         Add(shapes, reason: catalog, type: "Aow.Game.Session.DiplomaticProposal", "s_kinds");
         Add(shapes, reason: notice, type: "Aow.Game.Session.IPlayerListObserver", "PlayersChangedNotice");
         Add(shapes, reason: notice, type: "Aow.Game.Session.ISeatedPlayerView", "ForgetRememberedUnfogNotice", "UpdateForSeatedPlayerNotice", "UpdateVisibilityNotice", "UpdateVisibleForSeatedPlayerNotice");

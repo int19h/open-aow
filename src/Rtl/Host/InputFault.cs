@@ -1,3 +1,5 @@
+using Aow.Rtl.Localize;
+
 namespace Aow.Rtl.Host;
 
 /// <summary>
@@ -8,17 +10,10 @@ namespace Aow.Rtl.Host;
 /// </summary>
 public static class InputFault
 {
-    public const string Continued = "The game hit an error and continued.";
-
+    // A line of the log only, so it stays English.
     public const string LaterSaveWarning = "This save was written after an ignored exception. The game state is not known to be valid.";
 
-    // Shown once after a frame that left a draw out (deviations.md section 130). A host whose player
-    // can open the folders appends the open log path. The other hosts use DrawLeftOutNoFolder.
-    public const string DrawLeftOut = "The game hit an error while drawing and left that part out. The detail is in ";
-
     public const string DrawLogName = "openaow.log";
-
-    public const string DrawLeftOutNoFolder = "The game hit an error while drawing and left that part out.";
 
     // One test's flag and delegates. A parallel collection does not observe them, and the
     // process flag stays clear when the test ends.
@@ -110,7 +105,7 @@ public static class InputFault
             }
 
             string message = failed
-                ? $"{Continued} The postmortem save failed."
+                ? PortMessage.Translate(InputFaultText.ContinuedWithoutSave)
                 : ContinuedMessage(saved!);
             try
             {
@@ -129,14 +124,14 @@ public static class InputFault
 
     public static string DrawMessage(string? logPath)
         => RtlHost.PlayerSeesFiles
-            ? DrawLeftOut + (string.IsNullOrEmpty(logPath) ? DrawLogName : logPath) + "."
-            : DrawLeftOutNoFolder;
+            ? PortMessage.Format(InputFaultText.DrawLeftOutWithLog, arguments: [string.IsNullOrEmpty(logPath) ? DrawLogName : logPath])
+            : PortMessage.Translate(InputFaultText.DrawLeftOut);
 
     // The log line keeps the full path. The player message uses the name the host's player can open.
     private static string ContinuedMessage(string saved)
     {
         string shown = RtlHost.PlayerSeesFiles ? saved : "Postmortem/" + Path.GetFileName(saved);
-        return $"{Continued} A postmortem save was written to {shown}.";
+        return PortMessage.Format(InputFaultText.ContinuedWithSave, arguments: [shown]);
     }
 
     public static void MarkStateUnknown() => StateUnknown = true;

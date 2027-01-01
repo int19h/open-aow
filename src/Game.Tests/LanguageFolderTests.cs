@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Text;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Text;
+using Aow.Game.UI.Dialogs;
 using Aow.Game.Units;
 using Aow.Platform;
 using Aow.Rtl.Localize;
@@ -70,11 +72,11 @@ public sealed class LanguageFolderTests
     public void NameOfTheLanguageIsNoTranslationOfTheWordElsewhere(string place)
     {
         using Folders folders = new();
-        folders.Write("game/Text/nl/a.po", Entry("English", translation: "Nederlands", place: place));
-        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: "nl");
+        folders.Write("game/Text/jbo/a.po", Entry("English", translation: "jbobau", place: place));
+        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: "jbo");
 
         Assert.Equal("English", Text("CustMaps", text: "English"));
-        Assert.Equal("Nederlands", LocalizationRuntime.TranslatePortText(PortText.LanguageName));
+        Assert.Equal("jbobau", PortMessage.Translate(PortText.LanguageName));
     }
 
     [Fact]
@@ -128,8 +130,71 @@ public sealed class LanguageFolderTests
         folders.Write("user/Text/de/fixes.po", Entry(PortText.Website, translation: "Seite im Netz", place: "OpenAoW"));
         folders.Settings.Write(LocalizationRuntime.LanguageKey, value: (int)GameSettings.Language.German);
 
-        Assert.Equal("Seite im Netz", LocalizationRuntime.TranslatePortText(PortText.Website));
-        Assert.Equal("Beschreibung", LocalizationRuntime.TranslatePortText(PortText.Description));
+        Assert.Equal("Seite im Netz", PortMessage.Translate(PortText.Website));
+        Assert.Equal("Beschreibung", PortMessage.Translate(PortText.Description));
+    }
+
+    /// <summary>Every text that a class with <see cref="PortTextsAttribute"/> holds, so a new one is in this test too.</summary>
+    [Fact]
+    public void FolderTranslatesEveryTextOfThePort()
+    {
+        using Folders folders = new();
+        Dictionary<string, string> texts = TextCatalogTests.PortConstants();
+        folders.Write("user/Text/zz/port.po", entries: [.. texts.Select(text => Entry(text.Value, translation: $"[{text.Value}]", place: text.Key))]);
+        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: TestTag);
+
+        Assert.All(texts.Values, text => Assert.Equal($"[{text}]", PortMessage.Translate(text)));
+        Assert.Equal("[The game loaded with 10 objects that could not be read:]", PortMessage.Format(PortText.DroppedObjects, arguments: [10]));
+        using (new EmulatedOriginalBugs(isOn: false))
+        {
+            Assert.Equal($"[{PortText.NoPlaceToWarp}]", AbilityRules.TranslatePortText(PortText.NoPlaceToWarp));
+        }
+
+        DroppedObjectReport report = new("one.oasg");
+        report.Dropped.Add(new("Unit", Path: "root.Units[1]", Message: "lost", Error: new KeyNotFoundException()));
+        Assert.Equal([$"[{PortText.DroppedObject}]", "[Unit at root.Units[1]: lost]", $"[{PortText.FullDroppedList}]"], actual: [.. report.Lines()]);
+    }
+
+    [Theory]
+    [InlineData("%0:d Dateien")]
+    [InlineData("%3:s")]
+    [InlineData("100 % von %0:s")]
+    public void WrongValueInAMessageOfThePortShowsTheEnglishMessage(string translation)
+    {
+        using Folders folders = new();
+        folders.Write("user/Text/zz/port.po", Entry(PortText.KeptTurnFile, translation: translation, place: "OpenAoW"));
+        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: TestTag);
+
+        Assert.Equal("Check E-mail did not finish moving the turn file. The copy is still at turn.asg.", PortMessage.Format(PortText.KeptTurnFile, arguments: ["turn.asg"]));
+    }
+
+    [Fact]
+    public void EmptyTextFolderChangesNothing()
+    {
+        using Folders folders = new();
+        _ = Directory.CreateDirectory(folders.HostPath("user/Text"));
+        Assert.Equal([new("en", Name: "English")], LanguageList.Read());
+        Assert.Equal("One", Text("ResStr", text: "One"));
+        Assert.False(LocalizationRuntime.HasLanguageFolder);
+        Assert.Empty(LocalizationRuntime.TakeFaults());
+
+        _ = Directory.CreateDirectory(folders.HostPath("user/Text/nl"));
+        Assert.Equal([new("en", Name: "English")], LanguageList.Read());
+    }
+
+    [Theory]
+    [InlineData("One", "nl", "Nederlands")]
+    [InlineData("One", "NL", "Nederlands")]
+    [InlineData("One", "pt-BR", "Portugu\u00EAs (pt-BR)")]
+    [InlineData("One", "de_AT", "Deutsch (de_AT)")]
+    [InlineData("One", "qq", "qq")]
+    [InlineData("English", "jbo", "jbobau")]
+    [InlineData("English", "nl", "jbobau")]
+    public void FileNamesItsLanguageAndElseTheGameKnowsTheNameOrShowsTheTag(string text, string tag, string name)
+    {
+        using Folders folders = new();
+        folders.Write($"user/Text/{tag}/a.po", Entry(text, translation: "jbobau", place: "OpenAoW"));
+        Assert.Equal([new("en", Name: "English"), new(tag, Name: name)], LanguageList.Read());
     }
 
     [Theory]
@@ -240,7 +305,7 @@ public sealed class LanguageFolderTests
         using Folders folders = new();
         folders.AddTestLanguage();
         folders.Settings.Write(LocalizationRuntime.LanguageKey, value: (int)GameSettings.Language.German);
-        Assert.Equal("Beschreibung", LocalizationRuntime.TranslatePortText(PortText.Description));
+        Assert.Equal("Beschreibung", PortMessage.Translate(PortText.Description));
 
         GameSettings settings = new();
         settings.WriteLanguageTag(TestTag);
@@ -249,7 +314,7 @@ public sealed class LanguageFolderTests
         Assert.Equal(1, folders.Settings.Read(LocalizationRuntime.LanguageKey));
         Assert.Equal("de", LocalizationRuntime.RunningTag);
         Assert.Equal(2, LocalizationRuntime.RunningColumn);
-        Assert.Equal("Beschreibung", LocalizationRuntime.TranslatePortText(PortText.Description));
+        Assert.Equal("Beschreibung", PortMessage.Translate(PortText.Description));
 
         settings.WriteLanguageTag("fr");
         Assert.Equal("de", LocalizationRuntime.RunningTag);
@@ -260,7 +325,7 @@ public sealed class LanguageFolderTests
         next.Write(LocalizationRuntime.LanguageTagKey, value: settings.ReadLanguageTag());
         RtlHost.Settings = next;
         Assert.Equal(TestTag, LocalizationRuntime.RunningTag);
-        Assert.Equal("Zungo", LocalizationRuntime.TranslatePortText(PortText.Language));
+        Assert.Equal("Zungo", PortMessage.Translate(PortText.Language));
     }
 
     [Fact]
@@ -274,12 +339,12 @@ public sealed class LanguageFolderTests
         folders.Write("game/Text/pt-BR/a.po", Entry("English", translation: "Portugu\u00EAs", place: "OpenAoW"));
         folders.WriteRaw("user/Text/qq/a.po", content: "msgid \"English\" and a broken line"u8);
         folders.WriteRaw("user/Text/empty/readme.txt", content: []);
-        Assert.Equal([new("en", Name: "English"), new("nn", Name: "nn"), new("pt-BR", Name: "Portugu\u00EAs"), new("qq", Name: "qq"), new("zz", Name: "Zuzuri")],
+        Assert.Equal([new("en", Name: "English"), new("nn", Name: "Norsk nynorsk"), new("pt-BR", Name: "Portugu\u00EAs"), new("qq", Name: "qq"), new("zz", Name: "Zuzuri")],
             actual: LanguageList.Read());
 
         folders.WriteRaw("game/Dict/ResStr.mld", content: []);
         folders.Write("user/Text/de/a.po", Entry("One", translation: "eins"));
-        Assert.Equal(["English", "Deutsch", "Fran\u00E7ais", "Italiano", "Espa\u00F1ol", "nn", "Portugu\u00EAs", "qq", "Zuzuri"],
+        Assert.Equal(["English", "Deutsch", "Fran\u00E7ais", "Italiano", "Espa\u00F1ol", "Norsk nynorsk", "Portugu\u00EAs", "qq", "Zuzuri"],
             actual: LanguageList.Read().Select(language => language.Name));
         // The list names no broken file. The game does that when it starts in the language.
         Assert.Empty(LocalizationRuntime.TakeFaults());

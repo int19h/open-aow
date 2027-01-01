@@ -5,6 +5,7 @@ using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
@@ -92,7 +93,7 @@ public sealed class Issue666WindowTests
         Assert.DoesNotContain("-", host.Dialog.DisjunctionManaLabel.Text);
         Verdict verdict = host.Caster.CanCast();
         Assert.False(verdict.IsAllowed);
-        Assert.Equal(DisjunctionSpellCaster.EnchantmentNoLongerActiveText, verdict.Text);
+        Assert.Equal(PortText.EnchantmentNoLongerActive, verdict.Text);
     }
 
     [Fact]

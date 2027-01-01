@@ -145,10 +145,10 @@ public sealed class TextCatalogTests(ITestOutputHelper output)
         {
             WindowLayoutCheck.Boot(width: 640, height: 480, language: language, body: (form, host) =>
             {
-                Assert.Equal(description, LocalizationRuntime.TranslatePortText(PortText.Description));
-                Assert.Equal(spheres, LocalizationRuntime.TranslatePortText(PortText.Spheres));
-                Assert.Equal(decrease, LocalizationRuntime.TranslatePortText(PortText.Decrease));
-                Assert.Equal(increase, LocalizationRuntime.TranslatePortText(PortText.Increase));
+                Assert.Equal(description, PortMessage.Translate(PortText.Description));
+                Assert.Equal(spheres, PortMessage.Translate(PortText.Spheres));
+                Assert.Equal(decrease, PortMessage.Translate(PortText.Decrease));
+                Assert.Equal(increase, PortMessage.Translate(PortText.Increase));
                 CheckMenus(form, language: language);
                 WindowLayoutCheck.Resize(form, 640, 480);
                 LeaderSetupWindow dialog = SmallSetupWindowTests.OpenLeader(form);

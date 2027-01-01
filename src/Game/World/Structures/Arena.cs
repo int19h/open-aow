@@ -7,6 +7,7 @@ using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using static Aow.Rtl.DelphiFormat;
@@ -131,7 +132,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
             }
 
             return !isTrainable
-                ? new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.CannotTrainUnitText))
+                ? new Verdict.Refused(AbilityRules.TranslatePortText(PortText.CannotTrainUnit))
                 : Engine.StrategicMap.Players[player].Gems >= totalCost
                     ? Verdict.Allow
                     : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughGoldText));

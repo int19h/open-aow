@@ -3,6 +3,7 @@ using System.Text;
 using Aow.Engine.Nodes;
 using Aow.Engine.Storage;
 using Aow.Game.Events;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
@@ -84,6 +85,24 @@ public sealed class LanguageRunTests(ITestOutputHelper output)
             dialog.OKBtnClick();
             Assert.Equal("zz", form.UI.Engine.Registry.ReadLanguageTag());
             Assert.Equal("en", LocalizationRuntime.RunningTag);
+            CloseNotice(form, PortText.LanguageNextStart);
+
+            // The same language again gives no message, and the language that runs needs no new start.
+            dialog = OpenDialog(form);
+            dialog.OKBtnClick();
+            Assert.False(form.UI.MessageDialog.Window.Visible);
+            dialog = OpenDialog(form);
+            Pick(form, box: box, row: 0);
+            dialog.OKBtnClick();
+            Assert.Equal("en", form.UI.Engine.Registry.ReadLanguageTag());
+            Assert.False(form.UI.MessageDialog.Window.Visible);
+
+            // A password that did not change keeps its line above the one of the language.
+            dialog = OpenDialog(form);
+            Pick(form, box: box, row: 5);
+            MessageDialog.ShowNotice(form.UI.MessageDialog, "", "Couldn't change password!");
+            dialog.OKBtnClick();
+            CloseNotice(form, "Couldn't change password!", PortText.LanguageNextStart);
 
             dialog = OpenDialog(form);
             Assert.Equal(5, box.Selected);
@@ -103,6 +122,10 @@ public sealed class LanguageRunTests(ITestOutputHelper output)
             ComboBox box = (ComboBox)SmallSetupWindowTests.Find(dialog.Window, name: "LanguageCB");
             Assert.Equal("Zuzuri", box.Items[box.Selected]);
             Assert.Equal("Zolu", form.UI.Engine.TranslateResourceString("Close"));
+            Pick(form, box: box, row: 1);
+            dialog.OKBtnClick();
+            Assert.Equal("de", form.UI.Engine.Registry.ReadLanguageTag());
+            CloseNotice(form, "Zungo novu estu poste.");
         });
     }
 
@@ -157,6 +180,17 @@ public sealed class LanguageRunTests(ITestOutputHelper output)
         TitleSceneSizeTests.Step(form);
         Assert.True(form.UI.GamePlayDialog.Window.Visible);
         return form.UI.GamePlayDialog;
+    }
+
+    private static void CloseNotice(MainForm form, params ReadOnlySpan<string> text)
+    {
+        TitleSceneSizeTests.Step(form);
+        WindowLayoutCheck.Draw(form, pictureName: "language-notice");
+        MessageDialog dialog = form.UI.MessageDialog;
+        Assert.True(dialog.Window.Visible);
+        Assert.Equal(["", .. text], actual: dialog.MessageMemo.Items);
+        SmallWindowTests.Tap(form, control: SmallSetupWindowTests.Find(dialog.Window, name: "OKBtn"));
+        Assert.False(dialog.Window.Visible);
     }
 
     private static void Pick(MainForm form, ComboBox box, int row)

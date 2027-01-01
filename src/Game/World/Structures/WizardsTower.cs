@@ -13,6 +13,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 
@@ -181,7 +182,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     {
         if (SpellId is not { } spellId)
         {
-            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.TowerHasNoSpellText));
+            return new Verdict.Refused(AbilityRules.TranslatePortText(PortText.TowerHasNoSpell));
         }
 
         Player buyer = Engine.StrategicMap.Players[player];

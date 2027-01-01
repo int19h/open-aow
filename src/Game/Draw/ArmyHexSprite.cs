@@ -836,18 +836,33 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
 
     internal static bool MoveArmyMapCoordinate(ArmyHexSprite armySprite, TroopSelection units, int x, int y, int mapLevel, bool force)
     {
-        using MoveControlSettings settings = new(null) { Holder = armySprite };
-        int hexLevel = armySprite.HexLevel;
-        int hexY = armySprite.HexY;
-        settings.SetSourcePosition(armySprite.HexX, hexY, hexLevel);
-        settings.Player = armySprite.Army.Player;
-        settings.ArmyHexSprite = armySprite;
-        settings.SelectedUnits = units;
-        settings.SetDestinationPosition(x, y, mapLevel);
-        _ = settings.MovePointTable;
-        MovePointTable movePointTable = armySprite.Army.CreateMovePointTable(units);
-        settings.MovePointTable = movePointTable;
-        settings.Engine.StrategicMap.MoveControl.ProcessMove(settings);
+        using MoveControlSettings settings = FindPath(armySprite, units: units, x, y, mapLevel);
         return settings.Path.Count != 0 && MoveArmy(armySprite, units: units, path: settings.Path, mode: ArmyMoveModes.None, force: force);
+    }
+
+    /// <summary>The path of units of an army to a field. The caller disposes the settings that hold the path.</summary>
+    internal static MoveControlSettings FindPath(ArmyHexSprite armySprite, TroopSelection units, int x, int y, int mapLevel)
+    {
+        MoveControlSettings settings = new(null) { Holder = armySprite };
+        try
+        {
+            int hexLevel = armySprite.HexLevel;
+            int hexY = armySprite.HexY;
+            settings.SetSourcePosition(armySprite.HexX, hexY, hexLevel);
+            settings.Player = armySprite.Army.Player;
+            settings.ArmyHexSprite = armySprite;
+            settings.SelectedUnits = units;
+            settings.SetDestinationPosition(x, y, mapLevel);
+            _ = settings.MovePointTable;
+            MovePointTable movePointTable = armySprite.Army.CreateMovePointTable(units);
+            settings.MovePointTable = movePointTable;
+            settings.Engine.StrategicMap.MoveControl.ProcessMove(settings);
+            return settings;
+        }
+        catch
+        {
+            settings.Dispose();
+            throw;
+        }
     }
 }

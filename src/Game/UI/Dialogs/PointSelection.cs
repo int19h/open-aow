@@ -106,8 +106,8 @@ internal sealed class PointSelection
         _selectedValue?.ShowSelected(isSelected: false, list: _own.Names);
         _selectedValue = value;
         _selectedValue?.ShowSelected(isSelected: true, list: _own.Names);
-        _own.ShowText(value is null ? null : LocalizationRuntime.TranslatePortText(PortText.Decrease));
-        _available.ShowText(value is null ? null : LocalizationRuntime.TranslatePortText(PortText.Increase));
+        _own.ShowText(value is null ? null : PortMessage.Translate(PortText.Decrease));
+        _available.ShowText(value is null ? null : PortMessage.Translate(PortText.Increase));
     }
 }
 

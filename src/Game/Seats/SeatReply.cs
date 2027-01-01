@@ -1,0 +1,219 @@
+using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Aow.Game.Seats;
+
+/// <summary>The state of an order of a reply.</summary>
+public enum SeatOrderState
+{
+    [JsonStringEnumMemberName("accepted")]
+    Accepted,
+
+    [JsonStringEnumMemberName("running")]
+    Running,
+
+    [JsonStringEnumMemberName("done")]
+    Done,
+
+    [JsonStringEnumMemberName("refused")]
+    Refused,
+
+    [JsonStringEnumMemberName("stopped")]
+    Stopped,
+
+    [JsonStringEnumMemberName("cancelled")]
+    Cancelled,
+}
+
+/// <summary>What became of one order.</summary>
+public sealed class SeatReceipt
+{
+    public required string Offer { get; init; }
+
+    public required string Order { get; init; }
+
+    public required SeatOrderState State { get; init; }
+
+    public string? Reason { get; init; }
+}
+
+/// <summary>One order of an accepted reply: an offer of the view and the chosen units.</summary>
+public sealed class SeatOrder(SeatOffer offer, IReadOnlyList<SeatUnit> units)
+{
+    public SeatOffer Offer => offer;
+
+    public IReadOnlyList<SeatUnit> Units => units;
+
+    public SeatOrderState State { get; private set; } = SeatOrderState.Accepted;
+
+    public string? Reason { get; private set; }
+
+    public bool HasFailed => State is SeatOrderState.Refused or SeatOrderState.Stopped;
+
+    internal void Set(SeatOrderState state, string? reason = null)
+    {
+        State = state;
+        Reason = reason;
+    }
+
+    public SeatReceipt Receipt() => new() { Offer = offer.Handle, Order = offer.Describe(units), State = State, Reason = Reason };
+}
+
+/// <summary>A reply that fits its view: the orders in the order in which they run and the reason in one sentence.</summary>
+public sealed class SeatReply(string request, string why, IReadOnlyList<SeatOrder> orders)
+{
+    public string Request => request;
+
+    public string Why => why;
+
+    public IReadOnlyList<SeatOrder> Orders => orders;
+}
+
+/// <summary>A reply as the file holds it. Every member is required, and another member refuses the reply.</summary>
+internal sealed class SeatReplyDocument
+{
+    public required string Request { get; init; }
+
+    public required IReadOnlyList<Order> Orders { get; init; }
+
+    public required string Why { get; init; }
+
+    public sealed class Order
+    {
+        public required string Offer { get; init; }
+
+        /// <summary>The unit numbers of the view. Left out, every unit of the army.</summary>
+        public IReadOnlyList<int>? Units { get; init; }
+    }
+
+    /// <summary>The orders of the view that the reply names, or why the reply is refused.</summary>
+    public (SeatReply? Reply, string? Refusal) Bind(SeatView view)
+    {
+        if (Orders.Count == 0)
+        {
+            return (null, Refusal: SeatText.ReplyHasNoOrders);
+        }
+
+        List<SeatOrder> orders = [];
+        for (int i = 0; i < Orders.Count; i++)
+        {
+            if (Orders[i] is not { } order || view.FindOffer(order.Offer) is not { } offer)
+            {
+                return (null, Refusal: Text(SeatText.UnknownOffer, i + 1, Orders[i]?.Offer ?? "null"));
+            }
+
+            if (orders.Exists(static earlier => earlier.Offer.EndsTurn))
+            {
+                return (null, Refusal: Text(SeatText.OrdersAfterEnd, i + 1));
+            }
+
+            if (orders.Exists(earlier => earlier.Offer == offer))
+            {
+                return (null, Refusal: Text(SeatText.TwiceOffered, i + 1, offer.Handle));
+            }
+
+            if (order.Units is not null && offer.Units.Count == 0)
+            {
+                return (null, Refusal: Text(SeatText.NoUnitsExpected, i + 1, offer.Handle));
+            }
+
+            IReadOnlyList<int> numbers = order.Units ?? [.. Enumerable.Range(0, count: offer.Units.Count)];
+            for (int j = 0; j < numbers.Count; j++)
+            {
+                if (numbers[j] < 0 || numbers[j] >= offer.Units.Count || numbers.Take(j).Contains(numbers[j]))
+                {
+                    return (null, Refusal: Text(SeatText.UnknownUnit, i + 1, offer.Handle, numbers[j]));
+                }
+            }
+
+            SeatUnit[] units = [.. numbers.Select(number => offer.Units[number])];
+            if (offer.Units.Count != 0 && units.Length == 0)
+            {
+                return (null, Refusal: Text(SeatText.UnknownUnit, i + 1, offer.Handle, "[]"));
+            }
+
+            foreach (SeatUnit unit in units)
+            {
+                if (orders.Exists(earlier => earlier.Units.Contains(unit)))
+                {
+                    return (null, Refusal: Text(SeatText.UnitHasOrder, i + 1, unit.Name));
+                }
+            }
+
+            orders.Add(new SeatOrder(offer, units: units));
+        }
+
+        return (new SeatReply(Request, why: Why, orders: orders), Refusal: null);
+    }
+
+    /// <summary>Reads the text of a reply, or says why it is not one.</summary>
+    public static (SeatReplyDocument? Document, string? Refusal) Read(string text)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<SeatReplyDocument>(text, options: SeatJson.Options) is { } document
+                ? (document, Refusal: null)
+                : (null, Refusal: Text(SeatText.ReplyIsBroken, "null"));
+        }
+        catch (JsonException error)
+        {
+            return (null, Refusal: Text(SeatText.ReplyIsBroken, error.Message));
+        }
+    }
+
+    internal static string Text(string format, params object[] arguments) => string.Format(CultureInfo.InvariantCulture, format, args: arguments);
+}
+
+/// <summary>What the game tells the program that plays a seat: its state, the open view and the receipts of the last reply.</summary>
+public sealed class SeatStatus
+{
+    public const string FormatName = "openaow-seat-1";
+
+    public string Format { get; init; } = FormatName;
+
+    public required string State { get; init; }
+
+    public required string Text { get; init; }
+
+    public required int Seat { get; init; }
+
+    public required int Day { get; init; }
+
+    /// <summary>The id that a reply repeats. Null while the game takes no reply.</summary>
+    public string? Request { get; init; }
+
+    /// <summary>The handles that an order can name, in the order of the view.</summary>
+    public IReadOnlyList<string> Offers { get; init; } = [];
+
+    public IReadOnlyList<string> View { get; init; } = [];
+
+    /// <summary>Why the newest reply was refused. Null once a reply is accepted.</summary>
+    public string? RefusedReply { get; init; }
+
+    /// <summary>The last accepted reply.</summary>
+    public string? LastRequest { get; init; }
+
+    public string? LastWhy { get; init; }
+
+    public IReadOnlyList<SeatReceipt> LastOrders { get; init; } = [];
+
+    public string ToJson() => $"{JsonSerializer.Serialize(this, options: SeatJson.Options)}\n";
+}
+
+/// <summary>How the two files hold their values.</summary>
+internal static class SeatJson
+{
+    /// <summary>Names in camel case, and the names of units and cities stay readable.</summary>
+    public static JsonSerializerOptions Options { get; } = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        RespectNullableAnnotations = true,
+        Converters = { new JsonStringEnumConverter() },
+        WriteIndented = true,
+        NewLine = "\n",
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+}

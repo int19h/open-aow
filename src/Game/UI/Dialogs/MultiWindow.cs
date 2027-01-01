@@ -2,9 +2,11 @@
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.LegacyApplication;
 
@@ -49,7 +51,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
             // leaves the window as it is when the connection fails.
             if (connectStatus != 0)
             {
-                ShowMessage(NetworkPlayNotAvailableText);
+                ShowMessage(PortMessage.Translate(PortText.NetworkPlayNotAvailable));
             }
         }
 
@@ -287,6 +289,4 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     private static readonly string s_pleaseSetupEmailSettingsFirstText = "Please setup email settings first!";
 
     private static readonly string s_playerGameFormat = "%s's Game";
-
-    internal const string NetworkPlayNotAvailableText = "Network play is not available in this version.";
 }

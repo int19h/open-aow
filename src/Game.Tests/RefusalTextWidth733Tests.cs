@@ -2,12 +2,13 @@ using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
 using Aow.Game.Layout;
 using Aow.Game.Magic.Abilities;
-using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
 using Aow.Game.World.Structures;
+using Aow.Rtl.Localize;
 using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
@@ -31,14 +32,22 @@ public sealed class RefusalTextWidth733Tests(ITestOutputHelper output)
     // The texts that the line shows for a refusal: the texts of the item and the texts of the game that the same windows show.
     private static readonly string[] s_lineTexts =
     [
-        GameText.CannotTrainUnitText, GameText.TowerHasNoSpellText, GameText.TransporterHasUnitsText, GameText.MessageSentAlreadyText,
-        GameText.OfferAnsweredAlreadyText, GameText.CityHasRaceAlreadyText, GameText.NoCityHasRaceText,
-        GameText.PlaceProducesNoMerchandiseText, GameText.NoPlaceToWarpText, GameText.CannotCastSpellInCombatText,
-        City.MaxFortifyLevelReachedText, DisjunctionSpellCaster.EnchantmentNoLongerActiveText,
+        PortText.CannotTrainUnit, PortText.TowerHasNoSpell, PortText.TransporterHasUnits, PortText.MessageSentAlready,
+        PortText.OfferAnsweredAlready, PortText.CityHasRaceAlready, PortText.NoCityHasRace,
+        PortText.PlaceProducesNoMerchandise, PortText.NoPlaceToWarp, GameText.CannotCastSpellInCombatText,
+        City.MaxFortifyLevelReachedText, PortText.EnchantmentNoLongerActive,
     ];
 
+    // The texts of the port in the five languages (deviations.md section 361). A text of the original has no translation here.
+    private static string[] InEachLanguage(params IEnumerable<string> texts)
+        => [.. Enum.GetValues<GameSettings.Language>().SelectMany(language =>
+        {
+            using SavedLanguage saved = new(language);
+            return texts.Select(PortMessage.Translate).ToArray();
+        }).Distinct()];
+
     // The texts that the labels under a waiting order show.
-    private static readonly string[] s_labelTexts = [GameText.CityHasRaceAlreadyText, GameText.NoCityHasRaceText, City.MaxFortifyLevelReachedText];
+    private static readonly string[] s_labelTexts = [PortText.CityHasRaceAlready, PortText.NoCityHasRace, City.MaxFortifyLevelReachedText];
 
     [Theory]
     [MemberData(nameof(ScreenWidths))]
@@ -47,7 +56,7 @@ public sealed class RefusalTextWidth733Tests(ITestOutputHelper output)
         using Scene scene = new(screenWidth);
         Edit edit = scene.Bar.WorldMessageEdit;
 
-        AssertFits(edit.Font.GetTextWidth, room: Room(edit), texts: s_lineTexts, place: $"the world line at {screenWidth} px");
+        AssertFits(edit.Font.GetTextWidth, room: Room(edit), texts: InEachLanguage(s_lineTexts), place: $"the world line at {screenWidth} px");
     }
 
     [Theory]
@@ -57,17 +66,18 @@ public sealed class RefusalTextWidth733Tests(ITestOutputHelper output)
         using Scene scene = new(screenWidth);
         Edit edit = scene.Bar.CombatMessageEdit;
 
-        AssertFits(edit.Font.GetTextWidth, room: Room(edit), texts: s_lineTexts, place: $"the battle line at {screenWidth} px");
+        AssertFits(edit.Font.GetTextWidth, room: Room(edit), texts: InEachLanguage(s_lineTexts), place: $"the battle line at {screenWidth} px");
     }
 
     // The info window shows the label in a panel of 114 px at the left of its window of 200 px (InfoWindow.Layout.cs). The label
     // centres its text in the panel and draws it wider than the panel when it must, so the text runs over the left edge of the
     // window. The layout stays as it is (no change of the size or place of a window), and these overflows are measured, named
-    // and reported to the owner. A longer text than the one named here, or the same overflow in another label, fails.
+    // and reported to the owner. A longer text than the one named here, or the same overflow in another label, fails. A
+    // translation runs over no more than its English text.
     private static readonly Dictionary<string, int> s_knownInfoWindowOverflow = new()
     {
-        [GameText.CityHasRaceAlreadyText] = 16,
-        [GameText.NoCityHasRaceText] = 29,
+        [PortText.CityHasRaceAlready] = 16,
+        [PortText.NoCityHasRace] = 29,
         [City.MaxFortifyLevelReachedText] = 6,
     };
 
@@ -84,12 +94,12 @@ public sealed class RefusalTextWidth733Tests(ITestOutputHelper output)
             ("the label of the info window of a production place", scene.InfoWindow.CurrentActivityWarningLabel, true),
         })
         {
-            foreach (string text in s_labelTexts)
+            foreach ((string english, string text) in s_labelTexts.SelectMany(english => InEachLanguage(english).Select(text => (english, text))))
             {
                 (int left, int right, int windowWidth) = Place(label, text);
                 int overflow = Math.Max(-left, right - windowWidth);
                 output.WriteLine($"{place}: '{text}' runs from {left} to {right} of {windowWidth} px");
-                int allowed = isInfoWindow ? s_knownInfoWindowOverflow.GetValueOrDefault(text) : 0;
+                int allowed = isInfoWindow ? s_knownInfoWindowOverflow.GetValueOrDefault(english) : 0;
                 if (overflow > allowed)
                 {
                     tooWide.Add($"{place}: '{text}' runs from {left} to {right} of {windowWidth} px");
