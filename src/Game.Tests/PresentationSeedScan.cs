@@ -191,6 +191,7 @@ internal static class PresentationSeedScan
             string? lastFunction = null;
             string? delegateFunction = null;
             string? receiver = null;
+            int? pushed = null;
             while (il.RemainingBytes > 0)
             {
                 short value = il.ReadByte();
@@ -202,18 +203,20 @@ internal static class PresentationSeedScan
                 OpCode opCode = s_opcodes[value];
                 if (opCode.OperandType != OperandType.InlineMethod)
                 {
-                    int operandSize = OperandSize(opCode.OperandType, ref il);
-                    il.Offset += operandSize;
+                    pushed = ReadPushedConstant(opCode, il: ref il);
                     receiver = null;
                     continue;
                 }
 
+                int? argument = pushed;
+                pushed = null;
                 int token = il.ReadInt32();
                 Callee callee = Resolve(reader, handle: MetadataTokens.EntityHandle(token));
                 SeedOp seed = Classify(callee);
                 if (seed != SeedOp.None)
                 {
                     node.SeedOps.Add(seed);
+                    node.SeedCalls.Add(FormatSeedCall(callee, argument: argument));
                 }
 
                 if (callee is { TypeName: "StrategicMap", Name: "Random" or "PortRandom" })
@@ -296,7 +299,7 @@ internal static class PresentationSeedScan
         int dot = source.LastIndexOf('.');
         string type = dot < 0 ? source : source[..dot];
         return type is "DelphiRandomGenerator" or "SoundRandom" or "PresentationRandom"
-            || source is "StrategicMap.Random" or "StrategicMap.PortRandom" or "GameEngine.SeedFromStrategicMap";
+            || source is "StrategicMap.Random" or "StrategicMap.PortRandom";
     }
 
     private static SeedOp Classify(Callee callee) => callee switch
@@ -336,6 +339,43 @@ internal static class PresentationSeedScan
 
     private static string Signature(string typeNamespace, string typeName, string methodName, int parameterCount)
         => typeNamespace + "\n" + typeName + "\n" + methodName + "\n" + parameterCount.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    // The constant a ldc.i4 form pushes, or null when the instruction pushes nothing the next call takes.
+    private static int? ReadPushedConstant(OpCode opCode, ref BlobReader il)
+    {
+        string name = opCode.Name ?? "";
+        if (name == "ldc.i4.m1")
+        {
+            return -1;
+        }
+
+        if (name.Length == 8 && name.StartsWith("ldc.i4.", comparisonType: StringComparison.Ordinal) && name[7] is >= '0' and <= '8')
+        {
+            return name[7] - '0';
+        }
+
+        if (name == "ldc.i4")
+        {
+            return il.ReadInt32();
+        }
+
+        if (name == "ldc.i4.s")
+        {
+            return il.ReadSByte();
+        }
+
+        int operandSize = OperandSize(opCode.OperandType, il: ref il);
+        il.Offset += operandSize;
+        return null;
+    }
+
+    private static string FormatSeedCall(Callee callee, int? argument)
+    {
+        string name = callee.TypeName + "." + callee.Name;
+        return argument is int value
+            ? name + "(" + value.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")"
+            : name;
+    }
 
     private static int OperandSize(OperandType operandType, ref BlobReader il) => operandType == OperandType.InlineNone ? 0
         : operandType is OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar ? 1
@@ -535,6 +575,9 @@ internal static class PresentationSeedScan
 
         public List<SeedOp> SeedOps { get; } = [];
 
+        // Seed calls in instruction order. A map draw keeps the constant that was pushed for it.
+        public List<string> SeedCalls { get; } = [];
+
         // The body calls StrategicMap.Random or StrategicMap.PortRandom. A guarded path holds
         // no synchronization, so this draw reaches the invalid branch outside a synchronized step.
         public bool SynchronizedDraw { get; set; }
@@ -670,6 +713,21 @@ internal static class PresentationSeedScan
 
         /// <summary>Game-seed operations in each folded method, compiler-generated bodies included.</summary>
         public IReadOnlyDictionary<string, int> GameOpCounts { get; }
+
+        /// <summary>Seed calls of one folded method, in instruction order across its bodies.</summary>
+        public IReadOnlyList<string> SeedCallsOf(string source)
+        {
+            List<string> calls = [];
+            foreach (Node node in _nodes.Values.OrderBy(item => item.Key, comparer: StringComparer.Ordinal))
+            {
+                if (node.Source == source)
+                {
+                    calls.AddRange(node.SeedCalls);
+                }
+            }
+
+            return calls;
+        }
 
         /// <summary>PortRandom calls in each folded method. The switch lives inside PortRandom.</summary>
         public IReadOnlyDictionary<string, int> SynchronizedOpCounts { get; }

@@ -236,7 +236,8 @@ internal static class PresentationSeedRules
     ];
 
     // Game-seed operations in each listed method, counted from the IL once and pinned here.
-    // SeedFromStrategicMap counts as one operation. The draw and the assignment live in that method.
+    // A caller of SeedFromStrategicMap counts as one operation. The method's own body is the
+    // draw and the store, and the entry below pins that body.
     // A listed method absent from this dictionary has count 0. A picture draw that returns to a
     // listed method adds an operation and the count test fails.
     internal static readonly Dictionary<string, int> GameOps = new()
@@ -326,6 +327,7 @@ internal static class PresentationSeedRules
         ["FloodControl.Restore"] = 1,
         ["FloodEnchantment.NewTurn"] = 2,
         ["FrozenWaterHexSprite.RollSpellDays"] = 1,
+        ["GameEngine.SeedFromStrategicMap"] = 2,
         ["Gems.GenerateGemsAmount"] = 4,
         ["HealingAbility.CreateTouchMoveCombatAction"] = 1,
         ["Hero.ExecuteUpgradeHeroAI"] = 2,
@@ -410,6 +412,14 @@ internal static class PresentationSeedRules
         ["ResourceCollection.ValidateResourceId"] = 1,
         ["SeatClock.Read"] = 1,
         ["SeatClock.Restore"] = 1,
+    };
+
+    // Seed calls of a listed method, in instruction order. A map draw records its constant
+    // argument. 16777215 is the bound 16_777_215. SeedFromStrategicMap is one such draw and
+    // one store into the game seed, and no other seed operation.
+    internal static readonly Dictionary<string, string[]> SeedCalls = new()
+    {
+        ["GameEngine.SeedFromStrategicMap"] = ["StrategicMap.Random(16777215)", "DelphiRandomGenerator.set_Seed"],
     };
 
     // Draws that go through StrategicMap.PortRandom. The emulation branch stays inside that
@@ -637,6 +647,10 @@ internal static class PresentationSeedRules
         [
             "SeatClock.Read",
             "SeatClock.Restore",
+        ]);
+        Add(list, reason: "The body draws once from the map generator and stores that value into the game seed.", sites:
+        [
+            "GameEngine.SeedFromStrategicMap",
         ]);
         return [.. list];
     }
