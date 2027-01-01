@@ -561,6 +561,16 @@ engine errors, some are game messages (`GameSavedRStr`, `NoHeroAnswersYourCallRS
 modal call that blocks the game loop exactly as the VCL dialog did, returning the button for the 20
 result comparisons. The headless host answers the default button and logs.
 
+On an iPad held upright the application starts with an upright screen, and the system turns it to
+landscape when a window is open and the run loop runs (issue 807). Loading keeps the run loop
+waiting, so the turn came while the first message opened, and some of these messages got a height of
+zero and a button that did not react. The iOS host runs the run loop before each message
+(`SdlDisplayHost.MessageBoxOpening`, `ScreenTurn`) until the screen is in landscape. Before the game
+window is open it shows an empty window for it, because nothing else asks for the turn. A screen that
+stays upright ends the wait after 2 seconds, and the message opens upright. The wait runs the same as
+an open message: SDL queues the input for the next frame, and the settings are saved when the player
+leaves the application.
+
 The playable SDL host catches an exception that leaves a pumped event handler. It logs the
 exception at error level, writes a postmortem save under the user directory in `Postmortem`, shows
 a message that names the file or says the save failed, and runs the next frame. Nothing on that
