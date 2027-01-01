@@ -21,13 +21,21 @@ public sealed class SeatPlay : IDisposable
     // The first reply that does not fit leaves one more try.
     private const int UnusableReplyLimit = 2;
 
+    /// <summary>
+    /// The views of one day at most. The largest day of the matches that were played had 11, with one step for each
+    /// order. A program that repeats an order that fails would go on without an end.
+    /// </summary>
+    internal const int LongestDay = 33;
+
     private readonly StrategicMap _map;
     private readonly EngineHooks _hooks;
     private readonly PlayerId _seat;
     private readonly ISeatExchange _exchange;
     private readonly SeatScout _scout;
     private readonly ISeatStore _store;
+    private readonly GameEngine _engine;
     private readonly TimeSpan? _waitLimit;
+    private readonly int? _lastDay;
     private readonly List<SeatJournalEntry> _journal = [];
     private readonly int _number;
     private readonly string? _unsupported;
@@ -39,6 +47,7 @@ public sealed class SeatPlay : IDisposable
     private int _nextOrder;
     private bool _isStepRequested;
     private int _unusableReplyCount;
+    private bool _isDayFull;
 
     // The time that the seat waited on one day. It runs only while the player lets the orders run.
     private TimeSpan _waitedTime;
@@ -61,10 +70,12 @@ public sealed class SeatPlay : IDisposable
     /// <param name="store">Keeps the journal, and the play beside each save.</param>
     /// <param name="isPaused">Whether the player starts each order of the first reply with Step.</param>
     /// <param name="waitLimit">How long the seat waits for replies on one day before the game ends its turn. Null waits without an end. A paused play has no limit.</param>
-    public SeatPlay(StrategicMap map, int seat, ISeatExchange exchange, ISeatStore store, bool isPaused, TimeSpan? waitLimit)
+    /// <param name="lastDay">The day after which the match ends with a score. Null keeps the limit of the save, or has none.</param>
+    public SeatPlay(StrategicMap map, int seat, ISeatExchange exchange, ISeatStore store, bool isPaused, TimeSpan? waitLimit, int? lastDay = null)
     {
         _map = map;
-        _hooks = map.Engine.Hooks;
+        _engine = map.Engine;
+        _hooks = _engine.Hooks;
         _seat = PlayerId.FromInt32(seat);
         _exchange = exchange;
         _store = store;
@@ -74,7 +85,9 @@ public sealed class SeatPlay : IDisposable
         Stage = _unsupported is null ? SeatStage.Watching : SeatStage.Unsupported;
         (SeatCheckpoint? checkpoint, SeatSightings? sightings) = _unsupported is null ? LoadCheckpoint() : default;
         _scout = new SeatScout(map, seat: _seat, previous: sightings);
-        _number = exchange.StartPlay(checkpoint?.Journal.OfType<SeatJournalEntry.Started>().LastOrDefault()?.Play ?? 0);
+        SeatJournalEntry.Started? previous = checkpoint?.Journal.OfType<SeatJournalEntry.Started>().LastOrDefault();
+        _number = exchange.StartPlay(previous?.Play ?? 0);
+        _lastDay = lastDay ?? previous?.LastDay;
         if (_unsupported is not null)
         {
             return;
@@ -82,7 +95,7 @@ public sealed class SeatPlay : IDisposable
 
         _journal.AddRange(checkpoint?.Journal ?? []);
         _store.StartJournal(_journal);
-        Record(new SeatJournalEntry.Started(_number, Seat: seat, Day: map.Day, IsLoaded: map.IsContinued));
+        Record(new SeatJournalEntry.Started(_number, Seat: seat, Day: map.Day, IsLoaded: map.IsContinued, LastDay: _lastDay));
         if (checkpoint is not null)
         {
             Restore(checkpoint);
@@ -100,7 +113,10 @@ public sealed class SeatPlay : IDisposable
     public SeatStage Stage { get; private set; }
 
     /// <summary>What the stage means, for the player.</summary>
-    public string StageText => _unsupported ?? Stage.Text;
+    public string StageText => _unsupported ?? (Result is { } result ? Text(SeatText.MatchIsOver, result.Day, SeatText.OutcomeOf(result.Outcome)) : Stage.Text);
+
+    /// <summary>How the match ended for the seat, or null while it goes on.</summary>
+    public SeatResult? Result { get; private set; }
 
     public bool IsPaused { get; private set; }
 
@@ -123,6 +139,9 @@ public sealed class SeatPlay : IDisposable
 
     /// <summary>Why the newest reply since the last view was refused, or null.</summary>
     public string? RefusedReply { get; private set; }
+
+    /// <summary>The reason of the default that ends a day with too many views. No program gets the request before it.</summary>
+    internal static string FullDayReason => Text(SeatText.DayIsFull, LongestDay);
 
     /// <summary>Why a model cannot play a seat of this map, or null when it can.</summary>
     public static string? Refusal(StrategicMap map, int seat)
@@ -155,7 +174,7 @@ public sealed class SeatPlay : IDisposable
             return;
         }
 
-        (SeatReplyDocument? document, string? refusal) = SeatReplyDocument.Read(text);
+        (SeatReplyDocument? document, string? refusal, SeatUsage? usage) = SeatReplyDocument.Read(text);
         SeatReply? reply = null;
         bool isForOpenRequest = _view is not null && _reply is null && (document is null || document.Request == _view.Id);
         if (document is not null)
@@ -177,7 +196,7 @@ public sealed class SeatPlay : IDisposable
             // A player who watches step by step gives the program as many tries as it needs.
             _unusableReplyCount += isForOpenRequest && !IsPaused ? 1 : 0;
             Log($"reply refused: {refusal}");
-            Record(new SeatJournalEntry.Refused(_view?.Id, Reason: refusal!));
+            Record(new SeatJournalEntry.Refused(_view?.Id, Reason: refusal!, Usage: usage, IsUnused: !isForOpenRequest));
         }
 
         _hasNews = true;
@@ -227,11 +246,38 @@ public sealed class SeatPlay : IDisposable
         DropOrders(SeatText.CancelledByTakeOver);
     }
 
+    /// <summary>
+    /// Writes the result when the host stops. A game that just ended gives no more frames, so the play ends here. A
+    /// match that goes on later gets an open result.
+    /// </summary>
+    public void WriteResult()
+    {
+        if (_unsupported is not null)
+        {
+            return;
+        }
+
+        if (FindOutcome() != SeatOutcome.Open)
+        {
+            EndMatch();
+        }
+        else if (Result is null)
+        {
+            _store.SaveResult(SeatResult.Of(_map, seat: _seat, outcome: SeatOutcome.Open, lastDay: _lastDay, journal: _journal));
+        }
+    }
+
     public void Dispose()
     {
         if (_isDisposed)
         {
             return;
+        }
+
+        // A game that is over gives no more frames, so the match ends with the window.
+        if (_unsupported is null && _engine.StrategicMapOrNull == _map && FindOutcome() != SeatOutcome.Open)
+        {
+            EndMatch();
         }
 
         _isDisposed = true;
@@ -247,23 +293,22 @@ public sealed class SeatPlay : IDisposable
 
         _running = null;
         _runningEvent = null;
-        if (_unsupported is null)
+        if (_unsupported is null && Stage != SeatStage.Over)
         {
             Enter(SeatStage.Closed);
         }
 
         _hasNews = true;
         PublishNews();
-        _exchange.Send();
+        _exchange.SendLast();
     }
 
     private bool AdvanceSeat()
     {
         if (_map.Players.FindPlayer(_seat) is not { PlayerType: PlayerType.Human, Status: PlayerStatus.Playing, GameOverStatus: GameOverStatus.None } player
-            || _map.GameStatus == StrategicMapGameStatus.Terminated)
+            || _map.GameStatus == StrategicMapGameStatus.Terminated || _map.Day > _lastDay)
         {
-            DropOrders(SeatText.CancelledByTurn);
-            Enter(SeatStage.Over);
+            EndMatch();
             return true;
         }
 
@@ -311,6 +356,36 @@ public sealed class SeatPlay : IDisposable
         return Decide();
     }
 
+    private void EndMatch()
+    {
+        if (Stage == SeatStage.Over)
+        {
+            return;
+        }
+
+        // The order that won or lost the game still says how it ended.
+        if (_running is { State: SeatOrderState.Running } running)
+        {
+            Settle(running, outcome: running.Offer.FindEffect(_scout, units: running.Units) ?? new SeatProgress(SeatOrderState.Cancelled, Reason: SeatText.CancelledByEnd));
+        }
+
+        _running = null;
+        _runningEvent = null;
+        DropOrders(SeatText.CancelledByEnd);
+        SeatOutcome outcome = FindOutcome();
+        Result = SeatResult.Of(_map, seat: _seat, outcome: outcome, lastDay: _lastDay, journal: _journal);
+        _store.SaveResult(Result);
+        Log($"the match is over on day {_map.Day}: {outcome}, score {Result.Score.ToString(CultureInfo.InvariantCulture)}");
+        Enter(SeatStage.Over);
+    }
+
+    private SeatOutcome FindOutcome() => _map.Players.FindPlayer(_seat)?.GameOverStatus switch
+    {
+        GameOverStatus.Won => SeatOutcome.Victory,
+        GameOverStatus.Lost => _journal.OfType<SeatJournalEntry.Receipt>().Any(static receipt => receipt is { Offer: SeatSurrenderOffer.SurrenderHandle, State: SeatOrderState.Done }) ? SeatOutcome.Surrender : SeatOutcome.Defeat,
+        GameOverStatus.None or _ => _map.Day > _lastDay ? SeatOutcome.Limit : SeatOutcome.Open,
+    };
+
     // The seat is idle on its turn: the next order starts, or the game waits.
     private bool Decide()
     {
@@ -328,9 +403,10 @@ public sealed class SeatPlay : IDisposable
             }
 
             DecisionCount++;
-            _view = SeatView.Read(_scout, play: _number, decision: DecisionCount);
+            _view = SeatView.Read(_scout, play: _number, decision: DecisionCount, lastDay: _lastDay);
             RefusedReply = null;
             _hasNews = true;
+            _isDayFull = _journal.OfType<SeatJournalEntry.Requested>().Where(request => request.Day == _view.Day && request.Decision != DecisionCount).DistinctBy(static request => request.Decision).Count() >= LongestDay;
             Log($"request {_view.Id} on day {_view.Day} with {_view.Offers.Count} offers");
             Record(new SeatJournalEntry.Requested(_view.Id, Decision: DecisionCount, Day: _view.Day, View: _view.Lines));
         }
@@ -368,6 +444,12 @@ public sealed class SeatPlay : IDisposable
             _waitedTime = TimeSpan.Zero;
         }
 
+        // A recorded run takes the same way, so this does not ask whether the play is paused.
+        if (_isDayFull)
+        {
+            return FullDayReason;
+        }
+
         long now = Stopwatch.GetTimestamp();
         _waitedTime += _waitTimestamp is { } earlier ? Stopwatch.GetElapsedTime(earlier, endingTimestamp: now) : TimeSpan.Zero;
         _waitTimestamp = IsPaused ? null : now;
@@ -397,7 +479,8 @@ public sealed class SeatPlay : IDisposable
             reply.Request,
             IsDefault: reply.IsDefault,
             Why: reply.Why,
-            Orders: [.. reply.Orders.Select(static order => new SeatJournalEntry.PlannedOrder { Offer = order.Offer, Units = order.Units })]));
+            Orders: [.. reply.Orders.Select(static order => new SeatJournalEntry.PlannedOrder { Offer = order.Offer, Units = order.Units })],
+            Usage: reply.Usage));
     }
 
     // True when the order reached the game and needs frames.
@@ -405,7 +488,7 @@ public sealed class SeatPlay : IDisposable
     {
         int index = _nextOrder++;
         SeatOrder order = reply.Orders[index];
-        if (reply.Orders.Take(index).Any(earlier => earlier.HasFailed && order.Offer.DependsOn(earlier.Offer)))
+        if (reply.Orders.Take(index).Any(earlier => earlier.HasFailed && order.Offer.DependsOn(earlier.Offer) && (!order.Offer.EndsTurn || earlier.Offer.HoldsTurn(_scout, units: earlier.Units))))
         {
             Finish(order, state: SeatOrderState.Stopped, reason: SeatText.StoppedByFailure);
             return false;
@@ -499,13 +582,13 @@ public sealed class SeatPlay : IDisposable
         }
 
         string? saveName = _map.FileName.Length != 0 ? _map.FileName : _map.Engine.Campaign?.FileName;
-        if (saveName is { Length: > 0 } && _store.Load(saveName) is { } checkpoint && checkpoint.Seat == _seat.Index
-            && SeatPack.Read(checkpoint.Sightings, scout: new SeatScout(_map, seat: _seat)) is { } sightings)
+        (SeatCheckpoint? checkpoint, string? problem) = saveName is { Length: > 0 } ? _store.Load(saveName) : (null, "the game has no save");
+        if (checkpoint is not null && checkpoint.Seat == _seat.Index && SeatPack.Read(checkpoint.Sightings, scout: new SeatScout(_map, seat: _seat)) is { } sightings)
         {
             return (checkpoint, sightings);
         }
 
-        Log($"no record of this seat fits the save {saveName}, so the seat starts anew");
+        Log($"the seat starts anew: {problem ?? $"the record beside {saveName} does not fit this seat and this map"}");
         return default;
     }
 
@@ -545,7 +628,7 @@ public sealed class SeatPlay : IDisposable
                     started = null;
                     break;
                 case SeatJournalEntry.Replied reply:
-                    _reply = new SeatReply(reply.Request, why: reply.Why, orders: [.. reply.Orders.Select(static order => new SeatOrder(order.Offer, units: order.Units))], isDefault: reply.IsDefault);
+                    _reply = new SeatReply(reply.Request, why: reply.Why, orders: [.. reply.Orders.Select(static order => new SeatOrder(order.Offer, units: order.Units))], isDefault: reply.IsDefault, usage: reply.Usage);
                     LastReply = _reply;
                     break;
                 case SeatJournalEntry.Receipt receipt:
@@ -627,9 +710,13 @@ public sealed class SeatPlay : IDisposable
         }
     }
 
-    // A question that the running order raised has the fixed answer of that order, in the window and without one.
+    // A question that the running order raised has the fixed answer of that order, in the window and without one. A
+    // question that the next view asks with an offer opens no window at the start of the turn. The player still opens
+    // it from the event list, because the seat waits then.
     private void EventLogOpening(object? sender, EventLogOpeningEventArgs e)
-        => e.IsAnswered |= sender == _map && _running is { State: SeatOrderState.Running } running && running.Offer.Answers(e.Log);
+        => e.IsAnswered |= sender == _map && (_running is { State: SeatOrderState.Running } running
+            ? running.Offer.Answers(e.Log)
+            : Stage == SeatStage.Watching && !IsTakenOver && _map.CurrentPlayer == _seat && e.Log.Player == _seat && SeatQuestions.IsInView(e.Log));
 
     // The receipt tells what the order did at this moment. An event or the player can change it before the seat is idle.
     // An order of several commands looks around after each of them and says itself when it is over.

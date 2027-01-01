@@ -737,8 +737,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
                 _ = window.GlobalEnchantmentList.Items.AddObject(name, item: enchantment);
                 GlobalEnchantment enchantmentPlayerIndex = control.Enchantments[i];
                 Player? player = window.UI.Engine.StrategicMap.Players[enchantmentPlayerIndex.PlayerIndex];
-                // Every player above the independents has a leader, and a leader that fell stays with his player.
-                _ = window.GlobalNameList.Items.Add(player.Leader!.HeroName);
+                _ = window.GlobalNameList.Items.Add(player.Leader?.HeroName ?? player.GetName());
                 int upkeep = control.Enchantments[i].Upkeep;
                 _ = window.GlobalUpkeepList.Items.Add(upkeep.ToString(CultureInfo.InvariantCulture));
             }

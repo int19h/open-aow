@@ -21,6 +21,12 @@ Tests read these files through the shared accessor `Aow.Rtl.Host.TestData`.
 
 `saves/pbem.asg` is a play-by-email start: two human email seats on day 1, the other players CPU. It was written from an original-game save. SHA-256 `d5a511a70d8e31f5330e943714e29acf6e7c3eefbbd62657e71460d5e67558f7`. Tests read it through `Aow.Rtl.Host.TestData`.
 
+## own-maps
+
+`own-maps/` holds maps that were made for the tests of the port. They contain nothing of a shipped or a custom map.
+
+- `three-banks.owm` is in the format of the port (`docs/specs/own-formats.md`): 44 by 44 fields, one level, a human seat (1) against the computer players 10 and 12, a bag of items beside the first town. The tests of a seat of another program play on it, because a whole match on it is short. The maker wrote the terrain, the towns, the guards and the names from scratch. SHA-256 `0ade6ea9906f50cc6f60ee7f3de55531fad963334762293dc2dee7da5d99feee`.
+
 ## maps
 
 `maps/` holds sixteen published custom maps. The owner added them to a GOG v1.36 installation's `Scenario/Custom` folder on 2026-12-16. No installer ships them. The issue records that several are richer in resources than the shipped maps, so the AI reaches large armies, many cities and high-level spells within a few turns, and that some place surface terrain on the underground level. The owner reports that the original game loads and plays these maps. The port loads and plays fifteen of them. An Uneasy Silence drops one unit (issue 595). Shipped scenario, campaign and tutorial maps stay out of this folder. `census.md` records what each map uses that the shipped maps do not. A census tool writes that file. Do not edit it by hand. The hashes identify the committed files.

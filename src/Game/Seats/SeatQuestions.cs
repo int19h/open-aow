@@ -5,7 +5,9 @@ namespace Aow.Game.Seats;
 
 /// <summary>
 /// The answers to the windows of the game in a run without a player. A notice is read, a battle is fast, and an offer
-/// that costs something is declined. A question outside the table has no clear answer, and the run stops on it.
+/// that costs something is declined. A question outside the table has no clear answer, and the run stops on it. A seat
+/// reads some of these questions in its view (<see cref="IsInView"/>). When it does not answer there, the answer is the
+/// one of this table: the question stays open.
 /// </summary>
 public static class SeatQuestions
 {
@@ -52,6 +54,9 @@ public static class SeatQuestions
     /// <summary>Gives the clear answer to a window of the game.</summary>
     /// <returns>What the answer was, or null when the question has none.</returns>
     public static string? Answer(EventLog log) => s_answers.TryGetValue(log.View(), out Func<EventLog, string?>? answer) ? answer(log) : null;
+
+    /// <summary>Whether the view of a seat asks the question with an offer: a hero who wants to join, a new level, the first research, and a proposal of another player.</summary>
+    internal static bool IsInView(EventLog log) => log.View() is var view && (view == EventView.HeroJoin || view == EventView.HeroUpgrade || view == EventView.StartResearch || (log is DiplomaticActionEventLog proposal && SeatProposals.IsOpen(proposal, seat: log.Player)));
 
     /// <summary>Whether a run without a player has an answer for a window.</summary>
     internal static bool HasAnswer(EventView view) => s_answers.ContainsKey(view);

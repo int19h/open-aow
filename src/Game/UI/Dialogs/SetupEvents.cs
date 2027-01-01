@@ -50,8 +50,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
                 {
                     PlayerCommunicationSettings? player = strategicMap.PlayerCommunicator.PlayerCommunicationControl.Players[playerIndex];
                     Player? playerLeader = strategicMap.Players[playerIndex];
-                    // Every player above the independents has a leader, and a leader that fell stays with his player.
-                    _ = UI.ChatWindow.PlayerList.Items.AddObject(playerLeader.Leader!.HeroName, item: IntToObject(player.SystemId));
+                    _ = UI.ChatWindow.PlayerList.Items.AddObject(playerLeader.Leader?.HeroName ?? playerLeader.GetName(), item: IntToObject(player.SystemId));
                     UI.ChatWindow.PlayerList.Selected = 0;
                 }
             }

@@ -43,6 +43,9 @@ internal sealed class SeatDangers
     /// <summary>The foreign armies that the texts name.</summary>
     public IReadOnlySet<int> NamedContacts => _namedContacts;
 
+    /// <summary>Starts a new draft of the view. Nothing of the older one counts.</summary>
+    public void ForgetNames() => _namedContacts.Clear();
+
     /// <summary>The armies that can attack an army or a town here, or an empty text. An attack on any field of an own town is one on all of it.</summary>
     public string ReachText(MapCoordinate place)
     {

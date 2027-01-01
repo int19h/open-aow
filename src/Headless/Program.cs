@@ -382,12 +382,12 @@ internal static class Program
                 FileSeatStore seatStore = new(() => Path.Combine(output, "seat-journal.jsonl"));
                 if (request.ModelSeat is { } modelSeat)
                 {
-                    seatRun = new(map, seat: modelSeat.Seat, exchange: modelSeat.CreateExchange(), store: seatStore, waitLimit: modelSeat.WaitLimit, logger: logger);
+                    seatRun = new(map, seat: modelSeat.Seat, exchange: modelSeat.CreateExchange(), store: seatStore, waitLimit: modelSeat.WaitLimit, lastDay: modelSeat.LastDay, logger: logger);
                 }
                 else if (request.ModelReplayPath is { } replayPath)
                 {
                     RecordedSeatExchange recorded = new(FileSeatStore.ReadJournal(replayPath));
-                    seatRun = new(map, seat: recorded.Seat, exchange: recorded, store: seatStore, waitLimit: null, logger: logger);
+                    seatRun = new(map, seat: recorded.Seat, exchange: recorded, store: seatStore, waitLimit: null, lastDay: recorded.LastDay, logger: logger);
                 }
 
                 map.GameEnded += (_, _) =>
@@ -1042,6 +1042,7 @@ internal static class Program
                     complete = pbemTurn is null
                         ? ended || seatRun?.IsOver == true || saves.Count >= (resumeSegment is not null ? turns : turns + 1)
                         : pbemTurn.IsHandedOff;
+                    seatRun?.WriteResult();
                     if (seatRun?.FindUnasked(ended) is { } unasked)
                     {
                         error = unasked;

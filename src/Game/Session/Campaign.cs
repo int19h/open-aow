@@ -184,8 +184,8 @@ public class Campaign : EngineObject
                     bool isLearnable = spell is not null && spell.SpellLevel <= level;
                     if (isLearnable)
                     {
-                        // The test above found the spell. ValidateLeader gave the player a leader when the map started.
-                        int spherePicks = Engine.StrategicMap.Players[playerNumber].Leader!.GetSpherePicks(spell!.MagicSphere);
+                        // The test above found the spell.
+                        int spherePicks = Engine.StrategicMap.Players[playerNumber].GetSpherePicks(spell!.MagicSphere);
                         isLearnable = spell.SpellLevel <= spherePicks;
                     }
 

@@ -1,11 +1,7 @@
 using Aow.Game.Combat;
-using Aow.Game.Draw;
 using Aow.Game.Events;
-using Aow.Game.Magic.Abilities;
-using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
-using Aow.Rtl;
 
 namespace Aow.Game.Seats;
 
@@ -54,8 +50,7 @@ internal sealed class SeatSearchOffer(string handle, string subject, MapCoordina
 /// </summary>
 internal sealed class SeatSearch(SeatScout scout, MapCoordinate place, IReadOnlyList<SeatUnit> units) : SeatErrand(scout)
 {
-    private readonly SeatGroup _group = new(units);
-    private readonly HashSet<int> _pickedItems = [];
+    private readonly SeatItems _items = new(scout, place: place, units: units);
     private bool _hasSearched;
     private bool _hasFreedPrisoners;
 
@@ -80,7 +75,7 @@ internal sealed class SeatSearch(SeatScout scout, MapCoordinate place, IReadOnly
             return SeatProgress.Running();
         }
 
-        Scout.Find ??= new SeatFind(place, Items: [.. ItemsOnGround().Select(static item => new SeatUnit(item.ItemId, Name: DelphiStrings.Trim(item.OwnerName)))], Prisoners: PrisonersOf(site));
+        Scout.Find ??= new SeatFind(place, Items: _items.OnGround(), Prisoners: PrisonersOf(site));
         if (!_hasFreedPrisoners && site is Dungeon { Prisoners.Units.Count: not 0 } dungeon)
         {
             _hasFreedPrisoners = true;
@@ -88,16 +83,7 @@ internal sealed class SeatSearch(SeatScout scout, MapCoordinate place, IReadOnly
             return SeatProgress.Running();
         }
 
-        if (FindPickup() is (var hero, var item, var position))
-        {
-            _ = _pickedItems.Add(item.ItemId);
-            if (hero.PlaceItem(item.ItemId, position))
-            {
-                return SeatProgress.Running();
-            }
-        }
-
-        return WonEnd(Scout.Find, hasFought: battle is not null);
+        return _items.TakeNext() ? SeatProgress.Running() : WonEnd(Scout.Find, hasFought: battle is not null);
     }
 
     /// <summary>How the search ended, or null while a command is missing.</summary>
@@ -106,7 +92,7 @@ internal sealed class SeatSearch(SeatScout scout, MapCoordinate place, IReadOnly
         CombatEventLog? battle = FindBattle();
         return FindLostEnd(battle) is { } end
             ? end
-            : Scout.Find is { } find && PrisonersOf(FindSite(Scout.Map, place: place)).Count == 0 && FindPickup() is null ? WonEnd(find, hasFought: battle is not null) : null;
+            : Scout.Find is { } find && PrisonersOf(FindSite(Scout.Map, place: place)).Count == 0 && _items.IsOver ? WonEnd(find, hasFought: battle is not null) : null;
     }
 
     private CombatEventLog? FindBattle() => Scout.Battles().LastOrDefault(battle => battle.Id > Scout.OrderEvent && battle.Logbook.FinalData.Location == place);
@@ -121,7 +107,7 @@ internal sealed class SeatSearch(SeatScout scout, MapCoordinate place, IReadOnly
         List<string> parts = [hasFought ? Text(SeatText.BattleWon, Scout.CountAlive(units), units.Count) : SeatText.NobodyGuards];
         if (find.Items.Count != 0)
         {
-            parts.Add(Text(SeatText.ItemsFound, string.Join(", ", values: find.Items.Select(item => $"{item.Name} ({HolderOf(item)})"))));
+            parts.Add(Text(SeatText.ItemsFound, _items.HoldersText(find.Items)));
         }
 
         if (find.Prisoners.Count != 0)
@@ -135,32 +121,6 @@ internal sealed class SeatSearch(SeatScout scout, MapCoordinate place, IReadOnly
         }
 
         return SeatProgress.Done(string.Join(' ', values: parts));
-    }
-
-    private string HolderOf(SeatUnit item) => Heroes().FirstOrDefault(hero => Scout.Map.ItemControl.FindItem(item.Id)?.Owner is { } owner && (owner == hero.HeroItems || owner == hero.Inventory))?.GetName() ?? SeatText.ItemStays;
-
-    private IEnumerable<Hero> Heroes()
-        => Scout.Player.Armies.Where(army => army.Location == place).SelectMany(static army => army.Units.OfType<Hero>()).Where(hero => _group.Includes(new SeatUnit(hero.UnitId, Name: "")));
-
-    private IEnumerable<Item> ItemsOnGround()
-        => Scout.Map.MapContainer.GetField(place.X, place.Y, place.MapLevel).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId)?.Items.OfType<Item>() ?? [];
-
-    // The first item that a hero of the group has a place for: where the hero wears it, otherwise in the inventory. It
-    // is the rule by which the game itself hands an item to a hero (Hero.PAS:1831).
-    private (Hero Hero, Item Item, HeroItemPosition Position)? FindPickup()
-    {
-        foreach (Item item in ItemsOnGround().Where(item => !_pickedItems.Contains(item.ItemId)))
-        {
-            foreach (Hero hero in Heroes())
-            {
-                if (hero.FindFreePosition(item) is { } position)
-                {
-                    return (hero, item, position);
-                }
-            }
-        }
-
-        return null;
     }
 
     private static IReadOnlyList<SeatUnit> PrisonersOf(ExplorationSite? site) => site is Dungeon dungeon ? [.. dungeon.Prisoners.Units.Select(static troop => new SeatUnit(troop.UnitId, Name: troop.GetName()))] : [];

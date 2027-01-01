@@ -12,7 +12,6 @@ public sealed class FileSeatExchange(string directory) : ISeatExchange
     public const string RequestName = "request.json";
     public const string ReplyName = "reply.json";
     public const string ReadReplyName = "reply-read.json";
-    private const string WrittenSuffix = ".tmp";
 
     private string? _unsent;
     private bool _hasUnreadReply;
@@ -35,9 +34,7 @@ public sealed class FileSeatExchange(string directory) : ISeatExchange
         try
         {
             _ = Directory.CreateDirectory(directory);
-            string request = Path.Combine(directory, RequestName), written = request + WrittenSuffix;
-            File.WriteAllText(written, contents: _unsent);
-            File.Move(written, destFileName: request, overwrite: true);
+            SeatFiles.Replace(Path.Combine(directory, RequestName), content: _unsent);
             _unsent = null;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -45,6 +42,12 @@ public sealed class FileSeatExchange(string directory) : ISeatExchange
             // The other side reads the file now. The next call sends it.
         }
     }
+
+    public void SendLast() => _ = SeatFiles.Persist(() =>
+    {
+        Send();
+        return _unsent is null;
+    });
 
     public bool DropReply()
     {

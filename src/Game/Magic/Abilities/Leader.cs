@@ -287,6 +287,10 @@ public class Leader(CustomNode? owner) : Hero(owner)
     public int GetSpherePicks(MagicSphere sphere)
         => sphere == MagicSphere.Cosmos ? FullSpherePicks : CountDomain.FitByte(_spheres.Count(value => value == (byte)sphere));
 
+    /// <summary>The picks of the leader in the sphere. Nobody has what a leader without a sphere has.</summary>
+    public static int PicksOf(Leader? leader, MagicSphere sphere)
+        => leader?.GetSpherePicks(sphere) ?? (sphere == MagicSphere.Cosmos ? FullSpherePicks : 0);
+
     // Hero.PAS:2812
     public MagicSphere GetSpheres(int index) => (MagicSphere)_spheres[index];
 

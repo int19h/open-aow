@@ -25,7 +25,7 @@ public sealed class SeatCheckpoint
 /// The running state of a game that no save file holds: the seed of the random numbers outside the rules and the
 /// counters of the token events. A game that goes on with them takes the same course as the one that was saved.
 /// </summary>
-public sealed class SeatClock
+public readonly record struct SeatClock
 {
     public required int RandomSeed { get; init; }
 
