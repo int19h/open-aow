@@ -332,6 +332,19 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         }
     }
 
+    /// <summary>
+    /// The player moves this window or changes its size, so the map gets the rows that it left free for the window.
+    /// Call it while the window still has the alignment of the game.
+    /// </summary>
+    public void FreeDialog(Window window)
+    {
+        // deviations.md section 368. The original leaves the map as it is, and the close of the free window does too.
+        if (!GateSwitches.EmulateOriginalBugs)
+        {
+            UnregisterDialog(window);
+        }
+    }
+
     // AoWWinMan.pas:89
     public int IndexOfUnit(Troop? unit)
     {

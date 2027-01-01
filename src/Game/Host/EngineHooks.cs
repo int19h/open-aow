@@ -1,4 +1,5 @@
 using Aow.Game.Commands;
+using Aow.Game.Events;
 using Aow.Game.Invariants;
 using Aow.Game.Net;
 using Aow.Game.Session;
@@ -170,6 +171,25 @@ public sealed class EngineHooks
     /// is the one in the file. A subscriber that fails leaves the save as it is.
     /// </summary>
     public event EventHandler<GameSavedEventArgs>? GameSaved;
+
+    /// <summary>
+    /// Raised before an entry opens its window in any host (deviations.md section 363). Another program that plays the
+    /// seat answers a question here that its own order raised.
+    /// </summary>
+    public event EventHandler<EventLogOpeningEventArgs>? EventLogOpening;
+
+    /// <summary>Whether a subscriber answers the entry, so that no window opens.</summary>
+    internal bool IsAnswered(StrategicMap map, EventLog log)
+    {
+        if (EventLogOpening is not { } opening)
+        {
+            return false;
+        }
+
+        EventLogOpeningEventArgs arguments = new(log);
+        opening(map, e: arguments);
+        return arguments.IsAnswered;
+    }
 
     internal void RaiseGameSaved(string fileName)
     {

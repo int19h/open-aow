@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
+using Aow.Rtl.Host;
 
 namespace Aow.Graphics;
 
@@ -416,14 +417,21 @@ public static partial class Blit
         }
     }
 
-    // The 555 blender handles an unaligned first pixel alone and then pairs. A row of fewer than
-    // three pixels (two when aligned) draws only that first pixel and keeps the row pitch short
-    // by the pixels it did not draw.
     public static void BlendSurface555(SurfaceView sourceView, SurfaceView destinationView, int width, int height, ReadOnlySpan<byte> table)
     {
-        int head = (destinationView.Start & 0b11) == 0 ? 0 : 1;
-        int draw = (width - head) / 2 == 0 ? head : width;
-        Blend(sourceView.WithPitch(sourceView.Pitch - ((width - draw) * 2)), destinationView: destinationView.WithPitch(destinationView.Pitch - ((width - draw) * 2)), width: draw, height, table: table, isRgb565: false);
+        if (GateSwitches.EmulateOriginalBugs)
+        {
+            // deviations.md section 367. The original handles an unaligned first pixel alone and then pairs. A row of
+            // fewer than three pixels (two when aligned) draws only that first pixel and keeps the row pitch short by
+            // the pixels it did not draw.
+            int head = (destinationView.Start & 0b11) == 0 ? 0 : 1;
+            int draw = (width - head) / 2 == 0 ? head : width;
+            sourceView = sourceView.WithPitch(sourceView.Pitch - ((width - draw) * 2));
+            destinationView = destinationView.WithPitch(destinationView.Pitch - ((width - draw) * 2));
+            width = draw;
+        }
+
+        Blend(sourceView, destinationView: destinationView, width, height, table: table, isRgb565: false);
     }
 
     public static void BlendSurface565(SurfaceView sourceView, SurfaceView destinationView, int width, int height, ReadOnlySpan<byte> table) => Blend(sourceView, destinationView: destinationView, width, height, table: table, isRgb565: true);

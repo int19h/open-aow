@@ -21,6 +21,12 @@ internal static class PortText
     // GamePlayDialog, after the player picked another language.
     internal const string LanguageNextStart = "The new language starts with the next start of the game.";
 
+    // LanguageFiles, for the player at the start. The log has the whole path and the reason.
+    internal const string LanguageFileBroken = "The language file %0:s has an error in line %1:s and is not used. Texts without another translation appear in English.";
+    internal const string LanguageFileNotRead = "The language file %0:s cannot be read. Texts without another translation appear in English.";
+    internal const string LanguageWithoutFiles = "The game finds no readable files of the language %0:s in the folder %1:s. The texts appear in English.";
+    internal const string LanguageFileElsewhere = "The language file %0:s is in the folder of the language %1:s, but it says that it is for the language %2:s. The game uses it.";
+
     // DroppedObjectReport, the list of what a load went on without.
     internal const string DroppedObject = "The game loaded with 1 object that could not be read:";
     internal const string DroppedObjects = "The game loaded with %0:d objects that could not be read:";

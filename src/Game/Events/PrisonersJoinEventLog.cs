@@ -2,9 +2,6 @@
 using Aow.Engine.Nodes;
 
 using Aow.Game.Audio;
-using Aow.Game.Commands;
-using Aow.Game.Net;
-using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
@@ -23,12 +20,7 @@ public partial class PrisonersJoinEventLog(CustomNode? owner, EngineObject holde
         Dungeon? dungeon = strategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindOwnedChild<Dungeon>(Dungeon.ClassId);
         if (dungeon is not null && !strategicMap.Players[Player].IsBusy)
         {
-            StructureTokenEvent tokenEvent = dungeon.CreateTokenEvent();
-            dungeon.SetupTokenEvent(tokenEvent);
-            tokenEvent.Param = PlayerIdExtensions.ToOriginal(Player);
-            tokenEvent.Action = 1;
-            TokenControl eventControl = Engine.StrategicMap.TokenManager.GetTokenControl(Player);
-            eventControl.AddEvent(tokenEvent);
+            dungeon.AddLiberationCommand(Player);
             return Verdict.Allow;
         }
         else

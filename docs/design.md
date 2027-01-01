@@ -723,6 +723,7 @@ src/Game.Tests/       tests of the game library, namespace Aow.Game.Tests
 src/Rtl/              the Delphi RTL and VCL shim                                    rtl-shim.md
 src/Formats/          the own save and map formats: documents, profiles, codecs      own-formats.md
 src/Convert/          aowconv, the converter's command line                          own-formats.md 3.2
+src/ModTool/          aowmod, the tool for language files                            texts.md 11
 src/Graphics/         the rewritten blitters and memory surfaces                     graphics.md
 src/Forms/            the form files as data                                         ui-layout.md
 src/Platform/         the SDL host: window, input, audio, video, files, settings     platform.md

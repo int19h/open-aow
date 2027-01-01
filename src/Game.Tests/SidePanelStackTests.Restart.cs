@@ -9,7 +9,7 @@ namespace Aow.Game.Tests;
 
 // Issue 792. The windows come back to the places of the player at the next start. A second boot with the settings of the
 // first one is a restart.
-public sealed partial class SidePanelStackTests
+public sealed class SidePanelRestartTests : SidePanelTestBase
 {
     private const string SettingsKey = @"\Software\Triumph Studios\Age of Wonders\";
 

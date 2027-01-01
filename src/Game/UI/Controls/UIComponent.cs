@@ -1113,7 +1113,31 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     [DefaultValue(true)]
     public bool Visible { get => _visible; set => SetVisible(value); }
 
-    protected internal void SetVisibleWithoutUpdate(bool isVisible) => _visible = isVisible;
+    protected internal void SetVisibleWithoutUpdate(bool isVisible)
+    {
+        if (_visible && !isVisible)
+        {
+            ReleasePress();
+        }
+
+        _visible = isVisible;
+    }
+
+    /// <summary>
+    /// Lets go of a press that this component or one inside it holds, without a click. A window that goes away
+    /// during a press gets no release, and with the press still held it takes the next move for a drag when it opens
+    /// again. Every window, panel and menu hides through <see cref="SetVisibleWithoutUpdate"/>.
+    /// </summary>
+    internal void ReleasePress()
+    {
+        ReleaseOwnPress();
+        foreach (UIComponent child in Children)
+        {
+            child.ReleasePress();
+        }
+    }
+
+    protected virtual void ReleaseOwnPress() => IsMouseDown = false;
 
     public delegate void AoWOnDebugEvent(string debugText);
 }

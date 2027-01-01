@@ -14,7 +14,10 @@ namespace Aow.Game.Tests;
 // 8 bit surface). A second pass loads each library on demand and shows every image once, the
 // path that reads the data at the first draw. The hashes per library were recorded at main
 // cff6832, before GP-3 moved the image buffers off Delphi-style pointers, and stay unchanged.
+// They hold the narrow blended rows of the original, so the two passes over the images emulate its
+// mistakes (deviations.md section 367).
 // Set AOW_RECORD_IMAGE_DECODE to a folder to write the hashes there in place of comparing.
+[Collection("Engine")]
 public sealed class ImageDecodeTests(ITestOutputHelper output)
 {
     private sealed record Entry(string Library, int Images, string Hash);
@@ -27,6 +30,7 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
         string[] files = InstalledLibraryFiles.Libraries();
         List<Entry> entries = [];
         SortedDictionary<string, int> classes = [with(StringComparer.Ordinal)];
+        using EmulatedOriginalBugs emulation = new(isOn: true);
         WithImageClasses(() =>
         {
             foreach (string file in files)
@@ -94,6 +98,7 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
         string root = InstalledGamePaths.Root;
         string[] files = InstalledLibraryFiles.Libraries();
         List<Entry> entries = [];
+        using EmulatedOriginalBugs emulation = new(isOn: true);
         WithImageClasses(() =>
         {
             int seen = 0;
