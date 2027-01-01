@@ -154,7 +154,7 @@ public sealed class QueryFold2Tests
         ArmyInfoDialog dialog = new(ui);
         DialogControls.Fill(dialog, owner);
         ArmyInfoEventLog log = new(null, holder: EngineFixture.Engine);
-        ArmyInfoDialog.ShowArmyInfo(dialog, eventValue: log, done: null);
+        ArmyInfoDialog.ShowArmyInfo(dialog, eventLog: log, done: null);
         dialog.FaceFramePreDraw(default);
 
         FaceTroop first = new(null) { Holder = EngineFixture.Engine };
@@ -180,7 +180,7 @@ public sealed class QueryFold2Tests
         HeroInfoDialog dialog = new(ui);
         DialogControls.Fill(dialog, owner);
         ArmyInfoEventLog log = new(null, holder: EngineFixture.Engine);
-        HeroInfoDialog.ShowHeroInfo(dialog, eventValue: log, done: null);
+        HeroInfoDialog.ShowHeroInfo(dialog, eventLog: log, done: null);
         _ = Assert.Throws<NullReferenceException>(() => dialog.FaceFramePreDraw(default));
 
         FaceTroop troop = new(null) { Holder = EngineFixture.Engine };

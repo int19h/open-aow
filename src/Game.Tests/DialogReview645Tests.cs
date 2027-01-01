@@ -115,9 +115,9 @@ public sealed class DialogReview645Tests
         dialog.Window.Hidden += (_, _) => dialog.DlgHide();
         dialog.Window.Visible = false;
 
-        Show(new HeroJoinEventLog(null, holder: EngineFixture.Engine), static (target, log, done) => HeroJoinDialog.ShowHeroJoin(target, eventValue: (HeroJoinEventLog)log, done: done));
-        Show(new NegotiateRequestEventLog(null, holder: EngineFixture.Engine), static (target, log, done) => HeroJoinDialog.ShowHeroNegotiation(target, eventValue: (NegotiateRequestEventLog)log, done: done));
-        Show(new PrisonersJoinEventLog(null, holder: EngineFixture.Engine), static (target, log, done) => HeroJoinDialog.ShowPrisonerHero(target, eventValue: (PrisonersJoinEventLog)log, done: done));
+        Show(new HeroJoinEventLog(null, holder: EngineFixture.Engine), static (target, log, done) => HeroJoinDialog.ShowHeroJoin(target, eventLog: (HeroJoinEventLog)log, done: done));
+        Show(new NegotiateRequestEventLog(null, holder: EngineFixture.Engine), static (target, log, done) => HeroJoinDialog.ShowHeroNegotiation(target, eventLog: (NegotiateRequestEventLog)log, done: done));
+        Show(new PrisonersJoinEventLog(null, holder: EngineFixture.Engine), static (target, log, done) => HeroJoinDialog.ShowPrisonerHero(target, eventLog: (PrisonersJoinEventLog)log, done: done));
 
         void Show(EventLog log, Action<HeroJoinDialog, EventLog, ExecuteDoneEvent> show)
         {
@@ -368,7 +368,7 @@ public sealed class DialogReview645Tests
         };
         _ = log.Message.Add("The day begins.");
 
-        MessageDialog.ShowMessageEvent(dialog, eventValue: log, done: _ => finished++);
+        MessageDialog.ShowMessageEvent(dialog, eventLog: log, done: _ => finished++);
 
         Assert.Equal(0, finished);
         Assert.True(dialog.Window.Visible);

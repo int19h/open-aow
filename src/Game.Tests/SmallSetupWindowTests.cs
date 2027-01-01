@@ -244,7 +244,9 @@ public sealed class SmallSetupWindowTests
             foreach ((int width, int height) in (ReadOnlySpan<(int, int)>)[(640, 480), .. WindowLayoutCheck.SmallImages, (640, 480)])
             {
                 WindowLayoutCheck.Resize(form, width, height);
-                int sphereTop = Math.Min((height / 2) - 240 + 355, val2: height - 108);
+                // On a narrow image the last name has no room beside the version, so it stays above it.
+                int lowestRow = width < 700 ? scene.VersionLabel.AbsoluteTop : height;
+                int sphereTop = Math.Min((height / 2) - 240 + 355, val2: lowestRow - 108);
                 int sphereCenter = (width / 2) - 240;
                 AssertHit(form, sphereCenter, sphereTop - 5, button: null);
                 AssertHit(form, sphereCenter, sphereTop + 5, button: TitleScene.TitleButton.Scenario);
@@ -486,7 +488,7 @@ public sealed class SmallSetupWindowTests
             NewLevel = 2,
             Player = map.SeatedPlayer,
         };
-        HeroUpgradeDialog.ShowHeroUpgrade(form.UI.HeroUpgradeDialog, eventValue: log, completed: static _ => { });
+        HeroUpgradeDialog.ShowHeroUpgrade(form.UI.HeroUpgradeDialog, eventLog: log, completed: static _ => { });
         Steps(form, count: 2);
         return form.UI.HeroUpgradeDialog;
     }

@@ -108,6 +108,33 @@ public sealed class SmallBattleWindowTests
             }
         });
 
+    /// <summary>Issue 788. The text with the round and the result lies over the middle party where it has no row above it.</summary>
+    [InstalledFact]
+    public void TheTextOfTheBattleIsOnEveryImage()
+        => WindowLayoutCheck.Boot(640, 480, loadSave: true, body: static (form, _) =>
+        {
+            Fight(form, partyCount: MostParties);
+            FastBattleWindow battle = form.UI.FastBattleWindow;
+            battle.PauseBtnClick();
+            CombatData data = Viewer(battle).Combat.CombatData;
+            foreach ((int width, int height) in new[] { (640, 480) }.Concat(WindowLayoutCheck.SmallImages).Append((640, 344)).Append((640, 346)))
+            {
+                WindowLayoutCheck.Resize(form, width, height);
+                int labelTop = 115 - (FullHeight - battle.MainWindow.WinHeight);
+                int top = labelTop >= 0 ? labelTop : 5;
+                Rect text = new(260, top, 320, top + 8);
+                // The label takes the text in one frame and shows it in the next one.
+                data.Header = "";
+                Run(form, count: 2);
+                ushort[] empty = Pixels(form, window: battle.MainWindow, hiddenRowCount: 0, strips: [text]);
+                data.Header = "MMMMMMMM";
+                Run(form, count: 2);
+                ushort[] shown = Pixels(form, window: battle.MainWindow, hiddenRowCount: 0, strips: [text]);
+                int changedCount = empty.Zip(shown).Count(static pair => pair.First != pair.Second);
+                Assert.True(changedCount > 100, userMessage: $"{width}x{height}: {changedCount}");
+            }
+        });
+
     private static CombatViewer Viewer(FastBattleWindow battle)
         => (CombatViewer)MemberNames.Field(typeof(FastBattleWindow), name: "_viewer")!.GetValue(battle)!;
 
@@ -208,13 +235,16 @@ public sealed class SmallBattleWindowTests
 
     // The pixels of the two strips between the parties, where only walls are drawn.
     private static ushort[] Walls(MainForm form, Window window, int hiddenRowCount)
+        => Pixels(form, window: window, hiddenRowCount: hiddenRowCount, strips: [new(12, 291, 186, 298), new(204, 233, 380, 240)]);
+
+    private static ushort[] Pixels(MainForm form, Window window, int hiddenRowCount, Rect[] strips)
     {
         Surface back = form.Display.ActiveDisplayController!.GetSurface(1)!;
         SurfaceLock surfaceLock = back.Lock();
         Assert.True(surfaceLock.IsReady);
         LockedSurface surface = surfaceLock.Surface;
         List<ushort> pixels = [];
-        foreach (Rect strip in (Rect[])[new(12, 291, 186, 298), new(204, 233, 380, 240)])
+        foreach (Rect strip in strips)
         {
             for (int y = strip.Top; y < strip.Bottom; y++)
             {

@@ -33,48 +33,12 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                 }
 
                 TrackLength = WinWidth - decrement.Width - increment.Width;
-                ThumbLength = TrackLength * NumberVisible / PositionCount;
-                switch (ThumbStyle)
-                {
-                    case ScrollBarThumbStyle.Icon:
-                        ThumbLength = ImageDraw.Required(ThumbImage, index: ThumbImageIndex).Width;
-                        break;
-                    case ScrollBarThumbStyle.Bar:
-                        LibraryImage thumbLeft = ImageDraw.Required(ThumbStrip, index: ThumbImageIndex);
-                        LibraryImage thumbRight = ImageDraw.Required(ThumbStrip, index: ThumbImageIndex + 2);
-                        if (ThumbLength < thumbLeft.Width + thumbRight.Width)
-                        {
-                            ThumbLength = thumbLeft.Width + thumbRight.Width;
-                        }
-
-                        break;
-                    default:
-                        break;
-                }
-
+                SetThumbLength();
                 break;
             case Style.Slider:
                 SetWinHeightWithoutInvalidate(ImageDraw.Required(ImageLibraryLineBack, index: ImageLibraryIndexBack).Height);
                 TrackLength = WinWidth;
-                ThumbLength = TrackLength * NumberVisible / PositionCount;
-                switch (ThumbStyle)
-                {
-                    case ScrollBarThumbStyle.Icon:
-                        ThumbLength = ImageDraw.Required(ThumbImage, index: ThumbImageIndex).Width;
-                        break;
-                    case ScrollBarThumbStyle.Bar:
-                        LibraryImage thumbLeft = ImageDraw.Required(ThumbStrip, index: ThumbImageIndex);
-                        LibraryImage thumbRight = ImageDraw.Required(ThumbStrip, index: ThumbImageIndex + 2);
-                        if (ThumbLength < thumbLeft.Width + thumbRight.Width)
-                        {
-                            ThumbLength = thumbLeft.Width + thumbRight.Width;
-                        }
-
-                        break;
-                    default:
-                        break;
-                }
-
+                SetThumbLength();
                 break;
             case Style.IncrementDecrement:
                 LibraryImage decrementButton = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
@@ -93,6 +57,9 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
 
         base.SetSize();
     }
+
+    private void SetThumbLength()
+        => ThumbLength = Math.Max(TrackLength * NumberVisible / PositionCount, val2: ImageDraw.Required(ThumbStrip, index: ThumbImageIndex).Width + ImageDraw.Required(ThumbStrip, index: ThumbImageIndex + 2).Width);
 
     // AoWHScroll.pas:79
     // { Draw: as TAOWVScrollBar.Draw across. The buttons of an increment/decrement pair keep parts of
@@ -148,20 +115,7 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                             thumbPosition = TrackLength - ThumbLength;
                         }
 
-                        switch (ThumbStyle)
-                        {
-                            case ScrollBarThumbStyle.Icon:
-                                SizedRectangle iconRectangle = new(Window.AbsoluteLeft + WinLeft + decrementUpFace.Width + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight);
-                                ThumbImage!.DrawTiled(ThumbImageIndex, area: iconRectangle, ref lockedSurface);
-                                break;
-                            case ScrollBarThumbStyle.Bar:
-                                SizedRectangle thumbRectangle = new(Window.AbsoluteLeft + WinLeft + decrementUpFace.Width + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight);
-                                ThumbStrip!.DrawHorizontalStrip(ThumbImageIndex, area: thumbRectangle, ref lockedSurface);
-                                break;
-                            default:
-                                break;
-                        }
-
+                        ThumbStrip!.DrawHorizontalStrip(ThumbImageIndex, area: new SizedRectangle(Window.AbsoluteLeft + WinLeft + decrementUpFace.Width + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight), ref lockedSurface);
                         break;
                     case Style.Slider:
                         SizedRectangle sliderTrackRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
@@ -172,20 +126,7 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                             thumbPosition = TrackLength - ThumbLength;
                         }
 
-                        switch (ThumbStyle)
-                        {
-                            case ScrollBarThumbStyle.Icon:
-                                SizedRectangle iconRectangle = new(Window.AbsoluteLeft + WinLeft + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight);
-                                ThumbImage!.DrawTiled(ThumbImageIndex, area: iconRectangle, ref lockedSurface);
-                                break;
-                            case ScrollBarThumbStyle.Bar:
-                                SizedRectangle thumbRectangle = new(Window.AbsoluteLeft + WinLeft + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight);
-                                ThumbStrip!.DrawHorizontalStrip(ThumbImageIndex, area: thumbRectangle, ref lockedSurface);
-                                break;
-                            default:
-                                break;
-                        }
-
+                        ThumbStrip!.DrawHorizontalStrip(ThumbImageIndex, area: new SizedRectangle(Window.AbsoluteLeft + WinLeft + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight), ref lockedSurface);
                         break;
                     case Style.IncrementDecrement:
                         if (HeldPart == 4 && HeldUpdateCount > 0)

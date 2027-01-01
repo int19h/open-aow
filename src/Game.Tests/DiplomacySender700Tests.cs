@@ -86,7 +86,7 @@ public sealed class DiplomacySender700Tests(ITestOutputHelper output)
             Day = map.Day,
             Proposal = new SendMessage { Message = ["The border is quiet."] },
         };
-        RelationWindow.ShowDiplomaticEvent(form.UI.RelationWindow, eventValue: action.CreateEventLog(), done: null);
+        RelationWindow.ShowDiplomaticEvent(form.UI.RelationWindow, eventLog: action.CreateEventLog(), done: null);
     }
 
     private static Player Sender(MainForm form)

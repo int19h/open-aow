@@ -37,6 +37,7 @@ public sealed partial class WorldMap
     private const int SmallAllyGap = 4;
     private const int SmallAllyWidth = 36;
     private const int SmallAllyHeight = 44;
+    private const int LowestAllyHeight = 30;
     private const int SmallAlliesLabelHeight = 14;
 
     // This label is bound to the lower edge of the info panel, and it belongs to a place of the map.
@@ -98,8 +99,15 @@ public sealed partial class WorldMap
             label.Alignment.TopOffset -= cut;
         }
 
+        // The lowest names of a very low image end above the buttons (issue 788).
+        int buttonTop = height - SmallButtonBottom - QuitButton.WinHeight;
+        LiftAbove(buttonTop, name: "VoW");
+        LiftAbove(buttonTop, name: "Azrac");
+        LiftAbove(azrac.TopOffset, name: "Steppe");
+
         int stripTop = InfoStripTop - cut;
-        int allyTop = stripTop + SmallPortraitGap;
+        // The strip of a very low image is below the lower edge, and the portraits then stand on the map.
+        int allyTop = Math.Min(stripTop + SmallPortraitGap, val2: height - SmallPortraitBottom - LowestAllyHeight);
         int allyHeight = Math.Min(SmallAllyHeight, val2: height - SmallPortraitBottom - allyTop);
         int allyWidth = SmallAllyWidth * allyHeight / SmallAllyHeight;
         int allyStep = allyWidth + SmallAllyGap;
@@ -113,7 +121,13 @@ public sealed partial class WorldMap
         UIComponent alliesLabel = NamedControl("AlliesLnl");
         alliesLabel.Alignment.TopOffset = 0;
         int alliesWidth = ((allies.Length - 1) * allyStep) + allyWidth;
-        Place(NamedControl("Frame"), left: SmallAllyLeft, top: stripTop - SmallAlliesLabelHeight, width: alliesWidth, height: SmallAlliesLabelHeight);
+        Place(NamedControl("Frame"), left: SmallAllyLeft, top: allyTop - SmallPortraitGap - SmallAlliesLabelHeight, width: alliesWidth, height: SmallAlliesLabelHeight);
+    }
+
+    private void LiftAbove(int bottom, string name)
+    {
+        UIComponent label = NamedControl(name);
+        label.Alignment.TopOffset = Math.Min(label.Alignment.TopOffset, val2: bottom - label.Font.GetTextHeight(label.Text));
     }
 
     private static void Place(UIComponent control, int left, int top, int width, int height)

@@ -17,14 +17,14 @@ using Aow.Platform;
 namespace Aow.Game.Tests;
 
 /// <summary>Issue 778. On an image lower than 480 rows the side panels are a stack of title bars with one open panel.</summary>
-public sealed class SidePanelStackTests
+public sealed partial class SidePanelStackTests
 {
     private const int TaskBarHeight = 48;
     private const int BarHeight = SidePanelStack.TitleBarHeight;
     private const int ScannerFrames = 40;
 
-    // ScannerChangeTileBox takes 33 pixels for each place of the map, which has a border of 6 places.
-    private const int ScenePlace = 33, SceneBorder = 6;
+    // A place of the map has 32 pixels, and the map has a border of 6 places.
+    private const int ScenePlace = 32, SceneBorder = 6, BattleSideBorder = 8;
     private const int WorldWidth = 200, BattleWidth = 150;
 
     [InstalledFact]
@@ -147,7 +147,10 @@ public sealed class SidePanelStackTests
             StartAiming(form);
             AssertPlace(form, panel: target, top: BarHeight, height: OpenHeight(form, panelCount: 3), width: WorldWidth);
             AssertPlace(form, panel: worldMap, top: 0, height: BarHeight, width: WorldWidth);
-            WindowLayoutCheck.Check(form, window: target, pictureName: "world-aiming");
+            WindowLayoutCheck.Draw(form, pictureName: "world-aiming");
+            // The middle of the memo, which has no text, is under its label on the lowest image.
+            string[] covered = height == 320 ? ["TargetSelectionDialog/Dlg/DefaultPnl/DefaultMemo"] : [];
+            Assert.Equal(covered, WindowLayoutCheck.Faults(form, window: target).Select(static fault => fault[..fault.IndexOf(' ', comparisonType: StringComparison.Ordinal)]));
 
             // The world map answers during the aiming, because a target can be anywhere.
             PressBar(form, panel: worldMap);
@@ -187,12 +190,16 @@ public sealed class SidePanelStackTests
         WindowLayoutCheck.Resize(form, 640, 480);
         WindowLayoutCheck.Draw(form, pictureName: "battle-unit");
         string[] fullFaults = [.. panels.SelectMany(panel => Faults(form, panel))];
-        foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
+        // The panel of the unit has its first full height at 327 rows (issue 788).
+        foreach ((int width, int height) in (IEnumerable<(int Width, int Height)>)[.. WindowLayoutCheck.SmallImages, (640, 326), (640, 327)])
         {
             WindowLayoutCheck.Resize(form, width, height);
             for (int i = 0; i < panels.Length; i++)
             {
                 PressBar(form, panel: panels[i]);
+                AssertStack(form, panels: panels, openPanel: i, width: BattleWidth);
+                // Nothing changes without a press.
+                TitleSceneSizeTests.Step(form);
                 AssertStack(form, panels: panels, openPanel: i, width: BattleWidth);
                 CheckStack(form, panels: panels, openPanel: i, pictureName: $"battle-open{i}", fullFaults);
             }
@@ -472,7 +479,9 @@ public sealed class SidePanelStackTests
             PressBar(form, panel: worldMap);
             PressBar(form, panel: events);
             Assert.Equal(place, list.ListOffset);
-            WindowLayoutCheck.Resize(form, width, height - 10);
+            WindowLayoutCheck.Resize(form, width, height + 10);
+            Assert.Equal(place, list.ListOffset);
+            WindowLayoutCheck.Resize(form, width, height);
             Assert.Equal(place, list.ListOffset);
             ui.Engine.StrategicMap.Selection.UnselectLocation();
             TitleSceneSizeTests.Step(form);
@@ -589,11 +598,8 @@ public sealed class SidePanelStackTests
 
         // The frame is drawn at these places. Its middle is the view that the map has already.
         AssertMiddle(x: left + (scanner.WinWidth / 2), y: top + (scanner.WinHeight / 2), column: columns / 2, row: rows / 2);
-        int frameLeft = scanner.TileBoxLeft * scanner.WinWidth / columns;
-        int frameTop = scanner.TileBoxTop * scanner.WinHeight / rows;
-        int frameWidth = scanner.TileBoxWidth * scanner.WinWidth / columns;
-        int frameHeight = (scanner.TileBoxHeight + 2) * scanner.WinHeight / rows;
-        AssertMiddle(x: left + frameLeft + (frameWidth / 2), y: top + frameTop + (frameHeight / 2), column: scanner.TileBoxLeft + (scanner.TileBoxWidth / 2), row: scanner.TileBoxTop + (scanner.TileBoxHeight / 2) + 1);
+        SizedRectangle frame = scanner.BoxRectangle;
+        AssertMiddle(x: left + frame.Left + (frame.Width / 2), y: top + frame.Top + (frame.Height / 2), column: scanner.TileBoxLeft + (scanner.TileBoxWidth / 2), row: scanner.TileBoxTop + (scanner.TileBoxHeight / 2));
 
         void AssertInView(int x, int y, int column, int row)
         {
@@ -608,7 +614,7 @@ public sealed class SidePanelStackTests
             int halfHeight = scanner.TileBoxHeight / 2;
             Press(form, x: x, y: y);
             (int sceneX, int sceneY) = Scene(form);
-            Assert.InRange((sceneX / ScenePlace) - SceneBorder + halfWidth, column - 1, column + 1);
+            Assert.InRange((sceneX / ScenePlace) - (form.UI.Engine.StrategicMap.CombatMap is null ? SceneBorder : BattleSideBorder) + halfWidth, column - 1, column + 1);
             Assert.InRange((sceneY / ScenePlace) - SceneBorder + halfHeight, row - 1, row + 1);
         }
     }
@@ -819,7 +825,10 @@ public sealed class SidePanelStackTests
     }
 
     private static void BootWorld(int width, int height, Action<MainForm> body)
-        => WindowLayoutCheck.Boot(width, height, loadSave: true, body: (form, _) =>
+        => BootWorld(width, height, body: (form, _) => body(form));
+
+    private static void BootWorld(int width, int height, Action<MainForm, HeadlessDisplayHost> body, MemorySettingsStore? settings = null)
+        => WindowLayoutCheck.Boot(width, height, loadSave: true, settings: settings, body: (form, displayHost) =>
         {
             for (int i = 0; i < 60 && form.UI.Engine.StrategicMapOrNull is null; i++)
             {
@@ -829,6 +838,6 @@ public sealed class SidePanelStackTests
             form.UI.Engine.Hooks.SuppressAI = true;
             form.UI.NewTurnDialog.Window.Visible = false;
             TitleSceneSizeTests.Step(form);
-            body(form);
+            body(form, displayHost);
         });
 }

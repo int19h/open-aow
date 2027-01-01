@@ -23,12 +23,12 @@ public sealed partial class General
 
     public void ManagerUpdate()
     {
-        Menu unit = UI.UnitBanner.BannerMenu;
-        if (unit.ShowPending && !unit.Visible)
+        Menu menu = UI.UnitBanner.BannerMenu;
+        if (menu.ShowPending && !menu.Visible)
         {
-            unit.WinLeft = unit.MenuLeft;
-            unit.WinTop = unit.MenuTop;
-            unit.Visible = true;
+            menu.WinLeft = menu.MenuLeft;
+            menu.WinTop = menu.MenuTop;
+            menu.Visible = true;
         }
         Menu info = UI.InfoBanner.BannerMenu;
         if (info.ShowPending && !info.Visible)

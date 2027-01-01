@@ -8,6 +8,6 @@ public sealed partial class CombatUnitInfo
     public override void Loaded()
     {
         base.Loaded();
-        MainWindow.SmallLayout = () => SidePanelStack.ArrangeTitleBar([NamedControl("Min"), NamedControl("Close")], kept: [NamedControl("Center")]);
+        MainWindow.SmallLayout = () => SidePanelStack.ArrangePanel(MainWindow, removed: [NamedControl("Min"), NamedControl("Close")], kept: [NamedControl("Center")]);
     }
 }

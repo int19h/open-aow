@@ -85,26 +85,26 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
     // AOWPyreScrn.pas:127
     // A picture or a mode that fails puts the screen back, and the end of the chain runs as after the
     // continue button. The original leaves the overlay (docs/specs/deviations.md section 240).
-    public void ShowGameOver(GameOverEventLog eventValue, ExecuteDoneEvent? done)
+    public void ShowGameOver(GameOverEventLog eventLog, ExecuteDoneEvent? done)
     {
         if (GateSwitches.EmulateOriginalBugs)
         {
-            OpenGameOver(eventValue, done: done);
+            OpenGameOver(eventLog, done: done);
             return;
         }
 
         WindowManager manager = UI.General.Manager;
         int applied = manager.OverlayPriority;
         int pending = manager.PendingOverlayPriority;
-        bool titlePanel = UI.TitleWindow.TitlePanel.Visible;
-        bool deadPanel = DeadPanel.Visible;
-        bool mainWindow = UI.TitleWindow.MainWindow.Visible;
+        bool isTitlePanelVisible = UI.TitleWindow.TitlePanel.Visible;
+        bool isDeadPanelVisible = DeadPanel.Visible;
+        bool isMainWindowVisible = UI.TitleWindow.MainWindow.Visible;
         SongStatus? previousSong = SavedSongStatus;
         VideoDialog.SceneState scene = UI.VideoDialog.CaptureScene();
         string directory = RtlHost.Files.CurrentDirectory;
         try
         {
-            OpenGameOver(eventValue, done: done);
+            OpenGameOver(eventLog, done: done);
         }
         catch
         {
@@ -123,9 +123,9 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
             });
             TeardownSequence.RunRelease(name: "pyre panels", release: () =>
             {
-                UI.TitleWindow.TitlePanel.Visible = titlePanel;
-                DeadPanel.Visible = deadPanel;
-                UI.TitleWindow.MainWindow.Visible = mainWindow;
+                UI.TitleWindow.TitlePanel.Visible = isTitlePanelVisible;
+                DeadPanel.Visible = isDeadPanelVisible;
+                UI.TitleWindow.MainWindow.Visible = isMainWindowVisible;
             });
             TeardownSequence.RunRelease(name: "pyre video", release: () => UI.VideoDialog.RestoreScene(scene));
             TeardownSequence.RunRelease(name: "pyre overlay", release: () => manager.RestoreOverlay(applied, pending: pending));
@@ -173,22 +173,22 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         ShowResults(UI.ResultsWindow);
     }
 
-    private void OpenGameOver(GameOverEventLog eventValue, ExecuteDoneEvent? done)
+    private void OpenGameOver(GameOverEventLog eventLog, ExecuteDoneEvent? done)
     {
         _animationFrame = 0;
-        GameOverEvent = eventValue;
+        GameOverEvent = eventLog;
         _done = done;
         SavedSongStatus = AudioPlayback.BackupSongStatus();
         _ = (AudioHost.SoundSystem?.FadeMusicVolume(0, speed: 1));
         UI.General.Manager.OverlayPriority = WindowManager.FullScreenOverlayPriority;
-        switch (UI.Engine.StrategicMap.Players[eventValue.Player].GameOverStatus)
+        switch (UI.Engine.StrategicMap.Players[eventLog.Player].GameOverStatus)
         {
             case GameOverStatus.Lost:
                 _animation = AudioPlayback.PlaySample("Sfx\\Attack\\Fireloop.wav", volume: 64, looped: true, delay: 0, panning: SamplePanning.Center, callback: null);
-                UI.Engine.StrategicMap.TutorialControl.ShowMessage(68, immediate: true, onceOnly: true);
+                UI.Engine.StrategicMap.TutorialControl.ShowMessage(68, isImmediate: true, isShownOnce: true);
                 break;
             case GameOverStatus.Won:
-                UI.Engine.StrategicMap.TutorialControl.ShowMessage(67, immediate: true, onceOnly: true);
+                UI.Engine.StrategicMap.TutorialControl.ShowMessage(67, isImmediate: true, isShownOnce: true);
                 break;
             case GameOverStatus.None:
             default:

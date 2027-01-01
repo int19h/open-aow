@@ -13,8 +13,8 @@ public sealed partial class ScannerWindow
         ScannerField field = new(Scanner, frame: (Frame)NamedControl("ScannerFrame"), BuildingCheckBox, ArmyCheckBox, NaturalCheckBox, ScannerTabs);
         MainWindow.SmallLayout = () =>
         {
-            SidePanelStack.ArrangeTitleBar([NamedControl("SMinIcon")], kept: [NamedControl("Help")]);
             field.Arrange(MainWindow.MinHeight);
+            SidePanelStack.ArrangePanel(MainWindow, removed: [NamedControl("SMinIcon")], kept: [NamedControl("Help")]);
         };
     }
 }

@@ -10,7 +10,7 @@ public sealed partial class PlayerInfoWindow
         base.Loaded();
         MainWindow.SmallLayout = () =>
         {
-            SidePanelStack.ArrangeTitleBar([NamedControl("Min")], kept: [NamedControl("Center"), NamedControl("Help")]);
+            SidePanelStack.ArrangePanel(MainWindow, removed: [NamedControl("Min")], kept: [NamedControl("Center"), NamedControl("Help")]);
             // The panel gets another height with each image and each panel beside it (issue 784).
             EventList.KeepsEnd = true;
         };

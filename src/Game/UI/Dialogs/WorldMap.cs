@@ -550,8 +550,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
         UI.LeaderSetupWindow.DefaultButton.Visible = false;
         UI.LeaderSetupWindow.PreviousButton.Visible = false;
         UI.LeaderSetupWindow.SetFixedSpheres(picks);
-        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_assignNewSpheresFormat), arguments: [NewSpheresPerRace.ToString(CultureInfo.InvariantCulture)]);
-        UI.LeaderSetupWindow.Phase3Header.Text = format;
+        string headerText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_assignNewSpheresFormat), arguments: [NewSpheresPerRace.ToString(CultureInfo.InvariantCulture)]);
+        UI.LeaderSetupWindow.Phase3Header.Text = headerText;
         UI.LeaderSetupWindow.LeaderPanel.ImageLibraryTexture = UI.Graphics.WorldMap;
         UI.LeaderSetupWindow.LeaderPanel.ImageLibraryIndexTexture = 0;
     }
@@ -1102,9 +1102,9 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
             campaign.State = WorldMapCampaignState.Intro;
             campaign.Page = 0;
             int? path = WorldMapCampaign.GetCampaignScenario(campaign, index: campaign.CurrentScenarioId).GetPath(index);
-            if (IndexOfScenario(campaign, pathId: path) is { } found)
+            if (IndexOfScenario(campaign, pathId: path) is { } scenarioIndex)
             {
-                campaign.SelectNextScenario(found);
+                campaign.SelectNextScenario(scenarioIndex);
             }
             else
             {

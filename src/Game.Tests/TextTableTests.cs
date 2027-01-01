@@ -439,7 +439,7 @@ public sealed partial class TextTableTests
                     typeof(StrategicMap).GetProperty(nameof(StrategicMap.VictoryCondition))!.SetValue(map, value: condition);
                     EngineFixture.SetMap(map);
 
-                    PopupWindows.ShowInformationBook(dialog, eventValue: null, done: null);
+                    PopupWindows.ShowInformationBook(dialog, eventLog: null, done: null);
 
                     List<string> lines = [];
                     for (int i = 0; i < dialog.RightPageMemo.Items.Count; i++)

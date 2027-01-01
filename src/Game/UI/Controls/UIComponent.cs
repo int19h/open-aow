@@ -471,7 +471,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         if (Valid && _visible)
         {
             int count = BlitCount;
-            bool add = true;
+            bool isUncovered = true;
             if (rectangle.Left < 0)
             {
                 rectangle.Left = 0;
@@ -485,12 +485,12 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
             DirtyRectangle entry;
             if (rectangle.Right < rectangle.Left || rectangle.Bottom < rectangle.Top)
             {
-                add = false;
+                isUncovered = false;
             }
             else
             {
                 int listIndex = 0;
-                while (listIndex < count && add)
+                while (listIndex < count && isUncovered)
                 {
                     entry = BlitList[listIndex];
                     if (rectangle.Right >= entry.Rectangle.Left && rectangle.Left <= entry.Rectangle.Right && rectangle.Bottom >= entry.Rectangle.Top && rectangle.Top <= entry.Rectangle.Bottom)
@@ -504,7 +504,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                 {
                                     if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
-                                        add = false;
+                                        isUncovered = false;
                                     }
                                     else
                                     {
@@ -670,7 +670,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                 }
             }
 
-            if (add)
+            if (isUncovered)
             {
                 if (BlitCount == BlitList.Count)
                 {
@@ -694,7 +694,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         if (Valid && _visible)
         {
             int count = DrawCount;
-            bool add = true;
+            bool isUncovered = true;
             if (rectangle.Left < 0)
             {
                 rectangle.Left = 0;
@@ -708,12 +708,12 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
             DirtyRectangle entry;
             if (rectangle.Right < rectangle.Left || rectangle.Bottom < rectangle.Top)
             {
-                add = false;
+                isUncovered = false;
             }
             else
             {
                 int listIndex = 0;
-                while (listIndex < count && add)
+                while (listIndex < count && isUncovered)
                 {
                     entry = DrawList[listIndex];
                     if (rectangle.Right >= entry.Rectangle.Left && rectangle.Left <= entry.Rectangle.Right && rectangle.Bottom >= entry.Rectangle.Top && rectangle.Top <= entry.Rectangle.Bottom)
@@ -727,7 +727,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                                 {
                                     if (rectangle.Bottom <= entry.Rectangle.Bottom)
                                     {
-                                        add = false;
+                                        isUncovered = false;
                                     }
                                     else
                                     {
@@ -893,7 +893,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                 }
             }
 
-            if (add)
+            if (isUncovered)
             {
                 if (DrawCount == DrawList.Count)
                 {

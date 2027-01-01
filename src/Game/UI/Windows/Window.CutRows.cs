@@ -11,7 +11,11 @@ public partial class Window
     /// </summary>
     public int CutRows { get; set; }
 
+    // A window that lost rows is as high as the one that cut them wants. Its smallest height is for the whole window, so
+    // it counts again when the rows are back.
+    private bool IsCutOff => CutRows > 0;
+
     protected internal override int ContentHeight => WinHeight + CutRows;
 
-    private bool IsCut(UIComponent control) => CutRows > 0 && control.WinTop + control.WinHeight > WinHeight;
+    private bool IsCut(UIComponent control) => IsCutOff && control.WinTop + control.WinHeight > WinHeight;
 }

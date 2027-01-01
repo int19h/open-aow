@@ -31,7 +31,7 @@ public sealed partial class CityScreen
         protected CityScreen Screen { get; } = screen;
 
         /// <summary>Fills the panels and the buttons for the picked activity. The screen has hidden them before.</summary>
-        public abstract void Show(bool rebuilding);
+        public abstract void Show(bool isRebuilding);
 
         /// <summary>The first button: the city starts the activity now.</summary>
         public abstract void Start();
@@ -55,15 +55,15 @@ public sealed partial class CityScreen
         public override int Picture => s_merchandise.ActivityImage(Screen.City);
 
         // AoWCityScreen.pas:972
-        public override void Show(bool rebuilding)
+        public override void Show(bool isRebuilding)
         {
             Screen.CityButton1.Visible = true;
             string produceMerchandise = Screen.UI.Engine.TranslateResourceString(GameText.ProduceMerchandiseText);
             Screen.CityButton1.Text = produceMerchandise;
-            bool queueLocked = Screen.City.Production.IsQueueLocked();
-            Screen.CityButton2.Visible = !queueLocked;
-            string queue = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
-            Screen.CityButton2.Text = queue;
+            bool isQueueLocked = Screen.City.Production.IsQueueLocked();
+            Screen.CityButton2.Visible = !isQueueLocked;
+            string queueText = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
+            Screen.CityButton2.Text = queueText;
             string cityTrade = Screen.UI.Engine.TranslateResourceString(s_cityTradeText);
             Screen.UpgradeMemo.Items.Text = cityTrade;
             Screen.UpgradePanel.Visible = true;
@@ -101,13 +101,13 @@ public sealed partial class CityScreen
         public override int Picture => s_order.ActivityImage(Screen.City);
 
         // AoWCityScreen.pas:972
-        public override void Show(bool rebuilding)
+        public override void Show(bool isRebuilding)
         {
             Screen.CityButton1.Visible = true;
             string upgrade = Screen.UI.Engine.TranslateResourceString(GameText.UpgradeText);
             Screen.CityButton1.Text = upgrade;
-            bool queueLocked = Screen.City.Production.IsQueueLocked();
-            Screen.CityButton2.Visible = !queueLocked;
+            bool isQueueLocked = Screen.City.Production.IsQueueLocked();
+            Screen.CityButton2.Visible = !isQueueLocked;
             string queueText = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
             Screen.CityButton2.Text = queueText;
             string cityUpgrade = Screen.UI.Engine.TranslateResourceString(s_cityUpgradeText);
@@ -154,15 +154,15 @@ public sealed partial class CityScreen
         public override int Picture => s_order.ActivityImage(Screen.City);
 
         // AoWCityScreen.pas:972
-        public override void Show(bool rebuilding)
+        public override void Show(bool isRebuilding)
         {
             Screen.CityButton1.Visible = true;
             string fortify = Screen.UI.Engine.TranslateResourceString(GameText.FortifyText);
             Screen.CityButton1.Text = fortify;
-            bool queueLocked = Screen.City.Production.IsQueueLocked();
-            Screen.CityButton2.Visible = !queueLocked;
-            string queue = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
-            Screen.CityButton2.Text = queue;
+            bool isQueueLocked = Screen.City.Production.IsQueueLocked();
+            Screen.CityButton2.Visible = !isQueueLocked;
+            string queueText = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
+            Screen.CityButton2.Text = queueText;
             string cityFortify = Screen.UI.Engine.TranslateResourceString(s_cityFortifyText);
             Screen.UpgradeMemo.Items.Text = cityFortify;
             Screen.UpgradePanel.Visible = true;
@@ -182,8 +182,8 @@ public sealed partial class CityScreen
 
             string fortifyText = Screen.UI.Engine.TranslateResourceString(GameText.FortifyText);
             Screen.UpgradeLabel.Text = fortifyText;
-            string raceNames = Screen.UI.Engine.TranslateResourceString(GameTables.RaceNames[Screen.City.Race]);
-            string relationText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(s_relationPlusFormat), arguments: [raceNames, 5]);
+            string raceName = Screen.UI.Engine.TranslateResourceString(GameTables.RaceNames[Screen.City.Race]);
+            string relationText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(s_relationPlusFormat), arguments: [raceName, 5]);
             Screen.UpgradeInfoLabel.Text = relationText;
         }
 
@@ -216,17 +216,17 @@ public sealed partial class CityScreen
         public override int Picture => s_order.ActivityImage(Screen.City);
 
         // AoWCityScreen.pas:972
-        public override void Show(bool rebuilding)
+        public override void Show(bool isRebuilding)
         {
             Screen.MigratePanel.Visible = true;
-            if (rebuilding && !GateSwitches.EmulateOriginalBugs)
+            if (isRebuilding && !GateSwitches.EmulateOriginalBugs)
             {
-                bool inView = HeldRow.IsInView(index: Screen.MigrationRaceList.Selected, list: Screen.MigrationRaceList);
+                bool isInView = HeldRow.IsInView(index: Screen.MigrationRaceList.Selected, list: Screen.MigrationRaceList);
                 int index = Screen._heldMigrationRace is null
                     ? -1
                     : HeldRow.IndexOf(Screen.MigrationRaceList.Items, holds: item => item is MigrationItem migration && migration.Race == Screen._heldMigrationRace);
                 Screen.SelectMigration(index);
-                HeldRow.Show(index, bar: Screen.MigrationScrollBar, list: Screen.MigrationRaceList, intoView: inView, linked: [Screen.MigrationTurnsList, Screen.MigrationRelationList]);
+                HeldRow.Show(index, bar: Screen.MigrationScrollBar, list: Screen.MigrationRaceList, scrollsIntoView: isInView, linked: [Screen.MigrationTurnsList, Screen.MigrationRelationList]);
             }
             else
             {
@@ -241,7 +241,7 @@ public sealed partial class CityScreen
             int race = Screen.MigrationRaceList.Items.Objects[Screen.MigrationRaceList.Selected]!.Race;
             if (Screen.City.CanMigrate(race).IsAllowed)
             {
-                Screen.UI.Engine.StrategicMap.TutorialControl.ShowMessage(66, immediate: true, onceOnly: true);
+                Screen.UI.Engine.StrategicMap.TutorialControl.ShowMessage(66, isImmediate: true, isShownOnce: true);
                 _ = Screen.City.Migrate(race);
                 Screen.SetMode(CityPage.Info);
             }
@@ -257,7 +257,7 @@ public sealed partial class CityScreen
         public override int Picture => s_order.ActivityImage(Screen.City);
 
         // AoWCityScreen.pas:972
-        public override void Show(bool rebuilding)
+        public override void Show(bool isRebuilding)
         {
             Screen.CityButton1.Visible = true;
             string loot = Screen.UI.Engine.TranslateResourceString(GameText.LootText);
@@ -268,8 +268,8 @@ public sealed partial class CityScreen
             Screen.UpgradePicture.CurrentImage = 25;
             string lootText = Screen.UI.Engine.TranslateResourceString(GameText.LootText);
             Screen.UpgradeLabel.Text = lootText;
-            string raceNames = Screen.UI.Engine.TranslateResourceString(GameTables.RaceNames[Screen.City.Race]);
-            string relationText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(s_relationMinusFormat), arguments: [raceNames, -30]);
+            string raceName = Screen.UI.Engine.TranslateResourceString(GameTables.RaceNames[Screen.City.Race]);
+            string relationText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(s_relationMinusFormat), arguments: [raceName, -30]);
             Screen.UpgradeInfoLabel.Text = relationText;
         }
 
@@ -291,7 +291,7 @@ public sealed partial class CityScreen
         public override int Picture => UIGraphics.RazePicture;
 
         // AoWCityScreen.pas:972
-        public override void Show(bool rebuilding)
+        public override void Show(bool isRebuilding)
         {
             Screen.CityButton1.Visible = true;
             string raze = Screen.UI.Engine.TranslateResourceString(GameText.RazeText);
@@ -302,8 +302,8 @@ public sealed partial class CityScreen
             Screen.UpgradePicture.CurrentImage = 26;
             string razeText = Screen.UI.Engine.TranslateResourceString(GameText.RazeText);
             Screen.UpgradeLabel.Text = razeText;
-            string raceNames = Screen.UI.Engine.TranslateResourceString(GameTables.RaceNames[Screen.City.Race]);
-            string relationText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(s_relationMinusFormat), arguments: [raceNames, -30]);
+            string raceName = Screen.UI.Engine.TranslateResourceString(GameTables.RaceNames[Screen.City.Race]);
+            string relationText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(s_relationMinusFormat), arguments: [raceName, -30]);
             Screen.UpgradeInfoLabel.Text = relationText;
         }
 
@@ -322,7 +322,7 @@ public sealed partial class CityScreen
     private abstract class UnitActivity(CityScreen screen) : CityActivity(screen)
     {
         // AoWCityScreen.pas:972
-        public sealed override void Show(bool rebuilding)
+        public sealed override void Show(bool isRebuilding)
         {
             // SelectProduction chose a slot that holds a unit. A migration that ends while the screen is open can shorten the list (#636).
             Unit unit = Screen.City.Production.CreateUnitProduction(Screen._productionIndex)!;
@@ -377,10 +377,10 @@ public sealed partial class CityScreen
             Screen.CityButton1.Visible = true;
             string produce = Screen.UI.Engine.TranslateResourceString(GameText.ProduceText);
             Screen.CityButton1.Text = produce;
-            bool queueLocked = Screen.City.Production.IsQueueLocked();
-            Screen.CityButton2.Visible = !queueLocked;
-            string queue = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
-            Screen.CityButton2.Text = queue;
+            bool isQueueLocked = Screen.City.Production.IsQueueLocked();
+            Screen.CityButton2.Visible = !isQueueLocked;
+            string queueText = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
+            Screen.CityButton2.Text = queueText;
             string name = unit.GetName();
             string unitText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.ProduceFormat), arguments: [name]);
             Screen.UnitLabel.Text = unitText;
@@ -395,7 +395,7 @@ public sealed partial class CityScreen
         {
             if (Screen.UI.Engine.StrategicMap.WarnUnlessAllowed(Screen.City.CanProduce(Screen._productionIndex, queue: false)))
             {
-                Screen.UI.Engine.StrategicMap.TutorialControl.ShowMessage(59, immediate: true, onceOnly: true);
+                Screen.UI.Engine.StrategicMap.TutorialControl.ShowMessage(59, isImmediate: true, isShownOnce: true);
                 _ = Screen.City.Produce(Screen._productionIndex, queue: false);
                 Screen.SetMode(CityPage.Info);
             }
@@ -420,10 +420,10 @@ public sealed partial class CityScreen
             Screen.CityButton1.Visible = true;
             string install = Screen.UI.Engine.TranslateResourceString(GameText.InstallText);
             Screen.CityButton1.Text = install;
-            bool queueLocked = Screen.City.Production.IsQueueLocked();
-            Screen.CityButton2.Visible = !queueLocked;
-            string queue = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
-            Screen.CityButton2.Text = queue;
+            bool isQueueLocked = Screen.City.Production.IsQueueLocked();
+            Screen.CityButton2.Visible = !isQueueLocked;
+            string queueText = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
+            Screen.CityButton2.Text = queueText;
             string name = unit.GetName();
             string unitText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.InstallFormat), arguments: [name]);
             Screen.UnitLabel.Text = unitText;

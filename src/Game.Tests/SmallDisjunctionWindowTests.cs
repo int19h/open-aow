@@ -21,7 +21,7 @@ public sealed class SmallDisjunctionWindowTests
             CheckPlaces(form, dialog, windowHeight: 430, mapHeight: 142, visibleRowCount: 7);
             string[] full = WindowLayoutCheck.Layout(dialog.Window);
             foreach ((int width, int height, int windowHeight, int mapHeight, int visibleRowCount) in (ReadOnlySpan<(int, int, int, int, int)>)
-                [(734, 372, 372, 101, 6), (852, 393, 393, 105, 7), (720, 360, 360, 89, 6), (800, 430, 430, 142, 7)])
+                [(734, 372, 372, 101, 6), (852, 393, 393, 105, 7), (720, 360, 360, 89, 6), (640, 320, 320, 49, 6), (800, 430, 430, 142, 7)])
             {
                 WindowLayoutCheck.Resize(form, width, height);
                 CheckPlaces(form, dialog, windowHeight: windowHeight, mapHeight: mapHeight, visibleRowCount: visibleRowCount);

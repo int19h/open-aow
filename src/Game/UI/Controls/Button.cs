@@ -72,8 +72,8 @@ public sealed partial class Button(Component? owner) : BaseButton(owner)
     {
         base.CheckMouseMove(shift, x, y);
         Handled = false;
-        bool oldChecked = Checked;
-        bool oldLit = Lit;
+        bool wasChecked = Checked;
+        bool wasLit = Lit;
         Redraw = false;
         if (Window.Handled || x < Window.AbsoluteLeft + WinLeft || x > Window.AbsoluteLeft + WinLeft + WinWidth - 1 || y < Window.AbsoluteTop + WinTop || y > Window.AbsoluteTop + WinTop + WinHeight - 1)
         {
@@ -89,7 +89,7 @@ public sealed partial class Button(Component? owner) : BaseButton(owner)
             RaiseMouseMove(shift, x, y);
         }
 
-        if (oldLit != Lit || oldChecked != Checked)
+        if (wasLit != Lit || wasChecked != Checked)
         {
             IsDrawn = false;
         }

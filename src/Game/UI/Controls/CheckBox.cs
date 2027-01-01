@@ -99,7 +99,7 @@ public sealed partial class CheckBox(Component? owner) : BaseButton(owner)
     {
         base.CheckMouseMove(shift, x, y);
         Handled = false;
-        bool oldLit = Lit;
+        bool wasLit = Lit;
         if (x < Window.AbsoluteLeft + WinLeft || x > Window.AbsoluteLeft + WinLeft + WinWidth - 1 || y < Window.AbsoluteTop + WinTop || y > Window.AbsoluteTop + WinTop + WinHeight - 1)
         {
             Lit = false;
@@ -113,7 +113,7 @@ public sealed partial class CheckBox(Component? owner) : BaseButton(owner)
         }
 
         Redraw = Lit;
-        if (oldLit != Lit)
+        if (wasLit != Lit)
         {
             IsDrawn = false;
         }

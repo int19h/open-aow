@@ -33,3 +33,13 @@ msgstr "Diminuer"
 #: OpenAoW/PortText.Increase
 msgid "Increase"
 msgstr "Augmenter"
+
+#. not checked by a native speaker
+#: AoW/TUnitWindow/GroundL
+msgid "Shows the previous items on the ground."
+msgstr "Affiche les articles précédents sur le sol."
+
+#. not checked by a native speaker
+#: AoW/TUnitWindow/GroundR
+msgid "Shows the next items on the ground."
+msgstr "Affiche les articles suivants sur le sol."

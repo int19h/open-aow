@@ -52,12 +52,10 @@ public sealed partial class General
     }
 
     // The registry gave the windows their places. On a small image those are the places for a full one.
-    internal void KeepSidePanelPlaces()
+    internal void KeepSidePanelPlaces(IReadOnlyCollection<Window> movedWindows)
     {
-        foreach (SidePanelStack stack in SidePanelStacks())
-        {
-            stack.KeepPlaces();
-        }
+        WorldPanels.KeepPlaces(movedWindows);
+        BattlePanels.KeepPlaces(movedWindows);
     }
 
     internal void StartBattlePanels() => _battlePanels?.Start();
@@ -77,22 +75,21 @@ public sealed partial class General
 
         foreach (SidePanelStack stack in SidePanelStacks())
         {
-            _ = stack.FollowImage();
+            stack.FollowImage();
             stack.Arrange();
         }
     }
 
-    private bool FollowImageOfSidePanels()
+    private void FollowImageOfSidePanels()
     {
-        bool isFullAgain = WorldPanels.FollowImage();
-        _ = BattlePanels.FollowImage();
-        return isFullAgain;
+        WorldPanels.FollowImage();
+        BattlePanels.FollowImage();
     }
 
-    private void FinishSidePanelReset(bool isFullAgain)
+    private void FinishSidePanelReset()
     {
-        WorldPanels.FinishReset(isFullAgain);
-        BattlePanels.FinishReset(isFullAgain);
+        WorldPanels.FinishReset();
+        BattlePanels.FinishReset();
     }
 
     // The two methods for a hidden and a shown map keep the state of a full image. The stack shows the panels anyway.
@@ -119,14 +116,12 @@ public sealed partial class General
         }
     }
 
-    // The place of a panel on a full image. The registry keeps no place in a stack.
-    private WindowPlace PlaceOf(Window window)
-    {
-        SidePanel? panel = _worldPanels is { IsActive: true } && _battlePanels is not null
-            ? _worldPanels.Find(window) ?? _battlePanels.Find(window)
-            : null;
-        return panel?.FullPlace ?? WindowPlace.Of(window);
-    }
+    // The registry keeps a place that the player chose for a full image. Zeros are the first layout there, because its
+    // places are only right for one size of the image.
+    private WindowPlace PlaceToSave(Window window)
+        => (_worldPanels?.Find(window) ?? _battlePanels?.Find(window)) is { } panel
+            ? panel.PlayerPlace ?? default
+            : WindowPlace.Of(window);
 
     private void PlayTitleBarSound() => PlayButtonSound(ButtonSound.Click);
 }

@@ -6,5 +6,6 @@ public sealed partial class FileDialogWindow
     {
         base.Loaded();
         SaveList?.WheelScrollBar = SaveScrollBar;
+        Window.SmallLayout = ArrangeSmall;
     }
 }
