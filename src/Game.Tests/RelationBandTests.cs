@@ -305,6 +305,23 @@ public sealed class RelationBandTests
         Assert.Equal(12, window.ShownPlayer);
     }
 
+    // The overlay closes every other window to the mouse. A relation window that does not open leaves it off.
+    [Fact]
+    public void ARelationWindowThatFailsLeavesTheOtherWindowsOpenToTheMouse()
+    {
+        using MapScope scope = new();
+        using DialogScope dialogs = new();
+        RecordingRelWindow window = CreateWindow(dialogs.UI);
+        window.MainWindow.Visible = false;
+        // The list of the players fails after the window has started to fill itself.
+        typeof(RelationWindow).GetProperty(nameof(RelationWindow.Players))!.SetValue(obj: window, value: null);
+
+        _ = Assert.Throws<NullReferenceException>(() => window.ShowRelations(PlayerId.Player1));
+
+        Assert.False(window.MainWindow.Visible);
+        Assert.Equal(0, dialogs.UI.General.Manager.PendingOverlayPriority);
+    }
+
     [Fact]
     public void ResetChecksClearsBothCheckBands()
     {

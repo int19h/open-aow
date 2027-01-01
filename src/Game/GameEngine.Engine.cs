@@ -383,7 +383,14 @@ public partial class GameEngine : OwningNode
     // rwEObject passes it to OnError. No handler continues. A player-facing load passes a list for
     // the objects the load goes on without (issue 384).
     public void ReadTree(GameFileTree tree, EngineObject objectValue, ProgressEvent? progress, bool preview = false, LoadErrorHandler? onError = null, ICollection<DroppedObject>? dropped = null)
-        => UseOwnSpriteOrder(tree, read: () => TreeReader.ReadObject(tree.Root, objectValue: objectValue, factory: new EnginePersistableFactory(this, progress: progress) { OwnDocument = tree.Own }, onError: onError, preview: preview, dropped: dropped));
+    {
+        UseOwnSpriteOrder(tree, read: () => TreeReader.ReadObject(tree.Root, objectValue: objectValue, factory: new EnginePersistableFactory(this, progress: progress) { OwnDocument = tree.Own }, onError: onError, preview: preview, dropped: dropped));
+        // The counter of an original file can stand below the id of a dead unit that an event names.
+        if (!preview && !tree.Own && objectValue is StrategicMap map)
+        {
+            map.UnitControl.StepPastNamedIds(tree);
+        }
+    }
 
     // An own document already holds the live sprite order. Appending keeps a run of equal show
     // priorities. An original image still inserts before equals (deviations.md section 86).

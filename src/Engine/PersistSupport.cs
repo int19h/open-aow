@@ -538,7 +538,7 @@ public static class PersistSupport
     /// original <c>ReadWrite</c> ran under that stream's mode (read, text only, translate), and a
     /// tree method asks this where that mode visited other members than a save does.
     /// </summary>
-    public static bool Translating(this IPersister persister) => persister is TranslatePersister;
+    public static bool Translating(this IPersister persister) => persister is TranslatePersister { Stream.TranslatesText: true };
 
     /// <summary>
     /// Sets the error handler of the translate stream that visits the object, as the original

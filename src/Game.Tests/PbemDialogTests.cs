@@ -8,7 +8,7 @@ namespace Aow.Game.Tests;
 /// <summary>
 /// Issue 577: the Check E-mail dialog (TPOP3Dlg, AoWPOP3Dlg.pas) and the send dialog of an
 /// automated send (TSMTPDlg, AoWSMTPDlg.pas). The Check E-mail dialog checks the attachment
-/// folder on its 5th update and every 151 updates after. That folder lies inside the user
+/// folder on its 5th update and then at the interval of the settings. That folder lies inside the user
 /// directory, and any other setting gets one message that names the user directory. The send
 /// dialog has no mail service to send with, says so, and hands its event back to the game when it
 /// closes. These cases run on every platform the suite runs on. The moves of real turn files need
@@ -30,6 +30,8 @@ public sealed class PbemDialogTests : IDisposable
 
     private readonly string _attachmentDirectory = EngineFixture.Engine.Registry.ReadAttachmentDirectory();
 
+    private readonly int _checkFrequency = EngineFixture.Engine.Registry.ReadCheckEmailFrequency();
+
     private readonly List<string> _messages = [];
 
     private readonly List<string> _links = [];
@@ -47,6 +49,7 @@ public sealed class PbemDialogTests : IDisposable
     public void Dispose()
     {
         EngineFixture.Engine.Registry.WriteAttachmentDirectory(_attachmentDirectory);
+        EngineFixture.Engine.Registry.WriteCheckEmailFrequency(_checkFrequency);
         bool linksGone = true;
         foreach (string link in _links.AsEnumerable().Reverse())
         {
@@ -242,11 +245,43 @@ public sealed class PbemDialogTests : IDisposable
         return Path.Join($"{letter}{Path.VolumeSeparatorChar}{Path.DirectorySeparatorChar}", "Mail");
     }
 
-    // The 5th update checks, then the delay restarts at 150 on the 31st and the 156th checks again.
+    // The settings give the minutes between two checks, and 0 gives the least interval of one second. The
+    // original checks every 151 updates, whatever the settings say (deviations.md section 357).
+    [Theory]
+    [InlineData(0, 31)]
+    [InlineData(1, 1_801)]
+    [InlineData(3, 5_401)]
+    public void TheChecksKeepTheIntervalOfTheSettings(int minutes, int updates)
+    {
+        Install();
+        RecordingFiles files = new(RtlHost.Files);
+        RtlHost.Files = files;
+        _ = Directory.CreateDirectory(UserPath("Attachments"));
+        EngineFixture.Engine.Registry.WriteAttachmentDirectory("Attachments");
+        EngineFixture.Engine.Registry.WriteCheckEmailFrequency(minutes);
+        using Component owner = new(null);
+        Pop3Dialog dialog = Pop3(owner);
+        dialog.ShowDialog();
+        dialog.ResetSearch();
+        List<int> checks = [];
+        for (int update = 1; update <= 5 + (2 * updates); update++)
+        {
+            int before = files.Listings;
+            dialog.DlgUpdate();
+            if (files.Listings > before)
+            {
+                checks.Add(update);
+            }
+        }
+
+        Assert.Equal([5, 5 + updates, 5 + (2 * updates)], checks);
+    }
+
+    // The 5th update checks, then the delay restarts at 1_800 on the 31st, one minute, and the 1_806th checks again.
     private static void RunPastBothChecks(Pop3Dialog dialog)
     {
         dialog.ResetSearch();
-        for (int update = 1; update <= 160; update++)
+        for (int update = 1; update <= 1_806; update++)
         {
             dialog.DlgUpdate();
         }
@@ -263,6 +298,14 @@ public sealed class PbemDialogTests : IDisposable
     private sealed class RecordingFiles(IFileSystem inner) : DelegatingFileSystem(inner)
     {
         public List<string> Opened { get; } = [];
+
+        public int Listings { get; private set; }
+
+        public override IEnumerable<RtlFileEntry> Enumerate(string directory)
+        {
+            Listings++;
+            return base.Enumerate(directory);
+        }
 
         public override Stream Open(string path, FileOpenMode mode)
         {

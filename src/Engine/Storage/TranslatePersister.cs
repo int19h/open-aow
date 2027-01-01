@@ -18,6 +18,8 @@ internal sealed class TranslatePersister(TranslateVisit stream, EngineObject nod
     // The visit of the object. A map in the editor sets its error handler.
     internal TranslateVisit Stream => stream;
 
+    internal (int X, int Y, int Level) Place(string name, (int X, int Y, int Level) place) => stream.Place(node, member: name, place);
+
     public bool Loading => false;
 
     public bool Preview => false;

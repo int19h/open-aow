@@ -18,6 +18,9 @@ internal sealed class RunListCodec(int width, ListElement? element = null, strin
 {
     public int Width => width;
 
+    /// <summary>Whether each value is a step of a path, with a place of the map in its three low bytes.</summary>
+    internal bool HoldsPlaces => Element is PlaceListElement;
+
     /// <summary>The enum or record of each value, or null for an integer.</summary>
     public ListElement? Element { get; } = element;
 

@@ -21,11 +21,7 @@ public class GuardAreaAIGroup : AIGroup, IAIGroupClass
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        int location = persister.Int32("GuardLocation", value: StoredCoordinateImage.From(GuardLocation).ToInt32());
-        if (persister.Loading)
-        {
-            GuardLocation = StoredCoordinateImage.FromInt32(location).ReadCheckedLocation("GuardLocation", ownDocument: persister.OwnDocument());
-        }
+        GuardLocation = persister.PackedCoordinate("GuardLocation", value: GuardLocation, refuseOriginal: true);
     }
 
     // IndependentAG.pas:153

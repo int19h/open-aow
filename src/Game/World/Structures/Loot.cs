@@ -84,6 +84,8 @@ public sealed record Loot : ProductionOrder
         Player? playerGems = strategicMap.Players[control.GetPlayer()];
         strategicMap.Players[control.GetPlayer()].SetGems(playerGems.Gems + (city.Income * GoldIncomes));
         city.Overlay.Mode = CityOverlayHexSprite.OverlayMode.Idle;
+        // The razing deletes the queue, and that cancels this order after its last turn. The cancel pays 20 of
+        // the 30 relation points back, so a finished looting costs 10. The owner decided to keep it (issue 677).
         city.SetRazed(true);
     }
 
@@ -101,7 +103,7 @@ public sealed record Loot : ProductionOrder
         City? city = control.ProductionCity();
         if (city is not null)
         {
-            ChangeRelation(control, city, change: control.Settings.TurnsLeft == control.Settings.TurnsTotal ? RelationChange : PartialCancelRelationChange);
+            PayBackRelation(control, city, change: control.Settings.TurnsLeft == control.Settings.TurnsTotal ? RelationChange : PartialCancelRelationChange);
         }
     }
 

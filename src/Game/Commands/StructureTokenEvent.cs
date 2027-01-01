@@ -1,13 +1,12 @@
 // Translated from AoWE.pas.
 using Aow.Engine;
 using Aow.Engine.Nodes;
+using Aow.Engine.Storage;
 using Aow.Formats.Tree;
 using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
-
 using Aow.Game.World.Structures;
-
 using static Aow.Rtl.DelphiAssert;
 
 namespace Aow.Game.Commands;
@@ -44,6 +43,13 @@ public class StructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
         _structureClassId = persister.Int32("StructureClassId", value: _structureClassId);
         _razed = persister.Boolean("Razed", value: _razed);
         Param = persister.Int32("Param", value: Param);
+        // The order of an altar has the target of its storm there. A class that this build does not know keeps the number.
+        if (persister is TranslatePersister { Stream.TranslatesText: false } visit && Action == 0
+            && Engine.ClassTable.TryGetValue(_structureClassId, out EngineClass? structureClass) && structureClass?.Type.IsAssignableTo(typeof(Altar)) == true)
+        {
+            Param = StoredCoordinateImage.From(visit.Moved("Param", place: StoredCoordinateImage.FromInt32(Param).Location)).ToInt32();
+        }
+
         // Delphi TStructureTE.FParam2 (id 23) is always 0 (omitted) and never read.
         persister.Skip("Param2");
     }

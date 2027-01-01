@@ -2,6 +2,7 @@
 using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
+using Aow.Formats;
 using Aow.Formats.Tree;
 
 using Aow.Game.Magic.Abilities;
@@ -134,6 +135,18 @@ public sealed class UnitControl(CustomNode? owner) : EngineObject(owner)
     }
 
     private static int After(int unitId) => unitId < HighestUnitId ? unitId + 1 : 1;
+
+    /// <summary>
+    /// Steps past every id that the file of the map names. An event or an order can name a dead unit, and
+    /// no unit that is loaded has that id.
+    /// </summary>
+    internal void StepPastNamedIds(GameFileTree tree)
+    {
+        if (!GateSwitches.EmulateOriginalBugs)
+        {
+            StepPast(GameBoundary.HighestUnitId(tree, limit: HighestUnitId));
+        }
+    }
 
     // A counter of the original can stand at or below the id of a unit that is loaded. When that
     // unit dies, its id is not given again.
