@@ -381,7 +381,7 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     // The log line is English. The message has the language of the game.
     private static void Report(string text, params ReadOnlySpan<FormatArg> arguments)
     {
-        HostLog.Error(RtlHost.Logger, text: DelphiFormat.Format(text, args: arguments));
+        HostLog.Error(RtlHost.Logger, text: PortMessage.FormatEnglish(text, arguments: arguments));
         LegacyApplication.ShowMessage(PortMessage.Format(text, arguments: arguments));
     }
 

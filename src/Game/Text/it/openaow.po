@@ -187,7 +187,7 @@ msgstr "L'elenco non è stato letto."
 #. not checked by a native speaker
 #: OpenAoW/PortText.EnchantmentNoLongerActive
 msgid "The enchantment can no longer be chosen"
-msgstr "Questo incantamento non è più disponibile"
+msgstr "L'incantamento non si può più scegliere"
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.CannotTrainUnit

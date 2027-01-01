@@ -102,7 +102,7 @@ public sealed class HeroLibraryManager : EngineObject
                 {
                     _writeRefusals.Add(library);
                     // The player sees this sentence in the language of the game. The log line is English.
-                    HostLog.Warning(RtlHost.Logger, text: DelphiFormat.Format(PortText.HeroListIncomplete, args: [listed, dropped.Count]));
+                    HostLog.Warning(RtlHost.Logger, text: PortMessage.FormatEnglish(PortText.HeroListIncomplete, arguments: [listed, dropped.Count]));
                     Engine.DeferUserMessage(PortMessage.Format(PortText.HeroListIncomplete, arguments: [listed, dropped.Count]));
                 }
 
@@ -133,7 +133,7 @@ public sealed class HeroLibraryManager : EngineObject
             string fileName = $"{name}{extension}";
             if (_writeRefusals.Contains(library))
             {
-                InvalidDataException error = new(DelphiFormat.Format(PortText.HeroListNotWritten, args: [fileName]));
+                InvalidDataException error = new(PortMessage.FormatEnglish(PortText.HeroListNotWritten, arguments: [fileName]));
                 // The player sees this sentence in the language of the game. The record is the English log line.
                 _ = FileBoundary.RecordRefusedWrite(fileName, profile: GameProfile.HeroList, error);
                 LegacyApplication.ShowMessage(PortMessage.Format(PortText.HeroListNotWritten, arguments: [fileName]));

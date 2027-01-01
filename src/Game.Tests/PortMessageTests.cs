@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.RegularExpressions;
 using Aow.Game.Text;
 using Aow.Rtl.Localize;
@@ -62,6 +63,34 @@ public sealed class PortMessageTests
             Assert.Contains($"A postmortem save was written to {saved}.", collection: logger.Texts);
             Assert.Contains("The postmortem save failed.", collection: logger.Texts);
             Assert.DoesNotContain(logger.Texts, filter: text => text.Contains("Fehler", comparisonType: StringComparison.Ordinal));
+        }
+    }
+
+    /// <summary>Every text with a value that a caller fills in, among them the one of <see cref="InputFault.DrawMessage"/>.</summary>
+    [Fact]
+    public void ValuesThatFitNoTextShowTheEnglishTextAndWriteOneLine()
+    {
+        string[] texts = [.. new[] { typeof(PortText), typeof(InputFaultText) }
+            .SelectMany(static type => type.GetFields(BindingFlags.Static | BindingFlags.NonPublic))
+            .Where(static field => field.IsLiteral)
+            .Select(static field => (string)field.GetRawConstantValue()!)
+            .Where(static text => text.Contains('%'))];
+        Assert.Contains(InputFaultText.DrawLeftOutWithLog, collection: texts);
+        foreach (GameSettings.Language language in new[] { GameSettings.Language.English, GameSettings.Language.German })
+        {
+            using SavedLanguage saved = new(language);
+            foreach (string text in texts)
+            {
+                WarningLogger logger = new();
+                using (logger.Isolate())
+                {
+                    Assert.Equal(text, PortMessage.Format(text, arguments: []));
+                    _ = Assert.Single(logger.Texts);
+                    Assert.Equal(text, PortMessage.Format(text, arguments: [1.5, 1.5, 1.5]));
+                    Assert.Equal(2, logger.Texts.Count);
+                    Assert.Equal(text, PortMessage.FormatEnglish(text, arguments: []));
+                }
+            }
         }
     }
 

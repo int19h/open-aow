@@ -3934,7 +3934,8 @@ network play and e-mail that are not available, the messages of Check E-mail, an
 refusals of section 342. `PortMessage` looks a text up and fills in its values. A value
 has a number (`%0:s`), so a translation can put the values in another order. A message is
 one text and never a sentence built from parts. A lookup that fails, or a translation whose
-values do not fit, shows the English text and throws nothing. This holds also before the
+values do not fit, shows the English text and throws nothing. Values that do not fit the
+English text either leave its numbered places as they are, with one line in the log. This holds also before the
 texts are loaded and during a start that fails. `openaow.log` gets the English text of an
 error. Only its copy of a message that the game showed in a message box has the language of
 the message. A reason that comes from the reader of a file inside such a message stays

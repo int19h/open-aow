@@ -217,12 +217,12 @@ msgstr "Dieses Angebot gilt nicht mehr."
 #. not checked by a native speaker
 #: OpenAoW/PortText.CityHasRaceAlready
 msgid "The city has this race already."
-msgstr "Stadt hat dieses Volk bereits."
+msgstr "Die Stadt hat das Volk schon."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.NoCityHasRace
 msgid "No own or allied city has this race."
-msgstr "Volk in keiner befreundeten Stadt."
+msgstr "Das Volk fehlt in unseren Städten."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.PlaceProducesNoMerchandise

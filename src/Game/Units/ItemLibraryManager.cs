@@ -103,7 +103,7 @@ public sealed class ItemLibraryManager : EngineObject
                 {
                     _writeRefusals.Add(itemLibrary);
                     // The player sees this sentence in the language of the game. The log line is English.
-                    HostLog.Warning(RtlHost.Logger, text: DelphiFormat.Format(PortText.ItemListIncomplete, args: [listed, dropped.Count]));
+                    HostLog.Warning(RtlHost.Logger, text: PortMessage.FormatEnglish(PortText.ItemListIncomplete, arguments: [listed, dropped.Count]));
                     Engine.DeferUserMessage(PortMessage.Format(PortText.ItemListIncomplete, arguments: [listed, dropped.Count]));
                 }
 
@@ -134,7 +134,7 @@ public sealed class ItemLibraryManager : EngineObject
             string fileName = $"{name}{extension}";
             if (_writeRefusals.Contains(itemLibrary))
             {
-                InvalidDataException error = new(DelphiFormat.Format(PortText.ItemListNotWritten, args: [fileName]));
+                InvalidDataException error = new(PortMessage.FormatEnglish(PortText.ItemListNotWritten, arguments: [fileName]));
                 // The player sees this sentence in the language of the game. The record is the English log line.
                 _ = FileBoundary.RecordRefusedWrite(fileName, profile: GameProfile.ItemList, error);
                 LegacyApplication.ShowMessage(PortMessage.Format(PortText.ItemListNotWritten, arguments: [fileName]));

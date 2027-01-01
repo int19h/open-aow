@@ -20,7 +20,10 @@ public static class PortMessage
         }
     }
 
-    /// <summary>Fills the numbered places of the text (<c>%0:s</c>). A translation can put them in another order.</summary>
+    /// <summary>
+    /// Fills the numbered places of the text (<c>%0:s</c>). A translation can put them in another order. Values that do not
+    /// fit the translation give the English sentence, and values that do not fit that either give the English text as it is.
+    /// </summary>
     public static string Format(string text, params ReadOnlySpan<FormatArg> arguments)
     {
         string translated = Translate(text);
@@ -28,10 +31,25 @@ public static class PortMessage
         {
             return DelphiFormat.Format(translated, args: arguments);
         }
-        catch (FormatException error) when (translated != text)
+        catch (Exception error)
         {
             NoteFailure(error);
+            return translated == text ? text : Filled(text, arguments: arguments) ?? text;
+        }
+    }
+
+    /// <summary>The English sentence for a line of the log. Values that do not fit give the text as it is.</summary>
+    public static string FormatEnglish(string text, params ReadOnlySpan<FormatArg> arguments) => Filled(text, arguments: arguments) ?? text;
+
+    private static string? Filled(string text, ReadOnlySpan<FormatArg> arguments)
+    {
+        try
+        {
             return DelphiFormat.Format(text, args: arguments);
+        }
+        catch (Exception)
+        {
+            return null;
         }
     }
 
