@@ -30,7 +30,7 @@ public sealed partial class General
 
     private (WindowLayoutSlot Slot, FreeWindow Window)[] FreeWindows => field ??=
     [
-        (WindowLayoutSlot.Unit, new(UI.UnitWindow.MainWindow)),
+        (WindowLayoutSlot.Unit, new(UI.UnitWindow.MainWindow, isFixedOnSmallImage: true)),
         (WindowLayoutSlot.Realm, new(UI.RealmWindow.Window)),
         (WindowLayoutSlot.Magic, new(UI.MagicWindow.Window)),
         // A battle without sounds stretches the chat.
@@ -144,10 +144,6 @@ public sealed partial class General
     {
         WorldPanels.BeginReset();
         BattlePanels.BeginReset();
-        foreach ((_, FreeWindow window) in FreeWindows)
-        {
-            window.BeginReset();
-        }
     }
 
     private void FinishLayoutReset()

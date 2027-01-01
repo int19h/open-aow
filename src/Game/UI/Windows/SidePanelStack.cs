@@ -357,6 +357,12 @@ public sealed class SidePanelStack
             && !panel.Window.Children.Any(child => child.Handled))
         {
             _titleBarPressed();
+            if (panel.IsClosedByPlayer)
+            {
+                panel.IsClosedByPlayer = false;
+                panel.IsFullVisible = true;
+            }
+
             Open(place);
         }
     }

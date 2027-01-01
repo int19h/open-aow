@@ -270,13 +270,14 @@ public sealed partial class SidePanelStackTests
             Drag(form, panel: magic, byX: 30, byY: -70);
             foreach (Window window in (Window[])[form.UI.UnitWindow.MainWindow, form.UI.ChatWindow.MainWindow])
             {
-                window.Alignment.AlignWidth = AlignWidth.Left;
-                window.Alignment.LeftOffset = 300;
+                window.WinLeft = 300;
+                window.WinTop = 40;
                 window.WinWidth = Math.Max(window.MinWidth, val2: 500);
+
+                // The window tells in this way that the player moved it.
+                window.RaiseChange();
             }
 
-            form.UI.UnitWindow.MainWindow.Alignment.AlignHeight = AlignHeight.Top;
-            form.UI.ChatWindow.MainWindow.Alignment.BottomOffset = 90;
             moved = OtherPlaces(form);
         });
         Rect[] saved = [.. slots.Select(slot => Saved(settings, slot))];
@@ -308,6 +309,143 @@ public sealed partial class SidePanelStackTests
                 .. ((Window[])[form.UI.UnitWindow.MainWindow, form.UI.RealmWindow.Window, form.UI.MagicWindow.Window, form.UI.ChatWindow.MainWindow])
                     .Select(static window => WindowPlace.Of(window) with { RightOffset = window.Alignment.LeftOffset, BottomOffset = window.Alignment.AlignHeight == AlignHeight.Top ? 0 : window.Alignment.BottomOffset }),
             ];
+    }
+
+    // A phone has only a small image, so what the player does with these windows there counts. The game moves them too, to
+    // fit them into the image, and that is no choice.
+    [InstalledFact]
+    public void AMoveOfAFreeWindowOnASmallImageCounts()
+    {
+        foreach (WindowLayoutSlot slot in (WindowLayoutSlot[])[WindowLayoutSlot.Realm, WindowLayoutSlot.Magic, WindowLayoutSlot.Chat])
+        {
+            MemorySettingsStore settings = new();
+            WindowPlace onFullImage = default, onSmallImage = default;
+            Rect saved = default;
+            BootWorld(1_024, 768, settings: settings, body: (form, displayHost) =>
+            {
+                Window window = Open(form, slot);
+                Drag(form, panel: window, byX: 300, byY: -90);
+                ResizeByLowerCorner(form, panel: window, byX: 50, byY: 40);
+                onFullImage = Place(window);
+                form.UI.General.SaveLayout();
+                saved = Saved(settings, slot);
+
+                // The window does not fit, so the game moves it. The full image gives the place of the player back.
+                ResizeWindow(form, displayHost, 734, 372);
+                window = Open(form, slot);
+                AssertOnImage(window, imageWidth: 734, imageHeight: 372);
+                Assert.NotEqual(onFullImage, actual: Place(window));
+                form.UI.General.SaveLayout();
+                Assert.Equal(saved, actual: Saved(settings, slot));
+                ResizeWindow(form, displayHost, 1_024, 768);
+                Assert.Equal(onFullImage, actual: Place(window));
+            });
+            Assert.Equal(saved, actual: Saved(settings, slot));
+            BootWorld(734, 372, settings: settings, body: (form, displayHost) =>
+            {
+                Window window = Open(form, slot);
+                Drag(form, panel: window, byX: -40, byY: window.WinTop > 40 ? -20 : 20);
+                ResizeByLowerCorner(form, panel: window, byX: -30, byY: -25);
+                onSmallImage = Place(window);
+                ResizeWindow(form, displayHost, 1_024, 768);
+                Assert.Equal(onSmallImage, actual: Place(window));
+                ResizeWindow(form, displayHost, 734, 372);
+            });
+            Assert.NotEqual(saved, actual: Saved(settings, slot));
+
+            // Another start on the small image, and then one on the full image.
+            foreach ((int width, int height) in ((int, int)[])[(734, 372), (1_024, 768)])
+            {
+                BootWorld(width, height, settings: settings, body: (form, _) =>
+                {
+                    Window window = Open(form, slot);
+                    Assert.Equal(onSmallImage, actual: Place(window));
+                    AssertOnImage(window, imageWidth: width, imageHeight: height);
+                });
+            }
+        }
+
+        static Window Open(MainForm form, WindowLayoutSlot slot)
+        {
+            (Window window, string button) = slot is WindowLayoutSlot.Realm
+                ? (form.UI.RealmWindow.Window, "OVButton")
+                : slot is WindowLayoutSlot.Magic ? (form.UI.MagicWindow.Window, "OV2Btn") : (form.UI.ChatWindow.MainWindow, "");
+            if (slot is WindowLayoutSlot.Chat)
+            {
+                // Only a game with several players has the button of the chat.
+                window.Visible = true;
+                TitleSceneSizeTests.Step(form);
+            }
+            else if (!window.Visible)
+            {
+                Press(form, control: Child(form.UI.TaskBar.TaskWindow, name: button));
+            }
+
+            Assert.True(window.Visible);
+            return window;
+        }
+
+        static WindowPlace Place(Window window)
+            => WindowPlace.Of(window) with { RightOffset = window.Alignment.LeftOffset, BottomOffset = window.Alignment.AlignHeight == AlignHeight.Top ? 0 : window.Alignment.BottomOffset, TopOffset = window.Alignment.AlignHeight == AlignHeight.Top ? window.Alignment.TopOffset : 0 };
+
+        static void AssertOnImage(Window window, int imageWidth, int imageHeight)
+        {
+            Assert.InRange(window.WinLeft, low: 0, high: imageWidth - window.WinWidth);
+            Assert.InRange(window.WinTop, low: 0, high: imageHeight - TaskBarHeight - window.WinHeight);
+        }
+    }
+
+    [InstalledFact]
+    public void ATitleBarInTheStackOpensAClosedPanelForGood()
+    {
+        MemorySettingsStore settings = new();
+        BootWorld(640, 480, settings: settings, body: static (form, displayHost) =>
+        {
+            Window worldMap = form.UI.ScannerWindow.MainWindow, events = form.UI.PlayerInfoWindow.MainWindow;
+            Press(form, control: Child(worldMap, name: "SMinIcon"));
+            Press(form, control: Child(form.UI.TaskBar.TaskWindow, name: "InfoBtn"));
+
+            // The stack always has an open panel. That one alone is no wish of the player.
+            ResizeWindow(form, displayHost, 734, 372);
+            AssertStack(form, panels: [worldMap, events], openPanel: 0, width: WorldWidth);
+            ResizeWindow(form, displayHost, 640, 480);
+            Assert.Equal((false, false), (worldMap.Visible, events.Visible));
+            ResizeWindow(form, displayHost, 734, 372);
+            PressBar(form, panel: events);
+            AssertStack(form, panels: [worldMap, events], openPanel: 1, width: WorldWidth);
+            ResizeWindow(form, displayHost, 640, 480);
+            Assert.Equal((false, true), (worldMap.Visible, events.Visible));
+            ResizeWindow(form, displayHost, 734, 372);
+        });
+        BootWorld(734, 372, settings: settings, body: static (form, _) =>
+        {
+            Window worldMap = form.UI.ScannerWindow.MainWindow;
+
+            // Events is the one that the player left open.
+            AssertStack(form, panels: [worldMap, form.UI.PlayerInfoWindow.MainWindow], openPanel: 1, width: WorldWidth);
+            PressBar(form, panel: worldMap);
+        });
+        BootWorld(640, 480, settings: settings, body: static (form, _) =>
+        {
+            Assert.Equal((true, true), (form.UI.ScannerWindow.MainWindow.Visible, form.UI.PlayerInfoWindow.MainWindow.Visible));
+            StartBattle(form);
+            Press(form, control: Child(form.UI.CombatScanner.CombatScannerWindow, name: "SMinIcon"));
+        });
+        BootWorld(734, 372, settings: settings, body: static (form, displayHost) =>
+        {
+            StartBattle(form);
+            Window battleMap = form.UI.CombatScanner.CombatScannerWindow, unit = form.UI.CombatUnitInfo.MainWindow;
+            CombatMap map = form.UI.Engine.StrategicMap.CombatMap!;
+            map.Selection.UnselectLocation();
+            map.Selection.SelectLocationHexSprite(BattleRules683Tests.Units(map)[0].UnitHexSprite);
+            TitleSceneSizeTests.Step(form);
+            Assert.NotEqual(0, battleMap.CutRows);
+            Assert.Equal(0, unit.CutRows);
+            PressBar(form, panel: battleMap);
+            Assert.Equal(0, battleMap.CutRows);
+            ResizeWindow(form, displayHost, 640, 480);
+            Assert.True(battleMap.Visible);
+        });
     }
 
     private static Window[] Panels(MainForm form) => [
