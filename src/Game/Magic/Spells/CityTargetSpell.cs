@@ -17,8 +17,6 @@ namespace Aow.Game.Magic.Spells;
 // source unit ID. city target modes
 public class CityTargetSpell : Spell
 {
-    private Troop? _source;
-
     public CityTargetModes CityTargetMode { get; protected init; }
 
     // CitySpells.pas:209
@@ -29,7 +27,6 @@ public class CityTargetSpell : Spell
     {
         if (CanActivate(source).IsAllowed)
         {
-            _source = source;
             SetupTargetSelection(source, Engine.StrategicMap.TargetSelection);
             Engine.StrategicMap.TargetSelection.Activate();
             return true;
@@ -44,7 +41,8 @@ public class CityTargetSpell : Spell
     public virtual void TargetSelection_Changed(object? sender, TargetSelectionChangedEventArgs e)
     {
         TargetSelectionControl targetSelection = (TargetSelectionControl)sender!;
-        if (_source is { IsInPlay: true } source)
+        // The control names the caster while the choice is open. The spell outlives the world and keeps no unit of it.
+        if (targetSelection.Source is Troop { IsInPlay: true } source)
         {
             switch (e.Change)
             {
@@ -219,7 +217,7 @@ public class CityTargetSpell : Spell
     {
         StrategicMap strategicMap = Engine.StrategicMap;
         MapLevel level = strategicMap.MapContainer[mapLevel];
-        if (_source is { IsInPlay: true } source && x >= 0 && y >= 0 && x < level.Width && y < level.Height)
+        if (targetSelection.Source is Troop { IsInPlay: true } source && x >= 0 && y >= 0 && x < level.Width && y < level.Height)
         {
             MapField field = level.GetField(x, y);
             if (!strategicMap.ExplorationEnabled || field.GetExplored(source.Player))

@@ -42,6 +42,9 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     private (AlignWidth AlignWidth, Rect Rectangle) PresentPlace
         => (MainWindow.Alignment.AlignWidth, new Rect(MainWindow.Alignment.LeftOffset, MainWindow.Alignment.TopOffset, MainWindow.WinWidth, MainWindow.WinHeight));
 
+    // The end of a battle that the closed world ended shows the world again, after the windows let go of it.
+    internal override void ForgetWorld() => MapViewer.HexSpriteMap = null;
+
     // AOWMWindow.pas:61
     public bool InsideMap(int x, int y) => x > MainWindow.WinLeft + 12 && x < MainWindow.WinLeft + MainWindow.WinWidth - 12 && y > MainWindow.WinTop + 12 && y < MainWindow.WinTop + MainWindow.WinHeight - 12;
 

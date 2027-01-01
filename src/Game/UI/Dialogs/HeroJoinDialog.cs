@@ -39,8 +39,8 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     private TroopSelection _selection;
     // HeroJoinDialogCreate sets it.
     private UnitUserList _units = null!;
-    // UpdateHeroJoin sets it before the window opens.
-    private Hero _faceUnit = null!;
+    // UpdateHeroJoin sets it before the window opens, and the end of the offer clears it.
+    private Hero? _faceUnit;
 
     // AoWHeroJoinDlg.pas:68
     // The offering hero has to be in play too. The face, the level and the name read it, and the
@@ -62,6 +62,8 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     public void FinishDialog()
     {
         _units.Clear();
+        _selection = default;
+        _faceUnit = null;
         if (_detailsOpen)
         {
             _detailsOpen = false;
@@ -165,7 +167,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
             faceRectangle.Right = FaceFrame.WinWidth + faceRectangle.Left;
             faceRectangle.Top = FaceFrame.WinTop + Window.WinTop;
             faceRectangle.Bottom = FaceFrame.WinHeight + faceRectangle.Top;
-            _faceUnit.GetFace()?.ShowStretched(faceRectangle, lockedSurface: surface);
+            _faceUnit?.GetFace()?.ShowStretched(faceRectangle, lockedSurface: surface);
         }
     }
 

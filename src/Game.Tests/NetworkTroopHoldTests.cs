@@ -6,6 +6,7 @@ using Aow.Game.Audio;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
+using Aow.Game.Draw.Images;
 using Aow.Game.Events;
 using Aow.Game.Invariants;
 using Aow.Game.Magic.Abilities;
@@ -1119,6 +1120,12 @@ public sealed class NetworkTroopHoldTests
                 EngineFixture.Engine.Registry.WriteAutoSave(false);
                 _unitGraphicsResources = new UnitGFXResourceList(null) { Holder = EngineFixture.Engine };
                 UnitGraphicsResource unitGraphics = new(null) { Holder = EngineFixture.Engine, Name = "TestUnit" };
+                // A walking unit takes its picture from a sequence of its direction. Real graphics have this many slots.
+                for (int i = 0; i < 28; i++)
+                {
+                    unitGraphics.Sequences.Add(new ImageSequence(unitGraphics.Sequences));
+                }
+
                 _ = _unitGraphicsResources.AddChild(unitGraphics);
                 EngineFixture.GamePack.UnitGraphicsResources = _unitGraphicsResources;
                 for (int raceIndex = 0; raceIndex < 2; raceIndex++)
@@ -1269,6 +1276,8 @@ public sealed class NetworkTroopHoldTests
             Unit unit = NewWalkingUnit(player);
             Join(army, troop: unit);
             _ = Map.Players[player].Armies.AddChild(army);
+            // Activate of the sprite does this in the game. Without it an army that loses its last unit stays on the map.
+            army.SetUpdateHandler(sprite.ArmyUpdated);
             field.UpdateMapField();
             return (army, unit);
         }

@@ -126,6 +126,15 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         _ = UpkeepValueMemo.Items.Add(playerArmyUpkeep.ArmyUpkeep.ToString(CultureInfo.InvariantCulture));
     }
 
+    // The next opening fills the lists. The other columns of a page hold only texts.
+    internal override void ForgetWorld()
+    {
+        CityNameList.Items.Clear();
+        PlaceNameList.Items.Clear();
+        HeroNameList.Items.Clear();
+        HeroHealthList.Items.Clear();
+    }
+
     // AoWRealm.pas:178
     public void UpdateCities()
     {

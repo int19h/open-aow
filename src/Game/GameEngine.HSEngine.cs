@@ -33,6 +33,12 @@ public partial class GameEngine : OwningNode
 
     internal event EventHandler<GameMapEventArgs>? HexSpriteMapClosing;
 
+    /// <summary>
+    /// The installed map is gone and the engine has none. A battle that was running has ended by then, so whoever kept
+    /// an object of the map lets go of it here for good.
+    /// </summary>
+    internal event EventHandler? HexSpriteMapClosed;
+
     internal event EventHandler? HexSpriteSetLoaded;
 
     internal event EventHandler? HexSpriteSetClosing;
@@ -154,6 +160,7 @@ public partial class GameEngine : OwningNode
                 SetHexSpriteMap(null);
             }
         });
+        teardown.Step("closed event", step: () => HexSpriteMapClosed?.Invoke(this, e: EventArgs.Empty));
         teardown.Finish();
     }
 

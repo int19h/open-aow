@@ -23647,7 +23647,7 @@
         "EngineObject.ConstructionHolder": null,
         "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
-        "StrikeAbility.MeleeRound": {
+        "StrikeAbility._meleeRound": {
           "$type": "Aow.Game.Combat.MeleeRound",
           "MeleeRound.AttackerDamageTypes": 0,
           "MeleeRound.Count": 0,

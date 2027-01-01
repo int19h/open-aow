@@ -16,7 +16,6 @@ namespace Aow.Game.Magic.Spells;
 // class with-scope, record fields, record with-scope and reversed coordinate local order
 public class GlobalTargetSpell : Spell
 {
-    private Troop? _caster;
     private PlayerId? _casterPlayer = PlayerId.Independent;
 
     public bool AboveGroundOnly { get; protected init; }
@@ -49,7 +48,6 @@ public class GlobalTargetSpell : Spell
         _ = base.Activate(source);
         if (CanActivate(source).IsAllowed)
         {
-            _caster = source;
             _casterPlayer = source.Player;
             SetupTargetSelection(source, Engine.StrategicMap.TargetSelection);
             Engine.StrategicMap.TargetSelection.Activate();
@@ -133,7 +131,8 @@ public class GlobalTargetSpell : Spell
     public virtual void TargetSelection_Changed(object? sender, TargetSelectionChangedEventArgs e)
     {
         TargetSelectionControl target = (TargetSelectionControl)sender!;
-        if (_caster is not { IsInPlay: true } caster || e.Change == TargetSelectionChange.Deactivated)
+        // The control names the caster while the choice is open. The spell outlives the world and keeps no unit of it.
+        if (target.Source is not Troop { IsInPlay: true } caster || e.Change == TargetSelectionChange.Deactivated)
         {
             target.Changed -= TargetSelection_Changed;
             target.Deactivate();

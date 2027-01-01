@@ -88,6 +88,21 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
     public TacticalBattleUnitHexSprite? CombatUnit { get; set; }
 
+    // A close raises no event that ends the selection.
+    internal override void ForgetWorld()
+    {
+        Abilities.Clear();
+        UnitList = null;
+        Structure = null;
+        PreviousStructure = null;
+        City = null;
+        ProductionPlace = null;
+        ProductionControl = null;
+        Sign = null;
+        SelectedUnit = null;
+        CombatUnit = null;
+    }
+
     // AoWWinMan.pas:503
     // The last way out of a chain of screens that fails. Every step runs, so a map that fails to close still
     // ends at the title. The first failure leaves (docs/specs/deviations.md section 240).

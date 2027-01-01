@@ -1,4 +1,3 @@
-using System.Reflection;
 using Aow.Engine.Nodes;
 using Aow.Game.AI.Groups;
 using Aow.Game.Combat;
@@ -240,9 +239,7 @@ public sealed class LiveReferenceTests
         using UnitMapScope scope = new();
         Hero hero = scope.Register(NewHero(unitId: CasterId));
         using CountingTargetSpell spell = new(EngineFixture.Engine);
-        FieldInfo caster = typeof(GlobalTargetSpell).GetField("_caster", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new MissingFieldException(nameof(GlobalTargetSpell), fieldName: "_caster");
-        caster.SetValue(spell, value: hero);
+        scope.Map.TargetSelection.Source = hero;
         if (ending is { } kind)
         {
             End(scope, troop: hero, ending: kind);

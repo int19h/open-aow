@@ -2756,11 +2756,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     }
 
     internal static int UnitStrikeDamageValue(Troop source, Troop target)
-    {
-        GamePack gamePack = source.Engine.GamePack;
-        gamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).MeleeRound.CalculateFreeUnitSwing(source, defender: target);
-        return gamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).MeleeRound.GetAttackerDamageValue();
-    }
+        => source.Engine.GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetFreeSwingDamageValue(attacker: source, defender: target);
 
     public enum Morale : byte
     {

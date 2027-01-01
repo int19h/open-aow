@@ -162,6 +162,33 @@ public sealed class CombatEstimateCacheTests
         }
     }
 
+    // Issue 751: the ability stays for the whole program, so an estimate that is done keeps none of the two sides.
+    [Fact]
+    public void AStrikeEstimateKeepsNoUnit()
+    {
+        StrikeAbility strike = EngineFixture.Engine.GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike);
+        using MeleeTroop attacker = MeleeTroop.Create(DamageTypes.None, AbilityId.Strike);
+        using MeleeTroop defender = MeleeTroop.Create(DamageTypes.None, AbilityId.Strike);
+        using FastBattle battle = new(null) { Holder = EngineFixture.Engine };
+        using CombatUnit attackerObject = new(null) { Holder = EngineFixture.Engine, Combat = battle };
+        using CombatUnit defenderObject = new(null) { Holder = EngineFixture.Engine, Combat = battle };
+        attackerObject.SetUnit(attacker);
+        defenderObject.SetUnit(defender);
+
+        int damage = strike.GetDamageValue(attacker, defender);
+        AssertForgotten("one value");
+        Assert.Equal(damage, strike.GetDamageValues(attacker, defender: defender, wallSituation: WallSituation.None, damageValues: default).SourceDamage);
+        AssertForgotten("the values of two units");
+        Assert.Equal(damage, strike.FastBattleGetDamageValues(attackerObject, defender: defenderObject, wallSituation: WallSituation.None, damageValues: default).SourceDamage);
+        AssertForgotten("the values of two objects of a battle");
+        int swing = Troop.UnitStrikeDamageValue(attacker, target: defender);
+        AssertForgotten("one strike");
+        Assert.InRange(swing, low: 1, high: damage - 1);
+
+        void AssertForgotten(string label)
+            => Assert.True(HoldingPath.Find([attacker, defender, attackerObject, defenderObject], strike) is [], userMessage: label);
+    }
+
     [Theory]
     [InlineData(false, 1_380)]
     [InlineData(true, 690)]

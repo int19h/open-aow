@@ -542,6 +542,14 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         ShowSmallToolTips();
     }
 
+    // The next opening fills the list of the actions.
+    internal override void ForgetWorld()
+    {
+        SetAction(null);
+        _actions.Clear();
+        ActionsList.Items.Clear();
+    }
+
     // AoWRelations.pas:490
     public void SetAction(DiplomaticAction? action) => _action = action;
 

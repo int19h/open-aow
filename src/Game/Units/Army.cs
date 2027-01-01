@@ -996,30 +996,44 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         if (UpdateCount == 0 && Status.Contains(ArmyStatuses.Activated))
         {
-            LockChanged();
             try
             {
-                Units.Sort();
-                UpdateVisibilityRanges();
-                UpdateUnfog();
-                UpdateUpkeep();
-                UpdateConcealedUnits();
-                UpdateConcealment();
-                UpdateFormation();
-                UpdateIndependentRelation();
-                StrategicMap strategicMap = Engine.StrategicMap;
-                if (strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Location.IsPlaced)
-                {
-                    strategicMap.ScannerIconsChangedRadius(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), radius: 0);
-                }
+                UpdateState();
+                TriggerOnUpdateEvent();
             }
-            finally
+            catch when (!IsDisposed && Units.Count == 0)
             {
-                // An army that keeps the lock never updates again (deviations.md section 261).
-                UnlockChanged();
+                // The last unit is gone and no later update comes, so the army leaves the map now
+                // (deviations.md section 261).
+                TeardownSequence.RunRelease(name: "army without units", release: () => _update?.Invoke(this));
+                throw;
             }
+        }
+    }
 
-            TriggerOnUpdateEvent();
+    private void UpdateState()
+    {
+        LockChanged();
+        try
+        {
+            Units.Sort();
+            UpdateVisibilityRanges();
+            UpdateUnfog();
+            UpdateUpkeep();
+            UpdateConcealedUnits();
+            UpdateConcealment();
+            UpdateFormation();
+            UpdateIndependentRelation();
+            StrategicMap strategicMap = Engine.StrategicMap;
+            if (strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Location.IsPlaced)
+            {
+                strategicMap.ScannerIconsChangedRadius(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), radius: 0);
+            }
+        }
+        finally
+        {
+            // An army that keeps the lock never updates again (deviations.md section 261).
+            UnlockChanged();
         }
     }
 

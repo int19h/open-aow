@@ -86,7 +86,6 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     private Phase _phase;
     private int _phaseFrame;
     private int _animationFrame;
-    private CombatLogbook? _logbook;
     private int _leftShield;
     private int _leftOpacity;
     private int _rightShield;
@@ -637,7 +636,6 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             {
                 dialog._event = null;
                 dialog._done = null;
-                dialog._logbook = null;
             });
             TeardownSequence.RunRelease(name: "fast battle overlay", release: () => manager.RestoreOverlay(applied, pending: pending));
             throw;
@@ -649,8 +647,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         dialog.UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         dialog._event = eventValue;
         dialog._done = done;
-        dialog._logbook = eventValue.Logbook;
-        InitializeCombatDialog(dialog, dialog._logbook);
+        InitializeCombatDialog(dialog, eventValue.Logbook);
         dialog.MainWindow.Visible = true;
     }
 

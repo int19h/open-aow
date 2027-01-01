@@ -144,7 +144,16 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     }
 
     // Combat2.pas:416
-    public void SetCombatLogbook(CombatLogbook? logbook) => Logbook = logbook;
+    // The battle holds its logbook, and the logbook outlives the battle in the log of the player. From here on the
+    // logbook reaches the engine without the battle, so the battle leaves the memory with its units and its map.
+    public void SetCombatLogbook(CombatLogbook? logbook)
+    {
+        Logbook = logbook;
+        if (logbook is not null && FindEngine() is { } engine)
+        {
+            logbook.Holder = engine;
+        }
+    }
 
     public override void ViewLocation()
     {
