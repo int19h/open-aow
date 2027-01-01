@@ -90,9 +90,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     _ = finder.Setup(this);
                     {
                         finder.Selector.SourceLocation = Group.GuardLocation;
-                        AITargetInfo targetInfo = finder.Selector.TargetInfo;
-                        targetInfo.Mode = AITargetMode.GuardArea;
-                        finder.Selector.TargetInfo = targetInfo;
+                        finder.Selector.TargetInfo = finder.Selector.TargetInfo with { Mode = AITargetMode.GuardArea };
                     }
 
                     int moves = Army.Moves(SelectedUnits);

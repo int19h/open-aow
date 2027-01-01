@@ -38,7 +38,7 @@ public sealed partial class LanguageExportTests(ITestOutputHelper output)
                 LanguageFolder published = PublicForm.From(export, warnings: []);
                 string[] lines = [.. published.Files.SelectMany(file => file.Document.Entries.Count == 0 ? [] : file.Document.ToString().Split("\n\n", count: 2)[1].Split('\n'))];
                 Assert.Empty(lines.Where(line => !PublishedLine.IsMatch(line)).Take(5));
-                LanguageFolder opened = LanguageMerge.Merge(published, export, counts: out MergeCounts counts);
+                (LanguageFolder opened, MergeCounts counts) = LanguageMerge.Merge(published, export);
                 Assert.Equal(0, counts.OldCount);
                 Assert.Equal(export.Files.Select(file => file.Document.ToString()), actual: opened.Files.Select(file => file.Document.ToString()));
             });

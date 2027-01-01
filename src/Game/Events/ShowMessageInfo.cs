@@ -3,9 +3,9 @@ using Aow.Graphics;
 
 namespace Aow.Game.Events;
 
-public struct ShowMessageInfo
+public readonly record struct ShowMessageInfo
 {
-    public string Text { readonly get => field ?? ""; set; }
+    public string Text { get => field ?? ""; init; }
 
-    public Color Color { get; set; }
+    public Color Color { get; init; }
 }

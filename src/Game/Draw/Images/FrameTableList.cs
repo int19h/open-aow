@@ -28,7 +28,6 @@ public sealed class FrameTableList : Persistent
     private const byte DigitNine = 57;
 
     private int _count;
-    private int _capacity;
     private int _defaultValue;
 
     // ImageLib.pas:9434
@@ -45,8 +44,8 @@ public sealed class FrameTableList : Persistent
     // ImageLib.pas:9440
     private void Grow()
     {
-        int delta = _capacity > QuarterGrowthFrom ? _capacity / 4 : _capacity > StepGrowthFrom ? StepGrowth : SmallGrowth;
-        SetCapacity(_capacity + delta);
+        int delta = Capacity > QuarterGrowthFrom ? Capacity / 4 : Capacity > StepGrowthFrom ? StepGrowth : SmallGrowth;
+        SetCapacity(Capacity + delta);
     }
 
     // ImageLib.pas:9486
@@ -74,10 +73,10 @@ public sealed class FrameTableList : Persistent
             Error("List capacity out of bounds (%d)", value: newCapacity);
         }
 
-        if (newCapacity != _capacity)
+        if (newCapacity != Capacity)
         {
             List = ReallocArray(List, count: newCapacity);
-            _capacity = newCapacity;
+            Capacity = newCapacity;
         }
     }
 
@@ -89,7 +88,7 @@ public sealed class FrameTableList : Persistent
             Error("List count out of bounds (%d)", value: newCount);
         }
 
-        if (newCount > _capacity)
+        if (newCount > Capacity)
         {
             SetCapacity(newCount);
         }
@@ -123,7 +122,7 @@ public sealed class FrameTableList : Persistent
     public int Add(int imageIndex)
     {
         int result = _count;
-        if (result == _capacity)
+        if (result == Capacity)
         {
             Grow();
         }
@@ -223,8 +222,8 @@ public sealed class FrameTableList : Persistent
         }
     }
 
-    public int Capacity { get => _capacity; set => SetCapacity(value); }
-    public int Count { get => _count; internal set => SetCount(value); }
+    public int Capacity { get; private set; }
+    public int Count { get => _count; internal init => SetCount(value); }
 
     public int this[int index] { get => Get(index); set => Put(index, imageIndex: value); }
 

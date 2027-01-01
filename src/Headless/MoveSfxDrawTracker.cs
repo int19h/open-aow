@@ -22,15 +22,15 @@ internal sealed class MoveSfxDrawTracker
         int viewMapLevel)
     {
         _opportunities.Add(new Opportunity(
-            traceLine: traceLine,
-            counter: counter,
-            executeCount: executeCount,
-            seatedPlayerNumber: seatedPlayerNumber,
-            viewHexX: viewHexX,
-            viewHexY: viewHexY,
-            viewWidthHex: viewWidthHex,
-            viewHeightHex: viewHeightHex,
-            viewMapLevel: viewMapLevel));
+            TraceLine: traceLine,
+            Counter: counter,
+            ExecuteCount: executeCount,
+            SeatedPlayer: seatedPlayerNumber,
+            ViewHexX: viewHexX,
+            ViewHexY: viewHexY,
+            ViewWidthHex: viewWidthHex,
+            ViewHeightHex: viewHeightHex,
+            ViewMapLevel: viewMapLevel));
     }
 
     public void RecordPlay(int traceLine, int counter, int executeCount, int sfxIndex, int childCount)
@@ -41,11 +41,11 @@ internal sealed class MoveSfxDrawTracker
         }
 
         _postReseedDraws.Add(new PostReseedDraw(
-            traceLine: traceLine,
-            counter: counter,
-            executeCount: executeCount,
-            sfxIndex: sfxIndex,
-            childCount: childCount));
+            TraceLine: traceLine,
+            Counter: counter,
+            ExecuteCount: executeCount,
+            SfxIndex: sfxIndex,
+            ChildCount: childCount));
     }
 
     /// <summary>
@@ -103,46 +103,16 @@ internal sealed class MoveSfxDrawTracker
         return result;
     }
 
-    private readonly struct PostReseedDraw(int traceLine, int counter, int executeCount, int sfxIndex, int childCount)
-    {
-        public int TraceLine { get; } = traceLine;
+    private readonly record struct PostReseedDraw(int TraceLine, int Counter, int ExecuteCount, int SfxIndex, int ChildCount);
 
-        public int Counter { get; } = counter;
-
-        public int ExecuteCount { get; } = executeCount;
-
-        public int SfxIndex { get; } = sfxIndex;
-
-        public int ChildCount { get; } = childCount;
-    }
-
-    private readonly struct Opportunity(
-        int traceLine,
-        int counter,
-        int executeCount,
-        int seatedPlayerNumber,
-        int viewHexX,
-        int viewHexY,
-        int viewWidthHex,
-        int viewHeightHex,
-        int viewMapLevel)
-    {
-        public int TraceLine { get; } = traceLine;
-
-        public int Counter { get; } = counter;
-
-        public int ExecuteCount { get; } = executeCount;
-
-        public int SeatedPlayer { get; } = seatedPlayerNumber;
-
-        public int ViewHexX { get; } = viewHexX;
-
-        public int ViewHexY { get; } = viewHexY;
-
-        public int ViewWidthHex { get; } = viewWidthHex;
-
-        public int ViewHeightHex { get; } = viewHeightHex;
-
-        public int ViewMapLevel { get; } = viewMapLevel;
-    }
+    private readonly record struct Opportunity(
+        int TraceLine,
+        int Counter,
+        int ExecuteCount,
+        int SeatedPlayer,
+        int ViewHexX,
+        int ViewHexY,
+        int ViewWidthHex,
+        int ViewHeightHex,
+        int ViewMapLevel);
 }

@@ -59,7 +59,7 @@ public static class RtlHost
     public static bool PlayerSeesFiles
     {
         get => s_playerSeesFiles.Value ?? ProcessPlayerSeesFiles;
-        set => ProcessPlayerSeesFiles = value;
+        private set => ProcessPlayerSeesFiles = value;
     }
 
     public static IDisposable IsolatePlayerSeesFiles(bool sees)
@@ -77,7 +77,7 @@ public static class RtlHost
     public static bool CompressesSaves
     {
         get => s_compressesSaves.Value ?? ProcessCompressesSaves;
-        set => ProcessCompressesSaves = value;
+        private set => ProcessCompressesSaves = value;
     }
 
     public static IDisposable IsolateCompressesSaves(bool compresses)

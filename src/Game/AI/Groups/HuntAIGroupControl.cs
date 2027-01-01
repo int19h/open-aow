@@ -68,9 +68,7 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                     {
                         _ = finder.Setup(this);
-                        AITargetInfo targetInfo = finder.Selector.TargetInfo;
-                        targetInfo.Mode = AITargetMode.Hunt;
-                        finder.Selector.TargetInfo = targetInfo;
+                        finder.Selector.TargetInfo = finder.Selector.TargetInfo with { Mode = AITargetMode.Hunt };
                     });
                     Enter(Step.MoveToHuntTarget);
                 }

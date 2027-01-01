@@ -17,7 +17,7 @@ public class TerminatePlayerTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public PlayerId? Player { get; set; } = PlayerId.Independent;
 
     public ExitGameCallBack? ExitCallback { get; set; }
-    public ExitGameMode ExitMode { get; set; }
+    public ExitGameMode ExitMode { get; init; }
 
     internal override bool EndsTurn => true;
 

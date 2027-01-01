@@ -8,6 +8,6 @@ namespace Aow.Game.Combat;
 // (spell ID, source)
 public sealed class CombatSpellCaster(CustomNode? owner) : EngineObject(owner)
 {
-    public SpellId CombatCasterSpellId { get; set; }
-    public Troop? CombatCasterSource { get; set; }
+    public SpellId CombatCasterSpellId { get; init; }
+    public Troop? CombatCasterSource { get; init; }
 }

@@ -8,7 +8,7 @@ namespace Aow.Game.Draw;
 
 // the display control. FFSWinControl, the events (OnBltSurface, OnUpdateFrame,
 // OnSurfaceDataLost, OnResize, OnError, OnActivateDisplayController, OnDeactivateDisplayController, OnHide, OnShow,
-// OnResizeBackSurface, OnSwapDisplayController), _frameRate, FrameTime (ms per frame), _currentFrameRate,
+// OnResizeBackSurface, OnSwapDisplayController), FrameRate, FrameTime (ms per frame), _currentFrameRate,
 // UpdateFrameThread, Status, _options (2 bytes), _updateFrameMode, _backSurfaceControlMode,
 // FBufferingScheme, FBackSurfaceWidth, FBackSurfaceHeight, FSurfaceIndex (the back surface to
 // show), _pauseCount, _mouseAboveSurface, _primaryDisplayController, _secondaryDisplayController, _activeDisplayController
@@ -35,8 +35,6 @@ public partial class CustomDisplay : Component
     private Action<DisplayController?>? _swapDisplayController;
 
     internal void SetSwapDisplayControllerHandler(Action<DisplayController?> handler) => _swapDisplayController = handler;
-
-    private int _frameRate;
 
     internal int FrameTime { get; private set; }
 
@@ -160,8 +158,8 @@ public partial class CustomDisplay : Component
     // DisplayC.pas:1361
     public virtual void SetFrameRate(int frameRate)
     {
-        _frameRate = frameRate;
-        FrameTime = _frameRate != 0 ? Round((double)1_000 / _frameRate) : 0;
+        FrameRate = frameRate;
+        FrameTime = FrameRate != 0 ? Round((double)1_000 / FrameRate) : 0;
     }
 
     // DisplayC.pas:1492
@@ -274,15 +272,7 @@ public partial class CustomDisplay : Component
         return DisplayControllerError.Ok;
     }
 
-    public int Cursor
-    {
-        get;
-        internal set
-        {
-            field = value;
-            HostOrNull?.ShowSystemCursor(value != -1);
-        }
-    }
+    public int Cursor { get; }
 
     public DisplayController? ActiveDisplayController { get; private set; }
     protected internal DisplayOptions Options { get; }
@@ -290,7 +280,7 @@ public partial class CustomDisplay : Component
     protected internal BackSurfaceControlMode BackSurfaceControlMode { get; }
     protected internal int BackSurfaceWidth { get => _backSurfaceWidth; set => SetBackSurfaceWidth(value); }
     protected internal int BackSurfaceHeight { get => _backSurfaceHeight; set => SetBackSurfaceHeight(value); }
-    protected internal int FrameRate { get => _frameRate; set => SetFrameRate(value); }
+    protected internal int FrameRate { get; private set; }
     protected internal DisplayController? PrimaryDisplayController { get; set; }
     protected internal DisplayController? SecondaryDisplayController { get; set; }
     protected internal UpdateFrameMode UpdateFrameMode { get => _updateFrameMode; set => SetUpdateFrameMode(value); }

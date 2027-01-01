@@ -307,7 +307,7 @@ public sealed class LanguageToolTests
             new LanguageFile("1.po", document: Document("# First.\nmsgid \"\"\nmsgstr \"Language: zz\\n\"\n\n#: ResStr\nmsgid \"Shut the gate\"\nmsgstr \"Zolu\"\n")),
             new LanguageFile("9-own.po", document: Document("# My corrections.\nmsgid \"\"\nmsgstr \"Language: zz\\n\"\n\n#: ResStr\nmsgid \"Shut the gate\"\nmsgstr \"Zolano\"\n\n# Last words.\n")),
         ]);
-        PoDocument merged = LanguageMerge.Merge(old, export: Folder(Export), counts: out _).Files.Single().Document;
+        PoDocument merged = LanguageMerge.Merge(old, export: Folder(Export)).Folder.Files.Single().Document;
         Assert.Equal("Zolano", merged.Entries[0].Text.Translation);
         PoEntry lost = Assert.Single(merged.Entries, entry => entry.IsOld);
         Assert.Equal("Zolu", lost.Text.Translation);
@@ -476,7 +476,7 @@ public sealed class LanguageToolTests
     }
 
     private static string Merge(string old, string export)
-        => LanguageMerge.Merge(Folder(old), export: Folder(export), counts: out _).Files[0].Document.ToString();
+        => LanguageMerge.Merge(Folder(old), export: Folder(export)).Folder.Files[0].Document.ToString();
 
     private static LanguageFolder Folder(string text) => new([new LanguageFile("1.po", document: Document(text))]);
 
