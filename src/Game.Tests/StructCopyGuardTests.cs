@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Reflection.Emit;
+using System.Text.RegularExpressions;
 using Aow.Game.Commands;
 using Aow.Game.World.Movement;
 
@@ -417,38 +418,37 @@ public sealed class StructCopyGuardTests
         }
     }
 
-    // One ruled site from the issue 478 census, matched exactly. BattleAI.MakeTerrainPath
-    // takes a fresh MapCoordinate copy of a path element on each use and the element
-    // coordinate never changes while a copy lives. Only the MoveCost of a step changes,
-    // through a with expression that stores a whole new step back. The catch caption is a
-    // lambda, and that closure local and the terrain value shift these indices by two from the census numbers.
-    // The joined coordinate declaration in the ring walk moved the slots again. The copy is still that path element.
-    private const string RuledBattleAiFinding = "Aow.Game.Combat.BattleAI.MakeTerrainPath: struct MapCoordinate copy local 9 from element of local 4 is read after the element is passed by reference";
+    // The findings that a reading of the source ruled out, each with the number of sites. The compiler numbers the locals
+    // of a method anew when one goes or comes, so a ruled finding names the method and the struct and no local. One more
+    // site in the same method is a finding.
+    private static readonly Dictionary<string, int> s_ruledFindings = new(StringComparer.Ordinal)
+    {
+        // Each use takes a fresh copy of the location of a path element, and the location never changes while a copy
+        // lives. Only the MoveCost of a step changes, through a with expression that stores a whole new step back.
+        ["Aow.Game.Combat.BattleAI.MakeTerrainPath: struct MapCoordinate copy a local from element of a local is read after the element is passed by reference"] = 1,
 
-    // One Rtl site ruled by reading. Ptr.Reinterpret is a readonly struct method. It
-    // builds a view from the pointer value and never changes the source between the
-    // copy and its reads. The flagged pass by reference is the read of the value.
-    private const string RuledPtrFinding = "Aow.Rtl.Ptr`1.Reinterpret: struct Ptr`1 copy local 4 from local 3 is read after local 3 is passed by reference";
+        // Ptr.Reinterpret is a readonly struct method. It builds a view from the pointer value and never changes the
+        // source between the copy and its reads. The flagged pass by reference is the read of the value.
+        ["Aow.Rtl.Ptr`1.Reinterpret: struct Ptr`1 copy a local from a local is read after a local is passed by reference"] = 1,
 
-    // Palette.Remap reads each entry copy to build a with copy and stores that copy back
-    // into this[i] in the same statement. The source entry never changes while the copy
-    // lives. The four findings are the four format branches of that statement.
-    private const string RuledPaletteFinding1 = "Aow.Game.Draw.Palette.Remap: struct Entry copy local 8 from local 7 is read after local 7 is passed by reference";
-    private const string RuledPaletteFinding2 = "Aow.Game.Draw.Palette.Remap: struct Entry copy local 8 from local 11 is read after local 11 is passed by reference";
-    private const string RuledPaletteFinding3 = "Aow.Game.Draw.Palette.Remap: struct Entry copy local 8 from local 16 is read after local 16 is passed by reference";
-    private const string RuledPaletteFinding4 = "Aow.Game.Draw.Palette.Remap: struct Entry copy local 8 from local 19 is read after local 19 is passed by reference";
+        // Palette.Remap reads each entry to build a with copy and stores that copy back into this[i] in the same
+        // statement. The source entry never changes while the copy lives. The sites are the four format branches.
+        ["Aow.Game.Draw.Palette.Remap: struct Entry copy a local from a local is read after a local is passed by reference"] = 4,
 
-    // These methods replace an immutable value with a changed copy, as in "values = values with { ... }" or
-    // "dimensions = dimensions.Union(...)". The
-    // compiler builds the copy in a temporary local and stores it back or returns it in the same statement. A second such
-    // statement uses the same temporary again. No copy lives past its statement, so none is stale.
-    private const string RuledCanMoveOnFinding = "Aow.Game.Draw.TacticalBattleUnitHexSprite.CanMoveOnUnit: struct HexSpriteMoveOnResult copy local 10 from local 19 is read after local 19 is passed by reference";
-    private const string RuledEvalHexFinding1 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 5 from local 1 is read after local 1 is passed by reference";
-    private const string RuledEvalHexFinding2 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 1 from local 5 is read after local 5 is passed by reference";
-    // CheckUnit still builds the copy with "values = values with". The declarations moved
-    // earlier in that method put the source at local 21. The four ring bounds add locals, and the temporary is now local 187.
-    private const string RuledCheckUnitFinding = "Aow.Game.Combat.BattleAI.CheckUnit: struct AbilityDamageValues copy local 187 from local 21 is read after local 21 is passed by reference";
-    private const string RuledDimensionsFinding = "Aow.Game.Draw.Images.ImageSequence.GetDimensions: struct Rect copy local 0 from local 2 is read after local 2 is passed by reference";
+        // These methods replace an immutable value with a changed copy, as in "values = values with { ... }" or
+        // "dimensions = dimensions.Union(...)". The compiler builds the copy in a temporary local and stores it back or
+        // returns it in the same statement. A second such statement uses the same temporary again. No copy lives past
+        // its statement, so none is stale.
+        ["Aow.Game.Draw.TacticalBattleUnitHexSprite.CanMoveOnUnit: struct HexSpriteMoveOnResult copy a local from a local is read after a local is passed by reference"] = 1,
+        ["Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy a local from a local is read after a local is passed by reference"] = 2,
+        ["Aow.Game.Combat.BattleAI.CheckUnit: struct AbilityDamageValues copy a local from a local is read after a local is passed by reference"] = 1,
+        ["Aow.Game.Draw.Images.ImageSequence.GetDimensions: struct Rect copy a local from a local is read after a local is passed by reference"] = 1,
+    };
+
+    // The findings of each method and struct that has more sites than the ruled ones.
+    private static IEnumerable<string> UnruledFindings(IEnumerable<string> findings)
+        => findings.GroupBy(static finding => Regex.Replace(finding, pattern: @"\blocal \d+", replacement: "a local"), comparer: StringComparer.Ordinal)
+            .Where(static sites => sites.Count() > s_ruledFindings.GetValueOrDefault(sites.Key)).SelectMany(static sites => sites);
 
     private static Assembly[] ProductAssemblies()
     {
@@ -463,14 +463,13 @@ public sealed class StructCopyGuardTests
     [Fact]
     public void ProductAssembliesHaveNoStaleStructCopies()
     {
-        string[] ruled =
-        [
-            RuledBattleAiFinding, RuledPtrFinding,
-            RuledPaletteFinding1, RuledPaletteFinding2, RuledPaletteFinding3, RuledPaletteFinding4,
-            RuledCanMoveOnFinding, RuledEvalHexFinding1, RuledEvalHexFinding2, RuledCheckUnitFinding, RuledDimensionsFinding,
-        ];
-        List<string> findings = [.. FindStaleStructCopies(ProductAssemblies()).Where(finding => !ruled.Contains(finding))];
-        Assert.True(findings.Count == 0, userMessage: string.Join("\n", values: findings));
+        List<string> findings = FindStaleStructCopies(ProductAssemblies());
+        string[] unruled = [.. UnruledFindings(findings)];
+        Assert.True(unruled.Length == 0, userMessage: string.Join("\n", values: unruled));
+
+        // One more site in a method with a ruled one does not pass.
+        string ruled = findings.First(static finding => finding.Contains("BattleAI.CheckUnit:", comparisonType: StringComparison.Ordinal));
+        Assert.NotEmpty(UnruledFindings([.. findings, $"{ruled.Split(" copy local ")[0]} copy local 1000 from local 1001 is read after local 1001 is passed by reference"]));
     }
 
     [Fact]

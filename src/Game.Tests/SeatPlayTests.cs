@@ -21,16 +21,8 @@ namespace Aow.Game.Tests;
 /// A seat that another program plays through two files (deviations.md section 363), on the save After the Fall with
 /// seed 229. Each game runs in its own process, so the engine stays off the shared fixture.
 /// </summary>
-public sealed partial class SeatPlayTests(ITestOutputHelper output)
+public sealed class SeatPlayTests(ITestOutputHelper output) : SeatPlayTestBase(output)
 {
-    private const string CaseVariable = "AOW_SEAT_PLAY_CASE";
-    private const string ViewMarker = "VIEW ";
-    private const int Seed = 229;
-    private const int FrameLimit = 4_000;
-
-    /// <summary>One recorded reply: train a swordsman, send the scout up the road, end the turn.</summary>
-    private static string RecordedReply => File.ReadAllText(Path.Combine(TestData.Directory!, "seats", "after-the-fall-day-1.json"));
-
     [InstalledCreateFact]
     public async Task TheWorkedTurnEndsTheSameInTheWindowAndInTheHeadlessHost()
     {
@@ -394,8 +386,20 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         IEnumerable<EventView> views = typeof(EventView).GetProperties().Where(static property => property.PropertyType == typeof(EventView)).Select(static property => (EventView)property.GetValue(null)!);
         Assert.Equal(["Password", "SMTP", "SaveGame", "SendEmailGame"], views.Where(static view => !SeatQuestions.HasAnswer(view)).Select(static view => view.Name).Order(StringComparer.Ordinal));
     }
+}
 
-    private static void PlayWorkedTurn(MainForm form, Rival rival)
+/// <summary>What the tests of a played seat share: the game, the other program and the headless host (deviations.md section 363).</summary>
+public abstract partial class SeatPlayTestBase(ITestOutputHelper output)
+{
+    private protected const string CaseVariable = "AOW_SEAT_PLAY_CASE";
+    private protected const string ViewMarker = "VIEW ";
+    private protected const int Seed = 229;
+    private protected const int FrameLimit = 4_000;
+
+    /// <summary>One recorded reply: train a swordsman, send the scout up the road, end the turn.</summary>
+    private protected static string RecordedReply => File.ReadAllText(Path.Combine(TestData.Directory!, "seats", "after-the-fall-day-1.json"));
+
+    private protected static void PlayWorkedTurn(MainForm form, Rival rival)
     {
         string first = rival.WaitForRequest(form);
         StrategicMap map = form.UI.Engine.StrategicMap;
@@ -422,7 +426,7 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         Console.WriteLine($"{ViewMarker}{JsonSerializer.Serialize(string.Join('\n', values: rival.Status.View))}");
     }
 
-    private static void CheckPanel(MainForm form, Rival rival)
+    private protected static void CheckPanel(MainForm form, Rival rival)
     {
         _ = rival.WaitForRequest(form);
         rival.Send(form, reply: RecordedReply.Replace("Send the scout", newValue: "Send the scout \u2192", comparisonType: StringComparison.Ordinal));
@@ -447,17 +451,17 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         Assert.True(panel.Window.Visible);
     }
 
-    private static (int Seed, int Frame, int Gems) Snapshot(StrategicMap map) => (map.Engine.Random.Seed, map.Frame, map.Players[PlayerId.Player1].Gems);
+    private protected static (int Seed, int Frame, int Gems) Snapshot(StrategicMap map) => (map.Engine.Random.Seed, map.Frame, map.Players[PlayerId.Player1].Gems);
 
-    private static string Reply(string request, string orders) => $$"""{"request":"{{request}}","orders":[{{orders}}],"why":"A test."}""";
+    private protected static string Reply(string request, string orders) => $$"""{"request":"{{request}}","orders":[{{orders}}],"why":"A test."}""";
 
-    private static void Press(MainForm form, string button)
+    private protected static void Press(MainForm form, string button)
     {
         Click(form, button: button);
         Run(form, count: 1);
     }
 
-    private static void Click(MainForm form, string button)
+    private protected static void Click(MainForm form, string button)
     {
         Button control = (Button)form.SeatWatch!.Panel.FindComponent(button)!;
         int x = control.Window.AbsoluteLeft + control.WinLeft + (control.WinWidth / 2), y = control.Window.AbsoluteTop + control.WinTop + (control.WinHeight / 2);
@@ -465,7 +469,7 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         form.MouseUp(MouseButton.Left, shift: default, x, y);
     }
 
-    private static void Load(MainForm form, string save)
+    private protected static void Load(MainForm form, string save)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
         form.UI.FileDialogWindow.LoadSelectedGame(save);
@@ -478,7 +482,7 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         }
     }
 
-    private static ArmyHexSprite Raise(StrategicMap map, PlayerId player, bool isConcealed)
+    private protected static ArmyHexSprite Raise(StrategicMap map, PlayerId player, bool isConcealed)
     {
         ArmyHexSprite army = new(null) { Holder = map };
         army.Army.SetPlayer(player);
@@ -486,10 +490,10 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         return army;
     }
 
-    private static Unit NewUnit(StrategicMap map, PlayerId player, bool isConcealed)
+    private protected static Unit NewUnit(StrategicMap map, PlayerId player, bool isConcealed)
         => NewUnit(map, player: player, isWanted: unit => unit.MoveTypes.Contains(MoveTypes.Walking) && (unit.GetAbilityEnabled(AbilityId.GrassConcealment) || unit.GetAbilityEnabled(AbilityId.Invisibility)) == isConcealed);
 
-    private static Unit NewUnit(StrategicMap map, PlayerId player, Predicate<Unit> isWanted)
+    private protected static Unit NewUnit(StrategicMap map, PlayerId player, Predicate<Unit> isWanted)
     {
         UnitResourceList resources = map.Engine.GamePack.UnitResources;
         for (int i = 0; i < resources.Count; i++)
@@ -508,7 +512,7 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         throw new InvalidOperationException("The game has no such unit.");
     }
 
-    private static void Run(MainForm form, int count)
+    private protected static void Run(MainForm form, int count)
     {
         for (int i = 0; i < count; i++)
         {
@@ -516,7 +520,7 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         }
     }
 
-    private static void RunUntil(MainForm form, Func<bool> isReached)
+    private protected static void RunUntil(MainForm form, Func<bool> isReached)
     {
         for (int i = 0; i < FrameLimit && !isReached(); i++)
         {
@@ -526,9 +530,9 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         Assert.True(isReached(), userMessage: $"{form.SeatWatch?.Play?.Stage}: {string.Join(separator: " | ", values: form.SeatWatch?.Panel.Lines ?? [])}");
     }
 
-    private static bool IsChild([CallerMemberName] string name = "") => Environment.GetEnvironmentVariable(CaseVariable) == name;
+    private protected static bool IsChild([CallerMemberName] string name = "") => Environment.GetEnvironmentVariable(CaseVariable) == name;
 
-    private async Task RunAlone(Action<MainForm, Rival> play, int width = 640, int height = 480, TimeSpan? waitLimit = null, [CallerMemberName] string name = "")
+    private protected async Task RunAlone(Action<MainForm, Rival> play, int width = 640, int height = 480, TimeSpan? waitLimit = null, [CallerMemberName] string name = "")
     {
         if (IsChild(name))
         {
@@ -539,12 +543,12 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         _ = await RunChild(name);
     }
 
-    private async Task<string> RunChild([CallerMemberName] string name = "")
+    private protected async Task<string> RunChild([CallerMemberName] string name = "")
     {
         ProcessStartInfo start = new("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
         start.ArgumentList.Add("vstest");
-        start.ArgumentList.Add(typeof(SeatPlayTests).Assembly.Location);
-        start.ArgumentList.Add($"/TestCaseFilter:FullyQualifiedName~{nameof(SeatPlayTests)}.{name}");
+        start.ArgumentList.Add(GetType().Assembly.Location);
+        start.ArgumentList.Add($"/TestCaseFilter:FullyQualifiedName~{GetType().Name}.{name}");
         start.ArgumentList.Add("/logger:console;verbosity=detailed");
         start.Environment[CaseVariable] = name;
         using Process process = Process.Start(start)!;
@@ -567,7 +571,7 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         return log;
     }
 
-    private static void Play(Action<MainForm, Rival> play, int width = 640, int height = 480, TimeSpan? waitLimit = null)
+    private protected static void Play(Action<MainForm, Rival> play, int width = 640, int height = 480, TimeSpan? waitLimit = null)
     {
         DirectoryInfo user = Directory.CreateTempSubdirectory("openaow-seat-");
         try
@@ -591,7 +595,7 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
     }
 
     // The headless host as a script sees it: a process and two files.
-    private static async Task<string> RunHeadless()
+    private protected static async Task<string> RunHeadless()
     {
         DirectoryInfo folder = Directory.CreateTempSubdirectory("openaow-seat-");
         try
@@ -604,7 +608,7 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         }
     }
 
-    private static async Task<string> RunHeadless(string folder)
+    private protected static async Task<string> RunHeadless(string folder)
     {
         Rival rival = new(Path.Combine(folder, "seat"));
         using Process process = StartHeadless(folder, seat: "1");
@@ -630,9 +634,9 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         }
     }
 
-    private static Process StartHeadless(string folder, string seat) => StartHeadless(folder, seatArguments: [SeatRequest.SeatSwitch, seat, SeatRequest.FilesSwitch, Path.Combine(folder, "seat")]);
+    private protected static Process StartHeadless(string folder, string seat) => StartHeadless(folder, seatArguments: [SeatRequest.SeatSwitch, seat, SeatRequest.FilesSwitch, Path.Combine(folder, "seat")]);
 
-    private static Process StartHeadless(string folder, string[] seatArguments)
+    private protected static Process StartHeadless(string folder, string[] seatArguments)
     {
         ProcessStartInfo start = new("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (string argument in new[]
@@ -648,7 +652,7 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
     }
 
     /// <summary>The other program: it reads the status file and writes replies with a rename.</summary>
-    private sealed class Rival(string folder)
+    private protected sealed class Rival(string folder)
     {
         public string Folder => folder;
 

@@ -8,11 +8,12 @@ using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
 using Aow.Platform;
+using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
 /// <summary>What the seat remembers, where its groups can go, and what stops them.</summary>
-public sealed partial class SeatPlayTests
+public sealed class SeatPlaySightingTests(ITestOutputHelper output) : SeatPlayTestBase(output)
 {
     private static readonly PlayerId s_seat = PlayerId.Player1;
     private static readonly PlayerId s_enemy = PlayerId.Player2;
@@ -326,8 +327,13 @@ public sealed partial class SeatPlayTests
         Assert.Contains("60", goal);
         Assert.DoesNotContain("Conquer", goal);
     });
+}
 
-    private static SeatScout Watch(StrategicMap map)
+public abstract partial class SeatPlayTestBase
+{
+    private static readonly PlayerId s_seat = PlayerId.Player1;
+
+    private protected static SeatScout Watch(StrategicMap map)
     {
         SeatScout scout = new(map, seat: s_seat);
         scout.Observe();
@@ -335,24 +341,24 @@ public sealed partial class SeatPlayTests
     }
 
     // The text, each offer, and the answer of the rules to each offer.
-    private static string[] Facts(SeatScout scout)
+    private protected static string[] Facts(SeatScout scout)
     {
         scout.Observe();
         SeatView view = SeatView.Read(scout, play: 1, decision: 1);
         return [.. view.Lines, .. view.Offers.Select(offer => $"{offer.Handle}: {offer.Describe(offer.Units)} {offer.Refusal(scout, units: offer.Units)}")];
     }
 
-    private static SeatUnit[] UnitsOf(Army army) => [.. army.Units.Select(static troop => new SeatUnit(troop.UnitId, Name: troop.GetName()))];
+    private protected static SeatUnit[] UnitsOf(Army army) => [.. army.Units.Select(static troop => new SeatUnit(troop.UnitId, Name: troop.GetName()))];
 
-    private static MapCoordinate PlaceOf(PlayerStructure structure) => new(structure.HexX, Y: structure.HexY, MapLevel: structure.HexLevel);
+    private protected static MapCoordinate PlaceOf(PlayerStructure structure) => new(structure.HexX, Y: structure.HexY, MapLevel: structure.HexLevel);
 
-    private static MapCoordinate PlaceOf(StrategicMap map, Troop troop) => map.Players[s_seat].Armies.First(army => army.Units.Contains(troop)).Location;
+    private protected static MapCoordinate PlaceOf(StrategicMap map, Troop troop) => map.Players[s_seat].Armies.First(army => army.Units.Contains(troop)).Location;
 
     // The offer of the first army for the unknown land with the latest arrival.
-    private static string LongestWay(IEnumerable<string> view) => view.Last(static line => line.StartsWith("A92.go.U", comparisonType: StringComparison.Ordinal)).Split(' ')[0];
+    private protected static string LongestWay(IEnumerable<string> view) => view.Last(static line => line.StartsWith("A92.go.U", comparisonType: StringComparison.Ordinal)).Split(' ')[0];
 
     // Changes the owner without the message of a capture, which only a running event writes.
-    private static void GiveSite(StrategicMap map, PlayerStructure site, PlayerId player)
+    private protected static void GiveSite(StrategicMap map, PlayerStructure site, PlayerId player)
     {
         int day = map.Day;
         map.Day = 0;
@@ -360,7 +366,7 @@ public sealed partial class SeatPlayTests
         map.Day = day;
     }
 
-    private static void Put(StrategicMap map, ArmyHexSprite sprite, MapCoordinate place)
+    private protected static void Put(StrategicMap map, ArmyHexSprite sprite, MapCoordinate place)
     {
         sprite.Army.TurnUnFogOff();
         Assert.True(map.PlaceHex(sprite, place.X, place.Y, mapLevel: place.MapLevel));
@@ -368,15 +374,15 @@ public sealed partial class SeatPlayTests
         sprite.Army.UpdateUnfog();
     }
 
-    private static bool IsFree(StrategicMap map, MapField field, TerrainType terrain)
+    private protected static bool IsFree(StrategicMap map, MapField field, TerrainType terrain)
         => field.TryGetTerrain() == terrain && field.FindArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null && field.HexX is > 8 && field.HexY is > 8
             && field.HexX < map.MapContainer.Width - 8 && field.HexY < map.MapContainer.Height - 8;
 
-    private static MapCoordinate FoggedField(StrategicMap map)
+    private protected static MapCoordinate FoggedField(StrategicMap map)
         => map.MapContainer[0].Fields.ToArray().First(field => IsFree(map, field: field, terrain: TerrainType.Grass) && map.Players[s_seat].Armies[0].CanPlace(field.HexX, field.HexY, mapLevel: 0) && map.FoggedForPlayer(field.HexX, field.HexY, mapLevel: 0, player: s_seat)).MapCoordinate;
 
     // An army of the seat without a gift to see what hides, two fields from a site that lies far from home, and a place for it far from both.
-    private static (ArmyHexSprite Outpost, PlayerStructure Site, MapCoordinate Post, MapCoordinate Away) Outpost(StrategicMap map)
+    private protected static (ArmyHexSprite Outpost, PlayerStructure Site, MapCoordinate Post, MapCoordinate Away) Outpost(StrategicMap map)
     {
         ArmyHexSprite outpost = Raise(map, player: s_seat, isConcealed: false);
         MapCoordinate home = map.Players[s_seat].Armies.First(army => army != outpost.Army).Location;
@@ -402,7 +408,7 @@ public sealed partial class SeatPlayTests
     }
 
     // Lets an errand give its commands while the player plays the seat.
-    private static SeatProgress Walk(MainForm form, SeatScout scout, SeatErrand errand)
+    private protected static SeatProgress Walk(MainForm form, SeatScout scout, SeatErrand errand)
     {
         for (int i = 0; i < FrameLimit; i++)
         {
