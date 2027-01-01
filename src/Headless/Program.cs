@@ -64,6 +64,7 @@ internal static class Program
         CampaignVictory? campaignVictory = null;
         DirectedInputs? directed = null;
         PbemTurn? pbemTurn = null;
+        SeatRun? seatRun = null;
         int viewportWidth = 1600, viewportHeight = 937, animationFps = 30;
         string? error = null, input = null;
         string movementSpeed = "normal";
@@ -376,6 +377,11 @@ internal static class Program
                     pbemTurn = new(map, order: pbemAttack, recorder: recorder, replay: injector is not null, sendChoice: pbemSend);
                 }
 
+                if (request.ModelSeat is { } modelSeat)
+                {
+                    seatRun = new(map, request: modelSeat, logger: logger);
+                }
+
                 map.GameEnded += (_, _) =>
                 {
                     // The native harness stops at TriggerGameTerminatedEvent and saves once more as
@@ -398,6 +404,12 @@ internal static class Program
                     if (!info.Immediate)
                     {
                         pbemTurn?.EventLogShown(info.Log);
+                    }
+
+                    if (seatRun is not null)
+                    {
+                        seatRun.Answer(info);
+                        return;
                     }
 
                     if (info.Log is MessageEventLog message)
@@ -822,6 +834,7 @@ internal static class Program
 
                 HostLog.Information(logger, text: "map activated");
                 CheckTodos();
+                seatRun?.Start();
                 // The spell sweep casts on the loaded map and stops. It writes no day save and plays no turn.
                 if (request.TerrorCheck)
                 {
@@ -901,8 +914,8 @@ internal static class Program
 
                     TacticalInput.Install(map, viewer);
                     Stopwatch watchdog = Stopwatch.StartNew();
-                    int previous = day;
-                    while (!ended && (injector is null || !injector.IsStalled) && (pbemTurn is null ? map.Day < firstDay + turns : !pbemTurn.IsHandedOff))
+                    int previous = day, previousProgress = 0;
+                    while (!ended && seatRun?.IsOver != true && (injector is null || !injector.IsStalled) && (pbemTurn is null ? map.Day < firstDay + turns : !pbemTurn.IsHandedOff))
                     {
                         frames++;
                         addOccurredThisFrame = false;
@@ -935,7 +948,20 @@ internal static class Program
                             break;
                         }
 
-                        map.NewFrame();
+                        if (seatRun is not null)
+                        {
+                            // A broken reply or a busy file raises and handles an exception outside the game.
+                            gameplay = false;
+                            seatRun.Exchange();
+                            gameplay = true;
+                        }
+
+                        if (seatRun?.Advance() != false)
+                        {
+                            map.NewFrame();
+                        }
+
+                        seatRun?.CheckQuestions();
                         if (injector?.IsStalled == true)
                         {
                             HostLog.Information(logger, text: $"replay stalled: {injector.StallReason}");
@@ -943,15 +969,16 @@ internal static class Program
                         }
 
                         CheckTodos();
-                        if (day != previous)
+                        if (day != previous || seatRun?.Progress > previousProgress)
                         {
                             previous = day;
+                            previousProgress = seatRun?.Progress ?? 0;
                             watchdog.Restart();
                         }
                         if (watchdog.Elapsed > TimeSpan.FromMinutes(5))
                         {
                             string waiting = injector is not null ? $", replay {injector.DescribeWaitingStep()}" : "";
-                            throw new TimeoutException($"no day transition for five minutes at day {map.Day}, frame {frames}{waiting}");
+                            throw new TimeoutException($"no day transition for five minutes at day {map.Day}, frame {frames}{waiting}{(seatRun is null ? "" : $", {seatRun}")}");
                         }
                     }
                     if (injector is not null)
@@ -984,7 +1011,7 @@ internal static class Program
                     }
 
                     complete = pbemTurn is null
-                        ? ended || saves.Count >= (resumeSegment is not null ? turns : turns + 1)
+                        ? ended || seatRun?.IsOver == true || saves.Count >= (resumeSegment is not null ? turns : turns + 1)
                         : pbemTurn.IsHandedOff;
 
                 }
@@ -1011,6 +1038,7 @@ internal static class Program
             string? recordingClose = null;
             try
             {
+                seatRun?.Dispose();
                 injector?.Dispose();
                 recorder?.Dispose();
                 recordedEvents?.Dispose();
@@ -1057,6 +1085,7 @@ internal static class Program
                         finish = victory.Finished,
                     } : null,
                     cpu_humans = cpuHumans,
+                    model_seat = seatRun?.Record,
                     next_scenario = nextScenario,
                     pbem = pbemTurn?.Record,
                     pbem_loaded_state = pbemLoadedState?.ToDiagnosticsObject(),
