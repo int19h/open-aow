@@ -157,7 +157,9 @@ public sealed class PlayerPathMessageTests
         using IDisposable desktop = RtlHost.IsolatePlayerSeesFiles(sees: true);
         Assert.Equal("Save/north.oasg", PlayerFiles.Name("Save/north.oasg"));
         Assert.Equal("Attachment directory: Save/north.oasg", Pop3Dialog.AttachmentDirectoryLabelText("Attachment directory: %s", attachmentDirectory: "Save/north.oasg"));
-        Assert.Equal(Path.Combine("Text", "nl", "cut.po"), LanguageFiles.ReportedName(Path.Combine(home.Game, "Text", "nl", "cut.po"), tag: "nl"));
+        // The game names a language file with the separator of the original on every system.
+        string language = DelphiPaths.Combine(DelphiPaths.Combine(DelphiPaths.Combine(home.Game, name: "Text"), name: "nl"), name: "cut.po");
+        Assert.Equal(Path.Combine("Text", "nl", "cut.po"), LanguageFiles.ReportedName(language, tag: "nl"));
     }
 
     [Fact]
