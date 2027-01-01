@@ -9,9 +9,10 @@ using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
-/// <summary>Issue 676: MoveSave in the whole game.</summary>
+/// <summary>Issue 676: saving and loading during a move preserves every unit and keeps resting armies on their hexes.</summary>
 public sealed class StormMoveSave676Tests(ITestOutputHelper output) : StormFinish676TestBase(output)
 {
+    // The player leaves the game while an army is on its way over the hex of another one, and saves (issue 688).
     [InstalledCreateFact]
     public Task TheSaveOfTheExitKeepsAnArmyOnTheHexOfAnotherOne() => RunAlone(static (form, report) =>
     {

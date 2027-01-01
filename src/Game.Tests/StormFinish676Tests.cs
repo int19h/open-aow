@@ -97,8 +97,6 @@ public abstract class StormFinish676TestBase(ITestOutputHelper output) : Isolate
         => ListArmies(map).SelectMany(static army => army.Army.Units.Select(unit => (unit.UnitId, Player: $"{army.Army.Player}"))).ToDictionary(static unit => unit.UnitId, elementSelector: static unit => unit.Player);
 
     // The hex that the army left has another army by now, so it takes the nearest free one.
-    // A guard. The test puts an enemy on the free hex behind the ally, and the move ends early without an error.
-    // The same guard for a move that can fight. No path of the game attacks from the hex of an ally.
     private protected static void PlayBlocked(MainForm form, StringBuilder report, bool isCombat)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
@@ -228,12 +226,9 @@ public abstract class StormFinish676TestBase(ITestOutputHelper output) : Isolate
         }
     }
 
-    // The army is gone when its move fails. The error of the move leaves, and not one of the cleanup.
-    // The quake is over when the game goes on from a save. An older save can have it in the mode of the city.
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_sound")]
     private protected static extern ref object? Sound(CombatAbilityRangedTokenEvent tokenEvent);
 
-    // Three spells keep one picture from the first frame of their event to the last. The game drops an event that fails.
     private protected static IEnumerable<ArmyHexSprite> ArmiesOn(StrategicMap map, MapCoordinate location)
     {
         // An army also shows on the hexes next to its own.

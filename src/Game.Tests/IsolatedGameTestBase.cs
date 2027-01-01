@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Xml.Linq;
 using Aow.Platform;
 using Xunit.Abstractions;
 
@@ -12,6 +14,13 @@ public abstract class IsolatedGameTestBase(ITestOutputHelper output)
 
     private protected async Task RunAlone(Action<MainForm, StringBuilder> play, [CallerMemberName] string name = "")
     {
+        MethodInfo method = GetType().GetMethod(name, bindingAttr: BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException($"The isolated test method {GetType().FullName}.{name} does not exist.");
+        if (method.GetParameters().Length != 0)
+        {
+            throw new InvalidOperationException($"The isolated test method {GetType().FullName}.{name} has parameters. Isolated tests have no parameters.");
+        }
+
         string testName = $"{GetType().FullName}.{name}";
         if (Environment.GetEnvironmentVariable(CaseVariable) == testName)
         {
@@ -19,29 +28,49 @@ public abstract class IsolatedGameTestBase(ITestOutputHelper output)
             return;
         }
 
-        ProcessStartInfo start = new("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-        start.ArgumentList.Add("vstest");
-        start.ArgumentList.Add(GetType().Assembly.Location);
-        start.ArgumentList.Add($"/TestCaseFilter:FullyQualifiedName~{testName}");
-        start.ArgumentList.Add("/logger:console;verbosity=detailed");
-        start.Environment[CaseVariable] = testName;
-        using Process process = Process.Start(start)!;
-        Task<string> stdout = process.StandardOutput.ReadToEndAsync();
-        Task<string> stderr = process.StandardError.ReadToEndAsync();
-        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(240));
+        DirectoryInfo results = Directory.CreateTempSubdirectory("openaow-isolated-results-");
         try
         {
-            await process.WaitForExitAsync(timeout.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            process.Kill(entireProcessTree: true);
-            throw;
-        }
+            ProcessStartInfo start = new("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            start.ArgumentList.Add("vstest");
+            start.ArgumentList.Add(GetType().Assembly.Location);
+            start.ArgumentList.Add($"/TestCaseFilter:FullyQualifiedName={testName}");
+            start.ArgumentList.Add("/logger:console;verbosity=detailed");
+            start.ArgumentList.Add("/logger:trx;LogFileName=result.trx");
+            start.ArgumentList.Add($"/ResultsDirectory:{results.FullName}");
+            start.Environment[CaseVariable] = testName;
+            using Process process = Process.Start(start)!;
+            Task<string> stdout = process.StandardOutput.ReadToEndAsync();
+            Task<string> stderr = process.StandardError.ReadToEndAsync();
+            using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(240));
+            try
+            {
+                await process.WaitForExitAsync(timeout.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                process.Kill(entireProcessTree: true);
+                throw;
+            }
 
-        string log = await stdout + await stderr;
-        output.WriteLine(log);
-        Assert.True(process.ExitCode == 0 && log.Contains("Passed: 1", comparisonType: StringComparison.Ordinal), userMessage: log);
+            string log = await stdout + await stderr;
+            output.WriteLine(log);
+            string resultPath = Path.Combine(results.FullName, "result.trx");
+            Assert.True(process.ExitCode == 0 && File.Exists(resultPath), userMessage: $"The isolated child failed. {log}");
+            XDocument document = XDocument.Load(resultPath);
+            XNamespace ns = document.Root!.Name.Namespace;
+            List<XElement> records = [.. document.Descendants(ns + "UnitTestResult")];
+            Assert.True(records.Count == 1, userMessage: $"The isolated child returned {records.Count} results for {testName}. {log}");
+            XElement result = records[0];
+            string? outcome = result.Attribute("outcome")?.Value;
+            string reason = result.Descendants(ns + "Message").FirstOrDefault()?.Value ?? "";
+            Assert.True(result.Attribute("testName")?.Value == testName && outcome == "Passed",
+                userMessage: $"The isolated child result for {testName} is {result.Attribute("testName")?.Value}, {outcome}. {reason} {log}");
+        }
+        finally
+        {
+            results.Delete(recursive: true);
+        }
     }
 
     private static void Play(Action<MainForm, StringBuilder> play)

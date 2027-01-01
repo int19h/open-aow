@@ -8,7 +8,7 @@ using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
-/// <summary>Issue 676: Altar in the whole game.</summary>
+/// <summary>Issue 676: altar and spell targets wait, refuse clicks, and resume correctly around simultaneous events.</summary>
 public sealed class StormAltar676Tests(ITestOutputHelper output) : StormFinish676TestBase(output)
 {
     [InstalledCreateFact]
@@ -63,6 +63,7 @@ public sealed class StormAltar676Tests(ITestOutputHelper output) : StormFinish67
         Assert.Equal(mana - 500, actual: map.Players[altar.Player].MagicControl.Mana);
     });
 
+    // A click while the event of the player still waits is refused. The choice stays, and a later click counts.
     [InstalledCreateFact]
     public Task ARefusedTargetOfTheAltarKeepsTheChoice() => RunAlone(static (form, report) =>
     {

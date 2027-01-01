@@ -9,9 +9,10 @@ using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
-/// <summary>Issue 676: Lifecycle in the whole game.</summary>
+/// <summary>Issue 676: storms end and release their locks and images when casters die, events fail, and maps close or load.</summary>
 public sealed class StormLifecycle676Tests(ITestOutputHelper output) : StormFinish676TestBase(output)
 {
+    // A dead hero stays registered, so the event still finds him and the storm runs to its end.
     [InstalledCreateFact]
     public Task AFireStormThatKillsItsCasterEnds() => RunAlone(static (form, report) =>
     {
@@ -23,6 +24,7 @@ public sealed class StormLifecycle676Tests(ITestOutputHelper output) : StormFini
         AssertWindowsOpen(form, report);
     });
 
+    // The player of the caster loses the game with the leader, and the caster becomes independent.
     [InstalledCreateFact]
     public Task AStormThatKillsTheLeaderOfItsCasterEnds() => RunAlone(static (form, report) =>
     {
@@ -61,6 +63,7 @@ public sealed class StormLifecycle676Tests(ITestOutputHelper output) : StormFini
         Assert.Equal(0, actual: CountStorms(map));
     });
 
+    // The game catches a failure inside an event, shows it and goes on.
     [InstalledCreateFact]
     public Task AStormThatFailsGivesTheWindowsBack() => RunAlone(static (form, report) =>
     {
@@ -76,6 +79,7 @@ public sealed class StormLifecycle676Tests(ITestOutputHelper output) : StormFini
         AssertWindowsOpen(form, report);
     });
 
+    // Every kind of storm ends before its start, after it, in the middle and after its end, and it can end twice.
     [InstalledCreateFact]
     public Task AStormGivesTheLockAndTheImagesBackOnce() => RunAlone(static (form, report) =>
     {
@@ -151,6 +155,7 @@ public sealed class StormLifecycle676Tests(ITestOutputHelper output) : StormFini
         AssertWindowsOpen(form, report);
     });
 
+    // A storm that nothing runs any more stood on the map after the fault. No save stores it.
     [InstalledCreateFact]
     public Task ASaveWithAStormOnTheMapLoadsWithoutIt() => RunAlone(static (form, report) =>
     {

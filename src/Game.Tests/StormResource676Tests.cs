@@ -12,9 +12,10 @@ using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
-/// <summary>Issue 676: Resource in the whole game.</summary>
+/// <summary>Issue 676: town quakes, looped sounds, and spell pictures release or restore their state when events end.</summary>
 public sealed class StormResource676Tests(ITestOutputHelper output) : StormFinish676TestBase(output)
 {
+    // The quake is over when the game goes on from a save. An older save can have it in the mode of the city.
     [InstalledCreateFact]
     public Task ASaveInATownQuakeLoadsWithTheCityAtRest() => RunAlone(static (form, report) =>
     {
@@ -65,6 +66,7 @@ public sealed class StormResource676Tests(ITestOutputHelper output) : StormFinis
         Assert.False(isPlaying);
     });
 
+    // Three spells keep one picture from the first frame of their event to the last. The game drops an event that fails.
     [InstalledCreateFact]
     public Task ASpellThatIsDroppedTakesItsPicture() => RunAlone(static (form, report) =>
     {

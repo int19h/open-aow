@@ -12,9 +12,10 @@ using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
-/// <summary>Issue 676: MoveFailure in the whole game.</summary>
+/// <summary>Issue 676: failed moves restore armies, avoid fire, and leave occupied hexes without merging armies.</summary>
 public sealed class StormMoveFailure676Tests(ITestOutputHelper output) : StormFinish676TestBase(output)
 {
+    // A move that fails on its way frees the army, and the next army that comes to its hex joins it.
     [InstalledCreateFact]
     public Task AMoveThatFailsFreesItsArmy() => RunAlone(static (form, report) =>
     {
@@ -41,6 +42,7 @@ public sealed class StormMoveFailure676Tests(ITestOutputHelper output) : StormFi
         Assert.False(army.Moving());
     });
 
+    // The move splits the army on its hex before it starts. The units that move join the others again when it fails.
     [InstalledCreateFact]
     public Task AMoveThatFailsJoinsItsSplitArmyAgain() => RunAlone(static (form, report) =>
     {
@@ -106,6 +108,7 @@ public sealed class StormMoveFailure676Tests(ITestOutputHelper output) : StormFi
         Assert.Equal(expected, actual: results);
     });
 
+    // Afterwards both armies obey as before, and the mover can cross the hex of the ally.
     [InstalledCreateFact]
     public Task ArmiesMoveAgainAfterAFailureOnTheHexOfAnAlly() => RunAlone(static (form, report) =>
     {
@@ -139,6 +142,7 @@ public sealed class StormMoveFailure676Tests(ITestOutputHelper output) : StormFi
         Assert.Equal("", actual: Describe(map, location: middle));
     });
 
+    // Eight units are a full army. A ninth one that fails on their hex stays its own army, and a save has them all.
     [InstalledCreateFact]
     public Task AMoveThatFailsOnTheHexOfAFullArmyGoesBack() => RunAlone(static (form, report) =>
     {
@@ -167,6 +171,7 @@ public sealed class StormMoveFailure676Tests(ITestOutputHelper output) : StormFi
         Assert.Equal(before, actual: after);
     });
 
+    // The way back passes a fire. The army goes on to the hex behind it. Only a way with nothing but fire ends in one.
     [InstalledCreateFact]
     public Task AWayBackAvoidsFire() => RunAlone(static (form, report) =>
     {
@@ -243,12 +248,15 @@ public sealed class StormMoveFailure676Tests(ITestOutputHelper output) : StormFi
         Assert.Equal(1, actual: HexGeometry.DeltaHexToRadius(middle.X, middle.Y, place.X, place.Y));
     });
 
+    // A guard. The test puts an enemy on the free hex behind the ally, and the move ends early without an error.
     [InstalledCreateFact]
     public Task AMoveThatIsBlockedOnTheHexOfAnAllyTakesNoArmy() => RunAlone(static (form, report) => PlayBlocked(form, report, isCombat: false));
 
+    // The same guard for a move that can fight. No path of the game attacks from the hex of an ally.
     [InstalledCreateFact]
     public Task ABattleFromTheHexOfAnAllyTakesNoArmy() => RunAlone(static (form, report) => PlayBlocked(form, report, isCombat: true));
 
+    // The army is gone when its move fails. The error of the move leaves, and not one of the cleanup.
     [InstalledCreateFact]
     public Task AMoveThatFailsWithoutItsArmyKeepsItsError() => RunAlone(static (form, report) =>
     {
