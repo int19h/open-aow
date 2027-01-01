@@ -78,6 +78,7 @@ internal static unsafe class Program
             int scale = Math.Max(1, (int)Math.Round(UITraitCollection.CurrentTraitCollection.DisplayScale));
             using SdlHost host = SdlHost.ForPlayer(gameRoot, userDirectory: playerDirectory, settingsDirectory: settingsDirectory, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, playerSeesFiles: false, minimumImage: (734, 372));
             RtlHost.InstallHost(host);
+            using TextFieldCursor textFieldCursor = new();
             using MainForm form = MainForm.Create(host.Display, argument: "", mute: false, audioOutput: true);
             // Create presents the first frame. A game file that did not read stops here, before the loop.
             if (ImportScreenText.DamagedStart(gameRoot) is { } damaged)
