@@ -38,10 +38,8 @@ public class LibraryImage : Persistent, ILibraryImageClass
     public virtual byte ClassVersion() => ImageClass.ClassVersion;
     public virtual string Name() => ImageClass.Name;
 
-    private CustomImageLibrary? _owner;
     private int _dataPosition;
     private int _dataSize;
-    private bool _reloadingEnabled;
     private byte _version;
     private LoadMode _loadMode;
     private int _dataWidth;
@@ -57,12 +55,12 @@ public class LibraryImage : Persistent, ILibraryImageClass
     // ImageLib.pas:1613
     public virtual void SetOwner(CustomImageLibrary? owner)
     {
-        if (owner != _owner && _owner is not null && !DataLoaded)
+        if (owner != Owner && Owner is not null && !DataLoaded)
         {
             SetReloadingEnabled(false);
         }
 
-        _owner = owner;
+        Owner = owner;
     }
 
     // ImageLib.pas:1877
@@ -89,7 +87,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
             LoadThisDiscardableImageFromFile();
         }
 
-        _reloadingEnabled = isEnabled && !_reloadingEnabled ? throw new InvalidOperationException("Cannot turn on Reloading when disabled") : isEnabled;
+        ReloadingEnabled = isEnabled && !ReloadingEnabled ? throw new InvalidOperationException("Cannot turn on Reloading when disabled") : isEnabled;
     }
 
     // ImageLib.pas:1991
@@ -196,7 +194,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
         ReleaseDiscardableImageData();
     }
 
-    private bool MapIsEditing => _owner?.GameEngine?.MapIsEditing == true;
+    private bool MapIsEditing => Owner?.GameEngine?.MapIsEditing == true;
 
     // ImageLib.pas:1761
     public virtual void LoadDiscardableImageData()
@@ -213,7 +211,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
         // not editing, and a loaded file name. SetLoadMode takes this path only for LoadAlways.
         // Both SaveToStream paths take it, and each releases this image again after the write
         // when the mode is LoadFreeOnDemand. The title screen takes this path, and so does a draw.
-        if (_owner is { Reloading: true } owner && !MapIsEditing && owner.LoadedFileName.Length > 0)
+        if (Owner is { Reloading: true } owner && !MapIsEditing && owner.LoadedFileName.Length > 0)
         {
             owner.LoadRemainingDiscardableImageData();
             if (DataLoaded)
@@ -233,7 +231,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
         }
 
         // Only an image of a library that reloads from its file runs here with no data.
-        Stream stream = new FastLoadFileStream(_owner!.LoadedFileName);
+        Stream stream = new FastLoadFileStream(Owner!.LoadedFileName);
         try
         {
             ReadDiscardableFrom(stream);
@@ -252,7 +250,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
         }
 
         // The library reads its own images.
-        _ = stream.Seek(_dataPosition + _owner!.DataOffset, origin: SeekOrigin.Begin);
+        _ = stream.Seek(_dataPosition + Owner!.DataOffset, origin: SeekOrigin.Begin);
         ReadDiscardableImageData(stream);
         DataLoaded = true;
     }
@@ -293,12 +291,12 @@ public class LibraryImage : Persistent, ILibraryImageClass
         ReadImageData(stream);
         if (_version >= DataPositionVersion)
         {
-            if (_loadMode == LoadMode.LoadAlways || _owner is null || !_owner.Reloading || !_owner.Status.Contains(ImageLibraryStatuses.LoadingFromFile) || _dataPosition == -1)
+            if (_loadMode == LoadMode.LoadAlways || Owner is null || !Owner.Reloading || !Owner.Status.Contains(ImageLibraryStatuses.LoadingFromFile) || _dataPosition == -1)
             {
                 if (_dataPosition != -1)
                 {
                     // Only an image that a library wrote has a data position.
-                    dataStream.Position = _owner!.DataOffset + _dataPosition;
+                    dataStream.Position = Owner!.DataOffset + _dataPosition;
                     ReadDiscardableImageData(dataStream);
                 }
                 else
@@ -306,11 +304,11 @@ public class LibraryImage : Persistent, ILibraryImageClass
                     ReadDiscardableImageData(stream);
                 }
 
-                _reloadingEnabled = false;
+                ReloadingEnabled = false;
             }
             else
             {
-                _reloadingEnabled = true;
+                ReloadingEnabled = true;
             }
         }
         else
@@ -331,7 +329,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
         DataLoaded = false;
         _dataPosition = -1;
         _dataSize = 0;
-        _reloadingEnabled = false;
+        ReloadingEnabled = false;
         _xshift = 0;
         _dataWidth = 0;
         _width = 0;
@@ -344,7 +342,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
     public LibraryImage(CustomImageLibrary? owner)
     {
         _dataPosition = -1;
-        _reloadingEnabled = false;
+        ReloadingEnabled = false;
         _loadMode = LoadMode.LoadOnDemand;
         ShowInfo opaqueShowInfo = ShowInfoValue;
         opaqueShowInfo.ShowMode = ShowMode.Opaque;
@@ -377,7 +375,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
             WriteImageToStream(this, stream);
             stream.Position = 0;
             // The stream holds the image that the line above wrote.
-            result = ImageStreams.ReadImageFromStream(stream, _owner)!;
+            result = ImageStreams.ReadImageFromStream(stream, Owner)!;
             result.SetOwner(null);
         }
         finally
@@ -425,26 +423,26 @@ public class LibraryImage : Persistent, ILibraryImageClass
         if (_version < DataPositionVersion)
         {
             _dataPosition = (int)stream.Position;
-            if (_loadMode == LoadMode.LoadAlways || _owner is null || !_owner.Reloading || !_owner.Status.Contains(ImageLibraryStatuses.LoadingFromFile))
+            if (_loadMode == LoadMode.LoadAlways || Owner is null || !Owner.Reloading || !Owner.Status.Contains(ImageLibraryStatuses.LoadingFromFile))
             {
                 ReadDiscardableImageData(stream);
-                _reloadingEnabled = false;
+                ReloadingEnabled = false;
             }
             else
             {
                 _ = stream.Seek(_dataSize, origin: SeekOrigin.Current);
-                _reloadingEnabled = true;
+                ReloadingEnabled = true;
             }
         }
         else
         {
-            if (_loadMode == LoadMode.LoadAlways || _owner is null || !_owner.Reloading || !_owner.Status.Contains(ImageLibraryStatuses.LoadingFromFile) || _dataPosition == -1)
+            if (_loadMode == LoadMode.LoadAlways || Owner is null || !Owner.Reloading || !Owner.Status.Contains(ImageLibraryStatuses.LoadingFromFile) || _dataPosition == -1)
             {
                 if (_dataPosition != -1)
                 {
                     int savedPosition = (int)stream.Position;
                     // Only an image that a library wrote has a data position.
-                    stream.Position = _owner!.DataOffset + _dataPosition;
+                    stream.Position = Owner!.DataOffset + _dataPosition;
                     ReadDiscardableImageData(stream);
                     stream.Position = savedPosition;
                 }
@@ -453,11 +451,11 @@ public class LibraryImage : Persistent, ILibraryImageClass
                     ReadDiscardableImageData(stream);
                 }
 
-                _reloadingEnabled = false;
+                ReloadingEnabled = false;
             }
             else
             {
-                _reloadingEnabled = true;
+                ReloadingEnabled = true;
             }
         }
     }
@@ -643,14 +641,14 @@ public class LibraryImage : Persistent, ILibraryImageClass
     // ImageLib.pas:2061
     public void ShowClipped(int x, int y, in LockedSurface lockedSurface) => Show(x, y, lockedSurface);
 
-    public CustomImageLibrary? Owner { get => _owner; set => SetOwner(value); }
+    public CustomImageLibrary? Owner { get; private set; }
 
-    protected void SetOwnerWithoutReloadCheck(CustomImageLibrary? owner) => _owner = owner;
+    protected void SetOwnerWithoutReloadCheck(CustomImageLibrary? owner) => Owner = owner;
 
     public bool DataLoaded { get; protected set; }
     public int DataPosition => _dataPosition;
     public int DataSize { get => _dataSize; protected set => _dataSize = value; }
-    public bool ReloadingEnabled { get => _reloadingEnabled; set => SetReloadingEnabled(value); }
+    public bool ReloadingEnabled { get; private set; }
     public byte Version => _version;
     public LoadMode LoadMode { get => _loadMode; set => SetLoadMode(value); }
 
@@ -658,11 +656,11 @@ public class LibraryImage : Persistent, ILibraryImageClass
 
     public int DataWidth { get => _dataWidth; protected set => _dataWidth = value; }
     public int DataHeight { get => _dataHeight; protected set => _dataHeight = value; }
-    public int Width { get => _width; set => SetWidth(value); }
+    public int Width { get => _width; init => SetWidth(value); }
 
     protected void SetWidthWithoutOverrides(int width) => _width = width;
 
-    public int Height { get => _height; set => SetHeight(value); }
+    public int Height { get => _height; init => SetHeight(value); }
 
     protected void SetHeightWithoutOverrides(int height) => _height = height;
 

@@ -52,7 +52,7 @@ public sealed class MappingTable
             }
 
             string? library = libraryColumn >= 0 ? columns[libraryColumn] : listColumn >= 0 ? columns[listColumn] : null;
-            MappingTableRow row = new(name, originalIndex: originalIndex, library: library);
+            MappingTableRow row = new(name, OriginalIndex: originalIndex, Library: library);
             if (!_byName.TryAdd(NameKey(name, library: library), value: row))
             {
                 throw new InvalidDataException($"{fileName} repeats name '{name}' in library '{library}'.");
