@@ -1,5 +1,6 @@
 using System.Text;
 using Aow.Formats.Texts;
+using Aow.Rtl.Localize;
 
 namespace Aow.ModTool.Texts;
 
@@ -21,7 +22,17 @@ internal static class TestLanguage
             List<PoEntry> entries = file.Document.Entries;
             for (int i = 0; i < entries.Count; i++)
             {
-                entries[i] = entries[i] with { Text = entries[i].Text with { Translation = Translation(entries[i].Text.Text) } };
+                TextEntry text = entries[i].Text;
+                entries[i] = entries[i] with
+                {
+                    Text = text.Plural is not { } plural ? text with { Translation = Translation(text.Text) }
+                        : text with { PluralTranslations = [Translation(text.Text), .. Enumerable.Repeat(Translation(plural), count: Math.Max(1, (text.PluralTranslations.IsDefault ? 0 : text.PluralTranslations.Length) - 1))] },
+                };
+            }
+
+            if (entries.Any(entry => entry.Text.Plural is not null) && LanguageHeader.Field(file.Document, name: LanguageHeader.PluralForms) is null or "")
+            {
+                LanguageHeader.SetField(file.Document, name: LanguageHeader.PluralForms, value: "nplurals=2; plural=(n != 1);");
             }
         }
     }

@@ -18,6 +18,6 @@ public readonly record struct PoEntry(TextEntry Text, ImmutableArray<string> Not
 
     public bool HasTranslation => Text.Translation.Length != 0 || (!Text.PluralTranslations.IsDefaultOrEmpty && Text.PluralTranslations.Any(text => text.Length != 0));
 
-    /// <summary>Whether a person wrote something into the entry that is not allowed to get lost.</summary>
-    public bool HasWork => HasTranslation || !Notes.IsEmpty;
+    /// <summary>The translation, or each form of it when the text is for several numbers.</summary>
+    public ImmutableArray<string> Translations => Text.Plural is null ? [Text.Translation] : Text.PluralTranslations.IsDefault ? [] : Text.PluralTranslations;
 }

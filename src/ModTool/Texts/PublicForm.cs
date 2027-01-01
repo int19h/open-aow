@@ -7,7 +7,7 @@ namespace Aow.ModTool.Texts;
 internal static class PublicForm
 {
     /// <summary>What the search for English texts leaves out. The person looks at it before the files go on.</summary>
-    public const string SearchLimit = "The tool looks for whole texts of the game. It does not find a part of a text, and it does not name a translation of a few words that is the same as the English text.";
+    public const string SearchLimit = "The tool looks for whole texts of the game. It does not find a part of a text, or a short text such as a name inside a longer note, header line or label. It does not name a translation of a few words that is the same as an English text.";
 
     /// <param name="warnings">The places where an English text of the folder stands in what a person wrote: a note, a label, a translation, the header or the name of a file.</param>
     public static LanguageFolder From(LanguageFolder folder, ICollection<string> warnings)

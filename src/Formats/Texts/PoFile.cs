@@ -187,7 +187,7 @@ public sealed class PoFile
 
             if (!result.IsPublic && isWholeFile && HasCodesInPlaceOfTexts(entries))
             {
-                throw Error($"Nearly every text is a code, and the header does not have the line {FormHeader}: {PublicForm}. A translation program can remove this line. Add it to the header.", position: headerPosition);
+                throw Error($"Nearly every text has the form of a code, and the header does not have the line {FormHeader}: {PublicForm}. For a file with codes, add the line to the header: a translation program can remove it. For a file whose own texts have this form, put them into a file with other texts.", position: headerPosition);
             }
 
             result.Entries = [.. entries];

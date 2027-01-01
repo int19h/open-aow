@@ -87,7 +87,7 @@ internal sealed class TextCommands(TextWriter output)
         }
 
         check.Write(output, showsAll: options.Has(Program.All));
-        return check.Mistakes.Count == 0;
+        return !check.HasMistakes;
     }
 
     public void Pseudo(Options options)

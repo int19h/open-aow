@@ -55,7 +55,17 @@ internal sealed partial class LanguageCheck
         UnknownPlace,
         TooLong,
         MissingGlyph,
+        LineBreaks,
+
+        // A good translation can have these two.
+        FewerValues,
+        ParagraphBreaks,
     }
+
+    /// <summary>Whether a kind is a mistake. The others are lines for a person to look at.</summary>
+    private static bool IsMistake(Mistake kind) => kind is not (Mistake.FewerValues or Mistake.ParagraphBreaks);
+
+    public bool HasMistakes => _mistakes.Keys.Any(IsMistake);
 
     /// <summary>What the files alone show.</summary>
     public static LanguageCheck Files(string folder)
@@ -106,6 +116,11 @@ internal sealed partial class LanguageCheck
         {
             string code = PublicForm.Code(entry.Text.Text);
             _ = texts.TryAdd(code, value: entry.Text.Text);
+            if (entry.Text.Plural is { } plural)
+            {
+                _ = texts.TryAdd(PublicForm.Code(plural), value: plural);
+            }
+
             places.UnionWith(entry.Text.References.Select(reference => (code, reference)));
             domains.UnionWith(entry.Text.References.Select(reference => (code, Domain(reference))));
         }
@@ -115,7 +130,7 @@ internal sealed partial class LanguageCheck
         {
             CheckFile(file);
             CheckTexts(file, english: text => texts.GetValueOrDefault(PublicForm.Code(text)) ?? (TextCode.IsCode(text) ? null : text));
-            foreach (PoEntry entry in file.Document.Entries.Where(entry => entry.Text.IsUsed && !entry.IsOld))
+            foreach (PoEntry entry in file.Document.Entries.Where(IsFinished))
             {
                 string code = PublicForm.Code(entry.Text.Text);
                 if (!texts.ContainsKey(code))
@@ -186,8 +201,9 @@ internal sealed partial class LanguageCheck
                 + $"{entries.Count(entry => !entry.HasTranslation)} without a translation, {file.Document.Entries.Count - entries.Length} old.");
         }
 
-        int count = _mistakes.Values.Sum(lines => lines.Count);
-        output.WriteLine(count == 0 ? "No mistakes." : $"{count} mistakes.");
+        int mistakesCount = _mistakes.Where(pair => IsMistake(pair.Key)).Sum(pair => pair.Value.Count);
+        int othersCount = _mistakes.Values.Sum(lines => lines.Count) - mistakesCount;
+        output.WriteLine($"{(mistakesCount == 0 ? "No mistakes." : $"{mistakesCount} mistakes.")}{(othersCount == 0 ? "" : $" {othersCount} lines to look at.")}");
     }
 
     public static void WriteLines(TextWriter output, IReadOnlyCollection<string> lines, bool showsAll)
@@ -216,6 +232,9 @@ internal sealed partial class LanguageCheck
         Mistake.EnglishInPublishedFile => "English texts in a file for passing on. \"text publish\" writes codes for them",
         Mistake.UnknownText => "Translations of texts that this game does not have",
         Mistake.UnknownPlace => "Places that this game does not have",
+        Mistake.LineBreaks => "Lines of a form with another number of line breaks. A list of the game shifts by them",
+        Mistake.FewerValues => "Look at this. A value stands in the English text more often than in the translation",
+        Mistake.ParagraphBreaks => "Look at this. The translation has another number of paragraphs",
         Mistake.TooLong => "Texts that are too long for their control",
         Mistake.MissingGlyph => "Characters that the font of a control does not have. The player sees a gap",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), actualValue: kind, message: null),
@@ -254,7 +273,7 @@ internal sealed partial class LanguageCheck
                 Add(Mistake.CodesWithoutHeader, line: Line(file, entry));
             }
 
-            if (!entry.IsOld && TextCode.IsCode(entry.Text.Translation))
+            if (!entry.IsOld && entry.Translations.Any(TextCode.IsCode))
             {
                 Add(Mistake.CodeAsTranslation, line: Line(file, entry));
             }
@@ -265,7 +284,7 @@ internal sealed partial class LanguageCheck
             }
         }
 
-        foreach ((Rune character, int count) in entries.Where(entry => entry.IsUsed).SelectMany(entry => UnicodeFormC.Fold(entry.Translation).EnumerateRunes())
+        foreach ((Rune character, int count) in document.Entries.Where(IsFinished).SelectMany(entry => entry.Translations).SelectMany(translation => UnicodeFormC.Fold(translation).EnumerateRunes())
             .Where(character => character.ToString() is not [{ } single] || !Cp1252.IsMapped(single)).CountBy(character => character).OrderBy(pair => pair.Key))
         {
             Add(Mistake.Characters, line: $"{file.Name}: {character} (U+{character.Value.ToString("X4", provider: CultureInfo.InvariantCulture)}), {count} times");
@@ -276,26 +295,53 @@ internal sealed partial class LanguageCheck
     internal static bool IsPublished(PoEntry entry)
         => new[] { entry.Text.Text, entry.Text.Plural, entry.PreviousText, entry.PreviousPlural }.All(text => text is null || TextCode.IsCode(text)) && entry.TextNotes.IsEmpty;
 
+    // The game does not read the forms for several numbers yet, and they get the same check as every translation.
+    private static bool IsFinished(PoEntry entry)
+        => !entry.IsOld && !entry.IsFuzzy && entry.Translations.Any(translation => !string.IsNullOrWhiteSpace(translation));
+
     private void CheckTexts(LanguageFile file, Func<string, string?> english)
     {
-        foreach (PoEntry entry in file.Document.Entries.Where(entry => entry.Text.IsUsed && !entry.IsOld))
+        foreach (PoEntry entry in file.Document.Entries.Where(IsFinished))
         {
-            if (english(entry.Text.Text) is not { } text)
+            string[] texts = [.. new[] { entry.Text.Text, entry.Text.Plural }.OfType<string>().Select(english).OfType<string>()];
+            if (texts.Length == 0)
             {
                 continue;
             }
 
-            string translation = entry.Text.Translation;
-            if (!TextValues.AreSame(text, translation))
+            // A text of a form stands at its control, and it is one line of it. Elsewhere an ampersand is a sign of the text.
+            bool isLineOfForm = entry.Text.References.Any(reference => reference.StartsWith($"{GameTexts.Screens}/", comparisonType: StringComparison.Ordinal) && reference.Count(character => character == '/') > 1);
+            foreach (string translation in entry.Translations.Where(translation => !string.IsNullOrWhiteSpace(translation)))
             {
-                Add(Mistake.Values, line: $"{Line(file, entry)}: {OneLine(text)} -> {OneLine(translation)}");
-            }
+                // The form for one thing often has no number, so each form is right when it is like one of the two texts.
+                string line = $"{Line(file, entry)}: {OneLine(texts[0])} -> {OneLine(translation)}";
+                string[] sameValues = [.. texts.Where(text => TextValues.AreSame(text, translation))];
+                if (sameValues.Length == 0)
+                {
+                    Add(Mistake.Values, line);
+                }
+                else if (sameValues.All(text => TextValues.HasFewer(text, translation)))
+                {
+                    Add(Mistake.FewerValues, line);
+                }
 
-            if (Shortcut.Count(text) == 1 && Shortcut.Count(translation) != 1)
-            {
-                Add(Mistake.ShortcutLetter, line: $"{Line(file, entry)}: {OneLine(text)} -> {OneLine(translation)}");
+                if (isLineOfForm && texts.All(text => Shortcut.Count(text) == 1) && Shortcut.Count(translation) != 1)
+                {
+                    Add(Mistake.ShortcutLetter, line);
+                }
+
+                if (isLineOfForm && texts.All(text => LinesCount(text) != LinesCount(translation)))
+                {
+                    Add(Mistake.LineBreaks, line);
+                }
+                else if (!isLineOfForm && texts.All(text => Paragraphs.Count(text.Trim()) != Paragraphs.Count(translation.Trim())))
+                {
+                    Add(Mistake.ParagraphBreaks, line);
+                }
             }
         }
+
+        static int LinesCount(string text) => text.Count(character => character == '\n');
     }
 
     private void Add(Mistake kind, string line)
@@ -322,4 +368,7 @@ internal sealed partial class LanguageCheck
 
     [GeneratedRegex(@"(?<!&)&(?=[\p{L}\p{N}])", RegexOptions.CultureInvariant)]
     private static partial Regex Shortcut { get; }
+
+    [GeneratedRegex(@"\n[ \t]*(\n[ \t]*)+", RegexOptions.CultureInvariant)]
+    private static partial Regex Paragraphs { get; }
 }

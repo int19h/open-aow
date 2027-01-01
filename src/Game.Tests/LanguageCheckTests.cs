@@ -101,6 +101,70 @@ public sealed class LanguageCheckTests(ITestOutputHelper output)
         Assert.Contains("11 mistakes.", actualString: text.ToString());
     }
 
+    /// <summary>An ampersand is a shortcut letter at a control only. What a good translation can have is no mistake.</summary>
+    [Fact]
+    public void LinesToLookAtAreNoMistakes()
+    {
+        using Folder folder = new(("1.po", """
+            #: Campaign
+            msgid "The house of Oak &Ash stands."
+            msgstr "Zo domo Kerko kaj Frakseno staras."
+
+            #: AoW
+            msgid "&Shut"
+            msgstr "Zolu"
+
+            #: ResStr
+            msgid "%0:s is full. Empty %0:s."
+            msgstr "%0:s ta plena."
+
+            #: Campaign
+            msgid "One.\n\nTwo.\nThree."
+            msgstr "Unu. Du. Tri."
+
+            #: Campaign
+            msgid "One.\nTwo."
+            msgstr "Unu. Du."
+            """));
+        LanguageCheck check = Files(folder.Path);
+        Assert.Equal<string>(["1.po, line 10: %0:s is full. Empty %0:s. -> %0:s ta plena."], actual: check.Mistakes[Mistake.FewerValues]);
+        Assert.Equal<string>(["1.po, line 14: One.\\n\\nTwo.\\nThree. -> Unu. Du. Tri."], actual: check.Mistakes[Mistake.ParagraphBreaks]);
+        Assert.Equal(2, check.Mistakes.Count);
+
+        StringWriter text = new();
+        Assert.Equal(Program.Success, actual: Program.Run(["text", "check", folder.Path], output: text, errors: TextWriter.Null));
+        Assert.Contains("No mistakes. 2 lines to look at.", actualString: text.ToString());
+    }
+
+    /// <summary>Each line of a list is a text of its own, so a break in the translation gives the list one line more.</summary>
+    [Fact]
+    public void LineBreakInALineOfAFormIsAMistake()
+    {
+        using Folder folder = new(("1.po", "#: AoW/TOne/Menu\nmsgid \"Shut\"\nmsgstr \"Zo\\nlu\"\n"));
+        Assert.Equal<string>(["1.po, line 2: Shut -> Zo\\nlu"], actual: Assert.Single(Files(folder.Path).Mistakes).Value);
+        Assert.Equal(Program.Mistakes, actual: Program.Run(["text", "check", folder.Path], output: TextWriter.Null, errors: TextWriter.Null));
+    }
+
+    /// <summary>The form for one thing has no number in many languages.</summary>
+    [Fact]
+    public void EachFormForSeveralNumbersIsChecked()
+    {
+        const string start = "#: ResStr\nmsgid \"One ship\"\nmsgid_plural \"%d ships\"\n";
+        using Folder good = new(("1.po", start + "msgstr[0] \"Unu navo\"\nmsgstr[1] \"%d navoj\"\n"));
+        Assert.Empty(Files(good.Path).Mistakes);
+
+        using Folder bad = new(("1.po", start + "msgstr[0] \"Unu navo \u0142\"\nmsgstr[1] \"%s navoj\"\n"));
+        IReadOnlyDictionary<Mistake, List<string>> mistakes = Files(bad.Path).Mistakes;
+        Assert.Equal<string>(["1.po, line 2: One ship -> %s navoj"], actual: mistakes[Mistake.Values]);
+        Assert.Equal<string>(["1.po: \u0142 (U+0142), 1 times"], actual: mistakes[Mistake.Characters]);
+
+        LanguageFolder export = new([new LanguageFile("1.po", document: Document(start + "msgstr[0] \"\"\nmsgstr[1] \"\"\n"))]);
+        TestLanguage.Fill(export);
+        PoDocument written = Document(export.Files[0].Document.ToString());
+        Assert.Equal<string>(["[One ship xxx]", "[%d ships xx]"], actual: written.Entries[0].Translations);
+        Assert.Equal("nplurals=2; plural=(n != 1);", LanguageHeader.Field(written, name: LanguageHeader.PluralForms));
+    }
+
     /// <summary>What only the texts of a game show. Both forms of the files give the same answer.</summary>
     [Theory]
     [InlineData(false)]

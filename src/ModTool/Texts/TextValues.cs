@@ -4,15 +4,15 @@ namespace Aow.ModTool.Texts;
 /// The values that the game puts into a text, such as <c>%s</c> and <c>%0:d</c>. It reads them as the format routine of the
 /// game does, which counts on from the last position (<see cref="Rtl.DelphiFormat"/>).
 /// </summary>
-/// <param name="Values">The position and the letter of each value. A value that stands twice in the text is here once.</param>
+/// <param name="Values">The position and the letter of each value, and how often it stands in the text.</param>
 /// <param name="HasBroken">Whether a percent sign stands before something that is no value.</param>
-internal readonly record struct TextValues(IReadOnlySet<(int Position, char Letter)> Values, bool HasBroken)
+internal readonly record struct TextValues(IReadOnlyDictionary<(int Position, char Letter), int> Values, bool HasBroken)
 {
     private const string Letters = "DUXSPEFGNM";
 
     public static TextValues Of(string text)
     {
-        HashSet<(int, char)> values = [];
+        Dictionary<(int, char), int> values = [];
         bool hasBroken = false;
         int next = 0;
         for (int i = 0; i < text.Length; i++)
@@ -48,7 +48,8 @@ internal readonly record struct TextValues(IReadOnlySet<(int Position, char Lett
 
             if (i < text.Length && Letters.Contains(char.ToUpperInvariant(text[i])))
             {
-                _ = values.Add((next++, char.ToUpperInvariant(text[i])));
+                (int, char) value = (next++, char.ToUpperInvariant(text[i]));
+                values[value] = values.GetValueOrDefault(value) + 1;
             }
             else
             {
@@ -80,6 +81,13 @@ internal readonly record struct TextValues(IReadOnlySet<(int Position, char Lett
         TextValues translated = Of(translation);
         return english.Values.Count == 0
             ? translated.Values.Count == 0 || translated.HasBroken || english.HasBroken
-            : english.Values.SetEquals(translated.Values) && (english.HasBroken || !translated.HasBroken);
+            : english.Values.Count == translated.Values.Count && english.Values.Keys.All(translated.Values.ContainsKey) && (english.HasBroken || !translated.HasBroken);
+    }
+
+    /// <summary>Whether a value stands in the translation less often than in the English text. A good translation can do that.</summary>
+    public static bool HasFewer(string text, string translation)
+    {
+        IReadOnlyDictionary<(int, char), int> translated = Of(translation).Values;
+        return Of(text).Values.Any(value => translated.GetValueOrDefault(value.Key) < value.Value);
     }
 }

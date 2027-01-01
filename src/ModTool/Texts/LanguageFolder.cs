@@ -12,6 +12,8 @@ internal sealed class LanguageFile(string name, PoDocument document)
 /// <summary>The PO files of one language, in the order in which the game reads them.</summary>
 internal sealed class LanguageFolder(IEnumerable<LanguageFile> files)
 {
+    private const string Unfinished = ".unfinished-";
+
     public IReadOnlyList<LanguageFile> Files { get; } = [.. files];
 
     /// <summary>Reads the folder with the reader of the game. A broken file stops the tool, because it would lose the entries of it.</summary>
@@ -40,13 +42,13 @@ internal sealed class LanguageFolder(IEnumerable<LanguageFile> files)
 
     /// <summary>
     /// Writes the files into a folder that is empty or new. No file is ever replaced. The files go into a folder beside it
-    /// first, so a full disk or a stop in the middle leaves no half of a language.
+    /// first, and that folder takes the name at the end, so a full disk or a stop in the middle leaves no half of a language.
     /// </summary>
     public void Write(string folder)
     {
         RequireEmpty(folder);
         string target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
-        string side = $"{target}.unfinished-{Guid.NewGuid():N}";
+        string side = $"{target}{Unfinished}{Guid.NewGuid():N}";
         _ = Directory.CreateDirectory(side);
         try
         {
@@ -56,19 +58,14 @@ internal sealed class LanguageFolder(IEnumerable<LanguageFile> files)
                 stream.Write(file.Document.ToBytes());
             }
 
-            if (!Directory.Exists(target))
+            if (RemoveEmpty(target))
             {
                 Directory.Move(side, destDirName: target);
-                return;
             }
-
-            // An empty folder of the person stays as it is. It can be the folder of the console.
-            foreach (LanguageFile file in Files)
+            else
             {
-                File.Move(Path.Combine(side, file.Name), destFileName: Path.Combine(target, file.Name));
+                MoveFiles(side, target);
             }
-
-            Directory.Delete(side);
         }
         catch
         {
@@ -77,12 +74,68 @@ internal sealed class LanguageFolder(IEnumerable<LanguageFile> files)
         }
     }
 
+    // The folder of a console does not go away on Windows, and elsewhere the console would show the folder that is gone. A
+    // link is the work of a person.
+    private static bool RemoveEmpty(string folder)
+    {
+        DirectoryInfo directory = new(folder);
+        if (!directory.Exists)
+        {
+            return true;
+        }
+
+        string current = Path.GetRelativePath(folder, path: Environment.CurrentDirectory);
+        bool isOfConsole = !current.StartsWith("..", comparisonType: StringComparison.Ordinal) && !Path.IsPathRooted(current);
+        if (directory.LinkTarget is not null || isOfConsole)
+        {
+            return false;
+        }
+
+        try
+        {
+            directory.Delete();
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Moves the files one by one. The first file of the language comes last. A stop in the middle leaves the folder beside
+    /// the output folder, and <see cref="RequireEmpty"/> tells the person about both.
+    /// </summary>
+    internal static void MoveFiles(string side, string target)
+    {
+        List<string> movedFiles = [];
+        try
+        {
+            foreach (string path in Directory.GetFiles(side).OrderByDescending(path => path, comparer: StringComparer.Ordinal))
+            {
+                string moved = Path.Combine(target, Path.GetFileName(path));
+                File.Move(path, destFileName: moved);
+                movedFiles.Add(moved);
+            }
+        }
+        catch
+        {
+            movedFiles.ForEach(File.Delete);
+            throw;
+        }
+
+        Directory.Delete(side);
+    }
+
     /// <summary>A tool that finds work of the translator in its output folder stops before it does anything.</summary>
     public static void RequireEmpty(string folder)
     {
         if (File.Exists(folder) || (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any()))
         {
-            throw new ToolException($"The output folder {folder} is not empty.");
+            string target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+            string? side = Path.GetDirectoryName(target) is { } parent ? Directory.EnumerateDirectories(parent, searchPattern: $"{Path.GetFileName(target)}{Unfinished}*").Order(StringComparer.Ordinal).FirstOrDefault() : null;
+            throw new ToolException(side is null ? $"The output folder {folder} is not empty."
+                : $"The output folder {folder} is not empty. An earlier run stopped while it filled the folder, and the rest of its files is in {side}. Delete both folders and run the command again.");
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.RegularExpressions;
 using Aow.Formats.Texts;
 using Aow.Rtl.Localize;
 
@@ -12,7 +13,7 @@ internal readonly record struct MergeCounts(int KeptCount, int ToCheckCount, int
 /// Carries the work of a translator into a new export of the texts. Both are only read. The order of the entries and the
 /// files is the one of the export, and a merge of its own result changes nothing (texts.md section 11).
 /// </summary>
-internal sealed class LanguageMerge
+internal sealed partial class LanguageMerge
 {
     private const string Fuzzy = "fuzzy";
 
@@ -149,7 +150,7 @@ internal sealed class LanguageMerge
     // not use it yet, and a text that came back finds its old entry.
     private static OldEntry? Best(List<OldEntry> sameText, string? reference)
         => sameText.Select(old => (Old: old, Nearness: Nearness(old.Entry, reference))).Where(candidate => candidate.Nearness > 0)
-            .OrderBy(candidate => candidate.Old.Entry.HasWork).ThenBy(candidate => !candidate.Old.Entry.IsOld)
+            .OrderBy(candidate => HasWork(candidate.Old.Entry)).ThenBy(candidate => !candidate.Old.Entry.IsOld)
             .ThenBy(candidate => candidate.Nearness).ThenBy(candidate => candidate.Old.Entry.Text.IsUsed).ThenBy(candidate => candidate.Old.Index)
             .Select(candidate => candidate.Old).LastOrDefault();
 
@@ -179,7 +180,7 @@ internal sealed class LanguageMerge
     // first, because one place can have several texts, such as the lines of a menu.
     private void FollowChangedTexts(List<NewEntry> entries)
     {
-        List<OldEntry> goneEntries = [.. _oldEntries.Where(old => !old.IsTaken && old.Entry.HasWork && !_textsByCode.ContainsKey(old.Code))];
+        List<OldEntry> goneEntries = [.. _oldEntries.Where(old => !old.IsTaken && HasWork(old.Entry) && !_textsByCode.ContainsKey(old.Code))];
         Dictionary<string, List<OldEntry>> byPlace = [];
         foreach (OldEntry old in goneEntries)
         {
@@ -261,10 +262,10 @@ internal sealed class LanguageMerge
     {
         bool isFuzzy = old.HasTranslation && (isToCheck || old.IsFuzzy);
         string text = WithText(old.Text.Text);
-        string? previous = !isFuzzy ? null
+        string? previous = !old.HasTranslation ? WithText(old.PreviousText)
+            : !isFuzzy ? null
             : old.PreviousText is { } earlier ? WithText(earlier)
             : isToCheck && text != entry.Text.Text ? text : null;
-        string[] ownFlags = [.. old.Text.Flags.Where(flag => flag != Fuzzy && !PublicForm.IsFormat(flag))];
         return entry with
         {
             Text = entry.Text with
@@ -272,7 +273,7 @@ internal sealed class LanguageMerge
                 Translation = old.Text.Translation,
                 PluralTranslations = old.Text.PluralTranslations,
                 Label = old.Text.Label ?? entry.Text.Label,
-                Flags = [.. isFuzzy ? [Fuzzy] : Array.Empty<string>(), .. entry.Text.Flags.Union(ownFlags)],
+                Flags = [.. isFuzzy ? [Fuzzy] : Array.Empty<string>(), .. entry.Text.Flags.Union(OwnFlags(old))],
             },
             Notes = old.Notes,
             PreviousText = previous,
@@ -284,8 +285,8 @@ internal sealed class LanguageMerge
     // What no text of the export took stays at the end of its file. A second entry that says the same as one that was
     // taken holds nothing new.
     private IEnumerable<PoEntry> OldEntriesOf(int fileIndex, Dictionary<string, int> targets)
-        => _oldEntries.Where(old => !old.IsTaken && old.Entry.HasWork && targets.GetValueOrDefault(old.FileName) == fileIndex)
-            .Where(old => !old.Entry.Notes.IsEmpty || old.Entry.IsOld || !_oldByCode[old.Code].Any(other => other.IsTaken && IsSameTranslation(other.Entry.Text, old.Entry.Text)))
+        => _oldEntries.Where(old => !old.IsTaken && HasWork(old.Entry) && targets.GetValueOrDefault(old.FileName) == fileIndex)
+            .Where(old => !old.Entry.Notes.IsEmpty || old.Entry.IsOld || !_oldByCode[old.Code].Any(other => other.IsTaken && IsSameWork(other.Entry, old: old.Entry)))
             .Select(old => old.Entry with
             {
                 Text = old.Entry.Text with { Text = WithText(old.Entry.Text.Text), Plural = WithText(old.Entry.Text.Plural), IsCode = false },
@@ -295,8 +296,21 @@ internal sealed class LanguageMerge
                 IsOld = true,
             });
 
-    private static bool IsSameTranslation(TextEntry left, TextEntry right)
-        => left.Translation == right.Translation && left.Plural is null && right.Plural is null;
+    private static bool IsSameWork(PoEntry taken, PoEntry old)
+        => taken.Text.Translation == old.Text.Translation && taken.Text.Plural is null && old.Text.Plural is null
+            && (!HasOwnLabel(old) || taken.Text.Label == old.Text.Label) && !OwnFlags(old).Except(OwnFlags(taken)).Any()
+            && (old.HasTranslation || (old.PreviousText ?? taken.PreviousText) == taken.PreviousText);
+
+    /// <summary>
+    /// Whether a person wrote something into the entry that is not allowed to get lost. A label or a flag that the tool sets
+    /// itself is no such thing.
+    /// </summary>
+    private static bool HasWork(PoEntry entry)
+        => entry.HasTranslation || !entry.Notes.IsEmpty || HasOwnLabel(entry) || entry.PreviousText is not null || OwnFlags(entry).Any();
+
+    private static bool HasOwnLabel(PoEntry entry) => entry.Text.Label is { } label && !ToolLabel.IsMatch(label);
+
+    private static IEnumerable<string> OwnFlags(PoEntry entry) => entry.Text.Flags.Where(flag => flag != Fuzzy && !PublicForm.IsFormat(flag));
 
     [return: NotNullIfNotNull(nameof(text))]
     private string? WithText(string? text) => text is not null && TextCode.IsCode(text) ? _textsByCode.GetValueOrDefault(text, defaultValue: text) : text;
@@ -370,6 +384,9 @@ internal sealed class LanguageMerge
             entries[i] = entry with { Text = entry.Text with { Label = label } };
         }
     }
+
+    [GeneratedRegex("^meaning [0-9]+$")]
+    private static partial Regex ToolLabel { get; }
 
     private sealed class NewEntry(PoEntry entry, int fileIndex, bool isFilled)
     {

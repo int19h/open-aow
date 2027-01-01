@@ -526,10 +526,94 @@ public sealed class LanguageToolTests
         ConversionException error = Assert.Throws<ConversionException>(() => Read(file));
         Assert.Equal(file[..file.IndexOf("msgid", comparisonType: StringComparison.Ordinal)].Count(character => character == '\n') + 1, error.Diagnostic.Span.Line);
         Assert.Contains("X-OpenAoW-Form: public", actualString: error.Diagnostic.Message);
+        Assert.Contains("For a file whose own texts have this form", actualString: error.Diagnostic.Message);
         _ = Assert.Throws<ConversionException>(() => Document(file));
 
         // Some codes among texts are no such file.
         Assert.Equal(2, Read($"msgid \"One\"\nmsgstr \"uno\"\n\nmsgid \"{TextCode.Of("Two")}\"\nmsgstr \"du\"\n").Entries.Length);
+    }
+
+    /// <summary>A label, a flag or an earlier wording is work too. What the tool sets itself is none.</summary>
+    [Theory]
+    [InlineData("msgctxt \"the sea\"\n", "#~ msgctxt \"the sea\"")]
+    [InlineData("#, no-wrap\n", "#, no-wrap")]
+    [InlineData("#| msgid \"Port\"\n", "#~| msgid \"Port\"")]
+    [InlineData("msgctxt \"meaning 2\"\n", null)]
+    [InlineData("#, fuzzy, object-pascal-format\n", null)]
+    public void EntryThatIsGoneKeepsAllThatAPersonWrote(string work, string? kept)
+    {
+        const string export = "#: AoW/TOne/A\nmsgid \"One\"\nmsgstr \"\"\n";
+        string merged = Merge(old: $"#: ResStr\n{work}msgid \"Harbour\"\nmsgstr \"\"\n", export: export);
+        if (kept is null)
+        {
+            Assert.DoesNotContain("Harbour", actualString: merged);
+        }
+        else
+        {
+            Assert.Contains(kept + "\n", actualString: merged);
+            Assert.Contains("#~ msgid \"Harbour\"\n", actualString: merged);
+            Assert.Equal(merged, Merge(old: merged, export: export));
+        }
+    }
+
+    /// <summary>An empty folder that the person made gives its name to the finished one, so the files appear together.</summary>
+    [Fact]
+    public void EmptyFolderIsReplacedByTheFinishedOne()
+    {
+        DirectoryInfo root = Directory.CreateTempSubdirectory("openaow-tool-");
+        try
+        {
+            DirectoryInfo empty = root.CreateSubdirectory("out");
+            if (OperatingSystem.IsWindows())
+            {
+                empty.Attributes |= FileAttributes.Hidden;
+            }
+            else
+            {
+                empty.UnixFileMode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.StickyBit;
+            }
+
+            new LanguageFolder([new LanguageFile("1.po", document: Document(Old))]).Write(empty.FullName);
+            DirectoryInfo written = Assert.Single(root.EnumerateDirectories("*", enumerationOptions: new EnumerationOptions { AttributesToSkip = 0 }));
+            Assert.Equal("out", written.Name);
+            Assert.Equal("1.po", Assert.Single(written.EnumerateFiles()).Name);
+            Assert.False(OperatingSystem.IsWindows() ? written.Attributes.HasFlag(FileAttributes.Hidden) : written.UnixFileMode.HasFlag(UnixFileMode.StickyBit));
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    /// <summary>The folder of a console cannot take the name of another one, so the files move one by one.</summary>
+    [Fact]
+    public void FilesThatMoveOneByOneLeaveNoHalfAfterAnErrorAndASentenceAfterAStop()
+    {
+        DirectoryInfo root = Directory.CreateTempSubdirectory("openaow-tool-");
+        try
+        {
+            string target = root.CreateSubdirectory("out").FullName;
+            string side = root.CreateSubdirectory("out.unfinished-1").FullName;
+            File.WriteAllText(Path.Combine(side, "1.po"), contents: "one");
+            File.WriteAllText(Path.Combine(side, "2.po"), contents: "two");
+            File.WriteAllText(Path.Combine(target, "1.po"), contents: "in the way");
+            _ = Assert.ThrowsAny<IOException>(() => LanguageFolder.MoveFiles(side, target));
+            Assert.Equal("1.po", Path.GetFileName(Assert.Single(Directory.EnumerateFiles(target))));
+            Assert.Equal("in the way", File.ReadAllText(Path.Combine(target, "1.po")));
+
+            ToolException error = Assert.Throws<ToolException>(() => LanguageFolder.RequireEmpty(target));
+            Assert.Contains($"the rest of its files is in {side}. Delete both folders", actualString: error.Message);
+
+            File.Delete(Path.Combine(target, "1.po"));
+            File.WriteAllText(Path.Combine(side, "2.po"), contents: "two");
+            LanguageFolder.MoveFiles(side, target);
+            Assert.False(Directory.Exists(side));
+            Assert.Equal(["1.po", "2.po"], actual: Directory.EnumerateFiles(target).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     [Fact]

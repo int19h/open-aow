@@ -179,7 +179,7 @@ sentence when it starts, in the language of the game, and it goes on with the ot
 `The language file Text\nl\2-messages.po has an error in line 17 and is not used. Texts without another translation appear in English.`
 
 A file for passing on (section 11) without its header line `X-OpenAoW-Form: public` is a broken file too, because the game
-takes its codes for English texts. Poedit 3.6 and the programs of gettext keep the line, and a program that writes a header
+takes its codes for English texts. A file counts as one of codes when nine of ten of its texts have that form. Poedit 3.6 and the programs of gettext keep the line, and a program that writes a header
 of its own can lose it. The log names the line, and the translator adds it again.
 
 The log has the whole path and the reason:
@@ -239,7 +239,9 @@ row of its dictionaries at its place, and no published line has an English text.
 `aowmod` writes the files, carries the translations into a new version, and makes the form that is passed on. It is a
 program for a desktop computer and runs from the sources: `dotnet run --project src/ModTool -- text export ...`. It reads
 its input folders and never changes them. A command that writes takes one new or empty folder. The files appear there
-together at the end, so a stop in the middle leaves no half of a language. `aowmod --help` explains each command.
+together at the end, so a stop in the middle leaves no half of a language. The folder that a console is in, or a link, keeps
+its place, and the files move into it one by one. A stop then leaves the rest in a folder `<name>.unfinished-…` beside it, and
+the next run names both. `aowmod --help` explains each command.
 
 | command | work |
 |---|---|
@@ -287,6 +289,8 @@ the labels and the header come from the old folder.
 - A file that the export does not have gives its header, its notes and its old entries to the file that has most of its
   entries now. A header line that finds its place taken becomes a note at the end of that file, with the name of the old
   file.
+- An entry without a translation stays too when a person wrote a note, a label, a flag or `#|` into it. The labels
+  `meaning 2` and so on and the flags `fuzzy` and `…-format` come from the tool and do not count.
 - When the old folder has `8-added-maps.po`, the export needs it too. The tool stops otherwise.
 - A merge of the result with the same export changes nothing.
 
@@ -305,20 +309,25 @@ come back, because the own game does not have it. It stays a code, and the entry
 back. The same holds for the earlier text in `#|`.
 
 **Check.** The command reads the files as the game does and lists each mistake with its file and its line. It ends with 0
-when it finds none, with 1 when it finds one, and with 2 when it cannot run. A long list stops after 50 lines without `--all`.
+when it finds none, with 1 when it finds one, and with 2 when it cannot run. Lines that start with "Look at this" are for a
+person to decide and do not change that. A long list stops after 50 lines without `--all`.
 
 | without the game | with `--game` also |
 |---|---|
 | files with an error, and codes without the line for them in the header | translations of texts that the game does not have |
 | two translations of one text for one place | places that the game does not have |
 | values such as `%s` that differ from the English text in number, position or letter | texts that are too long for their control |
-| a shortcut letter `&` that the translation lost | characters that the font of a control does not have |
+| a shortcut letter `&` that the translation of a control lost | characters that the font of a control does not have |
 | translations that are a code, which a translation program copied | the texts without a translation, which are no mistake |
 | characters outside the fonts of the game | |
 | files whose headers name different languages | |
+| a line of a form with another number of line breaks | |
+| look at this: a value that stands in the translation less often | |
+| look at this: another number of paragraphs in a text outside the forms | |
 | English texts in a file for passing on | |
 
-An entry that is empty, old or marked `fuzzy` is counted for each file and not checked. A published folder needs `--game` for
+An entry that is empty, old or marked `fuzzy` is counted for each file and not checked. Each form `msgstr[0]`, `msgstr[1]` and
+so on is checked like a translation, and it can have the values of `msgid` or those of `msgid_plural`. A published folder needs `--game` for
 the values and the shortcut letters, because it has no English text.
 
 For the last column the game starts twice without a window, in English and in the language, with an image of 640 by 480. The
@@ -327,5 +336,5 @@ text that is too long or a character that the font lacks, is not in the list. A 
 message or a hint, is not measured.
 
 **Test language.** `pseudo` writes the language `x-test`. Each translation is the English text in brackets with one third
-more letters, such as `[Close xx]`. A text on the screen without brackets is one that no lookup reaches, and a cut one shows
+more letters, such as `[Close xx]`. Each form for several numbers is filled in the same way. A text on the screen without brackets is one that no lookup reaches, and a cut one shows
 where a longer language has too little room.
