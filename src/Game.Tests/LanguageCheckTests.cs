@@ -308,7 +308,8 @@ public sealed class LanguageCheckTests(ITestOutputHelper output)
     public void EveryLanguageFileOfTheRepositoryIsOneOfThePortOrHasCodes()
     {
         string root = TestData.RepositoryRoot ?? throw new DirectoryNotFoundException(TestData.MissingRootMessage);
-        string[] files = [.. new[] { "src", "docs", "testdata" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), searchPattern: "*.po", searchOption: SearchOption.AllDirectories))
+        // A copy of the tree for a check can lack docs.
+        string[] files = [.. new[] { "src", "docs", "testdata" }.Where(folder => Directory.Exists(Path.Combine(root, folder))).SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), searchPattern: "*.po", searchOption: SearchOption.AllDirectories))
             .Select(path => Path.GetRelativePath(root, path).Replace('\\', newChar: '/')).Where(path => !path.Contains("/obj/", comparisonType: StringComparison.Ordinal) && !path.Contains("/bin/", comparisonType: StringComparison.Ordinal))];
         Assert.Contains("src/Game/Text/de/openaow.po", collection: files);
         Assert.DoesNotContain(files, filter: path => !path.EndsWith("/openaow.po", comparisonType: StringComparison.Ordinal) && !path.StartsWith("testdata/language/zz/", comparisonType: StringComparison.Ordinal)
