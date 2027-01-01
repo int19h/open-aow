@@ -1,0 +1,177 @@
+using Aow.Game.World.Map;
+using Aow.Game.World.Movement;
+
+namespace Aow.Game.Seats;
+
+/// <summary>
+/// Everything that a seat knows about the map from its own sightings, and its orders that last for several days. It
+/// is a value without game objects, so a save can hold it as JSON. <see cref="SeatScout"/> makes it and goes on from it.
+/// </summary>
+public sealed record SeatSightings
+{
+    /// <summary>The day of the newest observation.</summary>
+    public required int Day { get; init; }
+
+    public required int NextSiteNumber { get; init; }
+
+    public required int NextContactNumber { get; init; }
+
+    /// <summary>The sites in the order of their numbers.</summary>
+    public required IReadOnlyList<SeatSite> Sites { get; init; }
+
+    /// <summary>The armies of the others in the order of their numbers.</summary>
+    public required IReadOnlyList<SeatContact> Contacts { get; init; }
+
+    public required IReadOnlyList<SeatJourney> Journeys { get; init; }
+
+    /// <summary>The bridges that a ship can go under.</summary>
+    public required IReadOnlyList<SeatBridge> Bridges { get; init; }
+
+    /// <summary>For each level the ground of its fields, row by row, as base64 of the values of <see cref="SeatGround"/>.</summary>
+    public required IReadOnlyList<string> Ground { get; init; }
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatSightings does not support identity hashing on the game thread (issue 417).");
+}
+
+public sealed record SeatBridge(MapCoordinate Place, IReadOnlyList<FieldLink> Links)
+{
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatBridge does not support identity hashing on the game thread (issue 417).");
+}
+
+public enum SeatSiteKind
+{
+    /// <summary>A passage or a sign. Routes use it, and it is no place to go to.</summary>
+    Other,
+    Town,
+
+    /// <summary>A mine, a farm or another site that a player can own.</summary>
+    Holding,
+
+    /// <summary>A site with guards and treasure inside. A search of it is no order of a seat.</summary>
+    Ruin,
+}
+
+/// <summary>A site that the seat saw, as it was on the day of the sighting.</summary>
+public sealed record SeatSite
+{
+    public required int Number { get; init; }
+
+    public required SeatSiteKind Kind { get; init; }
+
+    public required string Name { get; init; }
+
+    public required MapCoordinate Place { get; init; }
+
+    /// <summary>Every field that the site covers.</summary>
+    public required IReadOnlyList<MapCoordinate> Fields { get; init; }
+
+    /// <summary>The last day on which the seat saw the site, or null for one that only the explored map shows.</summary>
+    public int? SeenDay { get; init; }
+
+    /// <summary>Whether the seat sees it at the moment of this record.</summary>
+    public bool IsSeen { get; init; }
+
+    /// <summary>The number of the owner, 0 for the independents, or null for nobody. It has a meaning only with a <see cref="SeenDay"/>.</summary>
+    public int? Owner { get; init; }
+
+    /// <summary>Whether nobody enters it without a fight or a talk while it has another owner.</summary>
+    public bool IsGuarded { get; init; }
+
+    public bool IsRazed { get; init; }
+
+    /// <summary>Whether walls stand around it. Units that neither break, pass nor shoot over them win no battle there.</summary>
+    public bool HasWalls { get; init; }
+
+    /// <summary>Whether somebody already took what is inside.</summary>
+    public bool IsSearched { get; init; }
+
+    /// <summary>Whether the seat has to hold it to win.</summary>
+    public bool IsVictorySite { get; init; }
+
+    public IReadOnlyList<FieldLink> Links { get; init; } = [];
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatSite does not support identity hashing on the game thread (issue 417).");
+}
+
+/// <summary>An army of another player that the seat saw, as it was on the day of the sighting.</summary>
+public sealed record SeatContact
+{
+    public required int Number { get; init; }
+
+    /// <summary>The number of its player, 0 for the independents.</summary>
+    public required int Player { get; init; }
+
+    public required MapCoordinate Place { get; init; }
+
+    public required int SeenDay { get; init; }
+
+    /// <summary>Whether the seat sees it at the moment of this record.</summary>
+    public bool IsSeen { get; init; }
+
+    /// <summary>Whether the seat saw the field without this army later. Nobody knows where it went.</summary>
+    public bool HasLeft { get; init; }
+
+    /// <summary>The units that the seat detected.</summary>
+    public required IReadOnlyList<SeatContactUnit> Units { get; init; }
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatContact does not support identity hashing on the game thread (issue 417).");
+}
+
+/// <summary>A unit with the values that its window shows.</summary>
+public sealed record SeatContactUnit(string Name, bool IsHero, int HitPoints, int Attack, int Defense, int Moves, MoveTypes MoveTypes)
+{
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatContactUnit does not support identity hashing on the game thread (issue 417).");
+}
+
+/// <summary>An order to go to a place that lasts for several days.</summary>
+public sealed record SeatJourney
+{
+    public required IReadOnlyList<SeatUnit> Units { get; init; }
+
+    public required SeatTarget Target { get; init; }
+
+    /// <summary>The field where the units stand since their last step. They have another order when they are not there.</summary>
+    public required MapCoordinate Place { get; init; }
+
+    /// <summary>The day of the arrival in the plan of the first day, or null before that plan.</summary>
+    public int? ArrivalDay { get; init; }
+
+    /// <summary>The last day on which the units walked, or null before the first step.</summary>
+    public int? WalkedDay { get; init; }
+
+    /// <summary>The foreign armies that the seat knew when it gave the order or last ended a turn with it, and their fields.</summary>
+    public required IReadOnlyList<SeatKnownArmy> KnownArmies { get; init; }
+
+    /// <summary>Why the journey does not go on, or null. It stays in the record until the turn ends.</summary>
+    public string? StopReason { get; init; }
+
+    /// <summary>Whether a view told the seat about the stop.</summary>
+    public bool IsStopShown { get; init; }
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatJourney does not support identity hashing on the game thread (issue 417).");
+}
+
+public readonly record struct SeatKnownArmy(int Number, MapCoordinate Place);
+
+/// <summary>The target of an order to go: a site, or the edge of the unknown land when <paramref name="Site"/> is null.</summary>
+/// <param name="Name">The handle and the name that the view shows.</param>
+/// <param name="IsOwnerKnown">Whether the seat knew who owns the site at the time of the order.</param>
+/// <param name="Owner">That owner.</param>
+public sealed record SeatTarget(string Name, MapCoordinate Place, int? Site = null, bool IsOwnerKnown = false, int? Owner = null)
+{
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatTarget does not support identity hashing on the game thread (issue 417).");
+}

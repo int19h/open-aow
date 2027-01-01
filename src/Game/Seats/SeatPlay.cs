@@ -19,6 +19,7 @@ public sealed class SeatPlay : IDisposable
     private readonly EngineHooks _hooks;
     private readonly PlayerId _seat;
     private readonly ISeatExchange _exchange;
+    private readonly SeatScout _scout;
     private readonly int _number;
     private readonly string? _unsupported;
     private bool _isReplyPlaceEmpty;
@@ -43,6 +44,7 @@ public sealed class SeatPlay : IDisposable
         _hooks = map.Engine.Hooks;
         _seat = PlayerId.FromInt32(seat);
         _exchange = exchange;
+        _scout = new SeatScout(map, seat: _seat);
         _number = exchange.StartPlay();
         IsPaused = isPaused;
         _unsupported = Refusal(map, seat: seat);
@@ -135,7 +137,13 @@ public sealed class SeatPlay : IDisposable
     /// <returns>True when the map runs its next frame, false when the game waits for the seat.</returns>
     public bool Advance()
     {
-        bool runsFrame = _isDisposed || _unsupported is not null || !_map.Status.Contains(HexSpriteMapStatuses.Activated) || AdvanceSeat();
+        bool isActive = !_isDisposed && _unsupported is null && _map.Status.Contains(HexSpriteMapStatuses.Activated);
+        if (isActive)
+        {
+            _scout.Observe();
+        }
+
+        bool runsFrame = !isActive || AdvanceSeat();
         PublishNews();
         return runsFrame;
     }
@@ -214,8 +222,13 @@ public sealed class SeatPlay : IDisposable
                 return true;
             }
 
-            bool hasTakenEffect = running.Offer.HasTakenEffect(_map, seat: _seat, units: running.Units);
-            Finish(running, state: hasTakenEffect ? SeatOrderState.Done : SeatOrderState.Refused, reason: hasTakenEffect ? null : SeatText.OrderHadNoEffect);
+            SeatProgress progress = GiveCommand(() => running.Offer.Continue(_scout, units: running.Units, isWanted: _reply is not null));
+            if (progress.State == SeatOrderState.Running)
+            {
+                return true;
+            }
+
+            Finish(running, state: progress.State, reason: progress.Reason);
             _running = null;
         }
 
@@ -256,7 +269,7 @@ public sealed class SeatPlay : IDisposable
             }
 
             DecisionCount++;
-            _view = SeatView.Read(_map, seat: _seat, play: _number, decision: DecisionCount);
+            _view = SeatView.Read(_scout, play: _number, decision: DecisionCount);
             RefusedReply = null;
             _hasNews = true;
             Log($"request {_view.Id} on day {_view.Day} with {_view.Offers.Count} offers");
@@ -290,30 +303,37 @@ public sealed class SeatPlay : IDisposable
             return false;
         }
 
-        if (order.Offer.Refusal(_map, seat: _seat, units: order.Units) is { } refusal)
+        if (order.Offer.Refusal(_scout, units: order.Units) is { } refusal)
         {
             Finish(order, state: SeatOrderState.Refused, reason: refusal);
             return false;
         }
 
-        _startsOrder = true;
-        try
+        SeatProgress progress = GiveCommand(() => order.Offer.Start(_scout, units: order.Units));
+        if (progress.State != SeatOrderState.Running)
         {
-            if (!order.Offer.Start(_map, seat: _seat, units: order.Units))
-            {
-                Finish(order, state: SeatOrderState.Refused, reason: SeatText.OrderHadNoEffect);
-                return false;
-            }
-        }
-        finally
-        {
-            _startsOrder = false;
+            Finish(order, state: progress.State, reason: progress.Reason);
+            return false;
         }
 
         order.Set(SeatOrderState.Running);
         _running = order;
         _hasNews = true;
         return true;
+    }
+
+    // TokenEventAdded tells a command of this play from one of the player.
+    private SeatProgress GiveCommand(Func<SeatProgress> command)
+    {
+        _startsOrder = true;
+        try
+        {
+            return command();
+        }
+        finally
+        {
+            _startsOrder = false;
+        }
     }
 
     private void Finish(SeatOrder order, SeatOrderState state, string? reason)

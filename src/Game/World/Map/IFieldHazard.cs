@@ -12,4 +12,7 @@ public interface IFieldHazard
 {
     /// <summary>Returns true when this hazard harms <paramref name="sprite"/> on <paramref name="visit"/>, or null to continue the walk.</summary>
     bool? Endangers(ArmyHexSprite sprite, MapFieldVisit visit) => null;
+
+    /// <summary>What this sprite does on the field of <paramref name="visit"/> to the units that are not immune.</summary>
+    FieldHazards HazardsOn(MapFieldVisit visit) => FieldHazards.None;
 }

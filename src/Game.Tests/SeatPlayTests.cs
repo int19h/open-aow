@@ -21,7 +21,7 @@ namespace Aow.Game.Tests;
 /// A seat that another program plays through two files (deviations.md section 363), on the save After the Fall with
 /// seed 229. Each game runs in its own process, so the engine stays off the shared fixture.
 /// </summary>
-public sealed class SeatPlayTests(ITestOutputHelper output)
+public sealed partial class SeatPlayTests(ITestOutputHelper output)
 {
     private const string CaseVariable = "AOW_SEAT_PLAY_CASE";
     private const string ViewMarker = "VIEW ";
@@ -42,7 +42,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
 
         string[] windows = [ViewOf(await RunChild()), ViewOf(await RunChild())];
         string[] headless = [await RunHeadless(), await RunHeadless()];
-        Assert.Contains("Day 2 objective None gold 238 income 17 upkeep 14 mana 15", windows[0]);
+        Assert.Contains("Day 2 gold 238 income 17 upkeep 14 mana 15", windows[0]);
         Assert.Contains("queued 1", windows[0]);
         Assert.Contains("A0 98,100,0 0 Leader Lundar/10/36, 1 Battering Ram/10/20, 2 Elf Archer/5/26", windows[0]);
         Assert.Contains("A1 97,99,0 0 Elven Scout/7/36", windows[0]);
@@ -243,9 +243,8 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         ArmyHexSprite visible = Raise(map, player: PlayerId.Player2, isConcealed: false);
         Assert.True(visible.Army.AddUnit(NewUnit(map, player: PlayerId.Player2, isConcealed: true)));
         Place(visible, place: fields[0]);
-        string contact = Assert.Single(View().Except(before));
-        Assert.StartsWith("3 ", contact);
-        Assert.EndsWith($" {map.Players[PlayerId.Player2].GetName()} 2 units", contact);
+        string contact = Assert.Single(View().Except(before), line => line.Contains($" {map.Players[PlayerId.Player2].GetName()} {fields[0].X},{fields[0].Y},0 seen now: ", comparisonType: StringComparison.Ordinal));
+        Assert.StartsWith("E", contact);
 
         bool IsFreeGrass(HexPosition place)
         {
@@ -266,7 +265,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
             Run(form, count: 1);
         }
 
-        string[] View() => [.. SeatView.Read(map, seat: seat, play: 1, decision: 1).Lines];
+        string[] View() => [.. SeatView.Read(Watch(map), play: 1, decision: 1).Lines];
     });
 
     [InstalledCreateFact]
@@ -469,6 +468,9 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
     }
 
     private static Unit NewUnit(StrategicMap map, PlayerId player, bool isConcealed)
+        => NewUnit(map, player: player, isWanted: unit => unit.MoveTypes.Contains(MoveTypes.Walking) && (unit.GetAbilityEnabled(AbilityId.GrassConcealment) || unit.GetAbilityEnabled(AbilityId.Invisibility)) == isConcealed);
+
+    private static Unit NewUnit(StrategicMap map, PlayerId player, Predicate<Unit> isWanted)
     {
         UnitResourceList resources = map.Engine.GamePack.UnitResources;
         for (int i = 0; i < resources.Count; i++)
@@ -477,7 +479,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
             {
                 Unit unit = new(null) { Holder = map, Player = player };
                 unit.SetUnitResource(resource);
-                if (unit.MoveTypes.Contains(MoveTypes.Walking) && (unit.GetAbilityEnabled(AbilityId.GrassConcealment) || unit.GetAbilityEnabled(AbilityId.Invisibility)) == isConcealed)
+                if (isWanted(unit))
                 {
                     return unit;
                 }

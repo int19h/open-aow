@@ -60,17 +60,41 @@ public static class SeatText
     public const string NotEnoughMovement = "These units do not have enough movement left.";
     public const string OrderHadNoEffect = "The game did not carry out the order.";
 
+    public const string UnitsAreApart = "Not all of the units are there anymore.";
+    public const string WayIsBlocked = "Something holds the way.";
+    public const string NoKnownWay = "No way over known land leads there now.";
+    public const string WayIsLonger = "The way is longer than planned. The arrival is now on day {0}.";
+    public const string StoppedByContact = "E{0} came near, at {1},{2}.";
+    public const string TargetIsGone = "The target is not there anymore.";
+    public const string TargetHasNewOwner = "The place has another owner now.";
+    public const string TargetHasTreaty = "A treaty protects the target.";
+    public const string TargetIsStronger = "More units stand there than the view showed.";
+    public const string CancelledOnTheWay = "The order was dropped on the way.";
+    public const string JourneyStopped = "{0} stopped on the way to {1}. {2}";
+    public const string Arrived = "Arrived at {0},{1}.";
+    public const string DayEnds = "At {0},{1} tonight. Arrival on day {2}.";
+    public const string BattleWon = "Won. {0} of {1} units live.";
+    public const string BattleLost = "Lost. No unit of the group lives.";
+    public const string BattleWithoutWinner = "{0}. The target is still there.";
+    public const string BattleWithoutReport = "The battle has no winner";
+
     public const string BuildDescription = "Build {0} in {1}";
     public const string StepDescription = "Move {0} to {1},{2}";
+    public const string GoDescription = "Send {0} to {1}";
+    public const string AttackDescription = "Attack {0} with {1}";
+    public const string HaltDescription = "Stop the way to {0}";
     public const string EndDescription = "End the turn";
 
     // The first lines of each view. They tell the reader what to do and how to answer.
-    public const string Goal = "Play one classic turn. Protect your leader. Scout for towns. Avoid blind attacks. Leave a garrison.";
-    public const string ReplyForm = "Reply with JSON: {\"request\": \"the request id\", \"orders\": [{\"offer\": \"S0.0\"}, {\"offer\": \"A0.1\", \"units\": [0]}, {\"offer\": \"END\"}], \"why\": \"one sentence\"}.";
-    public const string OrderRules = "Orders run in this order. Each offer and each unit has one order at most. A step without units moves the whole army. END ends the turn. Without END a new view follows.";
+    public const string Goal = "Play one classic turn. Protect your leader. Scout for towns and take them. Avoid blind attacks. Leave a garrison.";
+    public const string ReplyForm = "Reply with JSON: {\"request\": \"the request id\", \"orders\": [{\"offer\": \"S0.0\"}, {\"offer\": \"A0.go.U1\", \"units\": [1]}, {\"offer\": \"END\"}], \"why\": \"one sentence\"}.";
+    public const string OrderRules = "Orders run in this order. Each offer and each unit has one order at most. Without units the whole army goes. A go order lasts until the arrival: END walks its next part each day. It stops, and the turn stays open, when an enemy comes near or the way changes. Only an attack order starts a fight, a fast battle. END ends the turn. Without END a new view follows.";
+
+    public const string UnknownTown = "Town";
+    public const string Independents = "Independents";
 
     public const string LeaderMark = "Leader ";
-    public const string Legend = "Offset x,y,level. Army: unit number, Leader for your leader, name/HP/MP. Neighbors clockwise from north, 1 to 6: x,y terrain/overlay, step cost or contact. ? unseen. City: queue and affordable builds, unit gold/upkeep/days. Only lines with an offer such as A0.1 or S0.0 take an order.";
+    public const string Legend = "Offset x,y,level. S your towns: builds unit gold/upkeep/days. E foreign armies: unit/HP, sums of HP, attack and defense. P places. U edges of the land that you never saw. A your armies: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. go: arrival and field tonight. reach: known enemies that can walk over known land to the field of tonight, d with the day of an old sighting. Without reach no enemy that you know can. unseen: fields within 6 steps of it that you do not see now, left out for none. Hidden units and enemies that you never saw are not in any count. Only a name with a point, such as A0.1, A0.go.P2 or S0.0, takes an order.";
 
     /// <summary>The word of the panel for the state of an order.</summary>
     public static string StateName(SeatOrderState state) => state switch

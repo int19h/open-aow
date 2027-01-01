@@ -1,0 +1,439 @@
+using System.Globalization;
+using System.Runtime.InteropServices;
+using Aow.Game.Events;
+using Aow.Game.Magic.Abilities;
+using Aow.Game.Session;
+using Aow.Game.Units;
+using Aow.Game.World;
+using Aow.Game.World.Hexes;
+using Aow.Game.World.Map;
+using Aow.Game.World.Structures;
+
+namespace Aow.Game.Seats;
+
+/// <summary>
+/// Watches the map for one seat and remembers what its screen shows (deviations.md section 363). The host asks for an
+/// observation before each frame, also in the turns of the others, so the seat sees what a human player in front of
+/// the screen sees and nothing more. Everything that a view, an offer or a route tells about the others comes from
+/// here and never from the map itself.
+/// </summary>
+internal sealed class SeatScout
+{
+    /// <summary>A foreign army that comes this near stops a journey.</summary>
+    private const int AlarmRadius = 8;
+
+    /// <summary>A contact that left its field stays for this many days.</summary>
+    private const int LeftContactDays = 3;
+
+    private readonly SeatGround[][] _ground;
+    private readonly SortedDictionary<int, SeatSite> _sites = [];
+    private readonly Dictionary<MapCoordinate, int> _siteNumbers = [];
+    private readonly SortedDictionary<int, SeatContact> _contacts = [];
+    private readonly Dictionary<MapCoordinate, IReadOnlyList<FieldLink>> _bridgeLinks = [];
+    private readonly List<SeatJourney> _journeys = [];
+    private int _nextSite = 1;
+    private int _nextContact = 1;
+
+    // The armies that the seat saw at the last observation. Between two observations a human player follows a moving
+    // army with the eyes, so it keeps its number.
+    private List<(Army Army, int Number)> _seenArmies = [];
+    private int _battleCount;
+
+    /// <summary>Starts to watch.</summary>
+    /// <param name="previous">What the seat knew when the game was saved. Without it the seat starts with the explored map.</param>
+    public SeatScout(StrategicMap map, PlayerId seat, SeatSightings? previous = null)
+    {
+        Map = map;
+        Seat = seat;
+        MapContainer container = map.MapContainer;
+        _ground = [.. Enumerable.Range(0, count: container.LevelCount).Select(_ => new SeatGround[container.Width * container.Height])];
+        _battleCount = CountBattles();
+        if (previous is null)
+        {
+            return;
+        }
+
+        _nextSite = previous.NextSiteNumber;
+        _nextContact = previous.NextContactNumber;
+        _journeys.AddRange(previous.Journeys);
+        for (int level = 0; level < _ground.Length; level++)
+        {
+            SeatGround.FromText(previous.Ground[level]).CopyTo(_ground[level]);
+        }
+
+        foreach (SeatSite site in previous.Sites)
+        {
+            _sites.Add(site.Number, value: site);
+            _siteNumbers.Add(site.Place, value: site.Number);
+        }
+
+        foreach (SeatContact contact in previous.Contacts)
+        {
+            _contacts.Add(contact.Number, value: contact);
+        }
+
+        foreach (SeatBridge bridge in previous.Bridges)
+        {
+            _bridgeLinks.Add(bridge.Place, value: bridge.Links);
+        }
+    }
+
+    public StrategicMap Map { get; }
+
+    public PlayerId Seat { get; }
+
+    public Player Player => Map.Players[Seat];
+
+    /// <summary>The sites in the order of their numbers.</summary>
+    public IReadOnlyCollection<SeatSite> Sites => _sites.Values;
+
+    /// <summary>The foreign armies in the order of their numbers.</summary>
+    public IReadOnlyCollection<SeatContact> Contacts => _contacts.Values;
+
+    public IReadOnlyList<SeatJourney> Journeys => _journeys;
+
+    public IEnumerable<FieldLink> Links => _bridgeLinks.Values.SelectMany(static links => links).Concat(_sites.Values.SelectMany(static site => site.Links));
+
+    /// <summary>The multi-step order that the game carries out now.</summary>
+    public SeatErrand? Errand { get; set; }
+
+    public SeatSightings Sightings => new()
+    {
+        Day = Map.Day,
+        NextSiteNumber = _nextSite,
+        NextContactNumber = _nextContact,
+        Sites = [.. _sites.Values],
+        Contacts = [.. _contacts.Values],
+        Journeys = [.. _journeys],
+        Bridges = [.. ByPlace(_bridgeLinks, placeOf: static links => links.Key).Select(static links => new SeatBridge(links.Key, Links: links.Value))],
+        Ground = [.. _ground.Select(static level => SeatGround.ToText(level))],
+    };
+
+    // The order of two new numbers does not depend on the lists of the game.
+    private static IEnumerable<T> ByPlace<T>(IEnumerable<T> items, Func<T, MapCoordinate> placeOf)
+        => items.OrderBy(item => placeOf(item).MapLevel).ThenBy(item => placeOf(item).Y).ThenBy(item => placeOf(item).X);
+
+    public SeatSite? FindSite(int? number) => number is { } known ? _sites.GetValueOrDefault(known) : null;
+
+    public SeatSite? FindSite(MapCoordinate place) => FindSite(_siteNumbers.TryGetValue(place, out int number) ? number : null);
+
+    /// <summary>The army in the site, seen now or remembered, or null when the seat knows of none.</summary>
+    public SeatContact? FindGarrison(SeatSite site) => _contacts.Values.FirstOrDefault(contact => !contact.HasLeft && site.Fields.Contains(contact.Place));
+
+    /// <summary>Whether the seat sees the field where a garrison stands, and nobody is there. A town can show its edge while its center is under fog.</summary>
+    public bool SeesEmpty(SeatSite site) => site.IsSeen && IsSeen(site.Place) && FindGarrison(site) is null;
+
+    public SeatContact? FindContact(int number) => _contacts.GetValueOrDefault(number);
+
+    /// <summary>The ground of a level as the seat saw it last, row by row.</summary>
+    public ReadOnlySpan<SeatGround> GroundOf(int level) => _ground[level];
+
+    /// <summary>Whether the seat attacks this player without breaking a treaty. The screen shows every relation.</summary>
+    public bool IsHostile(int? player)
+        => player == PlayerId.Independent.Index || (player is { } index && Map.Players.GetDiplomaticRelation(Seat, otherPlayer: PlayerId.FromInt32(index)).AllowsAttack);
+
+    public bool IsSeen(MapCoordinate place) => IsSeen(Map.MapContainer.GetField(place.X, place.Y, place.MapLevel));
+
+    public static int Distance(MapCoordinate first, MapCoordinate second)
+        => first.MapLevel == second.MapLevel ? HexGeometry.DeltaHexToRadius(first.X, first.Y, second.X, second.Y) : int.MaxValue;
+
+    public IReadOnlyList<SeatKnownArmy> KnownArmies() => [.. _contacts.Values.Select(static contact => new SeatKnownArmy(contact.Number, Place: contact.Place))];
+
+    /// <summary>Keeps a journey in the place of the older one of these units.</summary>
+    public void Keep(SeatJourney journey)
+    {
+        Drop(journey.Units);
+        _journeys.Add(journey);
+    }
+
+    /// <summary>Forgets each journey that has one of the units.</summary>
+    public void Drop(IReadOnlyCollection<SeatUnit> units) => _ = _journeys.RemoveAll(journey => journey.Units.Any(units.Contains));
+
+    /// <summary>Notes that a view told the seat about each journey that stopped.</summary>
+    public void MarkStopsShown()
+    {
+        foreach (ref SeatJourney journey in CollectionsMarshal.AsSpan(_journeys))
+        {
+            journey = journey.StopReason is null ? journey : journey with { IsStopShown = true };
+        }
+    }
+
+    /// <summary>Looks at the map. It changes nothing in the game.</summary>
+    public void Observe()
+    {
+        // In a hot seat game the screen shows the other player, and a battle hides the map.
+        if (Map.SeatedPlayer != Seat || Map.CombatMap is not null)
+        {
+            return;
+        }
+
+        ObserveGround();
+        ObserveSites();
+        ObserveArmies();
+        StopJourneys();
+    }
+
+    private void ObserveGround()
+    {
+        MapContainer container = Map.MapContainer;
+        int exploredFlag = MapField.ExploredFlag(Seat);
+        for (int level = 0; level < _ground.Length; level++)
+        {
+            SeatGround[] known = _ground[level];
+            foreach (MapField field in container[level].Fields)
+            {
+                if (Map.ExplorationEnabled && (field.FieldFlags & exploredFlag) == 0)
+                {
+                    continue;
+                }
+
+                ref SeatGround ground = ref known[(field.HexY * container.Width) + field.HexX];
+                if (ground.IsKnown && !IsSeen(field))
+                {
+                    continue;
+                }
+
+                SeatGround current = SeatGround.Of(field);
+                if (current != ground)
+                {
+                    ground = current;
+                    _ = _bridgeLinks.Remove(field.MapCoordinate);
+                    if (field.OverlayType == OverlayType.Bridge && field.FindHexSprite(typeof(HexBridge)) is IFieldLink { Links: { Count: > 0 } links })
+                    {
+                        _bridgeLinks.Add(field.MapCoordinate, value: links);
+                    }
+                }
+            }
+        }
+    }
+
+    private void ObserveSites()
+    {
+        StructureControl structures = Map.StructureControl;
+        List<Structure> newStructures = [];
+        HashSet<MapCoordinate> places = [];
+        for (int i = 0; i < structures.Count; i++)
+        {
+            Structure structure = structures[i]!;
+            if (!structure.Status.Contains(MapObjectStatuses.PlacedOnMap))
+            {
+                continue;
+            }
+
+            MapCoordinate place = PlaceOf(structure);
+            _ = places.Add(place);
+            bool isSeen = !Map.FogEnabled || !structure.Fogged;
+            if (FindSite(place) is { } known)
+            {
+                if (NeedsUpdate(known, structure: structure, isSeen: isSeen))
+                {
+                    _sites[known.Number] = isSeen ? SiteOf(structure, number: known.Number) : known with { IsSeen = false };
+                }
+            }
+            else if (isSeen || !Map.ExplorationEnabled || structure.Owner.GetExplored(Seat))
+            {
+                newStructures.Add(structure);
+            }
+        }
+
+        foreach (Structure structure in ByPlace(newStructures, placeOf: PlaceOf))
+        {
+            int number = _nextSite++;
+            bool isSeen = !Map.FogEnabled || !structure.Fogged;
+            _siteNumbers.Add(PlaceOf(structure), value: number);
+            _sites.Add(number, value: isSeen ? SiteOf(structure, number: number) : MapOnlySiteOf(structure, number: number));
+        }
+
+        foreach (SeatSite site in _sites.Values.Where(site => !places.Contains(site.Place) && IsSeen(site.Place)).ToArray())
+        {
+            _ = _sites.Remove(site.Number);
+            _ = _siteNumbers.Remove(site.Place);
+        }
+    }
+
+    private bool NeedsUpdate(SeatSite known, Structure structure, bool isSeen)
+        => isSeen
+            ? !known.IsSeen || known.SeenDay != Map.Day || known.Owner != OwnerOf(structure) || known.IsRazed != structure.IsRazed || known.HasWalls != HasWalls(structure)
+                || known.IsSearched != IsSearched(structure) || known.Name != structure.GetName() || !LinksOf(structure).SequenceEqual(known.Links)
+            : known.IsSeen;
+
+    private SeatSite SiteOf(Structure structure, int number) => new()
+    {
+        Number = number,
+        Kind = KindOf(structure),
+        Name = structure.GetName(),
+        Place = PlaceOf(structure),
+        Fields = FieldsOf(structure),
+        SeenDay = Map.Day,
+        IsSeen = true,
+        Owner = OwnerOf(structure),
+        IsGuarded = structure is PlayerStructure { IsRazed: false, Resource.Claimed: var isClaimed } && OwnerOf(structure) is { } owner && (isClaimed || owner != PlayerId.Independent.Index),
+        IsRazed = structure.IsRazed,
+        HasWalls = HasWalls(structure),
+        IsSearched = IsSearched(structure),
+        IsVictorySite = structure is PlayerStructure holding && holding.GetVictoryLocation(Seat),
+        Links = LinksOf(structure),
+    };
+
+    // The explored map shows that something stands there. Its name and its owner need a look at it.
+    private SeatSite MapOnlySiteOf(Structure structure, int number) => new()
+    {
+        Number = number,
+        Kind = KindOf(structure),
+        Name = structure is City ? SeatText.UnknownTown : structure.EditName(),
+        Place = PlaceOf(structure),
+        Fields = FieldsOf(structure),
+        IsGuarded = structure is PlayerStructure,
+        Links = LinksOf(structure),
+    };
+
+    private static MapCoordinate PlaceOf(Structure structure) => new(structure.HexX, Y: structure.HexY, MapLevel: structure.HexLevel);
+
+    private static SeatSiteKind KindOf(Structure structure) => structure switch
+    {
+        City => SeatSiteKind.Town,
+        PlayerStructure => SeatSiteKind.Holding,
+        ExplorationSite => SeatSiteKind.Ruin,
+        _ => SeatSiteKind.Other,
+    };
+
+    private static int? OwnerOf(Structure structure) => (structure as PlayerStructure)?.Player.NormalizeOptional()?.Index;
+
+    private static bool HasWalls(Structure structure)
+        => structure is PlayerStructure && structure.Owner is var field && field.Ask<PlayerStructure, int>((holding, visit) => holding.GetWallType(field, visit: visit)) is not (null or 0);
+
+    private static bool IsSearched(Structure structure) => structure is ExplorationSite { Explored: true };
+
+    private static IReadOnlyList<MapCoordinate> FieldsOf(Structure structure)
+        => [.. from index in Enumerable.Range(0, count: structure.Resource.TerrainList.Count)
+               where structure.Resource.TerrainList.Terrain[index].Value is not null
+               let field = HexGeometry.CenterHexNumberToHex(structure.HexX, structure.HexY, hexNumber: index)
+               select new MapCoordinate(field.X, Y: field.Y, MapLevel: structure.HexLevel)];
+
+    // The seat knows where a passage leads when it explored the field at the other end.
+    private IReadOnlyList<FieldLink> LinksOf(Structure structure)
+        => structure is IFieldLink link
+            ? [.. link.Links.Where(way => !Map.ExplorationEnabled || Map.MapContainer.GetField(way.Target.X, way.Target.Y, way.Target.MapLevel).GetExplored(Seat))]
+            : [];
+
+    private void ObserveArmies()
+    {
+        int battleCount = CountBattles();
+        bool hadBattle = battleCount > _battleCount;
+        _battleCount = battleCount;
+        List<(Army Army, int Number)> seenArmies = [];
+        foreach ((Army army, int[] detectedUnits) in ByPlace(DetectedArmies(), placeOf: static seen => seen.Army.Location))
+        {
+            int number = FindNumber(army, detectedUnits: detectedUnits, seenArmies: seenArmies);
+            seenArmies.Add((army, number));
+            SeatContact contact = ContactOf(army, number: number, detectedUnits: detectedUnits);
+            if (!_contacts.TryGetValue(number, out SeatContact? known) || !known.Units.SequenceEqual(contact.Units) || known with { Units = contact.Units } != contact)
+            {
+                _contacts[number] = contact;
+            }
+        }
+
+        foreach (SeatContact contact in _contacts.Values.ToArray())
+        {
+            if (HasNumber(seenArmies, number: contact.Number))
+            {
+                continue;
+            }
+
+            if (contact.HasLeft ? Map.Day - contact.SeenDay > LeftContactDays : contact.IsSeen && hadBattle)
+            {
+                // An army that was there before a battle of the seat and is not there after it fell.
+                _ = _contacts.Remove(contact.Number);
+            }
+            else if (contact.IsSeen || (!contact.HasLeft && IsSeen(contact.Place)))
+            {
+                _contacts[contact.Number] = contact with { IsSeen = false, HasLeft = IsSeen(contact.Place) };
+            }
+        }
+
+        _seenArmies = seenArmies;
+    }
+
+    private IEnumerable<(Army Army, int[] DetectedUnits)> DetectedArmies()
+        => from index in Enumerable.Range(0, count: Map.Players.Count)
+           where index != Seat.Index
+           from army in Map.Players.FindPlayer(index)?.Armies ?? Enumerable.Empty<Army>()
+           where army.FindArmyHexSprite() is not null && IsSeen(army.Location)
+           let detectedUnits = DetectedUnits(army)
+           where detectedUnits.Length != 0
+           select (army, detectedUnits);
+
+    private int[] DetectedUnits(Army army) => [.. Enumerable.Range(0, count: army.Units.Count).Where(index => army.ConcealedUnits.IsEmpty || !army.GetUnitConcealedForPlayer(index, player: Seat))];
+
+    // An army that the seat follows with the eyes, one with a hero of the same name, or one that stands where the seat
+    // left an army of the same player. Another army is new.
+    private int FindNumber(Army army, int[] detectedUnits, List<(Army Army, int Number)> seenArmies)
+    {
+        if (_seenArmies.Find(seen => seen.Army == army) is { Army: not null, Number: var number } && _contacts.ContainsKey(number))
+        {
+            return number;
+        }
+
+        int player = PlayerIdExtensions.ToOriginal(army.Player);
+        string[] heroes = [.. detectedUnits.Select(index => army.Units[index]).OfType<Hero>().Select(static hero => hero.GetName())];
+        SeatContact[] candidates = [.. _contacts.Values.Where(contact => contact.Player == player && !HasNumber(seenArmies, number: contact.Number) && !HasNumber(_seenArmies, number: contact.Number))];
+        SeatContact[] sameHero = [.. candidates.Where(contact => contact.Units.Any(unit => unit.IsHero && heroes.Contains(unit.Name)))];
+        foreach (SeatContact older in sameHero.Skip(1))
+        {
+            _ = _contacts.Remove(older.Number);
+        }
+
+        return (sameHero.FirstOrDefault() ?? candidates.FirstOrDefault(contact => !contact.HasLeft && contact.Place == army.Location))?.Number ?? _nextContact++;
+    }
+
+    private static bool HasNumber(List<(Army Army, int Number)> armies, int number) => armies.Exists(seen => seen.Number == number);
+
+    private SeatContact ContactOf(Army army, int number, int[] detectedUnits) => new()
+    {
+        Number = number,
+        Player = PlayerIdExtensions.ToOriginal(army.Player),
+        Place = army.Location,
+        SeenDay = Map.Day,
+        IsSeen = true,
+        Units = [.. detectedUnits.Select(index => UnitOf(army.Units[index]))],
+    };
+
+    private static SeatContactUnit UnitOf(Troop troop)
+        => new(troop.GetName(), IsHero: troop is Hero, HitPoints: troop.GetHitPoints(), Attack: troop.GetAttack(), Defense: troop.GetDefense(), Moves: troop.Moves, MoveTypes: troop.MoveTypes);
+
+    private int CountBattles() => Battles().Count();
+
+    private IEnumerable<CombatEventLog> Battles()
+    {
+        EventLogbook logbook = Player.EventLogbook;
+        return Enumerable.Range(0, count: logbook.Count).Select(index => logbook[index]).OfType<CombatEventLog>();
+    }
+
+    /// <summary>The words of the newest battle report of the seat, or null without one.</summary>
+    public string? NewestBattleReport => Battles().LastOrDefault()?.GetText();
+
+    // A foreign army that comes near, or nearer than it was, ends the journey. The seat decides again.
+    private void StopJourneys()
+    {
+        foreach (ref SeatJourney journey in CollectionsMarshal.AsSpan(_journeys))
+        {
+            if (journey.StopReason is null && FindAlarm(journey) is { } contact)
+            {
+                journey = journey with { StopReason = AlarmText(contact) };
+            }
+        }
+    }
+
+    /// <summary>A hostile army that came near the units since the seat gave their order, or null.</summary>
+    public SeatContact? FindAlarm(SeatJourney journey) => _contacts.Values.FirstOrDefault(contact
+        => contact.IsSeen && IsHostile(contact.Player) && Distance(contact.Place, second: journey.Place) is var distance && distance <= AlarmRadius
+        && journey.KnownArmies.All(army => army.Number != contact.Number || distance < Distance(army.Place, second: journey.Place)));
+
+    public static string AlarmText(SeatContact contact) => string.Format(CultureInfo.InvariantCulture, format: SeatText.StoppedByContact, contact.Number, contact.Place.X, contact.Place.Y);
+
+    /// <summary>The field where all the units stand in one army, or null.</summary>
+    public MapCoordinate? FindUnits(IReadOnlyCollection<SeatUnit> units)
+        => Player.Armies.FirstOrDefault(army => units.All(unit => army.Units.FindId(unit.Id) is not null)) is { } army && army.FindArmyHexSprite() is not null ? army.Location : null;
+
+    public bool IsSeen(MapField field) => !Map.FogEnabled || field.FogCount != 0;
+}

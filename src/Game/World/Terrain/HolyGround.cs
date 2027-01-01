@@ -224,11 +224,15 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
 
     // HolyG.pas:166
     public bool CanDoDamage(UnitCollection units)
-        => units.FindLastIndex(static troop =>
-            !troop.ImmunityTypes.Contains(DamageTypes.Holy)
+        => units.FindLastIndex(Harms) >= 0;
+
+    internal static bool Harms(Troop troop)
+        => !troop.ImmunityTypes.Contains(DamageTypes.Holy)
             && troop.GetAlignment() != Alignment.Unaligned
             && AlignmentTables.PureEvilAlignments.Contains(troop.GetAlignment().ToFlag())
-            && !troop.GetAbilityEnabled(AbilityId.Flying)) >= 0;
+            && !troop.GetAbilityEnabled(AbilityId.Flying);
+
+    public FieldHazards HazardsOn(MapFieldVisit visit) => base.Resource.TerrainList.Terrain[visit.HexNumber].Value is not null ? FieldHazards.HolyGround : FieldHazards.None;
 
     // HolyG.pas:254
     public void ShowSummonAnimation(Animation animation, int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)

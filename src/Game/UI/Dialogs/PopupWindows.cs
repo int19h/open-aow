@@ -205,6 +205,22 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
         dialog.Window.Visible = true;
     }
 
+    /// <summary>What a player has to do to win the map: the objective, the limit of days when there is one, and whether allies win together.</summary>
+    internal static IEnumerable<string> GoalLines(StrategicMap map)
+    {
+        yield return Line(s_objectiveFormat, argument: Translate(map.VictoryCondition == StrategicMapVictoryCondition.None ? s_conquerMapText : s_victoryConditionTexts[(int)map.VictoryCondition]));
+        if (map.DayLimit > 0)
+        {
+            yield return Line(s_dayLimitFormat, argument: map.DayLimit.ToString(CultureInfo.InvariantCulture));
+        }
+
+        yield return Line(s_alliedVictoryFormat, argument: Translate(map.AlliedVictory ? s_enabledText : s_disabledText));
+
+        string Line(string format, string argument) => AbilityRules.Format(Translate(format), arguments: [argument]);
+
+        string Translate(string text) => map.Engine.TranslateResourceString(text);
+    }
+
     internal static void ShowInformationBook(WorldMap dialog, ShowBookEventLog? eventLog, ExecuteDoneEvent? done)
     {
         dialog.CloseBookForNextLog();
@@ -216,45 +232,11 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
         string text = dialog.UI.Engine.TranslateResourceString(s_mapSettingsText);
         dialog.RightPageLabel.Text = text;
         dialog.RightPageMemo.Items.Clear();
-        if (dialog.UI.Engine.StrategicMap.VictoryCondition == StrategicMapVictoryCondition.None)
+        foreach (string line in GoalLines(dialog.UI.Engine.StrategicMap))
         {
-            string conquerMapText = dialog.UI.Engine.TranslateResourceString(s_conquerMapText);
-            string objectiveFormat = dialog.UI.Engine.TranslateResourceString(s_objectiveFormat);
-            FormatArg objectiveArgument = (FormatArg)conquerMapText;
-            string objectiveLine = AbilityRules.Format(objectiveFormat, arguments: new ReadOnlySpan<FormatArg>(ref objectiveArgument));
-            _ = dialog.RightPageMemo.Items.Add(objectiveLine);
+            _ = dialog.RightPageMemo.Items.Add(line);
         }
-        else
-        {
-            string victoryConditionText = dialog.UI.Engine.TranslateResourceString(s_victoryConditionTexts[(int)dialog.UI.Engine.StrategicMap.VictoryCondition]);
-            string objectiveFormat = dialog.UI.Engine.TranslateResourceString(s_objectiveFormat);
-            FormatArg objectiveArgument = (FormatArg)victoryConditionText;
-            string objectiveLine = AbilityRules.Format(objectiveFormat, arguments: new ReadOnlySpan<FormatArg>(ref objectiveArgument));
-            _ = dialog.RightPageMemo.Items.Add(objectiveLine);
-        }
-        if (dialog.UI.Engine.StrategicMap.DayLimit > 0)
-        {
-            string dayLimitFormat = dialog.UI.Engine.TranslateResourceString(s_dayLimitFormat);
-            FormatArg dayLimitArgument = (FormatArg)dialog.UI.Engine.StrategicMap.DayLimit.ToString(CultureInfo.InvariantCulture);
-            string dayLimitLine = AbilityRules.Format(dayLimitFormat, arguments: new ReadOnlySpan<FormatArg>(ref dayLimitArgument));
-            _ = dialog.RightPageMemo.Items.Add(dayLimitLine);
-        }
-        if (dialog.UI.Engine.StrategicMap.AlliedVictory)
-        {
-            string enabledText = dialog.UI.Engine.TranslateResourceString(s_enabledText);
-            string alliedVictoryFormat = dialog.UI.Engine.TranslateResourceString(s_alliedVictoryFormat);
-            FormatArg enabledArgument = (FormatArg)enabledText;
-            string alliedLine = AbilityRules.Format(alliedVictoryFormat, arguments: new ReadOnlySpan<FormatArg>(ref enabledArgument));
-            _ = dialog.RightPageMemo.Items.Add(alliedLine);
-        }
-        else
-        {
-            string disabledText = dialog.UI.Engine.TranslateResourceString(s_disabledText);
-            string alliedVictoryFormat = dialog.UI.Engine.TranslateResourceString(s_alliedVictoryFormat);
-            FormatArg disabledArgument = (FormatArg)disabledText;
-            string alliedLine = AbilityRules.Format(alliedVictoryFormat, arguments: new ReadOnlySpan<FormatArg>(ref disabledArgument));
-            _ = dialog.RightPageMemo.Items.Add(alliedLine);
-        }
+
         int count = dialog.UI.Engine.StrategicMap.Players.Count;
         string playersOnMapFormat = dialog.UI.Engine.TranslateResourceString(s_playersOnMapFormat);
         FormatArg playerCountArgument = (FormatArg)(count - 1).ToString(CultureInfo.InvariantCulture);

@@ -295,7 +295,11 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
 
     // Structur.PAS:3549
     public bool CanDoDamage(UnitUserList units)
-        => units.FindLastIndex(static troop => !troop.ImmunityTypes.Contains(DamageTypes.Fire)) >= 0;
+        => units.FindLastIndex(Harms) >= 0;
+
+    internal static bool Harms(Troop troop) => !troop.ImmunityTypes.Contains(DamageTypes.Fire);
+
+    public FieldHazards HazardsOn(MapFieldVisit visit) => base.Resource.TerrainList.GetTerrain(visit.HexNumber).Value is not null ? FieldHazards.Fire : FieldHazards.None;
 
     // Structur.PAS:3584
     public void ArmyPlaced(ArmyHexSprite armyHexSprite)

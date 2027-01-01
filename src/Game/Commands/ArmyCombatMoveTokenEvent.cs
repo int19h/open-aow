@@ -35,6 +35,9 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
         _combatType = persister.Enum("CombatType", value: _combatType);
     }
 
+    /// <summary>Answers the question for the kind of battle before the units arrive, so no window asks.</summary>
+    internal void ChooseCombatType(CombatType combatType) => _combatType = combatType;
+
     // MoveT.PAS:3085
     public override MoveStatus ProcessMove()
     {

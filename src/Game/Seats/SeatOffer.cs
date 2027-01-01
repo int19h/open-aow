@@ -1,6 +1,5 @@
 using System.Globalization;
 using Aow.Game.Draw;
-using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
@@ -31,13 +30,18 @@ public abstract class SeatOffer(string handle)
     public abstract string Describe(IReadOnlyList<SeatUnit> units);
 
     /// <summary>Why the order is not legal now, or null when it is.</summary>
-    internal abstract string? Refusal(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units);
+    internal abstract string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units);
 
     /// <summary>Gives the order to the game. Only after <see cref="Refusal"/> returned null.</summary>
-    internal abstract bool Start(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units);
+    internal abstract SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units);
 
-    /// <summary>Whether the order had its effect. Asked when the game is idle again.</summary>
-    internal abstract bool HasTakenEffect(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units);
+    /// <summary>Where the running order is. Asked when the game is idle again.</summary>
+    /// <param name="isWanted">Whether the reply with the order still holds. The player can drop it.</param>
+    internal abstract SeatProgress Continue(SeatScout scout, IReadOnlyList<SeatUnit> units, bool isWanted);
+
+    private protected static SeatProgress Ended(bool hasTakenEffect) => hasTakenEffect ? SeatProgress.Done() : SeatProgress.Refused(SeatText.OrderHadNoEffect);
+
+    private protected static SeatProgress Started(bool isAccepted) => isAccepted ? SeatProgress.Running() : SeatProgress.Refused(SeatText.OrderHadNoEffect);
 
     private protected static string Format(string text, params object[] arguments) => string.Format(CultureInfo.InvariantCulture, format: text, args: arguments);
 }
@@ -52,9 +56,9 @@ internal sealed class SeatBuildOffer(string handle, string subject, MapCoordinat
 
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.BuildDescription, unitName, cityName);
 
-    internal override string? Refusal(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units)
+    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {
-        if (FindCity(map) is not { } target || target.Player != seat)
+        if (FindCity(scout.Map) is not { } target || target.Player != scout.Seat)
         {
             return SeatText.CityIsGone;
         }
@@ -67,9 +71,10 @@ internal sealed class SeatBuildOffer(string handle, string subject, MapCoordinat
             : CanBuild(target, slot: slot) is { IsAllowed: false } verdict ? verdict.Text ?? SeatText.CityRefuses : null;
     }
 
-    internal override bool Start(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units) => FindCity(map)!.Produce(slot, queue: false);
+    internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units) => Started(FindCity(scout.Map)!.Produce(slot, queue: false));
 
-    internal override bool HasTakenEffect(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units) => FindCity(map) is { Production: { Queue.Count: not 0, Status: ProductionControlStatus.Producing } } target && target.Player == seat;
+    internal override SeatProgress Continue(SeatScout scout, IReadOnlyList<SeatUnit> units, bool isWanted)
+        => Ended(FindCity(scout.Map) is { Production: { Queue.Count: not 0, Status: ProductionControlStatus.Producing } } target && target.Player == scout.Seat);
 
     /// <summary>Whether the city starts this unit now. The city itself also queues a unit that the player cannot pay, and it waits there.</summary>
     internal static Verdict CanBuild(City city, int slot) => city.CanProduce(slot, queue: false) is { IsAllowed: false } refusal ? refusal : new ProduceUnit(slot, GroupId: 0).CanExecute(city.Production);
@@ -89,9 +94,11 @@ internal sealed class SeatStepOffer(string handle, string subject, MapCoordinate
 
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.StepDescription, string.Join(", ", values: units.Select(static unit => unit.Name)), target.X, target.Y);
 
-    internal override string? Refusal(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units)
+    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {
-        if (FindUnits(map, seat: seat, location: source, units: units) is not { } selection)
+        StrategicMap map = scout.Map;
+        PlayerId seat = scout.Seat;
+        if (SeatUnits.Find(map, seat: seat, location: source, units: units) is not { Sprite: var sprite, Units: var selection })
         {
             return SeatText.UnitsAreGone;
         }
@@ -108,7 +115,6 @@ internal sealed class SeatStepOffer(string handle, string subject, MapCoordinate
             return SeatText.TargetIsTaken;
         }
 
-        ArmyHexSprite sprite = FindArmy(map, location: source)!;
         if (action == MoveAction.Combine && !field.FindArmyHexSprite()!.Army.CanCombine(sprite.Army, units: selection))
         {
             return SeatText.TargetIsFull;
@@ -120,38 +126,118 @@ internal sealed class SeatStepOffer(string handle, string subject, MapCoordinate
             : path.Path.MovePointsToPosition(sprite.Army.MovePoints(selection)) != 0 ? SeatText.NotEnoughMovement : null;
     }
 
-    internal override bool Start(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units)
-        => ArmyHexSprite.MoveArmyMapCoordinate(
-            FindArmy(map, location: source)!,
-            units: FindUnits(map, seat: seat, location: source, units: units)!.Value,
-            target.X,
-            target.Y,
-            mapLevel: target.MapLevel,
-            force: false);
-
-    internal override bool HasTakenEffect(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units) => FindUnits(map, seat: seat, location: target, units: units) is not null;
-
-    private static ArmyHexSprite? FindArmy(StrategicMap map, MapCoordinate location) => map.MapContainer.GetField(location.X, location.Y, location.MapLevel).FindArmyHexSprite();
-
-    // Null when one of the units is not in the army of the seat at the location.
-    private static TroopSelection? FindUnits(StrategicMap map, PlayerId seat, MapCoordinate location, IReadOnlyList<SeatUnit> units)
+    internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {
-        if (FindArmy(map, location: location)?.Army is not { } army || army.Player != seat)
+        (ArmyHexSprite sprite, TroopSelection selection) = SeatUnits.Find(scout.Map, seat: scout.Seat, location: source, units: units)!.Value;
+        scout.Drop(units);
+        return Started(ArmyHexSprite.MoveArmyMapCoordinate(sprite, units: selection, target.X, target.Y, mapLevel: target.MapLevel, force: false));
+    }
+
+    internal override SeatProgress Continue(SeatScout scout, IReadOnlyList<SeatUnit> units, bool isWanted)
+        => Ended(SeatUnits.Find(scout.Map, seat: scout.Seat, location: target, units: units) is not null);
+}
+
+/// <summary>An order that takes several commands of the game, which a <see cref="SeatErrand"/> gives one after the other.</summary>
+internal abstract class SeatErrandOffer(string handle) : SeatOffer(handle)
+{
+    private protected abstract SeatErrand CreateErrand(SeatScout scout, IReadOnlyList<SeatUnit> units);
+
+    internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
+    {
+        scout.Errand = CreateErrand(scout, units: units);
+        SeatProgress progress = scout.Errand.Next();
+        return progress.State == SeatOrderState.Stopped && !EndsTurn ? SeatProgress.Refused(progress.Reason!) : progress;
+    }
+
+    internal override SeatProgress Continue(SeatScout scout, IReadOnlyList<SeatUnit> units, bool isWanted)
+    {
+        SeatErrand errand = scout.Errand!;
+        if (isWanted || !errand.CanBreakOff)
         {
-            return null;
+            return errand.Next();
         }
 
-        TroopSelection selection = TroopSelection.Of(army.Units, selected: army.Units.Where(troop => units.Any(unit => unit.Id == troop.UnitId)));
-        return selection.Count == units.Count ? selection : null;
+        errand.BreakOff();
+        return new SeatProgress(SeatOrderState.Cancelled, Reason: SeatText.CancelledOnTheWay);
     }
 }
 
-/// <summary>Ends the turn of the seat. It waits for every order before it.</summary>
-internal sealed class SeatEndOffer(int day) : SeatOffer(EndHandle)
+/// <summary>Sends chosen units of one army to a place. What does not fit into this day goes on when the seat ends its turns.</summary>
+internal sealed class SeatGoOffer(string handle, string subject, MapCoordinate source, SeatTarget target, IReadOnlyList<SeatUnit> units) : SeatErrandOffer(handle)
+{
+    public override IReadOnlyList<SeatUnit> Units => units;
+
+    protected override string Subject => subject;
+
+    public MapCoordinate Source => source;
+
+    public SeatTarget Target => target;
+
+    public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.GoDescription, string.Join(", ", values: units.Select(static unit => unit.Name)), target.Name);
+
+    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
+        => SeatUnits.Find(scout.Map, seat: scout.Seat, location: source, units: units) is null ? SeatText.UnitsAreGone : null;
+
+    private protected override SeatErrand CreateErrand(SeatScout scout, IReadOnlyList<SeatUnit> units)
+    {
+        scout.Drop(units);
+        return new SeatTravel(scout, journey: new SeatJourney { Units = units, Target = target, Place = source, KnownArmies = scout.KnownArmies() });
+    }
+}
+
+/// <summary>Attacks a target that the seat sees, with a fast battle.</summary>
+internal sealed class SeatAttackOffer(string handle, string subject, MapCoordinate source, SeatPrey prey, IReadOnlyList<SeatUnit> units) : SeatErrandOffer(handle)
+{
+    public override IReadOnlyList<SeatUnit> Units => units;
+
+    protected override string Subject => subject;
+
+    public MapCoordinate Source => source;
+
+    public SeatPrey Prey => prey;
+
+    public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.AttackDescription, prey.Name, string.Join(", ", values: units.Select(static unit => unit.Name)));
+
+    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
+        => SeatUnits.Find(scout.Map, seat: scout.Seat, location: source, units: units) is null ? SeatText.UnitsAreGone : prey.FindChange(scout);
+
+    private protected override SeatErrand CreateErrand(SeatScout scout, IReadOnlyList<SeatUnit> units)
+    {
+        scout.Drop(units);
+        return new SeatAssault(scout, prey: prey, units: units, source: source);
+    }
+}
+
+/// <summary>Ends a journey. The units stay where they are.</summary>
+internal sealed class SeatHaltOffer(string handle, string subject, string target, IReadOnlyList<SeatUnit> travelers) : SeatOffer(handle)
+{
+    protected override string Subject => subject;
+
+    public string Target => target;
+
+    public IReadOnlyList<SeatUnit> Travelers => travelers;
+
+    public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.HaltDescription, target);
+
+    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units) => null;
+
+    internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
+    {
+        scout.Drop(travelers);
+        return SeatProgress.Done();
+    }
+
+    internal override SeatProgress Continue(SeatScout scout, IReadOnlyList<SeatUnit> units, bool isWanted) => SeatProgress.Done();
+}
+
+/// <summary>Walks the journeys and ends the turn of the seat. It waits for every order before it.</summary>
+internal sealed class SeatEndOffer(int day) : SeatErrandOffer(EndHandle)
 {
     public const string EndHandle = "END";
 
     public override bool EndsTurn => true;
+
+    public int Day => day;
 
     protected override string Subject => EndHandle;
 
@@ -159,9 +245,7 @@ internal sealed class SeatEndOffer(int day) : SeatOffer(EndHandle)
 
     public override string Describe(IReadOnlyList<SeatUnit> units) => SeatText.EndDescription;
 
-    internal override string? Refusal(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units) => null;
+    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units) => null;
 
-    internal override bool Start(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units) => AbilityRules.EndPlayerTurn(seat, map.Engine);
-
-    internal override bool HasTakenEffect(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units) => map.CurrentPlayer != seat || map.Day != day;
+    private protected override SeatErrand CreateErrand(SeatScout scout, IReadOnlyList<SeatUnit> units) => new SeatTurnEnd(scout);
 }
