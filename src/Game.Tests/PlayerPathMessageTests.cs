@@ -78,11 +78,85 @@ public sealed class PlayerPathMessageTests
         string inGame = Path.Combine(home.Game, "Release", "Ability.pfs");
         Assert.Equal("Save/north.oasg is cut.", PlayerFiles.WithoutFolders($"{home.Save} is cut."));
         Assert.Equal("'Save/north.oasg' is cut.", PlayerFiles.WithoutFolders($"'{home.Save.ToUpperInvariant()[..home.Player.Length]}{home.Save[home.Player.Length..]}' is cut."));
-        Assert.Equal("Release/Ability.pfs and settings.json are cut.", PlayerFiles.WithoutFolders($"{inGame} and {home.Settings} are cut."));
+        Assert.Equal("Ability.pfs and settings.json are cut.", PlayerFiles.WithoutFolders($"{inGame} and {home.Settings} are cut."));
+        string language = Path.Combine(home.Game, "Text", "nl", "cut.po");
+        Assert.Equal("cut.po is cut.", PlayerFiles.WithoutFolders($"{language} is cut."));
+        Assert.Equal("cut.po", LanguageFiles.ReportedName(language, tag: "nl"));
+        Assert.Equal("Text/nl/cut.po is cut.", PlayerFiles.WithoutFolders($"{Path.Combine(home.Player, "Text", "nl", "cut.po")} is cut."));
+        Assert.Equal("Text/nl/cut.po", LanguageFiles.ReportedName(Path.Combine(home.Player, "Text", "nl", "cut.po"), tag: "nl"));
         Assert.Equal("PlayerHome is not empty.", PlayerFiles.WithoutFolders($"{home.Player} is not empty."));
         Assert.Equal("PlayerHome2 is another folder.", PlayerFiles.WithoutFolders($"{home.Player}2 is another folder."));
         string other = Path.Combine(Path.GetTempPath(), "elsewhere", "map.oahm");
         Assert.Equal("map.oahm is cut.", PlayerFiles.WithoutFolders($"{other} is cut.", file: other));
+    }
+
+    [Theory]
+    [InlineData("The font at /System/Library/Fonts/Example.ttc cannot be read.", "The font at Example.ttc cannot be read.")]
+    [InlineData("The file '/usr/share/fonts/Example.ttc' is missing.", "The file 'Example.ttc' is missing.")]
+    [InlineData("The file (/usr/share/fonts/Example.ttc) is missing.", "The file (Example.ttc) is missing.")]
+    [InlineData("Read /usr/share/fonts/Example.ttc.", "Read Example.ttc.")]
+    [InlineData("The network uses TCP/IP and stopped.", "The network uses TCP/IP and stopped.")]
+    [InlineData("The save failed on 12/31/2026.", "The save failed on 12/31/2026.")]
+    [InlineData("Half of the file, 1/2, was read.", "Half of the file, 1/2, was read.")]
+    [InlineData("The rate is 10 km/h.", "The rate is 10 km/h.")]
+    [InlineData("Read the page and/or the notes.", "Read the page and/or the notes.")]
+    [InlineData("See https://example.com/fonts/Example.ttc for the notes.", "See https://example.com/fonts/Example.ttc for the notes.")]
+    [InlineData("The folder /tmp stays.", "The folder /tmp stays.")]
+    public void AFullPathOutsideTheKnownFoldersBecomesTheFileName(string text, string phone)
+    {
+        using Home home = new();
+        using IDisposable seen = Phone(home);
+        Assert.Equal(phone, PlayerFiles.WithoutFolders(text));
+        Assert.Equal(phone, PlayerFiles.Reason(new InvalidOperationException(text)));
+        using IDisposable desktop = RtlHost.IsolatePlayerSeesFiles(sees: true);
+        Assert.Equal(text, PlayerFiles.WithoutFolders(text));
+    }
+
+    [Fact]
+    public void ADrivePathOutsideTheKnownFoldersBecomesTheFileName()
+    {
+        using Home home = new();
+        using IDisposable seen = Phone(home);
+        string path = string.Concat("C:", "\\", "OpenAow", "\\", "Example.ttc");
+        string text = "The font at " + path + " cannot be read.";
+        Assert.Equal("The font at Example.ttc cannot be read.", PlayerFiles.WithoutFolders(text));
+        Assert.Equal("The font at Example.ttc cannot be read.", PlayerFiles.Reason(new InvalidOperationException(text)));
+        using IDisposable desktop = RtlHost.IsolatePlayerSeesFiles(sees: true);
+        Assert.Equal(text, PlayerFiles.WithoutFolders(text));
+    }
+
+    [Fact]
+    public void APhoneDoesNotNameTheListAsTheSettingsFile()
+    {
+        using Home home = new();
+        using IDisposable seen = Phone(home);
+        Assert.Equal(PortText.EmailIndexWithoutSettingsClosed, EmailGameControl.IndexMessage(PortText.EmailIndexWithoutSettings, path: home.Email));
+        using IDisposable desktop = RtlHost.IsolatePlayerSeesFiles(sees: true);
+        Assert.Equal(PortMessage.Format(PortText.EmailIndexWithoutSettings, arguments: [home.Email]), EmailGameControl.IndexMessage(PortText.EmailIndexWithoutSettings, path: home.Email));
+    }
+
+    [Fact]
+    public void ARelativePathKeepsItsFolder()
+    {
+        using Home home = new();
+        using IDisposable seen = Phone(home);
+        Assert.Equal("Save/north.oasg", PlayerFiles.Name("Save/north.oasg"));
+        Assert.Equal("Attachment directory: Save/north.oasg", Pop3Dialog.AttachmentDirectoryLabelText("Attachment directory: %s", attachmentDirectory: "Save/north.oasg"));
+        using IDisposable desktop = RtlHost.IsolatePlayerSeesFiles(sees: true);
+        Assert.Equal("Save/north.oasg", PlayerFiles.Name("Save/north.oasg"));
+        Assert.Equal("Attachment directory: Save/north.oasg", Pop3Dialog.AttachmentDirectoryLabelText("Attachment directory: %s", attachmentDirectory: "Save/north.oasg"));
+        Assert.Equal(Path.Combine("Text", "nl", "cut.po"), LanguageFiles.ReportedName(Path.Combine(home.Game, "Text", "nl", "cut.po"), tag: "nl"));
+    }
+
+    [Fact]
+    public void AClosedSentenceNamesTheFolderOfTheGame()
+    {
+        Assert.Equal("Check E-mail reads turn files only from a folder inside the folder of the game. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder.", PortText.AttachmentFolderClosed);
+        Assert.Equal("Attachment directory: a folder inside the folder of the game.", PortText.AttachmentDirectoryClosed);
+        Assert.Equal("Check E-mail did not finish moving the turn file. The copy is still in the folder of the game.", PortText.KeptTurnClosed);
+        Assert.DoesNotContain("Files", PortText.AttachmentFolderClosed, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("Files", PortText.AttachmentDirectoryClosed, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("Files", PortText.KeptTurnClosed, comparisonType: StringComparison.Ordinal);
     }
 
     [Fact]

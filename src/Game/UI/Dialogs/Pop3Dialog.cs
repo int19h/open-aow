@@ -413,7 +413,10 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     internal static string AttachmentDirectoryLabelText(string translatedFormat, string attachmentDirectory)
     {
         string named = PlayerFiles.Name(attachmentDirectory);
-        return RtlHost.PlayerSeesFiles || PlayerFiles.Inside(attachmentDirectory).Length > 0
+        bool showsName = RtlHost.PlayerSeesFiles
+            || !Path.IsPathRooted(attachmentDirectory)
+            || PlayerFiles.Inside(attachmentDirectory).Length > 0;
+        return showsName
             ? AbilityRules.Format(translatedFormat, arguments: [named])
             : PortMessage.Translate(PortText.AttachmentDirectoryClosed);
     }

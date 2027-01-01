@@ -9,6 +9,7 @@ using Aow.Game.Text;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiStreams;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
@@ -142,7 +143,17 @@ public sealed class EmailGameControl : EngineObject
         Engine.DeferUserMessage(IndexMessage(message, path: RtlHost.Files.HostPath(fileName)));
     }
 
-    internal static string IndexMessage(string text, string path) => PlayerFiles.Sentence(text, closed: IndexClosed(text), paths: [path]);
+    internal static string IndexMessage(string text, string path)
+    {
+        // The path is the list. The clause is about the settings file, so a phone does not put the list there.
+        if (text == PortText.EmailIndexWithoutSettings && !RtlHost.PlayerSeesFiles)
+        {
+            PlayerFiles.NoteLeftOut(PortMessage.FormatEnglish(text, arguments: [(FormatArg)path]));
+            return PortMessage.Translate(IndexClosed(text));
+        }
+
+        return PlayerFiles.Sentence(text, closed: IndexClosed(text), paths: [path]);
+    }
 
     private static string IndexClosed(string text) => text switch
     {
