@@ -3956,6 +3956,8 @@ Ordinary selection, focus, scrolling and sliders still take the press. A hold st
 
 A finger that starts a drag on the track of a slider or a scroll bar takes the grip (`ScrollBar.TakeGrip`). A start on the grip keeps its distance to the finger, and a start beside it brings the middle of the grip to the finger. In the original such a press is one step toward its place, and the drag after it does nothing. The grip of the power distribution is six pixels wide, so a finger rarely hits it. A tap on the track, a mouse, a trackpad and a start on an arrow at the end of a bar keep the step.
 
+The place of the grip and the position come from one pair of functions (`GripScale`) for the drawing, the press and every drag. The first position is at the start of the track and the last one at its end. The original divides by other numbers: the last positions of a slider share the end of its track, so a press there gives 93 of 100 for the power distribution, and a slider that starts at 1, the chance of a disjunction, draws its grip beside its place and jumps when a drag begins. `EmulateOriginalBugs` keeps that arithmetic. A bar tells a change only when its position changes. A window, a panel or a menu that goes away lets go of every press inside it (`UIComponent.ReleasePress`), so nothing stays held when it opens again.
+
 | layer | handling |
 |---|---|
 | product tests | `TouchCommandTests` sends gestures and mouse clicks to both turn buttons, the End menu, automatic battle and the unit banner. `SmallSetupWindowTests` and `TouchGesturesTests` cover value selection and cancellation. `FingerGripTests` drags sliders and the bar of a list |

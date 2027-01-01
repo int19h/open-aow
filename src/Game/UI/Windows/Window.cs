@@ -26,6 +26,12 @@ public partial class Window : GenericWindow
     /// <summary>The larger areas for a finger, of a window with controls that are too small for one.</summary>
     public TouchAreas? TouchAreas { get; set; }
 
+    protected override void ReleaseOwnPress()
+    {
+        base.ReleaseOwnPress();
+        TouchAreas?.Forget();
+    }
+
     // The rows that this window leaves free at the lower edge of the image.
     private int BottomBorder => WindowManager.BottomBorderOf(this);
 

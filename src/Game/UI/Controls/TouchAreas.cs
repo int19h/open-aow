@@ -38,6 +38,9 @@ public sealed class TouchAreas(ImmutableArray<Control> controls)
     public (int X, int Y) Move(int x, int y)
         => _pressed is (not ScrollBar and var control, var window) && Reaches(control, window, x, y) ? NearestPoint(control, x, y) : (x, y);
 
+    /// <summary>Forgets the press of a window that goes away.</summary>
+    public void Forget() => _pressed = null;
+
     public (int X, int Y) Release(int x, int y)
     {
         (int X, int Y) point = Move(x, y);
