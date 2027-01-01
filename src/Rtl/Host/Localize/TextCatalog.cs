@@ -44,7 +44,7 @@ public sealed class TextCatalog
                 _entries.Add(entry.Text, value: matches);
             }
 
-            matches.Add(Ascii.IsValid(entry.Translation) ? entry : entry with { Translation = Narrow(entry.Translation, unknown) });
+            matches.Add(NarrowTranslation(entry, unknown));
         }
 
         if (unknown.Count != 0)
@@ -162,6 +162,9 @@ public sealed class TextCatalog
 
         HostLog.MissingText(RtlHost.Logger, tag: _tag, reference: reference, text: key.Replace("\n", newValue: "\\n"));
     }
+
+    private static TextEntry NarrowTranslation(TextEntry entry, SortedSet<int> unknown)
+        => Ascii.IsValid(entry.Translation) ? entry : entry with { Translation = Narrow(entry.Translation, unknown) };
 
     // The fonts have the characters of Windows code page 1252. Any other character shows as a question mark.
     private static string Narrow(string translation, SortedSet<int> unknown)

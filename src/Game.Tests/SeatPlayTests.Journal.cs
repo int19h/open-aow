@@ -10,17 +10,13 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 using Aow.Platform;
+using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
 /// <summary>The journal of a seat: saves and loads in the middle of a turn, a program that stops, and a replay without it.</summary>
-public sealed partial class SeatPlayTests
+public sealed class SeatPlayOrderSaveTests(ITestOutputHelper output) : SeatPlayTestBase(output)
 {
-    private const string StepButton = "Seat01Btn";
-    private const string ResumeButton = "Seat00Btn";
-    private const string TakeOverButton = "Seat10Btn";
-    private const string EndReply = """{"offer":"END"}""";
-
     [InstalledCreateFact]
     public Task ASaveAroundEachOrderGoesOnToTheSameNextDay() => RunAlone(static (form, rival) =>
     {
@@ -271,7 +267,11 @@ public sealed partial class SeatPlayTests
         Assert.Equal([SeatOrderState.Cancelled, SeatOrderState.Cancelled], rival.States);
         Assert.Equal(1, form.UI.Engine.StrategicMap.Day);
     });
+}
 
+/// <summary>The journal of the play, and what a reply that does not fit and a program that stops do to it.</summary>
+public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTestBase(output)
+{
     [InstalledCreateFact]
     public Task AProgramThatStopsLeavesAGameThatGoesOn() => RunAlone(static (form, rival) =>
     {
@@ -476,9 +476,17 @@ public sealed partial class SeatPlayTests
             folder.Delete(recursive: true);
         }
     }
+}
+
+public abstract partial class SeatPlayTestBase
+{
+    private protected const string StepButton = "Seat01Btn";
+    private protected const string ResumeButton = "Seat00Btn";
+    private protected const string TakeOverButton = "Seat10Btn";
+    private protected const string EndReply = """{"offer":"END"}""";
 
     // The player saves through the game, which writes the file in one of the next frames.
-    private static string SaveAs(MainForm form, Rival rival, string name)
+    private protected static string SaveAs(MainForm form, Rival rival, string name)
     {
         string save = rival.SavePath(name);
         Assert.True(form.UI.Engine.StrategicMap.SaveGame(save));
@@ -488,13 +496,13 @@ public sealed partial class SeatPlayTests
     }
 
     // The notice of a new turn belongs to the player, and it holds the game.
-    private static void RunUntilQuiet(MainForm form, Func<bool> isReached) => RunUntil(form, () =>
+    private protected static void RunUntilQuiet(MainForm form, Func<bool> isReached) => RunUntil(form, () =>
     {
         form.UI.NewTurnDialog.Window.Visible = false;
         return isReached();
     });
 
-    private static void WaitLonger(MainForm form)
+    private protected static void WaitLonger(MainForm form)
     {
         long started = Stopwatch.GetTimestamp();
         while (Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(0.6))
