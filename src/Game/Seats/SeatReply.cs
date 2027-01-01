@@ -62,7 +62,7 @@ public sealed class SeatOrder(SeatOffer offer, IReadOnlyList<SeatUnit> units)
 }
 
 /// <summary>A reply that fits its view: the orders in the order in which they run and the reason in one sentence.</summary>
-public sealed class SeatReply(string request, string why, IReadOnlyList<SeatOrder> orders, bool isDefault = false)
+public sealed class SeatReply(string request, string why, IReadOnlyList<SeatOrder> orders, bool isDefault = false, SeatUsage? usage = null)
 {
     public string Request => request;
 
@@ -72,9 +72,12 @@ public sealed class SeatReply(string request, string why, IReadOnlyList<SeatOrde
     public string Why => why;
 
     public IReadOnlyList<SeatOrder> Orders => orders;
+
+    /// <summary>What the program paid for it, as it says itself, or null.</summary>
+    public SeatUsage? Usage => usage;
 }
 
-/// <summary>A reply as the file holds it. Every member is required, and another member refuses the reply.</summary>
+/// <summary>A reply as the file holds it. Another member than these refuses the reply.</summary>
 internal sealed class SeatReplyDocument
 {
     public required string Request { get; init; }
@@ -83,12 +86,18 @@ internal sealed class SeatReplyDocument
 
     public required string Why { get; init; }
 
+    /// <summary>What the program paid for this reply, when it says so.</summary>
+    public SeatUsage? Usage { get; init; }
+
     public sealed class Order
     {
         public required string Offer { get; init; }
 
         /// <summary>The unit numbers of the view. Left out, every unit of the army.</summary>
         public IReadOnlyList<int>? Units { get; init; }
+
+        /// <summary>The numbers of the choices for an offer that has some. A number can stand there twice.</summary>
+        public IReadOnlyList<int>? Choices { get; init; }
     }
 
     /// <summary>The orders of the view that the reply names, or why the reply is refused.</summary>
@@ -112,7 +121,12 @@ internal sealed class SeatReplyDocument
                 return (null, Refusal: Text(SeatText.OrdersAfterEnd, i + 1));
             }
 
-            if (orders.Exists(earlier => earlier.Offer == offer))
+            if (offer.IsAlone && Orders.Count != 1)
+            {
+                return (null, Refusal: Text(SeatText.OrderIsAlone, i + 1, offer.Handle));
+            }
+
+            if (orders.Exists(earlier => earlier.Offer.Handle == offer.Handle))
             {
                 return (null, Refusal: Text(SeatText.TwiceOffered, i + 1, offer.Handle));
             }
@@ -120,6 +134,12 @@ internal sealed class SeatReplyDocument
             if (order.Units is not null && offer.Units.Count == 0)
             {
                 return (null, Refusal: Text(SeatText.NoUnitsExpected, i + 1, offer.Handle));
+            }
+
+            IReadOnlyList<int> choices = order.Choices ?? [];
+            if (choices.Count == 0 != (offer.ChoiceCount == 0) || choices.Any(number => number < 0 || number >= offer.ChoiceCount))
+            {
+                return (null, Refusal: Text(offer.ChoiceCount == 0 ? SeatText.NoChoicesExpected : SeatText.UnknownChoice, i + 1, offer.Handle, offer.ChoiceCount - 1));
             }
 
             IReadOnlyList<int> numbers = order.Units ?? [.. Enumerable.Range(0, count: offer.Units.Count)];
@@ -145,10 +165,10 @@ internal sealed class SeatReplyDocument
                 }
             }
 
-            orders.Add(new SeatOrder(offer, units: units));
+            orders.Add(new SeatOrder(choices.Count == 0 ? offer : offer.Choose(choices), units: units));
         }
 
-        return (new SeatReply(Request, why: Why, orders: orders), Refusal: null);
+        return (new SeatReply(Request, why: Why, orders: orders, usage: Usage), Refusal: null);
     }
 
     /// <summary>Reads the text of a reply, or says why it is not one.</summary>

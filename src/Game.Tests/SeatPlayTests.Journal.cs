@@ -33,7 +33,7 @@ public sealed class SeatPlayOrderSaveTests(ITestOutputHelper output) : SeatPlayT
             string request = rival.WaitForRequest(form);
             if (doneCount >= 0)
             {
-                rival.Send(form, reply: RecordedReply.Replace("1-1-3edeaa6e", newValue: request, comparisonType: StringComparison.Ordinal));
+                rival.Send(form, reply: RecordedReply.Replace("1-1-2b3b73ba", newValue: request, comparisonType: StringComparison.Ordinal));
             }
 
             for (int i = 0; i < doneCount; i++)
@@ -68,7 +68,7 @@ public sealed class SeatPlayOrderSaveTests(ITestOutputHelper output) : SeatPlayT
                 Assert.Equal((open, "waiting"), actual: (rival.Status.Request, rival.Status.State));
                 if (doneCount == -1)
                 {
-                    rival.Send(form, reply: RecordedReply.Replace("1-1-3edeaa6e", newValue: open, comparisonType: StringComparison.Ordinal));
+                    rival.Send(form, reply: RecordedReply.Replace("1-1-2b3b73ba", newValue: open, comparisonType: StringComparison.Ordinal));
                 }
             }
             else
@@ -300,7 +300,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
         {
             Load(form, save: rival.SavePath(TestData.PlayedSaveName));
             string open = rival.WaitForRequest(form);
-            rival.Send(form, reply: RecordedReply.Replace("1-1-3edeaa6e", newValue: open, comparisonType: StringComparison.Ordinal));
+            rival.Send(form, reply: RecordedReply.Replace("1-1-2b3b73ba", newValue: open, comparisonType: StringComparison.Ordinal));
             for (int i = 0; i < doneCount; i++)
             {
                 Press(form, button: StepButton);
@@ -370,7 +370,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
                 .. File.ReadLines(journal).Where(static line => line.Contains("\"request\":\"1-1-", comparisonType: StringComparison.Ordinal))
                     .Select(static line => line.Replace("\"1-1-", newValue: "\"1-9-", comparisonType: StringComparison.Ordinal).Replace("\"decision\":1,", newValue: "\"decision\":9,", comparisonType: StringComparison.Ordinal)),
             ]);
-            Assert.Contains("The record has a reply for request 1-9-3edeaa6e on day 1, and this run never asked for it.", await Replay(Path.Combine(folder.FullName, "other"), source: longer, isComplete: false));
+            Assert.Contains("The record has a reply for request 1-9-2b3b73ba on day 1, and this run never asked for it.", await Replay(Path.Combine(folder.FullName, "other"), source: longer, isComplete: false));
         }
         finally
         {
@@ -446,11 +446,15 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
 
         static object Sample(Type type, int number) => type == typeof(string) ? $"text {number}"
             : type == typeof(int) ? number
+            : type == typeof(bool) ? true
+            : type == typeof(SeatGoalKind) ? SeatGoalKind.Hold
             : type == typeof(SeatTarget) ? new SeatTarget($"P{number} a town", Place: new MapCoordinate(number, Y: 2, MapLevel: 0), Site: number, IsOwnerKnown: true, Owner: 2)
             : type == typeof(SeatPrey) ? new SeatPrey($"E{number}", Place: new MapCoordinate(number, Y: 3, MapLevel: 0), Contact: number, Site: null, UnitCount: 4)
             : type == typeof(SeatParley) ? new SeatParley($"E{number}", Place: new MapCoordinate(number, Y: 3, MapLevel: 0), Contact: number, Site: null, Gold: 90, Joiners: [new SeatUnit(number, Name: $"unit {number}")])
             : type == typeof(MapCoordinate) ? new MapCoordinate(number, Y: number + 1, MapLevel: 1)
             : type == typeof(IReadOnlyList<SeatUnit>) ? new SeatUnit[] { new(number, Name: $"unit {number}") }
+            : type == typeof(IReadOnlyList<SeatSkill>) ? new SeatSkill[] { new("attack +1", Cost: 5, Kind: SeatSkillKind.Attack), new("Archery", Cost: 10, Kind: SeatSkillKind.Ability, Ability: 7) }
+            : type == typeof(IReadOnlyList<int>) ? new[] { 1, 0, 0 }
             : throw new InvalidOperationException($"Add a sample of {type} for the new kind of offer.");
     }
 

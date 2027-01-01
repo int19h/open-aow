@@ -532,11 +532,11 @@ public abstract partial class SeatPlayTestBase(ITestOutputHelper output)
 
     private protected static bool IsChild([CallerMemberName] string name = "") => Environment.GetEnvironmentVariable(CaseVariable) == name;
 
-    private protected async Task RunAlone(Action<MainForm, Rival> play, int width = 640, int height = 480, TimeSpan? waitLimit = null, [CallerMemberName] string name = "")
+    private protected async Task RunAlone(Action<MainForm, Rival> play, int width = 640, int height = 480, TimeSpan? waitLimit = null, bool isSmallMap = false, int? lastDay = null, [CallerMemberName] string name = "")
     {
         if (IsChild(name))
         {
-            Play(play, width, height, waitLimit: waitLimit);
+            Play(play, width, height, waitLimit: waitLimit, isSmallMap: isSmallMap, lastDay: lastDay);
             return;
         }
 
@@ -571,7 +571,7 @@ public abstract partial class SeatPlayTestBase(ITestOutputHelper output)
         return log;
     }
 
-    private protected static void Play(Action<MainForm, Rival> play, int width = 640, int height = 480, TimeSpan? waitLimit = null)
+    private protected static void Play(Action<MainForm, Rival> play, int width = 640, int height = 480, TimeSpan? waitLimit = null, bool isSmallMap = false, int? lastDay = null)
     {
         DirectoryInfo user = Directory.CreateTempSubdirectory("openaow-seat-");
         try
@@ -579,19 +579,29 @@ public abstract partial class SeatPlayTestBase(ITestOutputHelper output)
             LayeredFileSystem files = new(InstalledSave.Root, userDirectory: user.FullName);
             RtlHost.InstallHost(new EventWindowBattle670Tests.QuietHost(InstalledSave.Root, files));
             HeadlessDisplayHost display = new(user.FullName, width, height) { CaptureWhen = static () => false };
-            using MainForm form = MainForm.Create(display, argument: InstalledSave.Stage(user.FullName), mute: true, audioOutput: false, engineCreated: static engine =>
+            using MainForm form = MainForm.Create(display, argument: isSmallMap ? StageSmallMap(user.FullName) : InstalledSave.Stage(user.FullName), mute: true, audioOutput: false, engineCreated: static engine =>
             {
                 engine.Hooks.BeforeStartLoadedMap = static map => map.Engine.Random.Seed = Seed;
                 engine.Random.IsRandomizeSuppressed = true;
             });
             string folder = Path.Combine(user.FullName, "seat");
-            form.WatchSeat(new SeatRequest(Seat: 1, Directory: folder, WaitLimit: waitLimit));
+            form.WatchSeat(new SeatRequest(Seat: 1, Directory: folder, WaitLimit: waitLimit, LastDay: lastDay));
             play(form, new Rival(folder));
         }
         finally
         {
             user.Delete(recursive: true);
         }
+    }
+
+    // The own small map, for a test that needs a whole match or no large map. The form takes only a save as its argument,
+    // and the document of a save has the same tree under another name.
+    private static string StageSmallMap(string userDirectory)
+    {
+        string destination = Path.Combine(Directory.CreateDirectory(Path.Combine(userDirectory, "Save")).FullName, "three-banks.oasg");
+        string map = File.ReadAllText(Path.Combine(TestData.Directory!, "own-maps", "three-banks.owm"));
+        File.WriteAllText(destination, contents: map.Replace("\"$kind\": \"map\"", newValue: "\"$kind\": \"save\"", comparisonType: StringComparison.Ordinal));
+        return destination;
     }
 
     // The headless host as a script sees it: a process and two files.
@@ -682,6 +692,7 @@ public abstract partial class SeatPlayTestBase(ITestOutputHelper output)
             for (int i = 0; i < FrameLimit; i++)
             {
                 form.UI.NewTurnDialog.Window.Visible = false;
+                form.UI.WorldMap.Book.Visible = false;
                 Run(form, count: 1);
                 if (File.Exists(Path.Combine(folder, FileSeatExchange.RequestName)) && Status.Request is { } request)
                 {
@@ -689,7 +700,11 @@ public abstract partial class SeatPlayTestBase(ITestOutputHelper output)
                 }
             }
 
-            throw new InvalidOperationException("The game asks for no orders.");
+            // The form catches what a frame of the map throws. One more frame outside the form shows it.
+            form.SeatWatch!.RunFrame(form.UI.Engine.StrategicMapOrNull);
+            string status = File.Exists(Path.Combine(folder, FileSeatExchange.RequestName)) ? File.ReadAllText(Path.Combine(folder, FileSeatExchange.RequestName)) : "no status";
+            string windows = string.Join(", ", values: form.UI.General.Manager.Children.Where(static window => window.Visible).Select(static window => window.Name));
+            throw new InvalidOperationException($"The game asks for no orders. Windows: {windows}. Message: {form.UI.MessageDialog.MessageMemo.Items.Text} Status: {status}");
         }
 
         public async Task<SeatStatus> WaitForDay(int day, Process process)

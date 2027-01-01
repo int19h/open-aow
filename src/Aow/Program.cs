@@ -31,7 +31,7 @@ internal static class Program
         SeatRequest? requestedSeat;
         try
         {
-            requestedSeat = SeatRequest.From(Value(arguments, name: SeatRequest.SeatSwitch), directory: Value(arguments, name: SeatRequest.FilesSwitch), waitSeconds: Value(arguments, name: SeatRequest.WaitSwitch), defaultWaitLimit: SeatRequest.DefaultWaitLimit);
+            requestedSeat = SeatRequest.From(Value(arguments, name: SeatRequest.SeatSwitch), directory: Value(arguments, name: SeatRequest.FilesSwitch), waitSeconds: Value(arguments, name: SeatRequest.WaitSwitch), defaultWaitLimit: SeatRequest.DefaultWaitLimit, lastDay: Value(arguments, name: SeatRequest.LastDaySwitch));
         }
         catch (ArgumentException error)
         {
@@ -227,7 +227,7 @@ internal static class Program
             writer.WriteLine($"  {device.Name}: --min-size {device.MinimumWidth}x{device.MinimumHeight} --scale {device.Scale} {(device.Fullscreen ? "--fullscreen" : "--windowed")}");
         }
 
-        writer.WriteLine($"{SeatRequest.SeatSwitch} lets another program play the human player NUMBER of a local game with classic turns. The game writes {FileSeatExchange.RequestName} to the folder and waits for {FileSeatExchange.ReplyName}. A panel shows the orders. {SeatRequest.WaitSwitch} sets the seconds that the seat waits on one day before the game ends its turn, 0 for no limit, {SeatRequest.DefaultWaitLimit.TotalSeconds} without the switch. A paused seat waits without a limit.");
+        writer.WriteLine($"{SeatRequest.SeatSwitch} lets another program play the human player NUMBER of a local game with classic turns. The game writes {FileSeatExchange.RequestName} to the folder and waits for {FileSeatExchange.ReplyName}. A panel shows the orders. {SeatRequest.WaitSwitch} sets the seconds that the seat waits on one day before the game ends its turn, 0 for no limit, {SeatRequest.DefaultWaitLimit.TotalSeconds} without the switch. A paused seat waits without a limit. {SeatRequest.LastDaySwitch} ends the match after a day with a score. The result lies beside the journal in the folder.");
         writer.WriteLine("OpenAoW --verify [--game-root PATH] [--source-root RECOVERED_DELPHI_DIRECTORY]");
         writer.WriteLine("OpenAoW --verify-sdl");
         writer.WriteLine("OpenAoW --fixture NAME --fixtures PATH --out PATH [--game-root PATH]");

@@ -9,6 +9,9 @@ public interface ISeatExchange
     /// <summary>Sends the kept status. One that cannot go out now stays for the next call.</summary>
     void Send();
 
+    /// <summary>Sends the last status of a play. No call comes after it, so it tries again for a moment while the other side reads the file.</summary>
+    void SendLast();
+
     /// <summary>Starts a play and returns its number. Each request of the play has the number, so a reply for another play never fits.</summary>
     /// <param name="previousNumber">The number of the play that a loaded game goes on with, or 0. The new number is higher.</param>
     int StartPlay(int previousNumber);

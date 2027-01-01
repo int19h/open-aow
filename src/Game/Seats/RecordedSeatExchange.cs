@@ -20,6 +20,7 @@ public sealed class RecordedSeatExchange : ISeatExchange
     public RecordedSeatExchange(IReadOnlyList<SeatJournalEntry> journal)
     {
         Seat = journal.OfType<SeatJournalEntry.Started>().FirstOrDefault()?.Seat ?? throw new InvalidDataException(SeatText.NoRecordedSeat);
+        LastDay = journal.OfType<SeatJournalEntry.Started>().Last().LastDay;
         foreach (SeatJournalEntry entry in journal)
         {
             switch (entry)
@@ -41,6 +42,9 @@ public sealed class RecordedSeatExchange : ISeatExchange
 
     /// <summary>The seat that the journal is about.</summary>
     public int Seat { get; }
+
+    /// <summary>The last day of the recorded match, or null without one.</summary>
+    public int? LastDay { get; }
 
     public string? SilenceReason { get; private set; }
 
@@ -88,9 +92,13 @@ public sealed class RecordedSeatExchange : ISeatExchange
         else
         {
             _unread = JsonSerializer.Serialize(
-                new SeatReplyDocument { Request = request, Why = reply.Why, Orders = [.. reply.Orders.Select(ToOrder)] },
+                new SeatReplyDocument { Request = request, Why = reply.Why, Usage = reply.Usage, Orders = [.. reply.Orders.Select(ToOrder)] },
                 options: SeatJson.Options);
         }
+    }
+
+    public void SendLast()
+    {
     }
 
     public void Send()
@@ -110,6 +118,7 @@ public sealed class RecordedSeatExchange : ISeatExchange
     {
         Offer = order.Offer.Handle,
         Units = order.Units.Count == 0 ? null : [.. order.Units.Select(unit => order.Offer.Units.ToList().IndexOf(unit))],
+        Choices = order.Offer is SeatLevelOffer level ? level.Chosen : null,
     };
 
     // The number of the play differs between a run with a load in the middle and a run without one.

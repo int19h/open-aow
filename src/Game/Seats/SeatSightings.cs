@@ -31,6 +31,12 @@ public sealed record SeatSightings
     /// <summary>What the search of that order found, or null.</summary>
     public SeatFind? Find { get; init; }
 
+    /// <summary>
+    /// The ids of the own units when the seat agreed that somebody joins it, or nothing before that. A unit of the seat
+    /// that is not in it joined with the newest order.
+    /// </summary>
+    public IReadOnlyList<int> UnitsBeforeJoin { get; init; } = [];
+
     /// <summary>What the windows of talks said on this day when it was not what a view said.</summary>
     public IReadOnlyList<SeatAsking> Askings { get; init; } = [];
 
@@ -41,6 +47,11 @@ public sealed record SeatSightings
     public required IReadOnlyList<SeatContact> Contacts { get; init; }
 
     public required IReadOnlyList<SeatJourney> Journeys { get; init; }
+
+    /// <summary>The item bags on the ground in the order of their numbers.</summary>
+    public IReadOnlyList<SeatBag> Bags { get; init; } = [];
+
+    public int NextBagNumber { get; init; } = 1;
 
     /// <summary>The bridges that a ship can go under.</summary>
     public required IReadOnlyList<SeatBridge> Bridges { get; init; }
@@ -168,7 +179,10 @@ public sealed record SeatJourney
 
     public required SeatTarget Target { get; init; }
 
-    /// <summary>The field where the units stand since their last step. They have another order when they are not there.</summary>
+    /// <summary>What the units do after the arrival and after a loss, or null for an order to go that ends there.</summary>
+    public SeatGoal? Goal { get; init; }
+
+    /// <summary>The field where the units stand, whoever moved them. Units that are not in one army anymore stop the journey, and it keeps their last field. A goal goes on with the largest part of them.</summary>
     public required MapCoordinate Place { get; init; }
 
     /// <summary>Whether the units walk at this moment. The order that moves them looks out for enemies itself, and it goes on after a load.</summary>
@@ -199,11 +213,12 @@ public sealed record SeatJourney
 
 public readonly record struct SeatKnownArmy(int Number, MapCoordinate Place);
 
-/// <summary>The target of an order to go: a site, or the edge of the unknown land when <paramref name="Site"/> is null.</summary>
+/// <summary>The target of an order to go: a site, an item bag, or the edge of the unknown land without both.</summary>
 /// <param name="Name">The handle and the name that the view shows.</param>
 /// <param name="IsOwnerKnown">Whether the seat knew who owns the site at the time of the order.</param>
 /// <param name="Owner">That owner.</param>
-public sealed record SeatTarget(string Name, MapCoordinate Place, int? Site = null, bool IsOwnerKnown = false, int? Owner = null)
+/// <param name="Bag">The number of the item bag that the units go to, or null for another target.</param>
+public sealed record SeatTarget(string Name, MapCoordinate Place, int? Site = null, bool IsOwnerKnown = false, int? Owner = null, int? Bag = null)
 {
     /// <summary>Whether the way of these units ends on the field.</summary>
     internal bool IsReached(SeatScout scout, SeatLand land, MapCoordinate field, IReadOnlyList<SeatUnit> units)

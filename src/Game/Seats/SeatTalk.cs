@@ -21,8 +21,10 @@ internal sealed record SeatTerms(int Gold, IReadOnlyList<SeatUnit> Joiners)
 /// What the window of a talk said on a day when it was not what the view said. Units that the seat does not detect
 /// change the price or the answer, and a player learns that only from the window.
 /// </summary>
+/// <param name="Contact">The number of the army that said it, or null for a town.</param>
+/// <param name="Site">The number of the town that said it, or null for an army.</param>
 /// <param name="Gold">The price of the window, or null when nobody wanted to talk.</param>
-public sealed record SeatAsking(MapCoordinate Place, int Day, int? Gold)
+public sealed record SeatAsking(int? Contact, int? Site, int Day, int? Gold)
 {
     // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
     public override int GetHashCode()
@@ -53,11 +55,11 @@ internal sealed record SeatParley(string Name, MapCoordinate Place, int? Contact
             : Gold > scout.Player.Gems ? Format(SeatText.NotEnoughGold, Gold, scout.Player.Gems) : null;
     }
 
-    /// <summary>What the agreement brought, or null while nobody joined.</summary>
+    /// <summary>What the agreement brought, or null while nobody joined. It names everybody, also a unit that hid from the offer.</summary>
     public SeatProgress? FindOutcome(SeatScout scout)
     {
-        SeatUnit[] joined = [.. Joiners.Where(unit => scout.CountAlive([unit]) != 0)];
-        bool hasJoined = Site is null ? joined.Length != 0 : scout.FindSite(Site) is { } site && scout.FindOwnStructure(site.Place) is not null;
+        IReadOnlyList<SeatUnit> joined = scout.FindJoined();
+        bool hasJoined = Site is null ? joined.Count != 0 : scout.FindSite(Site) is { } site && scout.FindOwnStructure(site.Place) is not null;
         IEnumerable<string> names = joined.Select(static unit => unit.Name);
         return hasJoined ? SeatProgress.Done(Format(SeatText.TalkDone, string.Join(", ", values: Site is null ? names : names.Prepend(Name)), Gold)) : null;
     }
@@ -132,11 +134,12 @@ internal sealed class SeatTalk(SeatScout scout, SeatParley parley, SeatJourney j
         (NegotiateRequestEventLog request, bool isAccepted) = ArmyNegotiateMoveTokenEvent.CreateRequest(Scout.Seat, armyHexSprite: sprite, units: units, place.X, place.Y, mapLevel: place.MapLevel, movePoints: cost);
         if (!isAccepted || request.Gold != parley.Gold)
         {
-            Scout.NoteAsking(new SeatAsking(place, Day: Scout.Map.Day, Gold: isAccepted ? request.Gold : null));
+            Scout.NoteAsking(new SeatAsking(parley.Contact, Site: parley.Site, Day: Scout.Map.Day, Gold: isAccepted ? request.Gold : null));
             return SeatProgress.Stopped(isAccepted ? Text(SeatText.PriceIsDifferent, request.Gold, parley.Gold) : SeatText.NobodyTalks);
         }
 
         _hasAgreed = true;
+        Scout.MarkAgreement();
         return request.Accept() is { IsAllowed: false } verdict ? SeatProgress.Stopped(verdict.Text ?? SeatText.NobodyJoined) : SeatProgress.Running();
     }
 }

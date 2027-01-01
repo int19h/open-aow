@@ -218,7 +218,8 @@ public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBa
         SeatView view = SeatView.Read(scout, play: 1, decision: 1);
         SeatUnit[] units = UnitsOf(sprite.Army);
         string ship = units[0].Name;
-        SeatOffer[] offers = [.. view.Offers.Where(offer => offer.Units.SequenceEqual(units))];
+        // The line of a goal names no way. Each end of a turn finds one.
+        SeatOffer[] offers = [.. view.Offers.Where(offer => offer is not SeatGoalOffer && offer.Units.SequenceEqual(units))];
         SeatOffer[] journeys = [.. offers.OfType<SeatGoOffer>()];
         Assert.NotEmpty(journeys);
         Assert.All(offers, offer =>

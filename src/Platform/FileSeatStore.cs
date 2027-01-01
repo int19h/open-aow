@@ -75,6 +75,12 @@ public sealed class FileSeatStore(Func<string> chooseJournal) : ISeatStore
         File.Move(written, destFileName: companion, overwrite: true);
     });
 
+    public void SaveResult(SeatResult result) => Attempt(() => File.WriteAllText(ResultOf(_journals[^1].Path), contents: result.ToJson()));
+
+    /// <summary>The result of the match whose journal this is: journal-1.jsonl has result-1.json.</summary>
+    public static string ResultOf(string journalPath)
+        => Path.Combine(Path.GetDirectoryName(journalPath)!, Path.GetFileName(Path.ChangeExtension(journalPath, extension: ".json")).Replace("journal", newValue: "result", comparisonType: StringComparison.Ordinal));
+
     public SeatCheckpoint? Load(string saveName)
     {
         SeatCheckpoint? checkpoint = null;

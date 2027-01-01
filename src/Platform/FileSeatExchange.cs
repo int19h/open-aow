@@ -14,6 +14,11 @@ public sealed class FileSeatExchange(string directory) : ISeatExchange
     public const string ReadReplyName = "reply-read.json";
     private const string WrittenSuffix = ".tmp";
 
+    /// <summary>The last status waits for a reader at most this many times this pause.</summary>
+    private const int LastSendCount = 40;
+
+    private static readonly TimeSpan s_lastSendPause = TimeSpan.FromMilliseconds(25);
+
     private string? _unsent;
     private bool _hasUnreadReply;
     private int _playCount;
@@ -43,6 +48,18 @@ public sealed class FileSeatExchange(string directory) : ISeatExchange
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             // The other side reads the file now. The next call sends it.
+        }
+    }
+
+    public void SendLast()
+    {
+        for (int i = 0; i < LastSendCount && _unsent is not null; i++)
+        {
+            Send();
+            if (_unsent is not null)
+            {
+                Thread.Sleep(s_lastSendPause);
+            }
         }
     }
 

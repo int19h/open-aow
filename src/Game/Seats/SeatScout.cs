@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+using Aow.Game.Draw;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -38,6 +39,9 @@ internal sealed class SeatScout
     private readonly Dictionary<MapCoordinate, IReadOnlyList<FieldLink>> _bridgeLinks = [];
     private readonly List<SeatJourney> _journeys = [];
     private readonly List<SeatAsking> _askings = [];
+    private readonly SortedDictionary<int, SeatBag> _bags = [];
+    private int _nextBag = 1;
+    private IReadOnlyList<int> _unitsBeforeJoin = [];
     private int _nextSite = 1;
     private int _nextContact = 1;
 
@@ -68,9 +72,15 @@ internal sealed class SeatScout
         OrderEvent = previous.OrderEvent;
         Find = previous.Find;
         _askings.AddRange(previous.Askings);
+        _unitsBeforeJoin = previous.UnitsBeforeJoin;
+        _nextBag = previous.NextBagNumber;
+        foreach (SeatBag bag in previous.Bags)
+        {
+            _bags.Add(bag.Number, value: bag);
+        }
 
-        // A save in the middle of a walk finds the units behind their last order. Units that stand elsewhere without a walk have another order.
-        _journeys.AddRange(previous.Journeys.Select(journey => journey.IsUnderWay && FindUnits(journey.Group.Units) is { } place ? journey with { Place = place } : journey));
+        // A save in the middle of a walk finds the units behind their last order.
+        _journeys.AddRange(previous.Journeys.Select(journey => FindUnits(journey.Group.Units) is { } place ? journey with { Place = place } : journey));
         for (int level = 0; level < _ground.Length; level++)
         {
             SeatGround.FromText(previous.Ground[level]).CopyTo(_ground[level]);
@@ -107,6 +117,9 @@ internal sealed class SeatScout
 
     public IReadOnlyList<SeatJourney> Journeys => _journeys;
 
+    /// <summary>The item bags on the ground in the order of their numbers.</summary>
+    public IReadOnlyCollection<SeatBag> Bags => _bags.Values;
+
     /// <summary>The passages that the seat can use: the ones where it knows the ground at both ends.</summary>
     public IEnumerable<FieldLink> Links => _bridgeLinks.Values.SelectMany(static links => links).Concat(_sites.Values.SelectMany(static site => site.Links))
         .Where(link => GroundAt(link.Source).IsKnown && GroundAt(link.Target).IsKnown);
@@ -122,6 +135,9 @@ internal sealed class SeatScout
 
     /// <summary>The newest event when the newest order started.</summary>
     public int OrderEvent { get; private set; }
+
+    /// <summary>The newest entry of the event list of the seat, or 0.</summary>
+    public int NewestEvent => SeatNews.FindNewestEvent(Player) ?? 0;
 
     /// <summary>What the search of the newest order found, or null before it is won.</summary>
     public SeatFind? Find { get; set; }
@@ -139,10 +155,13 @@ internal sealed class SeatScout
         ToldArmies = ToldArmies,
         OrderEvent = OrderEvent,
         Find = Find,
+        UnitsBeforeJoin = _unitsBeforeJoin,
         Askings = [.. _askings],
         Sites = [.. _sites.Values],
         Contacts = [.. _contacts.Values],
         Journeys = [.. _journeys],
+        Bags = [.. _bags.Values],
+        NextBagNumber = _nextBag,
         Bridges = [.. ByPlace(_bridgeLinks, placeOf: static links => links.Key).Select(static links => new SeatBridge(links.Key, Links: links.Value))],
         Ground = [.. _ground.Select(static level => SeatGround.ToText(level))],
     };
@@ -160,6 +179,10 @@ internal sealed class SeatScout
 
     /// <summary>Whether the seat sees the field where a garrison stands, and nobody is there. A town can show its edge while its center is under fog.</summary>
     public bool SeesEmpty(SeatSite site) => site.IsSeen && IsSeen(site.Place) && FindGarrison(site) is null;
+
+    public SeatBag? FindBag(int number) => _bags.GetValueOrDefault(number);
+
+    public SeatBag? FindBag(MapCoordinate place) => _bags.Values.FirstOrDefault(bag => bag.Place == place);
 
     public SeatContact? FindContact(int number) => _contacts.GetValueOrDefault(number);
 
@@ -192,8 +215,32 @@ internal sealed class SeatScout
         _journeys.Add(journey);
     }
 
-    /// <summary>Forgets each journey that has one of the units.</summary>
-    public void Drop(IReadOnlyCollection<SeatUnit> units) => _ = _journeys.RemoveAll(journey => units.Any(journey.Group.Includes));
+    /// <summary>
+    /// Forgets each journey that has one of the units. A goal stays with the others when they are at least half of its
+    /// group, so an order for one scout does not end the goal of an army.
+    /// </summary>
+    public void Drop(IReadOnlyCollection<SeatUnit> units)
+    {
+        SeatGroup gone = new([.. units]);
+        for (int i = _journeys.Count - 1; i >= 0; i--)
+        {
+            SeatJourney journey = _journeys[i];
+            SeatUnit[] others = [.. journey.Group.Units.Where(unit => !gone.Includes(unit))];
+            if (others.Length == journey.Group.Units.Count)
+            {
+                continue;
+            }
+
+            if (journey.Goal is not null && others.Length * 2 >= journey.Group.Units.Count)
+            {
+                _journeys[i] = journey with { Group = new SeatGroup(others) };
+            }
+            else
+            {
+                _journeys.RemoveAt(i);
+            }
+        }
+    }
 
     /// <summary>Forgets each journey whose units walk. Nothing is under way when no order runs.</summary>
     public void DropWalkers() => _ = _journeys.RemoveAll(static journey => journey.IsUnderWay);
@@ -201,20 +248,52 @@ internal sealed class SeatScout
     /// <summary>Ends each walk where the units stand now. The journey keeps its target, and the next end of the turn walks the rest of the day.</summary>
     public void RestWalkers()
     {
-        foreach (SeatJourney journey in _journeys.Where(static journey => journey.IsUnderWay).ToArray())
+        foreach (ref SeatJourney journey in CollectionsMarshal.AsSpan(_journeys))
         {
-            if (FindUnits(journey.Group.Units) is { } place)
+            journey = journey.IsUnderWay ? journey with { IsUnderWay = false, WalkedDay = null } : journey;
+        }
+
+        PlaceJourneys();
+    }
+
+    // The field of a journey is the one of its units, whoever moved them. Units that are not together anymore stop, and
+    // the seat reads it. A goal goes on with the largest part. Nobody is on the way when none of them lives. The order
+    // that moves the units does this itself.
+    internal void PlaceJourneys()
+    {
+        _ = _journeys.RemoveAll(journey => !journey.IsUnderWay && CountAlive(journey.Group.Units) == 0);
+        foreach (ref SeatJourney journey in CollectionsMarshal.AsSpan(_journeys))
+        {
+            if (journey.IsUnderWay)
             {
-                Keep(journey with { Place = place, IsUnderWay = false, WalkedDay = null });
+                continue;
             }
-            else
+
+            if (FindUnits(journey.Group.Units) is not { } place)
             {
-                Drop(journey.Group.Units);
+                if (journey.Goal is not null && FindLargestPart(journey.Group) is { } army)
+                {
+                    journey = journey with { Group = journey.Group.Within(army), Place = army.Location };
+                    continue;
+                }
+
+                journey = journey.StopReason is null ? journey with { StopReason = SeatText.UnitsAreApart } : journey;
+            }
+            else if (place != journey.Place)
+            {
+                journey = journey with { Place = place };
             }
         }
     }
 
     public SeatJourney? FindJourney(IReadOnlyList<SeatUnit> units) => _journeys.Find(journey => journey.Group.IsSame(new SeatGroup(units)));
+
+    /// <summary>The own army with the most units of the group, or null when none of them lives.</summary>
+    public Army? FindLargestPart(SeatGroup group)
+        => Player.Armies.Where(static army => army.FindArmyHexSprite() is not null).Select(static army => (Army: army, Group: SeatGroup.Of(army)))
+            .Where(part => part.Group.CountShared(group) != 0)
+            .OrderByDescending(part => part.Group.CountShared(group)).ThenBy(static part => part.Group.Number)
+            .FirstOrDefault().Army;
 
     /// <summary>How many of the units live.</summary>
     public int CountAlive(IReadOnlyCollection<SeatUnit> units) => Player.Armies.Sum(army => units.Count(unit => army.Units.FindId(unit.Id) is not null));
@@ -231,27 +310,38 @@ internal sealed class SeatScout
         foreach (ref SeatJourney journey in CollectionsMarshal.AsSpan(_journeys))
         {
             journey = journey.StopReason is null ? journey : journey with { IsStopShown = true };
+            journey = journey.Goal is null ? journey : SeatGoals.Agree(this, journey: journey);
         }
     }
 
     /// <summary>Notes that an order starts.</summary>
     public void MarkOrder()
     {
-        OrderEvent = SeatNews.FindNewestEvent(Player) ?? 0;
+        OrderEvent = NewestEvent;
         Find = null;
+        _unitsBeforeJoin = [];
     }
+
+    /// <summary>Notes that the seat agrees with somebody who wants to join. <see cref="FindJoined"/> then tells who did.</summary>
+    public void MarkAgreement() => _unitsBeforeJoin = [.. Player.Armies.SelectMany(static army => army.Units).Select(static troop => troop.UnitId)];
+
+    /// <summary>Everybody who joined since the agreement of the newest order, also a unit that the seat did not detect before.</summary>
+    public IReadOnlyList<SeatUnit> FindJoined()
+        => _unitsBeforeJoin.Count == 0
+            ? []
+            : [.. Player.Armies.SelectMany(static army => army.Units).Where(troop => !_unitsBeforeJoin.Contains(troop.UnitId)).Select(static troop => new SeatUnit(troop.UnitId, Name: troop.GetName()))];
 
     /// <summary>Keeps what the window of a talk said. It counts on that day.</summary>
     public void NoteAsking(SeatAsking asking)
     {
-        _ = _askings.RemoveAll(known => known.Place == asking.Place || known.Day != asking.Day);
+        _ = _askings.RemoveAll(known => (known.Contact, known.Site) == (asking.Contact, asking.Site) || known.Day != asking.Day);
         _askings.Add(asking);
     }
 
     /// <summary>What the army asks for now, or null when nobody of it talks to the seat.</summary>
     public SeatTerms? FindTerms(SeatContact contact)
         => contact is { IsSeen: true, WouldTalk: true } && SeatUnits.FindArmy(Map, location: contact.Place)?.Army is { } army
-            ? TermsOf([.. DetectedUnits(army).Select(index => army.Units[index]).Where(troop => troop.CanJoin(Seat))], gold: 0, place: contact.Place)
+            ? TermsOf([.. DetectedUnits(army).Select(index => army.Units[index]).Where(troop => troop.CanJoin(Seat))], gold: 0, contact: contact.Number, site: null)
             : null;
 
     /// <summary>The same for a town with everybody in it.</summary>
@@ -263,14 +353,13 @@ internal sealed class SeatScout
         }
 
         Troop[] guards = [.. GuardsOf(city)];
-        return TermsOf(guards, gold: guards.Length == 0 ? 0 : city.TownJoinAmount(Seat), place: site.Place);
+        return TermsOf(guards, gold: guards.Length == 0 ? 0 : city.TownJoinAmount(Seat), contact: null, site: site.Number);
     }
 
-    private SeatTerms? TermsOf(Troop[] joiners, int gold, MapCoordinate place)
+    private SeatTerms? TermsOf(Troop[] joiners, int gold, int? contact, int? site)
     {
         SeatTerms terms = new(gold + joiners.Sum(troop => troop.JoinAmount(Seat)), Joiners: [.. joiners.Select(static troop => new SeatUnit(troop.UnitId, Name: troop.GetName()))]);
-        IReadOnlyList<MapCoordinate> fields = FindSite(place)?.Fields ?? [place];
-        return _askings.Find(asking => asking.Day == Map.Day && fields.Contains(asking.Place)) is not { } asked ? terms : asked.Gold is { } price ? terms with { Gold = price } : null;
+        return _askings.Find(asking => asking.Day == Map.Day && (asking.Contact, asking.Site) == (contact, site)) is not { } asked ? terms : asked.Gold is { } price ? terms with { Gold = price } : null;
     }
 
     /// <summary>The own structure at the place, or null.</summary>
@@ -289,6 +378,8 @@ internal sealed class SeatScout
         ObserveGround();
         ObserveSites();
         ObserveArmies();
+        ObserveBags();
+        PlaceJourneys();
         StopJourneys();
     }
 
@@ -546,6 +637,48 @@ internal sealed class SeatScout
         }
 
         _seenArmies = seenArmies;
+    }
+
+    // A bag lies on the field for everybody who sees the field. Its content shows itself to an army that stands there.
+    private void ObserveBags()
+    {
+        Dictionary<MapCoordinate, ItemHexSprite> sprites = [];
+        for (int i = 0; i < Map.ItemControl.Count; i++)
+        {
+            if (Map.ItemControl[i].Owner is ItemHSList { Sprite: { Owner: not null } sprite } list && IsSeen(list.Location))
+            {
+                _ = sprites.TryAdd(list.Location, value: sprite);
+            }
+        }
+
+        foreach (SeatBag bag in _bags.Values.ToArray())
+        {
+            if (sprites.Remove(bag.Place, out ItemHexSprite? sprite))
+            {
+                IReadOnlyList<SeatUnit>? items = ContentOf(sprite) ?? bag.Items;
+                if (!bag.IsSeen || bag.SeenDay != Map.Day || items?.SequenceEqual(bag.Items ?? []) == false)
+                {
+                    _bags[bag.Number] = bag with { IsSeen = true, SeenDay = Map.Day, Items = items };
+                }
+            }
+            else if (IsSeen(bag.Place))
+            {
+                _ = _bags.Remove(bag.Number);
+            }
+            else if (bag.IsSeen)
+            {
+                _bags[bag.Number] = bag with { IsSeen = false };
+            }
+        }
+
+        foreach ((MapCoordinate place, ItemHexSprite sprite) in ByPlace(sprites, placeOf: static entry => entry.Key))
+        {
+            int number = _nextBag++;
+            _bags.Add(number, value: new SeatBag(number, Place: place, SeenDay: Map.Day, IsSeen: true, Items: ContentOf(sprite)));
+        }
+
+        IReadOnlyList<SeatUnit>? ContentOf(ItemHexSprite sprite)
+            => SeatUnits.FindArmy(Map, location: sprite.Items.Location)?.Army.Player == Seat ? SeatItems.NamesOf(sprite.Items.OfType<Item>()) : null;
     }
 
     private IEnumerable<Army> ForeignArmies()

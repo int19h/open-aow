@@ -351,8 +351,8 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
                 {
                     SpellId spellId = SpellId.FromInt32(spellRow.Slot);
                     Spell? spell = Engine.GamePack.SpellControl[spellId];
-                    // On day 1 the player has the leader that ValidateLeader gave him.
-                    if (spell is not null && Spells.IndexOf(spellId) == -1 && spell.SpellType == kind && (spell.MagicSphere == MagicSphere.Cosmos || Player.Leader!.GetSpherePicks(spell.MagicSphere) > 0) && spell.SpellLevel == 1)
+                    // A seat that the map leaves without a leader picks from the spells of no sphere.
+                    if (spell is not null && Spells.IndexOf(spellId) == -1 && spell.SpellType == kind && (spell.MagicSphere == MagicSphere.Cosmos || Player.Leader?.GetSpherePicks(spell.MagicSphere) > 0) && spell.SpellLevel == 1)
                     {
                         candidates.Add(spellId);
                     }

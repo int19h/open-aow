@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Aow.Game.Session;
@@ -18,6 +19,7 @@ public sealed class SeatView
     private const int LongestDescription = 400;
     private const int LongestArmyList = 16;
     private const int LongestPlaceList = 16;
+    private const int LongestBagList = 6;
 
     private SeatView(string id, int day, IReadOnlyList<string> lines, IReadOnlyList<SeatOffer> offers, SeatNews news)
     {
@@ -43,7 +45,8 @@ public sealed class SeatView
     public SeatOffer? FindOffer(string handle) => Offers.FirstOrDefault(offer => offer.Handle == handle);
 
     /// <summary>Reads the view of the seated player from the newest observation of the scout.</summary>
-    internal static SeatView Read(SeatScout scout, int play, int decision)
+    /// <param name="lastDay">The day after which the match ends, or null without a limit.</param>
+    internal static SeatView Read(SeatScout scout, int play, int decision, int? lastDay = null)
     {
         StrategicMap map = scout.Map;
         Player player = scout.Player;
@@ -52,6 +55,9 @@ public sealed class SeatView
         SeatLand land = new(scout);
         SeatDangers dangers = new(scout, land: land);
         AddTowns(scout, dangers: dangers, lines: townLines, offers: offers);
+        SeatProposals.Read(scout, lines: townLines, offers: offers);
+        SeatHeroes.Read(scout, lines: townLines, offers: offers);
+        townLines.Add(SeatStudies.Read(scout, offers: offers));
         SeatArmies armies = new(scout, land: land, dangers: dangers);
         armies.Read();
         IReadOnlySet<int> namedContacts = new SortedSet<int>(armies.NamedContacts.Concat(dangers.NamedContacts));
@@ -62,6 +68,7 @@ public sealed class SeatView
             SeatText.ReplyForm,
             SeatText.OrderRules,
             .. GoalLines(map),
+            .. lastDay is { } day ? [string.Format(CultureInfo.InvariantCulture, format: SeatText.MatchEnds, arg0: day)] : Array.Empty<string>(),
             Line($"Day {map.Day} gold {player.Gems} income {player.Income} upkeep {player.Upkeep} mana {player.MagicControl.Mana}"),
             .. news.Text is { } newsText ? [newsText] : Array.Empty<string>(),
             SeatText.Legend,
@@ -69,10 +76,13 @@ public sealed class SeatView
             .. townLines,
             .. ArmyLines(scout, named: namedContacts),
             .. PlaceLines(scout, named: armies.NamedSites),
+            .. BagLines(scout, named: armies.NamedBags),
             .. armies.Lines,
+            $"{SeatSurrenderOffer.SurrenderHandle} {SeatText.SurrenderNote}",
             $"{SeatEndOffer.EndHandle} {SeatText.EndDescription}",
         ];
         offers.AddRange(armies.Offers);
+        offers.Add(new SeatSurrenderOffer());
         offers.Add(new SeatEndOffer(map.Day));
         string hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', values: lines))));
         return new SeatView(Line($"{play}-{decision}-{hash[..RequestHashLength]}"), day: map.Day, lines: lines, offers: offers, news: news);
@@ -166,8 +176,16 @@ public sealed class SeatView
             }
 
             string garrison = SeatUnits.FindArmy(scout.Map, location: place) is null ? ", no army inside" : "";
-            string offered = builds.Count == 0 ? "" : $": {string.Join("; ", values: builds)}";
+            string offered = builds.Count == 0 ? IdleText(city) : $": {string.Join("; ", values: builds)}";
             lines.Add(Line($"{subject} City {city.GetName()} {PlaceText(place)} {production.Status} {city.ActiveAction} queued {production.Queue.Count}{(city.IsRazed ? ", razed" : "")}{garrison}{dangers.Text(place)}{offered}"));
+        }
+
+        // A town whose list of units is empty says why, so that nobody takes it for a town that works.
+        string IdleText(City city)
+        {
+            ProductionControl production = city.Production;
+            int[] prices = [.. Enumerable.Range(0, count: production.Queue.Count == 0 ? production.UnitProductions.Count : 0).Where(slot => production.UnitProductions[slot].Researched).Select(production.UnitProductionGold)];
+            return prices.Length != 0 && prices.Min() is var price && price > player.Gems ? Line($", stands idle, its cheapest unit costs {price} gold") : "";
         }
 
         if (otherSites.Count != 0)
@@ -229,6 +247,13 @@ public sealed class SeatView
         {
             yield return Line($"And {sites.Length - shownCount} more places further away.");
         }
+    }
+
+    private static IEnumerable<string> BagLines(SeatScout scout, IReadOnlySet<int> named)
+    {
+        SeatBag[] bags = [.. scout.Bags.OrderByDescending(bag => named.Contains(bag.Number)).ThenBy(bag => NearestDistance(scout, place: bag.Place)).ThenBy(static bag => bag.Number)];
+        return bags.Take(Math.Max(named.Count, val2: LongestBagList))
+            .Select(static bag => Line($"I{bag.Number} {PlaceText(bag.Place)} {SightingText(bag.IsSeen, seenDay: bag.SeenDay, hasLeft: false)}: {(bag.Items is { } items ? string.Join(", ", values: items.Select(static item => item.Name)) : SeatText.UnknownItems)}"));
     }
 
     // Who owns a site and who is in it, as far as the seat knows.
