@@ -175,11 +175,13 @@ public sealed class SmallCampaignPagesTests
                 Assert.True(map.InfoPanel.Visible);
                 Check(form, pictureName: "campaign-info");
 
-                // The word "Allies" ends where the light strip of the picture starts, and the portraits stand on it.
-                const int stripTop = 378 - 56;
+                // The word "Allies" ends where the light strip of the picture starts, and the portraits stand on it. On an
+                // image that ends above the strip they stand higher, so that they have 30 rows (issue 788).
+                int stripTop = Math.Min(378 - 56, val2: map.Ally1Frame.WinTop);
                 UIComponent allies = Find(map.InfoPanel, name: "AlliesLnl");
                 Assert.True(allies.AbsoluteTop + allies.WinHeight <= stripTop, userMessage: $"{allies.AbsoluteTop}+{allies.WinHeight}");
-                Assert.True(map.Ally1Frame.WinTop >= stripTop);
+                Assert.True(height < 358 || stripTop == 378 - 56);
+                Assert.InRange(map.Ally1Frame.WinHeight, low: 30, high: 44);
                 Assert.Equal(map.HeroFrame.WinTop + map.HeroFrame.WinHeight, map.Ally1Frame.WinTop + map.Ally1Frame.WinHeight);
                 Tap(form, control: map.ShowButton);
                 Assert.False(map.InfoPanel.Visible);
@@ -195,6 +197,62 @@ public sealed class SmallCampaignPagesTests
             WindowLayoutCheck.Resize(form, 734, 372);
             Tap(form, control: map.SetButton);
             Assert.True(form.UI.CampaignSettingsDialog.Window.Visible);
+        });
+
+    /// <summary>
+    /// Issue 788. Show Info writes the same names on the map of both campaigns. No name lies under a button or under a
+    /// portrait, and a small image puts no name over another one.
+    /// </summary>
+    [InstalledManifestTheory]
+    [InlineData(0, GameSettings.Language.English)]
+    [InlineData(1, GameSettings.Language.English)]
+    [InlineData(0, GameSettings.Language.German)]
+    [InlineData(0, GameSettings.Language.French)]
+    [InlineData(0, GameSettings.Language.Spanish)]
+    [InlineData(0, GameSettings.Language.Italian)]
+    public void EveryNameOnTheCampaignMapIsClearOfTheButtons(int side, GameSettings.Language language)
+        => WindowLayoutCheck.Boot(640, 480, language: language, body: (form, _) =>
+        {
+            WorldMap map = OpenCampaignMap(form, side: side);
+            map.Campaign.RaceHistory.AddRange([0, 1, 2]);
+            Tap(form, control: map.ShowButton);
+            Assert.True(map.InfoPanel.Visible);
+            Label[] names = [.. map.InfoPanel.Children.OfType<Label>()];
+            Assert.Equal(29, names.Length);
+            UIComponent[] others = [map.QuitButton, map.ShowButton, map.SetButton, map.HeroFrame, map.Ally1Frame, map.Ally2Frame, map.Ally3Frame, Find(map.InfoPanel, name: "Frame")];
+            HashSet<string> fullFaults = [.. Faults()];
+            List<string> faults = [];
+            foreach ((int width, int height) in (IEnumerable<(int Width, int Height)>)[.. WindowLayoutCheck.SmallImages, (640, 330), (640, 340), (640, 347), (640, 348)])
+            {
+                WindowLayoutCheck.Resize(form, width, height);
+                faults.AddRange(Faults().Except(fullFaults).Select(fault => $"{width}x{height} {fault}"));
+            }
+
+            Assert.True(faults.Count == 0, userMessage: string.Join('\n', values: faults));
+
+            IEnumerable<string> Faults()
+            {
+                Rect image = new(0, 0, form.UI.General.Manager.WinWidth, form.UI.General.Manager.WinHeight);
+                for (int i = 0; i < names.Length; i++)
+                {
+                    Rect area = AreaOf(names[i]);
+                    if (area.Left < image.Left || area.Top < image.Top || area.Right > image.Right || area.Bottom > image.Bottom)
+                    {
+                        yield return $"{names[i].Name} is outside";
+                    }
+
+                    foreach (UIComponent other in others.Concat(names.Skip(i + 1)))
+                    {
+                        if (area.Intersect(AreaOf(other)) is { } common && common.Right > common.Left && common.Bottom > common.Top)
+                        {
+                            yield return $"{names[i].Name} and {other.Name}";
+                        }
+                    }
+                }
+            }
+
+            static Rect AreaOf(UIComponent control)
+                => new(control.AbsoluteLeft, control.AbsoluteTop, control.AbsoluteLeft + control.WinWidth, control.AbsoluteTop + control.WinHeight);
         });
 
     [InstalledManifestTheory]
@@ -372,8 +430,8 @@ public sealed class SmallCampaignPagesTests
             Steps(form, count: 2);
             string name = status == GameOverStatus.Lost ? "defeat" : "victory";
             Dictionary<int, (int Picture, int Face)> rises = status == GameOverStatus.Lost
-                ? new() { [480] = (0, 0), [372] = (108, 0), [393] = (87, 0), [360] = (120, 0) }
-                : new() { [480] = (0, 0), [372] = (56, 18), [393] = (35, 18), [360] = (64, 18) };
+                ? new() { [480] = (0, 0), [372] = (108, 0), [393] = (87, 0), [360] = (120, 0), [320] = (160, 0) }
+                : new() { [480] = (0, 0), [372] = (56, 18), [393] = (35, 18), [360] = (64, 18), [320] = (104, 18) };
             foreach ((int width, int height) in (IEnumerable<(int Width, int Height)>)[(640, 480), .. WindowLayoutCheck.SmallImages, (640, 480)])
             {
                 WindowLayoutCheck.Resize(form, width, height);

@@ -508,7 +508,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         int index = Races.IndexOf(race);
         // A missing race yields -1, and check 11 is P12CB, the old slot 35.
         CheckBox check = SlotCheckBoxes[index + RowSlotCount];
-        check.Alignment.TopOffset = RaceRowTop - SelectionRowCount;
+        check.Alignment.TopOffset = SelectedRaceTop;
         check.Checked = true;
         SelectedIndex = RaceSlotBase + index;
         for (int playerSlot = 0; playerSlot < RowSlotCount; playerSlot++)
@@ -768,16 +768,19 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     public void R1IDraw(Image sender, LockedSurface surface, int slot)
     {
         UIComponent senderComponent = sender;
-        if (SelectedPlayer is not null && slot - RaceSlotBase < Races.Count)
+        if (RaceStatusIcon(slot - RaceSlotBase) is { } icon)
         {
-            StrategicMap strategicMap = UI.Engine.StrategicMap;
-            if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(SelectedPlayer) is not null)
-            {
-                int raceIndex = Races[slot - RaceSlotBase];
-                Status playerRelation = strategicMap.Races.GetRace(raceIndex).GetPlayerRelation(SelectedPlayer);
-                ImageDraw.Required(UI.Graphics.RelationWindow, index: (int)playerRelation + UIGraphics.RelationIconBase).ShowClipped(senderComponent.WinLeft, senderComponent.WinTop + 15, lockedSurface: surface);
-            }
+            ImageDraw.Required(UI.Graphics.RelationWindow, index: icon).ShowClipped(senderComponent.WinLeft, senderComponent.WinTop + 15, lockedSurface: surface);
         }
+    }
+
+    // What the race of this slot has with the selected leader, and null when the player does not know that leader.
+    private int? RaceStatusIcon(int slot)
+    {
+        StrategicMap strategicMap = UI.Engine.StrategicMap;
+        return SelectedPlayer is not null && slot < Races.Count && strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(SelectedPlayer) is not null
+            ? (int)strategicMap.Races.GetRace(Races[slot]).GetPlayerRelation(SelectedPlayer) + UIGraphics.RelationIconBase
+            : null;
     }
 
     // AoWRelations.pas:723

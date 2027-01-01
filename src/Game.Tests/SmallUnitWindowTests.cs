@@ -47,7 +47,7 @@ public sealed class SmallUnitWindowTests
                     dialog.ShowUnit();
                     string details = troop is Hero ? "Spheres" : "Description";
                     CheckTabs(form, name: name, expectedTabs: hasItems ? ["Abilities", "Info", details, "Items"] : ["Abilities", "Info", details], fullFaults: fullFaults);
-                    Assert.Equal((SmallWidth, height), (dialog.MainWindow.WinWidth, dialog.MainWindow.WinHeight));
+                    Assert.Equal((Math.Min(SmallWidth, val2: width), height), (dialog.MainWindow.WinWidth, dialog.MainWindow.WinHeight));
                 }
 
                 WindowLayoutCheck.Resize(form, 640, 480);
@@ -138,6 +138,32 @@ public sealed class SmallUnitWindowTests
             Move(form, from: dialog.Backpack3CheckBox, to: free);
             Assert.Equal(ItemCount, hero.GetItemsOnGround()!.Count);
             Assert.Equal(-1, dialog.Backpack3CheckBox.Tag);
+        });
+
+    /// <summary>Issue 788. Three rows of slots do not fit on the lowest image, so every block has two there.</summary>
+    [InstalledFact]
+    public void TheLowestImageHasTwoRowsOfSlots()
+        => WindowLayoutCheck.Boot(640, 320, loadSave: true, body: static (form, display) =>
+        {
+            StrategicMap map = SmallWindowTests.Map(form);
+            (_, Hero hero, _) = Subjects(map);
+            Item[] items = PutItemsOnTheGround(map, hero: hero, count: ItemCount);
+            UnitWindow dialog = OpenItems(form, hero: hero);
+            CheckBox[] ground = [.. GroundSlots(dialog).Where(static slot => slot.Visible)];
+            Assert.Equal(items[..6].Select(static item => item.ItemId), ground.Select(static slot => slot.Tag));
+            SmallWindowTests.Tap(form, control: dialog.GroundNextButton);
+            Assert.Equal(items[2].ItemId, ground[0].Tag);
+            CheckBox[] slots = [.. dialog.InventoryPanel.Children.OfType<CheckBox>().Where(static slot => slot.Visible)];
+            Assert.All(slots, slot => Assert.InRange(slot.WinTop + slot.WinHeight, low: 1, high: dialog.InventoryPanel.WinHeight));
+
+            // The first item is a helmet, and so is every sixth one.
+            Move(form, from: ground[4], to: dialog.HeadSlotCheckBox);
+            Move(form, from: dialog.HeadSlotCheckBox, to: dialog.Backpack8CheckBox);
+            Assert.Equal(items[6].ItemId, dialog.Backpack8CheckBox.Tag);
+
+            // Another image shows three rows again.
+            Resize(form, 734, 372);
+            Assert.Equal(9, GroundSlots(dialog).Count(static slot => slot.Visible));
         });
 
     [InstalledFact]

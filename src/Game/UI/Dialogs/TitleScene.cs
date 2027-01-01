@@ -334,10 +334,10 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         }
 
         int spacing = ButtonSpacing;
-        LiftButtons(surface.Height);
-        int buttonTop = ButtonTop;
         LibraryImage buttonFace = ImageDraw.Required(TitleSceneImages, index: ButtonPictureBase);
         x = ((buttonFace.Width + _sceneRectangle.Left + _sceneRectangle.Right) / 2) - (WindowManager.FullImageWidth / 2);
+        LiftButtons(surface.Height, lastNameCenter: x + (spacing * (int)TitleButton.Exit) + (buttonFace.Width / 2));
+        int buttonTop = ButtonTop;
         for (TitleButton button = TitleButton.Scenario; button <= TitleButton.Exit; button++)
         {
             int buttonIndex = (int)button;
