@@ -9,6 +9,7 @@ namespace Aow.Platform;
 internal sealed class SeatWatch(SeatRequest request, UIContext ui, LayoutSession layouts) : IDisposable
 {
     private readonly FileSeatExchange _exchange = request.CreateExchange();
+    private readonly FileSeatStore _store = FileSeatStore.InFolder(request.Directory);
     private StrategicMap? _map;
 
     public SeatPlay? Play { get; private set; }
@@ -32,7 +33,7 @@ internal sealed class SeatWatch(SeatRequest request, UIContext ui, LayoutSession
         if (Play is null && map.Status.Contains(HexSpriteMapStatuses.Activated))
         {
             // The first reply waits for Step or Resume, so the player sees the orders before they run.
-            Play = new SeatPlay(map, seat: request.Seat, exchange: _exchange, isPaused: true);
+            Play = new SeatPlay(map, seat: request.Seat, exchange: _exchange, store: _store, isPaused: true, waitLimit: request.WaitLimit);
             Panel.Watch(Play);
         }
 

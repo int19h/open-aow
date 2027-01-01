@@ -60,7 +60,7 @@ public sealed partial class SeatPlayTests
         StrategicMap map = form.UI.Engine.StrategicMap;
         (ArmyHexSprite outpost, PlayerStructure site, MapCoordinate post, _) = Outpost(map);
         SeatScout scout = Watch(map);
-        scout.MarkNewsTold();
+        scout.MarkTold();
         Assert.Null(SeatNews.Read(scout));
         string enemy = map.Players[s_enemy].GetName();
         map.SynchronizeBegin();
@@ -89,7 +89,7 @@ public sealed partial class SeatPlayTests
         Assert.Contains(news, collection: SeatView.Read(scout, play: 1, decision: 1).Lines);
 
         // A view tells each of them once, also after a load.
-        scout.MarkNewsTold();
+        scout.MarkTold();
         Assert.Null(SeatNews.Read(scout));
         Assert.Null(SeatNews.Read(new SeatScout(map, seat: s_seat, previous: JsonSerializer.Deserialize<SeatSightings>(JsonSerializer.Serialize(scout.Sightings))!)));
 
@@ -282,6 +282,16 @@ public sealed partial class SeatPlayTests
         Assert.Equal(name, actual: NameAt(away));
         Assert.True(second.Army.AddUnit(NewUnit(map, player: s_seat, isConcealed: false)));
         Assert.Equal(name, actual: NameAt(away));
+
+        // The oldest unit falls. The news tell the new name once, and only after the seat had the old one.
+        scout.MarkTold();
+        Assert.Null(SeatNews.Read(scout));
+        _ = second.Army.RemoveChild(second.Army.Units.MinBy(static unit => unit.UnitId)!);
+        string newName = NameAt(away);
+        Assert.NotEqual(name, actual: newName);
+        Assert.Equal($"News: {name} is now {newName}.", SeatNews.Read(scout));
+        scout.MarkTold();
+        Assert.Null(SeatNews.Read(scout));
         string town = Assert.Single(Facts(scout), static line => line.Contains(" City Toadwood ", comparisonType: StringComparison.Ordinal));
         Assert.StartsWith($"S{scout.FindSite(new MapCoordinate(98, Y: 100, MapLevel: 0))!.Number} ", town);
 

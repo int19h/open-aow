@@ -19,6 +19,12 @@ public sealed record SeatSightings
     /// <summary>The newest event of the game that a view told the seat, as the id in the logbook of its player, or null before the first view.</summary>
     public int? ToldEvent { get; init; }
 
+    /// <summary>The own armies as the newest view named them. The next view says which of these names changed.</summary>
+    public IReadOnlyList<SeatToldArmy> ToldArmies { get; init; } = [];
+
+    /// <summary>The newest event of the game when the newest order started. The battles and the harm after it belong to that order.</summary>
+    public int OrderEvent { get; init; }
+
     /// <summary>The sites in the order of their numbers.</summary>
     public required IReadOnlyList<SeatSite> Sites { get; init; }
 
@@ -36,6 +42,14 @@ public sealed record SeatSightings
     // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
     public override int GetHashCode()
         => throw new NotSupportedException("SeatSightings does not support identity hashing on the game thread (issue 417).");
+}
+
+/// <summary>An own army under the name of a view: the id of its oldest unit, and the ids of all of its units.</summary>
+public sealed record SeatToldArmy(int Number, IReadOnlyList<int> Units)
+{
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatToldArmy does not support identity hashing on the game thread (issue 417).");
 }
 
 public sealed record SeatBridge(MapCoordinate Place, IReadOnlyList<FieldLink> Links)
@@ -156,6 +170,9 @@ public sealed record SeatJourney
     /// <summary>The field where the units stand since their last step. They have another order when they are not there.</summary>
     public required MapCoordinate Place { get; init; }
 
+    /// <summary>Whether the units walk at this moment. The order that moves them looks out for enemies itself, and it goes on after a load.</summary>
+    public bool IsUnderWay { get; init; }
+
     /// <summary>The day of the arrival in the plan of the first day, or null before that plan.</summary>
     public int? ArrivalDay { get; init; }
 
@@ -184,6 +201,12 @@ public readonly record struct SeatKnownArmy(int Number, MapCoordinate Place);
 /// <param name="Owner">That owner.</param>
 public sealed record SeatTarget(string Name, MapCoordinate Place, int? Site = null, bool IsOwnerKnown = false, int? Owner = null)
 {
+    /// <summary>Whether the way of these units ends on the field.</summary>
+    internal bool IsReached(SeatScout scout, SeatLand land, MapCoordinate field, IReadOnlyList<SeatUnit> units)
+        => Site is { } number
+            ? scout.FindSite(number) is { } site && SeatUnits.IsArrival(scout, land: land, site: site, field: field, units: units)
+            : field == Place;
+
     // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
     public override int GetHashCode()
         => throw new NotSupportedException("SeatTarget does not support identity hashing on the game thread (issue 417).");

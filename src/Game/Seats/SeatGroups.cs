@@ -65,15 +65,12 @@ internal sealed class SeatGroups(SeatScout scout, SeatLand land, SeatDangers dan
         FindGoals();
         Army[] armies = [.. _scout.Player.Armies.Where(static army => army.FindArmyHexSprite() is not null)
             .OrderBy(army => !army.Units.Any(troop => troop == _scout.Player.Leader))
-            .ThenBy(OldestUnit)];
+            .ThenBy(SeatScout.NumberOf)];
         foreach (Army army in armies)
         {
-            AddArmy(army.FindArmyHexSprite()!, name: SeatView.Line($"A{OldestUnit(army)}"));
+            AddArmy(army.FindArmyHexSprite()!, name: SeatView.Line($"A{SeatScout.NumberOf(army)}"));
         }
     }
-
-    // The id that names an army. It stays while the unit lives, whatever joins or leaves the army.
-    private static int OldestUnit(Army army) => army.Units.Min(static troop => troop.UnitId);
 
     // The fields where the way to a site ends, and the fields from where the seat attacks.
     private void FindGoals()
@@ -288,7 +285,7 @@ internal sealed class SeatGroups(SeatScout scout, SeatLand land, SeatDangers dan
             string handle = SeatView.Line($"{name}.attack.{(prey.Contact is null ? SeatView.Line($"P{prey.Site}") : prey.Name)}");
             string carrier = CarrierText(army, fields: [.. _land.RouteTo(field).Steps.Select(static step => step.Place), prey.Place]);
             _lines.Add(SeatView.Line($"{handle} today, cost {cost}{PreyText(prey)}{_scout.GroundAt(prey.Place).HarmText(army.Units)}{carrier}"));
-            _offers.Add(new SeatAttackOffer(handle, subject: name, source: source, prey: prey, units: units));
+            _offers.Add(new SeatAttackOffer(handle, subject: name, prey: prey, units: units));
         }
 
         foreach ((SeatSite site, MapCoordinate field) in sites)
@@ -316,7 +313,7 @@ internal sealed class SeatGroups(SeatScout scout, SeatLand land, SeatDangers dan
             MapCoordinate tonight = plan.TodayCount == 0 ? source : route.Steps[plan.TodayCount - 1].Place;
             string arrival = plan.NightCount == 0 ? "today" : SeatView.Line($"day {_scout.Map.Day + plan.NightCount}, tonight {SeatView.PlaceText(tonight)}");
             _lines.Add($"{handle}{note} {arrival}{CarrierText(army, fields: route.Steps.Select(static step => step.Place))}{_dangers.Text(tonight)}");
-            _offers.Add(new SeatGoOffer(handle, subject: name, source: source, target: target, units: units));
+            _offers.Add(new SeatGoOffer(handle, subject: name, target: target, units: units));
         }
     }
 

@@ -69,7 +69,6 @@ public sealed class SeatView
         ];
         offers.AddRange(groups.Offers);
         offers.Add(new SeatEndOffer(map.Day));
-        scout.MarkStopsShown();
         string hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', values: lines))));
         return new SeatView(Line($"{play}-{decision}-{hash[..RequestHashLength]}"), day: map.Day, lines: lines, offers: offers);
     }

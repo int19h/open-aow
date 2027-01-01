@@ -2,6 +2,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Terrain;
+using Aow.Rtl;
 
 namespace Aow.Game.Seats;
 
@@ -48,22 +49,39 @@ internal readonly record struct SeatGround(byte Terrain, byte OverlayIndex, Fiel
         return string.Concat(harms);
     }
 
+    /// <summary>
+    /// The bits that differ from the ground of the map, and whether the seat knows the field. The same call on the
+    /// result gives the ground back.
+    /// </summary>
+    public SeatGround Against(SeatGround map) => IsKnown
+        ? new((Terrain ^ map.Terrain).TruncateToByte(), OverlayIndex: (OverlayIndex ^ map.OverlayIndex).TruncateToByte(), Hazards: Hazards ^ map.Hazards, IsKnown: true)
+        : default;
+
     /// <summary>The fields as base64 of four bytes each, in the order of the properties.</summary>
     public static string ToText(ReadOnlySpan<SeatGround> fields)
     {
         using MemoryStream stream = new(fields.Length * StoredSize);
-        foreach (SeatGround ground in fields)
-        {
-            ground.Write(stream);
-        }
-
+        WriteAll(stream, fields: fields);
         return Convert.ToBase64String(stream.GetBuffer().AsSpan(0, length: fields.Length * StoredSize));
     }
 
     public static SeatGround[] FromText(string text)
     {
         using MemoryStream stream = new(Convert.FromBase64String(text));
-        SeatGround[] fields = new SeatGround[stream.Length / StoredSize];
+        return ReadAll(stream, count: checked((int)(stream.Length / StoredSize)));
+    }
+
+    public static void WriteAll(Stream stream, ReadOnlySpan<SeatGround> fields)
+    {
+        foreach (SeatGround ground in fields)
+        {
+            ground.Write(stream);
+        }
+    }
+
+    public static SeatGround[] ReadAll(Stream stream, int count)
+    {
+        SeatGround[] fields = new SeatGround[count];
         for (int i = 0; i < fields.Length; i++)
         {
             fields[i] = Read(stream);

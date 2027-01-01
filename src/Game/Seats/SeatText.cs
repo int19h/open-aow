@@ -38,6 +38,13 @@ public static class SeatText
     public const string ReplyIsStale = "The reply is for request {0}, and the open request is {1}.";
     public const string NoOpenRequest = "none";
     public const string ReplyIsSecond = "Request {0} already has a reply.";
+    public const string ReplyIsLate = "The reply for request {0} came too late. The game already went on without it.";
+    public const string NoReplyInTime = "No orders came in {0} seconds. The game ends the turn of this seat.";
+    public const string NoUsableReply = "{0} replies did not fit. The game ends the turn of this seat.";
+    public const string NoRecordedReply = "The recorded decisions have no reply for request {0}. The view of this run is not the recorded one, or the record ends before it.";
+    public const string RecordedTurnChanged = "The turn of request {0} has orders that were cancelled, for example by the player. The record does not hold what happened in their place.";
+    public const string UnaskedReply = "The record has a reply for request {0} on day {1}, and this run never asked for it. The run is not the recorded one.";
+    public const string NoRecordedSeat = "The record names no seat.";
     public const string UnknownOffer = "Order {0}: this view has no offer {1}.";
     public const string TwiceOffered = "Order {0}: {1} is in the reply twice.";
     public const string NoUnitsExpected = "Order {0}: {1} takes no units.";
@@ -54,7 +61,7 @@ public static class SeatText
     public const string CityIsBusy = "The city already builds something.";
     public const string UnitIsNotOffered = "The city does not offer this unit anymore.";
     public const string CityRefuses = "The city refuses this unit.";
-    public const string UnitsAreGone = "The units are not together at the start of the step anymore.";
+    public const string UnitsAreGone = "The units are not together in one army anymore.";
     public const string TargetIsHidden = "The target is out of sight.";
     public const string TargetIsTaken = "Somebody holds the target, and a step does not attack or negotiate.";
     public const string TargetIsFull = "The army at the target has no room for the units.";

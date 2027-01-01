@@ -1,6 +1,7 @@
 using Aow.Game.Combat;
 using Aow.Game.Events;
 using Aow.Game.Session;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 
 namespace Aow.Game.Seats;
@@ -27,7 +28,7 @@ internal static class SeatNews
     /// <summary>The newest event in the logbook of a player, or null when it holds none.</summary>
     public static int? NewestEvent(Player player) => EventsOf(player).Max(static log => (int?)log.Id);
 
-    /// <summary>The line with the events since the last view, or null without one. The first view tells the events since yesterday.</summary>
+    /// <summary>The line with the new names of own armies and the events since the last view, or null without one. The first view tells the events since yesterday.</summary>
     public static string? Read(SeatScout scout)
     {
         string[] news = [.. EventsOf(scout.Player)
@@ -37,16 +38,27 @@ internal static class SeatNews
             .OrderBy(static entry => entry.News!.Value.Rank)
             .ThenBy(static entry => entry.Id)
             .Select(static entry => entry.News!.Value.Text)];
-        return news.Length == 0
+        string[] names = [.. NewNames(scout)];
+        return news.Length + names.Length == 0
             ? null
-            : SeatView.Line($"{SeatText.NewsTitle}{string.Join("; ", values: news.Take(LongestList))}{(news.Length > LongestList ? SeatView.Line($"; and {news.Length - LongestList} more") : "")}.");
+            : SeatView.Line($"{SeatText.NewsTitle}{string.Join("; ", values: names.Concat(news.Take(LongestList)))}{(news.Length > LongestList ? SeatView.Line($"; and {news.Length - LongestList} more") : "")}.");
     }
 
-    /// <summary>Why units of the seat lost hit points outside of a battle since an event, or null when none did.</summary>
-    public static string? HarmSince(SeatScout scout, int after)
+    // An army has the name of its oldest unit. Another unit gives the name when that one fell or the army joined another.
+    private static IEnumerable<string> NewNames(SeatScout scout)
+        => from told in scout.ToldArmies
+           where !scout.Player.Armies.Any(army => SeatScout.NumberOf(army) == told.Number)
+           let successor = scout.Player.Armies.Where(army => CountOf(army, told: told) != 0).OrderByDescending(army => CountOf(army, told: told)).ThenBy(SeatScout.NumberOf).FirstOrDefault()
+           where successor is not null
+           select SeatView.Line($"A{told.Number} is now A{SeatScout.NumberOf(successor)}");
+
+    private static int CountOf(Army army, SeatToldArmy told) => army.Units.Count(troop => told.Units.Contains(troop.UnitId));
+
+    /// <summary>Why units of the seat lost hit points outside of a battle since the newest order started, or null when none did.</summary>
+    public static string? HarmOfOrder(SeatScout scout)
     {
         string[] harms = [.. EventsOf(scout.Player).OfType<ArmyEventLog>()
-            .Where(log => log.Id > after && log.ArmyView.Player == scout.Seat)
+            .Where(log => log.Id > scout.OrderEvent && log.ArmyView.Player == scout.Seat)
             .OrderBy(static log => log.Id)
             .Select(static log => $"{OwnHarmText(log)}.")];
         return harms.Length == 0 ? null : string.Join(' ', values: harms);

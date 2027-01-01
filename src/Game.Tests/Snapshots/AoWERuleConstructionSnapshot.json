@@ -16106,6 +16106,7 @@
           "StrategicMap.HeroCountMax": 5,
           "StrategicMap.IgnoreStreamErrors": false,
           "StrategicMap.InitialRandomSeed": 0,
+          "StrategicMap.IsContinued": false,
           "StrategicMap.ItemControl": {
             "$type": "Aow.Game.Units.ItemControl",
             "EngineObject.ConstructionHolder": null,
