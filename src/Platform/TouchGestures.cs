@@ -193,8 +193,13 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
     /// <summary>The system took the finger. A press that began ends, and one that did not never comes.</summary>
     public void Cancel(ulong finger, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
     {
-        if (finger == _finger && _phase == Phase.Undecided)
+        if (finger == _finger && _phase is Phase.Undecided or Phase.Dragging or Phase.Holding)
         {
+            if (_phase is Phase.Dragging or Phase.Holding)
+            {
+                input.ReleaseButtons(sink);
+            }
+
             _phase = Phase.Idle;
             _lastTap = null;
             LeaveEdge(viewport, sink);

@@ -59,6 +59,7 @@ public sealed partial class TaskBar
     public override void Loaded()
     {
         base.Loaded();
+        AutoCombatCheckBox.RequiresTap = true;
         TaskWindow.SmallLayout = ArrangeSmall;
         TaskWindow.LayoutSwitched += (_, _) => FollowImage();
     }

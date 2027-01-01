@@ -1,12 +1,15 @@
 using System.Text;
 using Aow.Game.Combat;
+using Aow.Game.Events;
 using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Grids;
 using Aow.Game.UI.Windows;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
+using Aow.Game.World.Structures;
 using Aow.Platform;
 
 namespace Aow.Game.Tests;
@@ -14,6 +17,144 @@ namespace Aow.Game.Tests;
 public sealed class TouchCommandTests
 {
     public enum Press { Swipe, Hold, Tap, Mouse }
+
+    [InstalledManifestTheory(playedSave: true)]
+    [InlineData(nameof(TaskBar))]
+    [InlineData(nameof(ControlWindow))]
+    [InlineData(nameof(CityScreen))]
+    [InlineData(nameof(ProductionScreen))]
+    [InlineData(nameof(UnitWindow))]
+    public void CommandBoxesIgnoreASwipeAndTakeATap(string module)
+        => InGame(battle: module == nameof(TaskBar), press: Press.Tap, test: form =>
+        {
+            UIContext ui = form.UI;
+            StrategicMap map = ui.Engine.StrategicMap;
+            CheckBox box;
+            switch (module)
+            {
+                case nameof(TaskBar):
+                    box = ui.TaskBar.AutoCombatCheckBox;
+                    break;
+                case nameof(ControlWindow):
+                    Army army = (Army)map.Players[map.SeatedPlayer].Leader!.Owner!;
+                    map.Selection.SelectLocationHexSprite(army.FindArmyHexSprite()!);
+                    box = ui.ControlWindow.PartyGuardCheckBox;
+                    break;
+                case nameof(CityScreen):
+                    City city = SmallPlaceScreenTests.Structures<City>(map).First();
+                    city.SetPlayer(map.SeatedPlayer);
+                    ui.CityScreen.ShowCity(city);
+                    box = ui.CityScreen.LoopQueueCheckBox;
+                    break;
+                case nameof(ProductionScreen):
+                    Shipyard shipyard = SmallPlaceScreenTests.Structures<Shipyard>(map).First();
+                    shipyard.Player = map.SeatedPlayer;
+                    ui.ProductionScreen.ShowPlace(shipyard);
+                    box = ui.ProductionScreen.LoopQueueCheckBox;
+                    break;
+                case nameof(UnitWindow):
+                    Hero hero = SmallUnitWindowTests.Subjects(map).Hero;
+                    _ = SmallUnitWindowTests.PutItemsOnTheGround(map, hero: hero, count: 1);
+                    box = SmallUnitWindowTests.OpenItems(form, hero: hero).Ground1CheckBox;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(module));
+            }
+
+            TitleSceneSizeTests.Step(form);
+            Assert.True(module == nameof(UnitWindow) ? box.Window.RequiresTap : box.RequiresTap);
+            bool initial = box.Checked;
+            Send(form, press: Press.Swipe, control: box);
+            Assert.Equal(initial, actual: box.Checked);
+            Send(form, press: Press.Tap, control: box);
+            Assert.NotEqual(initial, actual: box.Checked);
+        });
+
+    [InstalledManifestTheory(playedSave: true)]
+    [InlineData(nameof(TitleWindow))]
+    [InlineData(nameof(IntroScene))]
+    [InlineData(nameof(CampaignJoinDialog))]
+    [InlineData(nameof(NewTurnDialog))]
+    [InlineData(nameof(PyreScreen))]
+    [InlineData(nameof(BookWindow))]
+    public void PagesIgnoreASwipeAndAHold(string page)
+        => WindowLayoutCheck.Boot(1_212, 480, loadSave: page is nameof(NewTurnDialog) or nameof(PyreScreen) or nameof(BookWindow), body: (form, host) =>
+        {
+            UIContext ui = form.UI;
+            host.CursorShown = false;
+            TitleSceneSizeTests.Step(form);
+            UIComponent surface;
+            int splashPressCount = 0;
+            switch (page)
+            {
+                case nameof(TitleWindow):
+                    ui.TitleScene.HideScene();
+                    ui.TitleWindow.MainWindow.Visible = true;
+                    ui.TitleWindow.SplashPanel.Visible = true;
+                    surface = ui.TitleWindow.SplashPanel;
+                    surface.MousePressed += (_, _) => splashPressCount++;
+                    break;
+                case nameof(IntroScene):
+                    ui.TitleScene.HideScene();
+                    ui.IntroScene.Execute();
+                    surface = ui.IntroScene.Window;
+                    break;
+                case nameof(CampaignJoinDialog):
+                    ui.TitleScene.HideScene();
+                    ui.CampaignJoinDialog.ResetCampaignJoin();
+                    ui.CampaignJoinDialog.Stage = CampaignJoinStage.Introduction;
+                    surface = ui.CampaignJoinDialog.CharacterGenerationPanel;
+                    break;
+                case nameof(NewTurnDialog):
+                    StrategicMap map = SmallWindowTests.Map(form);
+                    ui.NewTurnDialog.ShowNewTurn(new NewTurnEventLog(null, holder: map)
+                    {
+                        TurnPlayer = map.SeatedPlayer,
+                        Mode = NewTurnEventLogMode.Dialog,
+                        DialogStyle = NewTurnEventLogDialogStyles.Closeable,
+                        Text = "Turn",
+                    }, done: null);
+                    surface = ui.NewTurnDialog.Window;
+                    break;
+                case nameof(PyreScreen):
+                    ui.PyreScreen.ShowGameOver(new GameOverEventLog(null, holder: ui.Engine) { Player = SmallWindowTests.Map(form).SeatedPlayer!.Value }, done: null);
+                    surface = ui.PyreScreen.DeadPanel;
+                    break;
+                case nameof(BookWindow):
+                    _ = SmallWindowTests.Map(form);
+                    ui.SpellBook.ShowResearch();
+                    TitleSceneSizeTests.Step(form);
+                    ui.SpellBook.Book.StartAnimation(PageTurnMode.Left);
+                    surface = ui.SpellBook.Book;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(page));
+            }
+
+            TitleSceneSizeTests.Step(form);
+            Assert.True(IsShowing());
+            Send(form, press: Press.Swipe, control: surface);
+            Assert.True(IsShowing());
+            Send(form, press: Press.Hold, control: surface);
+            Assert.True(IsShowing());
+            if (page == nameof(TitleWindow))
+            {
+                // NextSplash has no implementation yet. Check that both presses reached its panel.
+                Assert.Equal(2, splashPressCount);
+            }
+            else
+            {
+                Send(form, press: Press.Tap, control: surface);
+                Assert.False(IsShowing());
+            }
+
+            bool IsShowing() => page switch
+            {
+                nameof(CampaignJoinDialog) => ui.CampaignJoinDialog.ScrollTextView.Visible,
+                nameof(BookWindow) => ui.SpellBook.Book.Animating,
+                _ => surface.Visible,
+            };
+        });
 
     [InstalledManifestTheory(playedSave: true)]
     [InlineData(false, Press.Swipe)]
@@ -133,6 +274,7 @@ public sealed class TouchCommandTests
         switch (press)
         {
             case Press.Swipe:
+                Assert.Equal(FingerDragTarget.Mouse, form.DragAt(x, y).Target);
                 input.Swipe(x, y);
                 break;
             case Press.Hold:

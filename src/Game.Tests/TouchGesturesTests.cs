@@ -48,6 +48,20 @@ public sealed class TouchGesturesTests
     }
 
     [Fact]
+    public void CancellingADragOrHoldReleasesOutsideTheImage()
+    {
+        _touch.Down(7, milliseconds: 1_000, x: 401, y: 261, viewport: s_viewport, sink: _recorder);
+        _touch.Move(7, x: 601, y: 361, viewport: s_viewport, sink: _recorder);
+        _touch.Cancel(7, milliseconds: 1_200, viewport: s_viewport, sink: _recorder);
+        Assert.Equal("move 200,100|down Left 200,100|move 300,150|up Left -1,-1", _recorder.Take());
+
+        _touch.Down(8, milliseconds: 2_000, x: 401, y: 261, viewport: s_viewport, sink: _recorder);
+        _touch.SettleHold(2_450, viewport: s_viewport, sink: _recorder);
+        _touch.Cancel(8, milliseconds: 2_500, viewport: s_viewport, sink: _recorder);
+        Assert.Equal("move 200,100|down Right 200,100|up Right -1,-1", _recorder.Take());
+    }
+
+    [Fact]
     public void TwoNearbyTapsAreADoubleClick()
     {
         Tap(1000);
