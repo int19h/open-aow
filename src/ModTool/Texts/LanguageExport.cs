@@ -23,6 +23,9 @@ internal static partial class LanguageExport
         (AddedMapsFile, "Age of Wonders: Texts of the maps that were added to this installed game"),
     ];
 
+    /// <summary>The note of a text that no window of the port seems to show.</summary>
+    public const string UnreachedNote = " The tool found no place where the game shows this text. Translate it last.";
+
     private static readonly ImmutableArray<string> s_officialTags = ["de", "fr", "it", "es"];
 
     /// <param name="tag">The language of the new folder, or an empty text.</param>
@@ -84,6 +87,7 @@ internal static partial class LanguageExport
                 groups.Add(group);
             }
 
+            group.IsReached |= text.IsReached;
             group.References.AddRange(text.References.Except(group.References));
             group.Notes.AddRange((text.Notes.IsDefault ? [] : text.Notes).Except(group.Notes));
         }
@@ -98,7 +102,7 @@ internal static partial class LanguageExport
             .Where(translation => !string.IsNullOrWhiteSpace(translation.Text) && translation.Text != group.Text)
             .Select(translation => $"{translation.Tag}: {OneLine(translation.Text)}"));
         return new(new(group.Text, Translation: "", References: [.. group.References], Flags: Value.IsMatch(group.Text) ? ["object-pascal-format"] : []),
-            Notes: [], TextNotes: [.. group.Notes.Select(note => $" {note}"), .. official.Length == 0 ? [] : new[] { $" {official}" }]);
+            Notes: [], TextNotes: [.. group.Notes.Select(note => $" {note}"), .. group.IsReached ? [] : new[] { UnreachedNote }, .. official.Length == 0 ? [] : new[] { $" {official}" }]);
     }
 
     private static string OneLine(string text) => text.Replace("\r", newValue: "").Replace("\n", newValue: "\\n").TrimEnd();
@@ -135,6 +139,7 @@ internal static partial class LanguageExport
         public string Text { get; } = text;
         public ImmutableArray<string> Official { get; } = official;
         public bool IsOfAddedMap { get; } = isOfAddedMap;
+        public bool IsReached { get; set; }
         public List<string> References { get; } = [];
         public List<string> Notes { get; } = [];
     }

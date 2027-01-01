@@ -11,6 +11,14 @@ internal static class LanguageHeader
     public static string? Field(PoDocument document, string name)
         => Lines(document).Where(line => IsField(line, name)).Select(line => line[(name.Length + 1)..].Trim()).FirstOrDefault();
 
+    /// <summary>The fields with their values, in the order of the file.</summary>
+    public static IEnumerable<(string Name, string Value)> Fields(PoDocument document)
+        => Lines(document).Where(line => line.IndexOf(':') > 0).Select(line => (line[..line.IndexOf(':')], line[(line.IndexOf(':') + 1)..].Trim()));
+
+    /// <summary>Whether the field says how the bytes of a file are to be read. The tool writes every file in one way.</summary>
+    public static bool IsOfFormat(string name)
+        => name.ToLowerInvariant() is "mime-version" or "content-type" or "content-transfer-encoding" || name.Equals(PoFile.FormHeader, comparisonType: StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Replaces the line of a field in its place, or adds it at the end.</summary>
     public static void SetField(PoDocument document, string name, string value)
     {

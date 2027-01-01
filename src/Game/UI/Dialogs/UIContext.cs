@@ -26,6 +26,9 @@ public sealed class UIContext(GameEngine engine)
 
     public GameEngine Engine { get; } = engine;
 
+    /// <summary>Every form of the game, for a tool that looks at all of them.</summary>
+    internal IEnumerable<DataModule> Modules => _modules.OfType<DataModule>();
+
     public UIGraphics Graphics => Module<UIGraphics>();
     public UIFonts Fonts => Module<UIFonts>();
     public General General => Module<General>();

@@ -96,6 +96,14 @@ public sealed class TextCatalog
         return near ?? far;
     }
 
+    /// <summary>Whether this language alone has an answer for a text at a place, as the files name it.</summary>
+    internal bool Answers(string text, string reference)
+    {
+        string[] parts = reference.Split('/', count: 2);
+        (string? near, string? far) = Find(text, place: new(parts[0], Form: parts.Length == 1 ? null : parts[1]));
+        return (near ?? far) is not null;
+    }
+
     // Near is an entry of the same place, or else one for the whole domain. An entry without a place serves every domain.
     // Far is an entry of another place of the domain, or else of another domain. The dictionary of the original comes
     // before it, because such an entry is written for that other place. An entry of a port text does not serve another

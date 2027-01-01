@@ -55,7 +55,7 @@ msgstr "Sluiten"
 | `#:` | the places of the text, with blanks between them (section 3). An entry has any number of these lines |
 | `#,` | flags. An entry with the flag `fuzzy` is not finished, and the game does not use it |
 | `#\|` | the earlier English text of an entry whose text changed. The game does not read it |
-| `#~` | an old entry. The game does not read it |
+| `#~` | an old entry. The game does not read it. The tool writes its places into a note `# aowmod place:` (section 11) |
 | `msgctxt` | a free label for people and translation programs. The game never chooses by it (section 3) |
 | `msgid` | the English text, letter by letter |
 | `msgstr` | the translation. An empty one is not finished, and the game shows the next language instead |
@@ -178,6 +178,10 @@ sentence when it starts, in the language of the game, and it goes on with the ot
 
 `The language file Text\nl\2-messages.po has an error in line 17 and is not used. Texts without another translation appear in English.`
 
+A file for passing on (section 11) without its header line `X-OpenAoW-Form: public` is a broken file too, because the game
+takes its codes for English texts. Poedit 3.6 and the programs of gettext keep the line, and a program that writes a header
+of its own can lose it. The log names the line, and the translator adds it again.
+
 The log has the whole path and the reason:
 
 `The language file ...\Text\nl\2-messages.po has an error in line 17 and is not used. Expected msgid and a quoted string.`
@@ -225,21 +229,26 @@ Tests: `LanguageFolderTests` needs no installed game and reads the invented lang
 every control of every form, every message, the rules and the first day of a map. It also checks the picker and its
 layout at every size of the image.
 
-`LanguageToolTests` checks the tool with invented texts. `LanguageExportTests` exports the installed game and finds every
+`LanguageToolTests` and `LanguageCheckTests` check the tool with invented texts. `LanguageCheckTests` also finds the 20 wrong
+values in the dictionaries of the installed game, runs the game in the test language, and fails when a language file of this
+repository has an English text that is not one of the port. `LanguageExportTests` exports the installed game and finds every
 row of its dictionaries at its place, and no published line has an English text.
 
 ## 11. The tool for language files
 
 `aowmod` writes the files, carries the translations into a new version, and makes the form that is passed on. It is a
 program for a desktop computer and runs from the sources: `dotnet run --project src/ModTool -- text export ...`. It reads
-its input folders and never changes them. Each command writes one new or empty folder.
+its input folders and never changes them. A command that writes takes one new or empty folder. The files appear there
+together at the end, so a stop in the middle leaves no half of a language. `aowmod --help` explains each command.
 
 | command | work |
 |---|---|
 | `aowmod text export --game <folder> --out <folder> [--language <tag>] [--added-maps]` | writes a language folder with every text of the installed game and no translation |
 | `aowmod text merge --old <folder> --new <folder> --out <folder>` | carries the translations of the old folder into a new export |
+| `aowmod text check <folder> [--game <folder>] [--all]` | lists the mistakes in the files |
 | `aowmod text publish --in <folder> --out <folder>` | writes the form that is passed on |
 | `aowmod text open --in <folder> --game <folder> --out <folder>` | makes a working folder from a published one, with the texts of the own game |
+| `aowmod text pseudo --game <folder> --out <folder> [--added-maps]` | writes the test language |
 
 **Export.** The tool starts the game without a window and without sound, and it notes each text that the game looks up. It
 reads the campaigns and the maps too, which takes about a minute, and the console shows each map. So the places are those
@@ -252,7 +261,11 @@ byte.
 - A text that is in no dictionary is in `7-untranslated-so-far.po`. When it comes from a map, a note names the map.
 - The texts of maps that did not come with the game are left out. They can be many times as long as all else. With
   `--added-maps` they are in `8-added-maps.po`. A map counts as added when its dictionary has less than three quarters of
-  its texts.
+  its texts. A file of a campaign (`.cam`, `.csm`) never counts as added, whatever its share is.
+- 252 texts have the note "The tool found no place where the game shows this text. Translate it last." They stand in a
+  dictionary, and no form, no message of the program, no rule and no map asked for them while the export ran. Most are
+  names of countries, texts of Windows dialogs and texts of the editor. They stay in the files, because the tool does not
+  see a text that the game puts together later.
 - A damaged map gives a message, and the export goes on.
 - Two damaged rows of the original dictionary have zero characters, and the export leaves them out.
 - Texts that the game shows without a lookup, such as the lines of the credits, are not in the export. A translation has no
@@ -263,21 +276,56 @@ the labels and the header come from the old folder.
 
 - A text takes the entry that the game takes for its place (section 4).
 - A translation that the old folder has for another place only is marked `fuzzy`.
-- A changed English text is found by its place, or by its likeness when only a small part of it changed. It keeps the old
+- A changed English text is found by its place, or by its likeness when only a small part of it changed. At one place both
+  texts share half of their pairs of neighbouring letters, and without a place three quarters. A changed text keeps the old
   translation with the mark `fuzzy`, and `#|` has the earlier text. The translator checks the entry and removes the mark.
-  The game shows English until then.
+  The game shows English until then. A text with less likeness is a new one. It stays empty, and the earlier one becomes an
+  old entry.
 - A translation whose text is gone stays as an old entry `#~` at the end of the file. When the text comes back, so does
-  the translation.
-- A file that the export does not have gives its notes and its old entries to the first file.
+  the translation. The entry has the form in which gettext writes it, so it keeps the notes, the marks and the
+  translation. gettext drops the lines `#:` and `#.` of an old entry. So the places stand in a note `# aowmod place:`.
+- A file that the export does not have gives its header, its notes and its old entries to the file that has most of its
+  entries now. A header line that finds its place taken becomes a note at the end of that file, with the name of the old
+  file.
 - When the old folder has `8-added-maps.po`, the export needs it too. The tool stops otherwise.
 - A merge of the result with the same export changes nothing.
 
 **The two forms.** A working folder has the English texts of the original game, so it stays with the translator. The
 published folder has a code in place of each English text, and the game reads both. The code is `#` and the first 16
 hexadecimal digits of the SHA-256 hash of the text in UTF-8 and Unicode form C, with a line feed for each line break. The
-header has the line `X-OpenAoW-Form: public`. An entry with an English text in such a file works too. The notes `#.` are left out, because they have the official translations.
-The places, the translations, the marks `fuzzy`, the labels and the notes `#` stay. The tool warns about a note, a label
-or a translation that has an English sentence of the game in it, and it names the place. `open` makes the working folder
-again, byte for byte when both games are the same. Two things of an old entry do not come back: its notes `#.`, and its
-English text, because the own game does not have it. It stays a code, and the entry still finds its text when the text
-comes back. The same holds for the earlier text in `#|`.
+header has the line `X-OpenAoW-Form: public`. An entry with an English text in such a file works too. The notes `#.` are
+left out, because they have the official translations.
+The places, the translations, the marks `fuzzy`, the labels and the notes `#` stay. The tool warns about an English text of
+the game in the name of a file, in the header, in a note, in a label and in a translation, and it names the place. A short
+text counts when nothing else stands there, except in a translation, because many names stay the same. The last line of the
+output says what the tool does not find.
+
+`open` makes the working folder again, byte for byte when both games are the same. The English text of an old entry does not
+come back, because the own game does not have it. It stays a code, and the entry still finds its text when the text comes
+back. The same holds for the earlier text in `#|`.
+
+**Check.** The command reads the files as the game does and lists each mistake with its file and its line. It ends with 0
+when it finds none, with 1 when it finds one, and with 2 when it cannot run. A long list stops after 50 lines without `--all`.
+
+| without the game | with `--game` also |
+|---|---|
+| files with an error, and codes without the line for them in the header | translations of texts that the game does not have |
+| two translations of one text for one place | places that the game does not have |
+| values such as `%s` that differ from the English text in number, position or letter | texts that are too long for their control |
+| a shortcut letter `&` that the translation lost | characters that the font of a control does not have |
+| translations that are a code, which a translation program copied | the texts without a translation, which are no mistake |
+| characters outside the fonts of the game | |
+| files whose headers name different languages | |
+| English texts in a file for passing on | |
+
+An entry that is empty, old or marked `fuzzy` is counted for each file and not checked. A published folder needs `--game` for
+the values and the shortcut letters, because it has no English text.
+
+For the last column the game starts twice without a window, in English and in the language, with an image of 640 by 480. The
+check compares the buttons, labels, menus, tabs, lists and memos of every form at their first size. What is the same in English, a
+text that is too long or a character that the font lacks, is not in the list. A text that the game fills in later, such as a
+message or a hint, is not measured.
+
+**Test language.** `pseudo` writes the language `x-test`. Each translation is the English text in brackets with one third
+more letters, such as `[Close xx]`. A text on the screen without brackets is one that no lookup reaches, and a cut one shows
+where a longer language has too little room.

@@ -352,7 +352,7 @@ public sealed class TouchCommandTests
             form.UI.Engine.Hooks.SuppressAI = true;
             if (battle)
             {
-                EventWindowBattle670Tests.StartBattle(form, report: new StringBuilder());
+                EventWindowBattleTestBase.StartBattle(form, report: new StringBuilder());
                 CombatMap combatMap = map.CombatMap!;
                 combatMap.NewTurn(combatMap.SeatedCombatPlayer!.Value);
             }

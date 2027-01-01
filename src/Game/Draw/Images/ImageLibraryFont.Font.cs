@@ -57,6 +57,18 @@ public sealed partial class ImageLibraryFont
         return width;
     }
 
+    /// <summary>The characters of the text that the font draws as a gap. The space is no such character.</summary>
+    internal IEnumerable<char> CharactersWithoutGlyph(string text)
+    {
+        string casedText = CharCase switch
+        {
+            EditCharCase.LowerCase => DelphiTextCompare.LowerCase(text),
+            EditCharCase.UpperCase => DelphiTextCompare.UpperCase(text),
+            EditCharCase.Normal or _ => text,
+        };
+        return casedText.Where(character => character is not (' ' or '\n' or '\r') && ChooseGlyph(Cp1252.Byte(character)).Image is null).Distinct();
+    }
+
     internal void ShowText(int x, int y, string text, in LockedSurface lockedSurface)
     {
         if (DelphiStrings.IsEmpty(text))

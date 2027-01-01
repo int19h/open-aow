@@ -15,34 +15,65 @@ internal sealed class LanguageFolder(IEnumerable<LanguageFile> files)
     public IReadOnlyList<LanguageFile> Files { get; } = [.. files];
 
     /// <summary>Reads the folder with the reader of the game. A broken file stops the tool, because it would lose the entries of it.</summary>
-    public static LanguageFolder Read(string folder)
+    public static LanguageFolder Read(string folder) => new(Paths(folder).Select(ReadFile));
+
+    public static LanguageFile ReadFile(string path)
+    {
+        using FileStream stream = File.OpenRead(path);
+        return new(Path.GetFileName(path), document: PoFile.ReadComplete(stream, file: path).Document!);
+    }
+
+    /// <summary>The PO files of a folder, in the order in which the game reads them. A folder without one is a mistake.</summary>
+    public static IReadOnlyList<string> Paths(string folder)
     {
         if (!Directory.Exists(folder))
         {
             throw new ToolException($"The folder {folder} does not exist.");
         }
 
-        LanguageFolder result = new(Directory.EnumerateFiles(folder)
+        string[] paths = [.. Directory.EnumerateFiles(folder)
             .Where(path => Path.GetExtension(path).Equals(".po", comparisonType: StringComparison.OrdinalIgnoreCase) && !Path.GetFileName(path).StartsWith('.'))
             .OrderBy(path => Path.GetFileName(path), comparer: StringComparer.OrdinalIgnoreCase)
-            .ThenBy(path => Path.GetFileName(path), comparer: StringComparer.Ordinal)
-            .Select(path =>
-            {
-                using FileStream stream = File.OpenRead(path);
-                return new LanguageFile(Path.GetFileName(path), document: PoFile.ReadComplete(stream, file: path).Document!);
-            }));
-        return result.Files.Count == 0 ? throw new ToolException($"The folder {folder} has no PO file.") : result;
+            .ThenBy(path => Path.GetFileName(path), comparer: StringComparer.Ordinal)];
+        return paths.Length == 0 ? throw new ToolException($"The folder {folder} has no PO file.") : paths;
     }
 
-    /// <summary>Writes the files into a folder that is empty or new. No file is ever replaced.</summary>
+    /// <summary>
+    /// Writes the files into a folder that is empty or new. No file is ever replaced. The files go into a folder beside it
+    /// first, so a full disk or a stop in the middle leaves no half of a language.
+    /// </summary>
     public void Write(string folder)
     {
         RequireEmpty(folder);
-        _ = Directory.CreateDirectory(folder);
-        foreach (LanguageFile file in Files)
+        string target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        string side = $"{target}.unfinished-{Guid.NewGuid():N}";
+        _ = Directory.CreateDirectory(side);
+        try
         {
-            using FileStream stream = new(Path.Combine(folder, file.Name), mode: FileMode.CreateNew);
-            stream.Write(file.Document.ToBytes());
+            foreach (LanguageFile file in Files)
+            {
+                using FileStream stream = new(Path.Combine(side, file.Name), mode: FileMode.CreateNew);
+                stream.Write(file.Document.ToBytes());
+            }
+
+            if (!Directory.Exists(target))
+            {
+                Directory.Move(side, destDirName: target);
+                return;
+            }
+
+            // An empty folder of the person stays as it is. It can be the folder of the console.
+            foreach (LanguageFile file in Files)
+            {
+                File.Move(Path.Combine(side, file.Name), destFileName: Path.Combine(target, file.Name));
+            }
+
+            Directory.Delete(side);
+        }
+        catch
+        {
+            Directory.Delete(side, recursive: true);
+            throw;
         }
     }
 

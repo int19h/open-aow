@@ -122,7 +122,7 @@ public sealed class LanguageToolTests
             "Pirima %s.\n"
             "Seguna."
 
-            #: ResStr
+            # aowmod place: ResStr
             #~ msgid "Nobody needs this now"
             #~ msgstr "Nulo"
 
@@ -340,9 +340,11 @@ public sealed class LanguageToolTests
             msgstr[1] "%d navi"
 
             # Gone.
-            #: ResStr
-            #, fuzzy
+            # aowmod place: ResStr
+            #, fuzzy, object-pascal-format
+            #~| msgctxt "before"
             #~| msgid "Older"
+            #~| msgid_plural "Olders"
             #~ msgctxt "label"
             #~ msgid ""
             #~ "Old\n"
@@ -360,7 +362,9 @@ public sealed class LanguageToolTests
         Assert.Equal(text.ReplaceLineEndings("\n"), actual: document.ToString());
         Assert.Equal("One\ntwo", document.Entries[0].PreviousText);
         Assert.Equal([false, false, true, true], actual: document.Entries.Select(entry => entry.IsOld));
-        Assert.Equal("Older", document.Entries[2].PreviousText);
+        Assert.Equal(("Older", "Olders", "before"), (document.Entries[2].PreviousText, document.Entries[2].PreviousPlural, document.Entries[2].PreviousLabel));
+        Assert.Equal<string>([" Gone."], actual: document.Entries[2].Notes);
+        Assert.Equal<string>(["ResStr"], actual: document.Entries[2].Text.References);
 
         // The game reads the same file and takes no note of the old entries.
         Assert.Equal(2, Read(text.ReplaceLineEndings("\n")).Entries.Length);
@@ -419,7 +423,7 @@ public sealed class LanguageToolTests
             new("Tower", Place: new("CustMaps"), Map: "Last.csm"),
         ];
         ILookup<string, string> codeNames = new[] { "ResStr/Code.LinesText" }.ToLookup(_ => "Line one.\nLine two.");
-        IReadOnlyList<PlacedText> texts = GameTexts.Collect(rows, asked: asked, codeNames: codeNames);
+        IReadOnlyList<PlacedText> texts = GameTexts.Collect(rows, asked: asked, codeNames: codeNames, codeTexts: new HashSet<string>());
         Assert.Equal(
             ["Shut: AoW/TOne/A", "Line one.\nLine two.: ResStr ResStr/Code.LinesText", "Gnarl: Release/units.A/Name Release/units.B/Name", "Unseen: Release",
                 .. Enumerable.Range(0, count: 8).Select(index => $"Village {index}: CustMaps"),
@@ -428,13 +432,140 @@ public sealed class LanguageToolTests
         Assert.Equal<string>(["map: Shipped.hsm, Added.hsm"], actual: texts.Single(text => text.Text == "Hamlet").Notes);
         Assert.Contains(texts, text => text.Text == PortText.LanguageName && text.Domain == TextPlace.PortDomain);
 
-        PlacedText added = GameTexts.Collect(rows, asked: asked, codeNames: codeNames, includesAddedMaps: true).Single(text => text.IsOfAddedMap);
+        // No lookup came for the button and for the second text of the rules. The name in the code is a lookup for the third one.
+        Assert.Equal(["Shut", "Unseen"], actual: texts.Where(text => !text.IsReached).Select(text => text.Text));
+        LanguageFolder export = LanguageExport.From(texts, tag: "zz");
+        Assert.Equal<string>([LanguageExport.UnreachedNote, " de: Ungesehen"], actual: export.Files[2].Document.Entries.Single(entry => entry.Text.Text == "Unseen").TextNotes);
+
+        PlacedText added = GameTexts.Collect(rows, asked: asked, codeNames: codeNames, codeTexts: new HashSet<string>(), includesAddedMaps: true).Single(text => text.IsOfAddedMap);
         Assert.Equal("Castle", added.Text);
 
         static bool IsPortText(PlacedText text) => EmbeddedTexts.Entries("de").Any(entry => entry.Text == text.Text && entry.References.SequenceEqual(text.References));
 
         static MldEntry Row(string text, string german, string form = "", string component = "")
             => new(0, Offset: 0, Native: text, Form: form, Component: component, Translations: new([text, german, "", "", ""]));
+    }
+
+    /// <summary>The places that publishing can name: each place where a person writes something.</summary>
+    [Fact]
+    public void PublishingNamesEveryPlaceWithATextOfTheGame()
+    {
+        const string file = """
+            # shut the
+            # GATE, at once: now.
+            msgid ""
+            msgstr ""
+            "Project-Id-Version: Harbour\n"
+            "X-Mine: About \"Look at the big map\"\n"
+
+            # Harbour
+            #: AoW/TOne/A
+            msgctxt "Look at the big map!"
+            msgid "Shut the gate at once now"
+            msgstr "Zolu"
+
+            # The harbour is a place at the sea.
+            #: AoW/TOne/B
+            msgctxt "the harbour"
+            msgid "Harbour"
+            msgstr "Harbour"
+
+            #: AoW/TOne/C
+            msgid "Look at the big map"
+            msgstr "look at the\nbig map"
+            """;
+        List<string> warnings = [];
+        _ = PublicForm.From(new([new LanguageFile("3-harbour.po", document: Document(file)), new LanguageFile("look_at-the big map.po", document: Document("msgid \"One\"\nmsgstr \"uno\"\n"))]), warnings);
+        Assert.Equal(
+            ["a note of the file", "the line Project-Id-Version of the header", "the line X-Mine of the header", "a note in the entry of AoW/TOne/A", "the label in the entry of AoW/TOne/A",
+                "the translation in the entry of AoW/TOne/C", "the name of the file"],
+            actual: warnings.Select(warning => warning.Split(": ", count: 2)[1].Split(" has ")[0]));
+        Assert.DoesNotContain(warnings, warning => warning.Contains("big map has", comparisonType: StringComparison.Ordinal));
+    }
+
+    /// <summary>A place whose meaning changed: the old translation is no suggestion for the new text, and it is not lost.</summary>
+    [Fact]
+    public void TextWithoutLikenessToTheOldOneAtItsPlaceStaysEmpty()
+    {
+        PoDocument document = Document(Merge(old: "#: AoW/TOne/Menu\nmsgid \"Buy a ship\"\nmsgstr \"Zo navo\"\n", export: "#: AoW/TOne/Menu\nmsgid \"Credits\"\nmsgstr \"\"\n"));
+        Assert.Equal(("", false, null), (document.Entries[0].Text.Translation, document.Entries[0].IsFuzzy, document.Entries[0].PreviousText));
+        Assert.Equal(("Zo navo", true), (document.Entries[1].Text.Translation, document.Entries[1].IsOld));
+    }
+
+    /// <summary>A translator renames and splits files. Each header goes to the file that has most of its entries now.</summary>
+    [Fact]
+    public void HeaderOfARenamedFileIsNotLost()
+    {
+        LanguageFolder export = new(
+        [
+            new LanguageFile("1.po", document: Document("msgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: OpenAoW\\n\"\n\"Language: \\n\"\n\"MIME-Version: 1.0\\n\"\n\n#: AoW/TOne/A\nmsgid \"One\"\nmsgstr \"\"\n")),
+            new LanguageFile("2.po", document: Document("msgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: OpenAoW\\n\"\n\"Language: \\n\"\n\n#: ResStr\nmsgid \"Two\"\nmsgstr \"\"\n\n#: ResStr\nmsgid \"Three\"\nmsgstr \"\"\n\n#: ResStr\nmsgid \"Four\"\nmsgstr \"\"\n")),
+        ]);
+        LanguageFolder old = new(
+        [
+            new LanguageFile("mine.po", document: Document("# About mine.\nmsgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: Mine 2\\n\"\n\"Language: zz\\n\"\n\"MIME-Version: 0.9\\n\"\n\"Last-Translator: Ada\\n\"\n\n#: AoW/TOne/A\nmsgid \"One\"\nmsgstr \"uno\"\n\n#: ResStr\nmsgid \"Two\"\nmsgstr \"du\"\n\n#: ResStr\nmsgid \"Three\"\nmsgstr \"tri\"\n\n#: ResStr\nmsgid \"Gone\"\nmsgstr \"nulo\"\n")),
+            new LanguageFile("more.po", document: Document("msgid \"\"\nmsgstr \"\"\n\"Last-Translator: Bob\\n\"\n\"X-Generator: Pen\\n\"\n\n#: ResStr\nmsgid \"Four\"\nmsgstr \"kvar\"\n")),
+        ]);
+        LanguageFolder merged = LanguageMerge.Merge(old, export).Folder;
+        PoDocument second = merged.Files[1].Document;
+        Assert.Equal(
+            [("Project-Id-Version", "Mine 2"), ("Language", "zz"), ("Last-Translator", "Ada"), ("X-Generator", "Pen")],
+            actual: LanguageHeader.Fields(second));
+        Assert.Equal<string>([" About mine.", " more.po: Last-Translator: Bob"], actual: second.EndNotes);
+        Assert.Equal("nulo", second.Entries.Single(entry => entry.IsOld && entry.Text.Text == "Gone").Text.Translation);
+        Assert.Equal("1.0", LanguageHeader.Field(merged.Files[0].Document, name: "MIME-Version"));
+        Assert.Empty(merged.Files[0].Document.EndNotes);
+        Assert.Equal(merged.Files.Select(file => file.Document.ToString()), actual: LanguageMerge.Merge(merged, export).Folder.Files.Select(file => file.Document.ToString()));
+    }
+
+    /// <summary>A translation program can write a header of its own and drop the line that it does not know.</summary>
+    [Fact]
+    public void PublishedFileWithoutItsHeaderLineIsAnErrorWithItsLine()
+    {
+        string file = PublicForm.From(Folder(Merge(Old, Export)), warnings: []).Files[0].Document.ToString().Replace("\"X-OpenAoW-Form: public\\n\"\n", newValue: "");
+        ConversionException error = Assert.Throws<ConversionException>(() => Read(file));
+        Assert.Equal(file[..file.IndexOf("msgid", comparisonType: StringComparison.Ordinal)].Count(character => character == '\n') + 1, error.Diagnostic.Span.Line);
+        Assert.Contains("X-OpenAoW-Form: public", actualString: error.Diagnostic.Message);
+        _ = Assert.Throws<ConversionException>(() => Document(file));
+
+        // Some codes among texts are no such file.
+        Assert.Equal(2, Read($"msgid \"One\"\nmsgstr \"uno\"\n\nmsgid \"{TextCode.Of("Two")}\"\nmsgstr \"du\"\n").Entries.Length);
+    }
+
+    [Fact]
+    public void StopInTheMiddleLeavesNoFolder()
+    {
+        DirectoryInfo root = Directory.CreateTempSubdirectory("openaow-tool-");
+        try
+        {
+            LanguageFile file = new("1.po", document: Document(Old));
+            _ = Assert.ThrowsAny<IOException>(() => new LanguageFolder([file, file]).Write(Path.Combine(root.FullName, "out")));
+            Assert.Empty(root.EnumerateFileSystemInfos());
+
+            // An empty folder that is there already serves too.
+            string empty = root.CreateSubdirectory("empty").FullName;
+            new LanguageFolder([file]).Write(empty);
+            Assert.Equal("1.po", Path.GetFileName(Assert.Single(Directory.EnumerateFiles(empty))));
+            Assert.Equal(empty, Assert.Single(root.EnumerateFileSystemInfos()).FullName);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("--help")]
+    [InlineData("-h")]
+    [InlineData("help")]
+    [InlineData("text", "merge", "--help")]
+    public void HelpIsNoError(params string[] arguments)
+    {
+        StringWriter output = new();
+        StringWriter errors = new();
+        Assert.Equal(Program.Success, actual: Program.Run(arguments, output: output, errors: errors));
+        Assert.Equal("", actual: errors.ToString());
+        Assert.All(["export", "merge", "check", "publish", "open", "pseudo"], action: command => Assert.Contains($"aowmod text {command} ", actualString: output.ToString()));
     }
 
     [Fact]

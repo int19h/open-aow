@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using Aow.Formats.Texts;
 using Aow.Rtl.Localize;
 
@@ -17,6 +18,10 @@ internal sealed class LanguageMerge
 
     // "The list has %d lines." and "The list has %0:d lines." are above it, and two names of four letters are below it.
     private const double SameTextLikeness = 0.75;
+
+    // Measured with the texts of one installed game. Of 201 pairs of lines that stand in one menu, 12 reach it. Of 9,283 pairs
+    // of texts in one form, 302 do. A line of the main menu that the port worded anew reaches it with 0.52.
+    private const double SamePlaceLikeness = 0.5;
 
     private readonly List<OldEntry> _oldEntries = [];
     private readonly Dictionary<string, List<OldEntry>> _oldByCode = [];
@@ -53,18 +58,27 @@ internal sealed class LanguageMerge
 
     private (LanguageFolder Folder, MergeCounts Counts) Run()
     {
-        List<(LanguageFile File, List<NewEntry> Entries)> files = [.. _export.Files.Select(file
-            => (file, file.Document.Entries.SelectMany(SameText).ToList()))];
+        List<(LanguageFile File, List<NewEntry> Entries)> files = [.. _export.Files.Select((file, index)
+            => (file, file.Document.Entries.SelectMany(entry => SameText(entry, fileIndex: index)).ToList()))];
         FollowChangedTexts([.. files.SelectMany(file => file.Entries)]);
+
+        // A file that the export does not have gives its header, its notes and its old entries to the file that took most of
+        // its entries.
+        Dictionary<string, int> targets = _oldEntries.Where(old => old.IsTaken).GroupBy(old => old.FileName)
+            .ToDictionary(file => file.Key, elementSelector: file => file.GroupBy(old => old.FileIndex).OrderByDescending(group => group.Count()).ThenBy(group => group.Key).First().Key);
+        for (int i = 0; i < files.Count; i++)
+        {
+            targets[files[i].File.Name] = i;
+        }
 
         List<LanguageFile> results = [];
         for (int i = 0; i < files.Count; i++)
         {
             (LanguageFile file, List<NewEntry> entries) = files[i];
             PoDocument document = new();
-            AddHeader(document, file, isFirst: i == 0);
+            AddHeader(document, file, guests: [.. _old.Files.Where(old => old.Name != file.Name && targets.GetValueOrDefault(old.Name) == i)]);
             document.Entries.AddRange(entries.Select(entry => entry.Entry));
-            document.Entries.AddRange(OldEntriesOf(file.Name, isFirst: i == 0));
+            document.Entries.AddRange(OldEntriesOf(i, targets));
             LabelSameTexts(document.Entries);
             results.Add(new(file.Name, document));
         }
@@ -79,7 +93,7 @@ internal sealed class LanguageMerge
     }
 
     // The entries for one text of the export. It becomes several when the translator has different entries for its places.
-    private IEnumerable<NewEntry> SameText(PoEntry entry)
+    private IEnumerable<NewEntry> SameText(PoEntry entry, int fileIndex)
     {
         List<OldEntry> sameText = [.. _oldByCode.GetValueOrDefault(PublicForm.Code(entry.Text.Text), defaultValue: [])
             .Where(old => (old.Entry.Text.Plural is null) == (entry.Text.Plural is null))];
@@ -113,8 +127,8 @@ internal sealed class LanguageMerge
             groups[0] = (groups[0].Old, [.. entry.Text.References.Where(first.Contains)]);
             return groups.Select(group =>
             {
-                group.Old.IsTaken = true;
-                return new NewEntry(Carry(entry with { Text = entry.Text with { References = [.. group.References] } }, old: group.Old.Entry, isToCheck: false), isFilled: true);
+                group.Old.FileIndex = fileIndex;
+                return new NewEntry(Carry(entry with { Text = entry.Text with { References = [.. group.References] } }, old: group.Old.Entry, isToCheck: false), fileIndex, isFilled: true);
             }).ToList();
         }
 
@@ -124,11 +138,11 @@ internal sealed class LanguageMerge
             .OrderBy(old => old.Entry.Text.IsUsed).ThenBy(old => old.Index).LastOrDefault();
         if (elsewhere is null)
         {
-            return [new(entry, isFilled: false)];
+            return [new(entry, fileIndex, isFilled: false)];
         }
 
-        elsewhere.IsTaken = true;
-        return [new(Carry(entry, old: elsewhere.Entry, isToCheck: true), isFilled: true)];
+        elsewhere.FileIndex = fileIndex;
+        return [new(Carry(entry, old: elsewhere.Entry, isToCheck: true), fileIndex, isFilled: true)];
     }
 
     // The entry that the game takes for the place. One that holds work comes before an empty one, also when the game does
@@ -192,7 +206,8 @@ internal sealed class LanguageMerge
             pairs.AddRange(entry.Text.References.Distinct().SelectMany(place => byPlace.GetValueOrDefault(place, defaultValue: []))
                 .GroupBy(old => old.Index)
                 .Where(group => (group.First().Entry.Text.Plural is null) == (entry.Text.Plural is null))
-                .Select(group => (group.First(), i, group.Count(), Likeness(LetterPairs(group.First().Entry.Text.Text), LetterPairs(entry.Text.Text)))));
+                .Select(group => (group.First(), i, group.Count(), Likeness(LetterPairs(group.First().Entry.Text.Text), LetterPairs(entry.Text.Text))))
+                .Where(pair => pair.Item4 >= SamePlaceLikeness));
         }
 
         Assign(entries, pairs);
@@ -221,7 +236,7 @@ internal sealed class LanguageMerge
         {
             if (!old.IsTaken && !entries[index].IsFilled)
             {
-                old.IsTaken = true;
+                old.FileIndex = entries[index].FileIndex;
                 entries[index].Fill(Carry(entries[index].Entry, old: old.Entry, isToCheck: true));
             }
         }
@@ -262,31 +277,31 @@ internal sealed class LanguageMerge
             Notes = old.Notes,
             PreviousText = previous,
             PreviousLabel = previous is null ? null : old.PreviousLabel,
+            PreviousPlural = previous is null ? null : WithText(old.PreviousText is null ? old.Text.Plural : old.PreviousPlural),
         };
     }
 
     // What no text of the export took stays at the end of its file. A second entry that says the same as one that was
     // taken holds nothing new.
-    private IEnumerable<PoEntry> OldEntriesOf(string fileName, bool isFirst)
-        => _oldEntries.Where(old => !old.IsTaken && old.Entry.HasWork && IsFileOf(old.FileName, name: fileName, isFirst))
+    private IEnumerable<PoEntry> OldEntriesOf(int fileIndex, Dictionary<string, int> targets)
+        => _oldEntries.Where(old => !old.IsTaken && old.Entry.HasWork && targets.GetValueOrDefault(old.FileName) == fileIndex)
             .Where(old => !old.Entry.Notes.IsEmpty || old.Entry.IsOld || !_oldByCode[old.Code].Any(other => other.IsTaken && IsSameTranslation(other.Entry.Text, old.Entry.Text)))
             .Select(old => old.Entry with
             {
-                Text = old.Entry.Text with { Text = WithText(old.Entry.Text.Text), Plural = old.Entry.Text.Plural is { } plural ? WithText(plural) : null, IsCode = false },
-                PreviousText = old.Entry.PreviousText is { } previous ? WithText(previous) : null,
+                Text = old.Entry.Text with { Text = WithText(old.Entry.Text.Text), Plural = WithText(old.Entry.Text.Plural), IsCode = false },
+                PreviousText = WithText(old.Entry.PreviousText),
+                PreviousPlural = WithText(old.Entry.PreviousPlural),
+                TextNotes = [],
                 IsOld = true,
             });
 
     private static bool IsSameTranslation(TextEntry left, TextEntry right)
         => left.Translation == right.Translation && left.Plural is null && right.Plural is null;
 
-    // A file that the export does not have gives its notes and its old entries to the first one.
-    private bool IsFileOf(string oldName, string name, bool isFirst)
-        => oldName == name || (isFirst && _export.Files.All(file => file.Name != oldName));
+    [return: NotNullIfNotNull(nameof(text))]
+    private string? WithText(string? text) => text is not null && TextCode.IsCode(text) ? _textsByCode.GetValueOrDefault(text, defaultValue: text) : text;
 
-    private string WithText(string text) => TextCode.IsCode(text) ? _textsByCode.GetValueOrDefault(text, defaultValue: text) : text;
-
-    private void AddHeader(PoDocument document, LanguageFile file, bool isFirst)
+    private void AddHeader(PoDocument document, LanguageFile file, IReadOnlyList<LanguageFile> guests)
     {
         PoDocument exported = file.Document;
         PoDocument? old = _old.Files.FirstOrDefault(other => other.Name == file.Name)?.Document;
@@ -309,12 +324,25 @@ internal sealed class LanguageMerge
             }
         }
 
-        if (isFirst)
+        // The header of the translator replaces what the export wrote. What has no free line becomes a note.
+        HashSet<string> ownFields = [with(StringComparer.OrdinalIgnoreCase), .. hasHeader ? LanguageHeader.Fields(document).Select(field => field.Name) : []];
+        foreach (LanguageFile guest in guests)
         {
-            foreach (PoDocument other in _old.Files.Where(other => _export.Files.All(exportedFile => exportedFile.Name != other.Name)).Select(other => other.Document))
+            foreach ((string name, string value) in LanguageHeader.Fields(guest.Document).Where(field => field.Value.Length != 0 && !LanguageHeader.IsOfFormat(field.Name)))
             {
-                document.EndNotes.AddRange(other.HeaderNotes.Concat(other.EndNotes).Except(document.EndNotes).Except(document.HeaderNotes));
+                string present = LanguageHeader.Field(document, name) ?? "";
+                if (present.Length == 0 || ownFields.Add(name))
+                {
+                    LanguageHeader.SetField(document, name: name, value: value);
+                    _ = ownFields.Add(name);
+                }
+                else if (present != value && $" {guest.Name}: {name}: {value}" is var note && !document.EndNotes.Contains(note))
+                {
+                    document.EndNotes.Add(note);
+                }
             }
+
+            document.EndNotes.AddRange(guest.Document.HeaderNotes.Concat(guest.Document.EndNotes).Except(document.EndNotes).Except(document.HeaderNotes));
         }
     }
 
@@ -343,9 +371,10 @@ internal sealed class LanguageMerge
         }
     }
 
-    private sealed class NewEntry(PoEntry entry, bool isFilled)
+    private sealed class NewEntry(PoEntry entry, int fileIndex, bool isFilled)
     {
         public PoEntry Entry { get; private set; } = entry;
+        public int FileIndex { get; } = fileIndex;
         public bool IsFilled { get; private set; } = isFilled;
 
         public void Fill(PoEntry entry)
@@ -361,6 +390,10 @@ internal sealed class LanguageMerge
         public string Code { get; } = code;
         public string FileName { get; } = fileName;
         public int Index { get; } = index;
-        public bool IsTaken { get; set; }
+
+        /// <summary>The file of the export that took the entry, or -1.</summary>
+        public int FileIndex { get; set; } = -1;
+
+        public bool IsTaken => FileIndex >= 0;
     }
 }

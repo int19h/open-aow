@@ -10,6 +10,12 @@ public sealed class PoFile
     /// <summary>The header line of a file that has codes in place of the English texts (<see cref="TextCode"/>).</summary>
     public const string FormHeader = "X-OpenAoW-Form";
 
+    /// <summary>
+    /// The start of a note with the places of an old entry. The programs of gettext drop the lines "#:" of an old entry, and
+    /// they keep its notes.
+    /// </summary>
+    internal const string OldPlaces = " aowmod place: ";
+
     /// <summary>The value of <see cref="FormHeader"/> in such a file.</summary>
     public const string PublicForm = "public";
 
@@ -38,7 +44,7 @@ public sealed class PoFile
         return new Reader(copy.ToArray(), file: file, isComplete: isComplete).Read();
     }
 
-    private sealed class Reader(byte[] bytes, string file, bool isComplete, int linesBefore = 0)
+    private sealed class Reader(byte[] bytes, string file, bool isComplete, int linesBefore = 0, bool isWholeFile = true)
     {
         private static readonly UTF8Encoding s_utf8 = new(false, throwOnInvalidBytes: true);
         private int _offset;
@@ -94,6 +100,7 @@ public sealed class PoFile
             PoDocument document = new();
             Advance();
             bool first = true;
+            TextSpan headerPosition = Position;
             while (_current is not null)
             {
                 List<string> references = [];
@@ -153,6 +160,7 @@ public sealed class PoFile
                     document.HeaderNotes.AddRange(comments.Notes);
                     document.HeaderTextNotes.AddRange(comments.TextNotes);
                     document.HeaderFlags.AddRange(flags);
+                    headerPosition = start;
                     Header(result, document);
                 }
                 else if (At("msgid_plural"))
@@ -177,24 +185,35 @@ public sealed class PoFile
                 first = false;
             }
 
+            if (!result.IsPublic && isWholeFile && HasCodesInPlaceOfTexts(entries))
+            {
+                throw Error($"Nearly every text is a code, and the header does not have the line {FormHeader}: {PublicForm}. A translation program can remove this line. Add it to the header.", position: headerPosition);
+            }
+
             result.Entries = [.. entries];
             result.Document = isComplete ? document : null;
             return result;
         }
 
+        // Without the line in the header the game takes each code for an English text, and no translation is ever found.
+        private static bool HasCodesInPlaceOfTexts(List<TextEntry> entries)
+            => entries.Count != 0 && entries.Count(entry => TextCode.IsCode(entry.Text)) * 10 >= entries.Count * 9;
+
         private PoEntry Complete(TextEntry entry, Comments comments)
         {
             string? previousLabel = null;
             string? previousText = null;
+            string? previousPlural = null;
             if (comments.Previous.Length != 0)
             {
                 Reader reader = new(Encoding.UTF8.GetBytes(comments.Previous.ToString()), file: file, isComplete: false, linesBefore: comments.PreviousLine - 1);
                 reader.Advance();
                 previousLabel = reader.At("msgctxt") ? reader.Field("msgctxt") : null;
                 previousText = reader.At("msgid") ? reader.Field("msgid") : null;
+                previousPlural = reader.At("msgid_plural") ? reader.Field("msgid_plural") : null;
             }
 
-            return new(entry, Notes: [.. comments.Notes], TextNotes: [.. comments.TextNotes], PreviousText: previousText, PreviousLabel: previousLabel);
+            return new(entry, Notes: [.. comments.Notes], TextNotes: [.. comments.TextNotes], PreviousText: previousText, PreviousLabel: previousLabel, PreviousPlural: previousPlural);
         }
 
         // An old entry is an entry behind "#~". The same reader takes it once the marks are off.
@@ -209,24 +228,29 @@ public sealed class PoFile
                 Advance();
             }
 
-            PoFile old = new Reader(Encoding.UTF8.GetBytes(lines.ToString()), file: file, isComplete: true, linesBefore: before).Read();
+            PoFile old = new Reader(Encoding.UTF8.GetBytes(lines.ToString()), file: file, isComplete: true, linesBefore: before, isWholeFile: false).Read();
             List<PoEntry> entries = [.. old.Document!.Entries];
             if (entries.Count != 0)
             {
                 PoEntry first = entries[0];
                 bool hasPrevious = first.PreviousText is not null;
                 PoEntry outside = hasPrevious ? first : Complete(first.Text, comments);
+                string[] notes = [.. comments.Notes, .. first.Notes];
+                references = [.. references, .. notes.Where(IsPlaces).SelectMany(static note => note[OldPlaces.Length..].Split((char[]?)null, options: StringSplitOptions.RemoveEmptyEntries))];
                 entries[0] = first with
                 {
                     Text = first.Text with { References = [.. references, .. first.Text.References], Flags = [.. flags, .. first.Text.Flags] },
-                    Notes = [.. comments.Notes, .. first.Notes],
+                    Notes = [.. notes.Where(static note => !IsPlaces(note))],
                     TextNotes = [.. comments.TextNotes, .. first.TextNotes],
                     PreviousText = outside.PreviousText,
                     PreviousLabel = outside.PreviousLabel,
+                    PreviousPlural = outside.PreviousPlural,
                 };
             }
 
             return entries.Select(entry => entry with { IsOld = true });
+
+            static bool IsPlaces(string note) => note.StartsWith(OldPlaces, comparisonType: StringComparison.Ordinal);
         }
 
         private void Header(PoFile result, PoDocument document)
