@@ -11,12 +11,16 @@ using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
 using Aow.Game.World.Terrain;
+using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
 /// <summary>What the view tells besides the sightings: the news, the harm of a field, relations, carriers and names that stay.</summary>
-public sealed partial class SeatPlayTests
+public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBase(output)
 {
+    private static readonly PlayerId s_seat = PlayerId.Player1;
+    private static readonly PlayerId s_enemy = PlayerId.Player2;
+
     [InstalledCreateFact]
     public Task TheViewSaysWhatHarmsTheUnitsAndTheReceiptSaysWhatItCost() => RunAlone(static (form, rival) =>
     {
@@ -60,8 +64,8 @@ public sealed partial class SeatPlayTests
         StrategicMap map = form.UI.Engine.StrategicMap;
         (ArmyHexSprite outpost, PlayerStructure site, MapCoordinate post, _) = Outpost(map);
         SeatScout scout = Watch(map);
-        scout.MarkTold();
-        Assert.Null(SeatNews.Read(scout));
+        scout.MarkTold(SeatNews.Read(scout));
+        Assert.Null(SeatNews.Read(scout).Text);
         string enemy = map.Players[s_enemy].GetName();
         map.SynchronizeBegin();
 
@@ -74,7 +78,7 @@ public sealed partial class SeatPlayTests
         Put(map, sprite: hidden, place: near);
         Assert.True(hidden.Army.FullyConcealed);
         hidden.Army.TriggerFireDamage();
-        Assert.Null(SeatNews.Read(scout));
+        Assert.Null(SeatNews.Read(scout).Text);
 
         // A capture in sight, harm to an own army, and a war. The war comes first and the capture of the others last.
         GiveSite(map, site: site, player: PlayerId.Independent);
@@ -83,15 +87,15 @@ public sealed partial class SeatPlayTests
         Player rivalPlayer = map.Players[s_enemy];
         new DeclareWar().Sent(rivalPlayer.CreateDiplomaticAction(new DeclareWar(), target: s_seat, other: null)!);
         map.SynchronizeEnd();
-        string news = SeatNews.Read(scout)!;
+        string news = SeatNews.Read(scout).Text!;
         string capture = $"{site.EditName()} captured ({enemy}) at {SeatView.PlaceText(PlaceOf(site))}";
         Assert.Matches($"^News: War: {enemy} to you; Fire Damage at {SeatView.PlaceText(post)}: .*; {System.Text.RegularExpressions.Regex.Escape(capture)}\\.$", news);
         Assert.Contains(news, collection: SeatView.Read(scout, play: 1, decision: 1).Lines);
 
         // A view tells each of them once, also after a load.
-        scout.MarkTold();
-        Assert.Null(SeatNews.Read(scout));
-        Assert.Null(SeatNews.Read(new SeatScout(map, seat: s_seat, previous: JsonSerializer.Deserialize<SeatSightings>(JsonSerializer.Serialize(scout.Sightings))!)));
+        scout.MarkTold(SeatNews.Read(scout));
+        Assert.Null(SeatNews.Read(scout).Text);
+        Assert.Null(SeatNews.Read(new SeatScout(map, seat: s_seat, previous: JsonSerializer.Deserialize<SeatSightings>(JsonSerializer.Serialize(scout.Sightings))!)).Text);
 
         // A long list ends with a count.
         map.SynchronizeBegin();
@@ -102,7 +106,24 @@ public sealed partial class SeatPlayTests
         }
 
         map.SynchronizeEnd();
-        Assert.EndsWith($"Event 11 ({enemy}); and 8 more.", SeatNews.Read(scout));
+        string line = SeatNews.Read(scout).Text!;
+        Assert.EndsWith($"Event 11 ({enemy}); 8 more in the next view.", line);
+
+        // What the line had no room for comes in the next view, also after a load. A view without an answer told nothing.
+        SeatScout loaded = new(map, seat: s_seat, previous: JsonSerializer.Deserialize<SeatSightings>(JsonSerializer.Serialize(scout.Sightings))!);
+        Assert.Equal(line, actual: SeatNews.Read(loaded).Text);
+        loaded.MarkTold(SeatNews.Read(loaded));
+        loaded = new(map, seat: s_seat, previous: JsonSerializer.Deserialize<SeatSightings>(JsonSerializer.Serialize(loaded.Sightings))!);
+        string rest = SeatNews.Read(loaded).Text!;
+        Assert.Equal(Enumerable.Range(12, count: 8).Select(number => $"Event {number} ({enemy})"), rest["News: ".Length..^1].Split("; "));
+        loaded.MarkTold(SeatNews.Read(loaded));
+        Assert.Null(SeatNews.Read(loaded).Text);
+
+        // After three days an event that no answered view showed is no news anymore.
+        map.Day += 3;
+        Assert.Equal(line, actual: SeatNews.Read(scout).Text);
+        map.Day++;
+        Assert.Null(SeatNews.Read(scout).Text);
     });
 
     [InstalledCreateFact]
@@ -284,14 +305,14 @@ public sealed partial class SeatPlayTests
         Assert.Equal(name, actual: NameAt(away));
 
         // The oldest unit falls. The news tell the new name once, and only after the seat had the old one.
-        scout.MarkTold();
-        Assert.Null(SeatNews.Read(scout));
+        scout.MarkTold(SeatNews.Read(scout));
+        Assert.Null(SeatNews.Read(scout).Text);
         _ = second.Army.RemoveChild(second.Army.Units.MinBy(static unit => unit.UnitId)!);
         string newName = NameAt(away);
         Assert.NotEqual(name, actual: newName);
-        Assert.Equal($"News: {name} is now {newName}.", SeatNews.Read(scout));
-        scout.MarkTold();
-        Assert.Null(SeatNews.Read(scout));
+        Assert.Equal($"News: {name} is now {newName}.", SeatNews.Read(scout).Text);
+        scout.MarkTold(SeatNews.Read(scout));
+        Assert.Null(SeatNews.Read(scout).Text);
         string town = Assert.Single(Facts(scout), static line => line.Contains(" City Toadwood ", comparisonType: StringComparison.Ordinal));
         Assert.StartsWith($"S{scout.FindSite(new MapCoordinate(98, Y: 100, MapLevel: 0))!.Number} ", town);
 
@@ -332,7 +353,7 @@ public sealed partial class SeatPlayTests
 
         string LineOf(SeatScout scout, int number, string name, MapCoordinate place)
         {
-            scout.Keep(new SeatJourney { Units = UnitsOf(army), Target = new SeatTarget(name, Place: place, Site: number), Place = army.Location, KnownArmies = scout.KnownArmies() });
+            scout.Keep(new SeatJourney { Group = new SeatGroup(UnitsOf(army)), Target = new SeatTarget(name, Place: place, Site: number), Place = army.Location, KnownArmies = scout.KnownArmies() });
             return Assert.Single(Facts(scout), line => line.StartsWith($"P{number} ", comparisonType: StringComparison.Ordinal));
         }
     });

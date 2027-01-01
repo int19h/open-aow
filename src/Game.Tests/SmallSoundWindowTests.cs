@@ -106,7 +106,7 @@ public sealed class SmallSoundWindowTests
         ShowTab(form, dialog, index: 0);
     }
 
-    private static void ShowTab(MainForm form, SoundDialog dialog, int index)
+    internal static void ShowTab(MainForm form, SoundDialog dialog, int index)
     {
         UIComponent tabs = Child(dialog, name: "SoundTab");
         SmallWindowTests.Click(form, tabs.AbsoluteLeft + (tabs.WinWidth * ((2 * index) + 1) / 4), tabs.AbsoluteTop + 10);

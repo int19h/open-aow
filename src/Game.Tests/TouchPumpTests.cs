@@ -12,6 +12,20 @@ namespace Aow.Game.Tests;
 [Collection("SDL window")]
 public sealed class TouchPumpTests
 {
+    /// <summary>The value that the test sets first is the default of SDL on iOS and Android.</summary>
+    [SdlWindowFact]
+    public void AClickOfAMouseMakesNoFinger()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(TouchPumpTests), methodName: nameof(AClickOfAMouseMakesNoFinger), output: null))
+        {
+            return;
+        }
+
+        Assert.True(SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "1"));
+        using Session session = new();
+        Assert.Equal("0", SDL_GetHint(SDL_HINT_MOUSE_TOUCH_EVENTS));
+    }
+
     [SdlWindowFact]
     public void ALiftBeforeTheHoldLimitStaysATapWhenThePumpIsLate()
     {

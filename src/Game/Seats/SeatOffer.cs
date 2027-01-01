@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Aow.Game.Draw;
+using Aow.Game.Events;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
@@ -19,6 +20,8 @@ namespace Aow.Game.Seats;
 [JsonDerivedType(typeof(SeatStepOffer), typeDiscriminator: "step")]
 [JsonDerivedType(typeof(SeatGoOffer), typeDiscriminator: "go")]
 [JsonDerivedType(typeof(SeatAttackOffer), typeDiscriminator: "attack")]
+[JsonDerivedType(typeof(SeatTalkOffer), typeDiscriminator: "talk")]
+[JsonDerivedType(typeof(SeatSearchOffer), typeDiscriminator: "search")]
 [JsonDerivedType(typeof(SeatHaltOffer), typeDiscriminator: "halt")]
 [JsonDerivedType(typeof(SeatEndOffer), typeDiscriminator: "end")]
 public abstract class SeatOffer(string handle)
@@ -60,15 +63,15 @@ public abstract class SeatOffer(string handle)
     /// <summary>Whether the order can take more than one command of the game.</summary>
     internal virtual bool IsErrand => false;
 
+    /// <summary>Whether the order itself answers this question of the game, so that no window opens while it runs.</summary>
+    internal virtual bool Answers(EventLog log) => false;
+
     private protected static SeatProgress? Ended(bool hasTakenEffect) => hasTakenEffect ? SeatProgress.Done() : null;
 
     private protected static SeatProgress Started(bool isAccepted) => isAccepted ? SeatProgress.Running() : SeatProgress.Refused(SeatText.OrderHadNoEffect);
 
     private protected static string Format(string text, params object[] arguments) => string.Format(CultureInfo.InvariantCulture, format: text, args: arguments);
 }
-
-/// <summary>A unit of a view: its id in the game and the name that the view shows.</summary>
-public readonly record struct SeatUnit(int Id, string Name);
 
 /// <summary>Starts to build one unit in an idle city.</summary>
 internal sealed class SeatBuildOffer(string handle, string subject, MapCoordinate city, string cityName, int slot, int unitIndex, string unitName) : SeatOffer(handle)
@@ -260,17 +263,9 @@ internal sealed class SeatAttackOffer(string handle, string subject, SeatPrey pr
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.AttackDescription, prey.Name, string.Join(", ", values: units.Select(static unit => unit.Name)));
 
     internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
-    {
-        if (SeatUnits.Find(scout.Map, seat: scout.Seat, units: units) is not { Sprite.Army: var army, Units: var selection })
-        {
-            return SeatText.UnitsAreGone;
-        }
-
-        SeatLand land = new(scout);
-        MapCoordinate source = army.Location;
-        return prey.FindChange(scout) ?? SeatUnits.CarrierProblem(army, units: selection, hasWay: walker => land.EntryCost(walker, field: prey.Place) != MovePoints.Impassable
-            && land.FindRoute(source, walker: walker, isGoal: field => SeatScout.Distance(field, second: prey.Place) == 1 && (field == source || land.IsFree(field))) is not null);
-    }
+        => SeatUnits.Find(scout.Map, seat: scout.Seat, units: units) is not { Sprite.Army: var army, Units: var selection }
+            ? SeatText.UnitsAreGone
+            : prey.FindChange(scout) ?? SeatUnits.ApproachProblem(scout, army: army, units: selection, target: prey.Place);
 
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => prey.FindOutcome(scout, units: units);
 
@@ -297,7 +292,7 @@ internal sealed class SeatHaltOffer(string handle, string subject, string target
         return SeatProgress.Done();
     }
 
-    internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => Ended(!scout.Journeys.Any(journey => journey.Units.Any(travelers.Contains)));
+    internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => Ended(!scout.Journeys.Any(journey => travelers.Any(journey.Group.Includes)));
 }
 
 /// <summary>Walks the journeys and ends the turn of the seat. It waits for every order before it.</summary>

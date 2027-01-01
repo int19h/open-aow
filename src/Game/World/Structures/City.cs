@@ -2158,9 +2158,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
             if (canJoin)
             {
-                int quarterObtainValue = ObtainValue / 4;
-                Status relation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(player);
-                result += JoinPercentByStatus[(int)relation] * quarterObtainValue / 100;
+                result += TownJoinAmount(player);
             }
             else
             {
@@ -2175,6 +2173,14 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
         armies.Dispose();
         return result;
+    }
+
+    /// <summary>The part of the price for the town itself. A town without an army asks for nothing.</summary>
+    internal int TownJoinAmount(PlayerId? player)
+    {
+        int quarterObtainValue = ObtainValue / 4;
+        Status relation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(player);
+        return JoinPercentByStatus[(int)relation] * quarterObtainValue / 100;
     }
 
     // City.pas:2282

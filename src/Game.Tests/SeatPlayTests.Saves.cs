@@ -8,12 +8,16 @@ using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 using Aow.Game.World.Terrain;
 using Aow.Platform;
+using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
 /// <summary>Saves of what the seat knows, and saves in the middle of a journey and of an attack.</summary>
-public sealed partial class SeatPlayTests
+public sealed class SeatPlaySaveTests(ITestOutputHelper output) : SeatPlayTestBase(output)
 {
+    private static readonly PlayerId s_seat = PlayerId.Player1;
+    private static readonly PlayerId s_enemy = PlayerId.Player2;
+
     [InstalledCreateFact]
     public Task ALoadGivesTheWholeRecordBack() => RunAlone(static (form, rival) =>
     {
@@ -73,6 +77,13 @@ public sealed partial class SeatPlayTests
         (int breakCount, _) = CompareBreaks(form, rival: rival, start: start, orders: orders, strideOfFrames: 23);
         Assert.True(breakCount > 4, userMessage: $"{breakCount} breaks");
     });
+}
+
+/// <summary>A save in the middle of the end of a turn and around a battle.</summary>
+public sealed class SeatPlayTurnEndSaveTests(ITestOutputHelper output) : SeatPlayTestBase(output)
+{
+    private static readonly PlayerId s_seat = PlayerId.Player1;
+    private static readonly PlayerId s_enemy = PlayerId.Player2;
 
     [InstalledCreateFact]
     public Task ASaveInTheMiddleOfTheEndOfATurnWalksEachJourneyOnce() => RunAlone(static (form, rival) =>
@@ -126,7 +137,7 @@ public sealed partial class SeatPlayTests
 
         // An army beside the place joins a battle.
         Put(map, sprite: outpost, place: away);
-        string name = $"A{SeatScout.NumberOf(attacker.Army)}.attack.";
+        string name = $"{SeatGroup.Of(attacker.Army).Name}.attack.";
         string start = SaveAs(form, rival: rival, name: "queen.oasg");
         Load(form, save: start);
         _ = rival.WaitForRequest(form);
@@ -150,64 +161,49 @@ public sealed partial class SeatPlayTests
             return army;
         }
     });
+}
 
-    // Plays one reply from a save without a break, and then with a save and a load after each of some counts of frames.
-    // All runs end with the same view, the same receipts and the same journeys. A save between the start and the end of
-    // a step makes the game walk that step again, so a battle that comes after it has other dice. Then the battles are
-    // only counted. A save between the battle and the step into the place leaves the winners beside it, so an order that
-    // ends with a battle compares the receipts. Returns the count of the breaks and the end of the run without one.
-    private static (int BreakCount, string End) CompareBreaks(MainForm form, Rival rival, string start, string orders, int strideOfFrames, bool endsWithBattle = false)
+public abstract partial class SeatPlayTestBase
+{
+    // Plays one reply from a save without a break. A second run of it writes a save after each of some counts of frames,
+    // and then each of these saves goes on to the end. All runs end with the same view, the same receipts and the same
+    // journeys. A save between the start and the end of a step makes the game walk that step again, so a battle that
+    // comes after it has other dice. Then the battles are only counted. A save between the battle and the step into the
+    // place leaves the winners beside it, so an order that ends with a battle compares the receipts. Returns the count
+    // of the breaks and the end of the run without one.
+    private protected static (int BreakCount, string End) CompareBreaks(MainForm form, Rival rival, string start, string orders, int strideOfFrames, bool endsWithBattle = false)
     {
-        string? expected = null;
-        int battleCount = 0;
-        List<string> differences = [];
-        int breakCount = 0;
-        for (int frameCount = -1; ; frameCount = frameCount < 0 ? 0 : frameCount + strideOfFrames)
+        SeatPlay play = Begin();
+        int battlesBefore = CountBattles();
+        string expected = Finish();
+        int battleCount = CountBattles() - battlesBefore;
+
+        List<(string Save, int FrameCount, bool IsBattleOpen)> breaks = [];
+        play = Begin();
+        _ = play.Advance();
+        for (int frameCount = 0; play.Stage == SeatStage.Running; frameCount++)
         {
-            Load(form, save: start);
-            string request = rival.WaitForRequest(form);
-            SeatPlay play = form.SeatWatch!.Play!;
-            int battlesBefore = CountBattles();
-            bool isBattleOpen = false;
-            rival.Send(form, reply: Reply(request, orders: orders));
-            Assert.Equal(request, actual: play.LastReply!.Request);
-            play.Resume();
-            if (frameCount >= 0)
+            if (frameCount % strideOfFrames == 0)
             {
-                _ = play.Advance();
-                for (int i = 0; i < frameCount && play.Stage == SeatStage.Running; i++)
-                {
-                    Close();
-                    Run(form, count: 1);
-                }
-
-                if (play.Stage != SeatStage.Running)
-                {
-                    break;
-                }
-
-                breakCount++;
-                string save = rival.SavePath($"break-{breakCount}.oasg");
+                string save = rival.SavePath($"break-{breaks.Count + 1}.oasg");
                 form.UI.Engine.SaveHsm(save, progress: null, profile: GameProfile.WorldMap);
-                isBattleOpen = CountBattles() - battlesBefore < battleCount;
-                Load(form, save: save);
-                play = form.SeatWatch.Play!;
-                Assert.True(play.LastReply?.Orders.Count > 0, userMessage: $"The record was not used after {frameCount} frames.");
-                play.Resume();
+                breaks.Add((save, frameCount, CountBattles() - battlesBefore < battleCount));
             }
 
-            RunUntil(form, () =>
-            {
-                Close();
-                return play.Stage == SeatStage.Waiting;
-            });
-            string end = Describe(play, hasView: !endsWithBattle);
-            if (expected is null)
-            {
-                expected = end;
-                battleCount = CountBattles() - battlesBefore;
-            }
+            CloseNotices(form);
+            Run(form, count: 1);
+        }
 
+        // A save changes nothing in the game that goes on.
+        Assert.Equal(expected, actual: Finish());
+        List<string> differences = [];
+        foreach ((string save, int frameCount, bool isBattleOpen) in breaks)
+        {
+            Load(form, save: save);
+            play = form.SeatWatch!.Play!;
+            Assert.True(play.LastReply?.Orders.Count > 0, userMessage: $"The record was not used after {frameCount} frames.");
+            play.Resume();
+            string end = Finish();
             Assert.Equal(battleCount, actual: CountBattles() - battlesBefore);
             if (end != expected && !isBattleOpen)
             {
@@ -217,28 +213,50 @@ public sealed partial class SeatPlayTests
         }
 
         Assert.True(differences.Count == 0, userMessage: string.Join('\n', values: differences));
-        return (breakCount, expected!);
+        return (breaks.Count, expected);
+
+        SeatPlay Begin()
+        {
+            Load(form, save: start);
+            string request = rival.WaitForRequest(form);
+            rival.Send(form, reply: Reply(request, orders: orders));
+            SeatPlay started = form.SeatWatch!.Play!;
+            Assert.Equal(request, actual: started.LastReply!.Request);
+            started.Resume();
+            return started;
+        }
+
+        string Finish()
+        {
+            RunUntil(form, () =>
+            {
+                CloseNotices(form);
+                return play.Stage == SeatStage.Waiting;
+            });
+            return Describe(play, hasView: !endsWithBattle);
+        }
 
         int CountBattles() => new SeatScout(form.UI.Engine.StrategicMap, seat: s_seat).Battles().Count();
-
-        // The windows belong to the player.
-        void Close()
-        {
-            form.UI.NewTurnDialog.Window.Visible = false;
-            if (form.UI.FastBattleWindow.MainWindow.Visible)
-            {
-                form.UI.FastBattleWindow.CloseButClick();
-            }
-
-            if (form.UI.ArmyEventDialog.ArmyEventWindow.Visible)
-            {
-                form.UI.ArmyEventDialog.CloseClick();
-            }
-        }
 
         // A load puts units that left their army on a field beside it, and they see more from there (deviations.md section 220).
         static string Describe(SeatPlay play, bool hasView) => string.Join('\n', values: play.Journal.OfType<SeatJournalEntry.Requested>().Last().View.Where(line => hasView && !line.StartsWith("Map ", comparisonType: StringComparison.Ordinal))
             .Concat(play.LastReply!.Orders.Select(static order => $"{order.Offer.Handle} {order.State} {order.Reason}"))
             .Append(JsonSerializer.Serialize(play.Sightings.Journeys)));
+    }
+
+    // The notices of a battle, of a join and of found items belong to the player.
+    private protected static void CloseNotices(MainForm form)
+    {
+        form.UI.NewTurnDialog.Window.Visible = false;
+        form.UI.ItemsFoundDialog.Window.Visible = false;
+        if (form.UI.FastBattleWindow.MainWindow.Visible)
+        {
+            form.UI.FastBattleWindow.CloseButClick();
+        }
+
+        if (form.UI.ArmyEventDialog.ArmyEventWindow.Visible)
+        {
+            form.UI.ArmyEventDialog.CloseClick();
+        }
     }
 }

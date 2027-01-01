@@ -8,14 +8,16 @@ namespace Aow.Platform;
 
 /// <summary>
 /// Typed values used directly by the shim's TRegistry and TAoWRegistry. A read returns the
-/// session copy. Construction uses the same rule as a write. A bad or unreadable file logs one
-/// warning with the path and the reason and starts from an empty session copy. Bytes that were
+/// session copy. A bad or unreadable file logs one warning with the path and the reason and starts
+/// from an empty session copy. A file that was there and could not be read at construction is never
+/// written in this session, because the session has none of its values, and the player is told. Bytes that were
 /// read and then refused are copied to settings.json.rejected by the first write that replaces
 /// the file. A clean outside replacement is adopted into the snapshot, and those refused bytes
 /// stay aside for that copy. A write reads the file first. A clean parse
 /// of bytes that differ from the snapshot is swapped in, and then the write is applied. Any
-/// failure while parsing or decoding those bytes, a missing file, or an unreadable file keeps
-/// the session copy, and the write goes on from it. A rectangle that is not four integers is
+/// failure while parsing or decoding those bytes, or a missing file, keeps the session copy, and
+/// the write goes on from it. A file that cannot be read at that time is not written. The value
+/// stays in the session and goes to the file with the next write that can read it. A rectangle that is not four integers is
 /// refused with those bad values. One warning names the file and the reason.
 /// Creating the directory, replacing the file, and deleting the temporary file share that
 /// warning. A target that cannot be replaced logs one warning, keeps the session copy, and does
@@ -35,6 +37,11 @@ public sealed class JsonSettingsStore : ISettingsStore
     private bool _rejected;
     private byte[]? _rejectedBytes;
 
+    // The values that wait for a file that can be read again.
+    private readonly Dictionary<string, object> _unwritten = [with(StringComparer.OrdinalIgnoreCase)];
+    private readonly bool _isUnread;
+    private bool _isUnreadTaken;
+
     public JsonSettingsStore(string directory)
     {
         _path = Path.Combine(Path.GetFullPath(directory), "settings.json");
@@ -51,6 +58,7 @@ public sealed class JsonSettingsStore : ISettingsStore
         catch (Exception error) when (error is not (OutOfMemoryException or AccessViolationException))
         {
             HostLog.Warning(RtlHost.Logger, text: $"{_path}: the file could not be read and was not adopted. {error.Message}");
+            _isUnread = true;
             return;
         }
 
@@ -68,6 +76,13 @@ public sealed class JsonSettingsStore : ISettingsStore
             _rejected = true;
             HostLog.Warning(RtlHost.Logger, text: $"{_path}: the file could not be read and was not adopted. {error.Message}");
         }
+    }
+
+    public string? TakeUnreadFile()
+    {
+        bool isNew = _isUnread && !_isUnreadTaken;
+        _isUnreadTaken = true;
+        return isNew ? _path : null;
     }
 
     private static Dictionary<string, object> ParseValues(byte[] bytes)
@@ -91,8 +106,8 @@ public sealed class JsonSettingsStore : ISettingsStore
 
     // A read keeps the session copy. The next write adopts a clean outside edit and leaves a
     // bad file untouched. The window from this read to the later move has no cross-process lock.
-    // Returns whether this call already logged a warning.
-    private bool AdoptOutsideEdit()
+    // Returns whether the file can be replaced, and whether this call already logged a warning.
+    private (bool CanReplace, bool HasWarned) AdoptOutsideEdit()
     {
         byte[] current;
         try
@@ -101,11 +116,11 @@ public sealed class JsonSettingsStore : ISettingsStore
             {
                 if (_snapshot.Length == 0)
                 {
-                    return false;
+                    return (CanReplace: true, HasWarned: false);
                 }
 
                 HostLog.Warning(RtlHost.Logger, text: $"{_path}: the file is missing and was not adopted.");
-                return true;
+                return (CanReplace: true, HasWarned: true);
             }
 
             current = File.ReadAllBytes(_path);
@@ -113,12 +128,12 @@ public sealed class JsonSettingsStore : ISettingsStore
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException)
         {
             HostLog.Warning(RtlHost.Logger, text: $"{_path}: the file could not be read and was not adopted. {error.Message}");
-            return true;
+            return (CanReplace: false, HasWarned: true);
         }
 
         if (current.AsSpan().SequenceEqual(_snapshot))
         {
-            return false;
+            return (CanReplace: true, HasWarned: false);
         }
 
         Dictionary<string, object> parsed;
@@ -129,11 +144,11 @@ public sealed class JsonSettingsStore : ISettingsStore
         catch (Exception error) when (error is not (OutOfMemoryException or AccessViolationException))
         {
             HostLog.Warning(RtlHost.Logger, text: $"{_path}: the outside edit was not adopted. {error.Message}");
-            return true;
+            return (CanReplace: true, HasWarned: true);
         }
 
         _values.Clear();
-        foreach (KeyValuePair<string, object> pair in parsed)
+        foreach (KeyValuePair<string, object> pair in parsed.Concat(_unwritten))
         {
             _values[pair.Key] = pair.Value;
         }
@@ -145,7 +160,7 @@ public sealed class JsonSettingsStore : ISettingsStore
         }
 
         _snapshot = current;
-        return false;
+        return (CanReplace: true, HasWarned: false);
     }
 
     private static string Normalize(string key)
@@ -169,9 +184,22 @@ public sealed class JsonSettingsStore : ISettingsStore
             return;
         }
 
-        bool warned = AdoptOutsideEdit();
         object stored = Clone(value);
         _ = Encode(key, stored);
+        if (_isUnread)
+        {
+            _values[key] = stored;
+            return;
+        }
+
+        (bool canReplace, bool warned) = AdoptOutsideEdit();
+        if (!canReplace)
+        {
+            _values[key] = stored;
+            _unwritten[key] = stored;
+            return;
+        }
+
         Dictionary<string, object> next = new(_values, comparer: StringComparer.OrdinalIgnoreCase) { [key] = stored };
         string temporary = $"{_path}.{Guid.NewGuid():N}.tmp";
         try
@@ -188,6 +216,7 @@ public sealed class JsonSettingsStore : ISettingsStore
 
             File.Move(temporary, destFileName: _path, overwrite: true);
             _values[key] = stored;
+            _unwritten.Clear();
             _snapshot = written;
             _rejected = false;
             _rejectedBytes = null;

@@ -1,3 +1,4 @@
+using System.Text;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using Aow.Rtl.Localize;
@@ -8,6 +9,9 @@ namespace Aow.Game.Text;
 internal static class LanguageList
 {
     private static readonly string[] s_originalTags = ["de", "fr", "it", "es"];
+
+    // A file that is passed on has the code in place of the word.
+    private static readonly string s_nameCode = TextCode.Of(PortText.LanguageName);
 
     /// <summary>
     /// English, the languages whose dictionary is installed, and every language with a file in the language folders.
@@ -60,17 +64,17 @@ internal static class LanguageList
             {
                 if (HoldsName(path))
                 {
-                    entries.AddRange(LanguageFiles.ReadFile(path, file: RtlHost.Files.HostPath(path)).Entries);
+                    entries.AddRange(LanguageFiles.ReadFile(path, file: LanguageFiles.ShownPath(path)).Entries);
                 }
             }
             catch (Exception error) when (LanguageFiles.IsFileFailure(error))
             {
                 // The player sees the broken files of the running language when the game starts.
-                HostLog.Warning(RtlHost.Logger, text: LanguageFiles.Sentence(RtlHost.Files.HostPath(path), error));
+                LanguageFiles.NoteUnusedFile(LanguageFiles.ShownPath(path), error);
             }
         }
 
-        return new TextCatalog(entries.Where(entry => entry.Text == PortText.LanguageName), tag: tag).OwnPortText(PortText.LanguageName)
+        return new TextCatalog(entries.Where(entry => entry.Text == (entry.IsCode ? s_nameCode : PortText.LanguageName)), tag: tag).OwnPortText(PortText.LanguageName)
             ?? LanguageNames.Of(tag);
     }
 
@@ -79,6 +83,52 @@ internal static class LanguageList
         using Stream stream = RtlHost.Files.Open(path, mode: FileOpenMode.Read);
         using MemoryStream copy = new();
         stream.CopyTo(copy);
-        return copy.GetBuffer().AsSpan(0, length: (int)copy.Length).IndexOf("\"English\""u8) >= 0;
+        ReadOnlySpan<byte> content = copy.GetBuffer().AsSpan(0, length: (int)copy.Length);
+        return HoldsText(content, text: "English"u8) || HoldsText(content, text: Encoding.ASCII.GetBytes(s_nameCode));
+    }
+
+    // Translation programs break a long text into parts on lines of their own, and a part can end inside the word.
+    private static bool HoldsText(ReadOnlySpan<byte> content, ReadOnlySpan<byte> text)
+    {
+        const byte Quote = 0x22;
+        for (int start = 0; start < content.Length; start++)
+        {
+            if (content[start] != Quote)
+            {
+                continue;
+            }
+
+            int position = start + 1;
+            int matchedCount = 0;
+            while (position < content.Length)
+            {
+                if (matchedCount < text.Length && content[position] == text[matchedCount])
+                {
+                    matchedCount++;
+                    position++;
+                }
+                else if (content[position] != Quote)
+                {
+                    break;
+                }
+                else if (matchedCount == text.Length)
+                {
+                    return true;
+                }
+                else
+                {
+                    // The part ends here. The word goes on only behind the quote that opens the next part.
+                    int gapLength = content[(position + 1)..].IndexOfAnyExcept(" \t\r\n"u8);
+                    if (gapLength < 0 || content[position + 1 + gapLength] != Quote)
+                    {
+                        break;
+                    }
+
+                    position += gapLength + 2;
+                }
+            }
+        }
+
+        return false;
     }
 }

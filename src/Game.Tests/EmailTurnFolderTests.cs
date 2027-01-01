@@ -2,10 +2,13 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using Aow.Engine.Nodes;
 using Aow.Game.Events;
+using Aow.Game.Net;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
 using Aow.Platform;
+using Aow.Rtl.Localize;
 using Microsoft.Extensions.Logging;
 
 namespace Aow.Game.Tests;
@@ -232,6 +235,111 @@ public sealed class EmailTurnFolderTests : IDisposable
             EngineFixture.Engine.StartupDirectory = previousStartup;
             settings.Write(serialKey, value: previousSerial ?? "none");
             _ = RtlHost.Files.DeleteFile(fileName);
+        }
+    }
+
+    /// <summary>Issue 800. An index that was not read is never written over, and the player hears of it at the start.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnEmailIndexThatWasNotReadStaysAsItIsUntilThePlayerTakesItAway(bool isFolderRefused)
+    {
+        UseIndex((file, index) =>
+        {
+            byte[] kept = File.ReadAllBytes(file);
+            string[] messages;
+            if (isFolderRefused)
+            {
+                using RefusedPath refused = new(Path.GetDirectoryName(file)!);
+                if (!RefusedPath.IsEffective)
+                {
+                    return;
+                }
+
+                messages = LoadWithMessages(index);
+            }
+            else
+            {
+                using FileStream locked = new(file, mode: FileMode.Open, access: FileAccess.ReadWrite, share: FileShare.None);
+                messages = LoadWithMessages(index);
+            }
+
+            Assert.Equal([PortMessage.Format(PortText.EmailIndexUnread, arguments: [file])], messages);
+            _ = index.CreateEmailGame("new", emailAddress: "new@example.invalid");
+            Assert.Equal(kept, File.ReadAllBytes(file));
+            Assert.Equal([file], Directory.GetFiles(Path.GetDirectoryName(file)!));
+            Assert.Empty(LoadWithMessages(index));
+            Assert.Equal(2, index.CreateUniqueLocalId());
+
+            using (new FileStream(file, mode: FileMode.Open, access: FileAccess.ReadWrite, share: FileShare.None))
+            {
+                _ = LoadWithMessages(index);
+            }
+
+            File.Delete(file);
+            index.Save();
+            Assert.True(File.Exists(file));
+        });
+    }
+
+    /// <summary>Issue 800. A damaged index, or one with another checksum, moves aside before the first write.</summary>
+    [Fact]
+    public void ARefusedEmailIndexIsKeptBesideTheNewOne()
+    {
+        UseIndex((file, index) =>
+        {
+            byte[] kept = File.ReadAllBytes(file);
+            int checksum = EngineFixture.Engine.Registry.ReadEmailGamesCrc();
+            EngineFixture.Engine.Registry.WriteEmailGamesCrc(checksum + 1);
+            Assert.Empty(LoadWithMessages(index));
+            Assert.Equal(1, index.CreateUniqueLocalId());
+            Assert.Equal(kept, File.ReadAllBytes(file));
+            _ = index.CreateEmailGame("new", emailAddress: "new@example.invalid");
+            Assert.Equal(kept, File.ReadAllBytes(file + ".rejected"));
+            Assert.NotEqual(kept, File.ReadAllBytes(file));
+            _ = index.CreateEmailGame("newer", emailAddress: "new@example.invalid");
+            Assert.Equal(kept, File.ReadAllBytes(file + ".rejected"));
+        });
+    }
+
+    private static string[] LoadWithMessages(EmailGameControl index)
+    {
+        List<string> messages = [];
+        Action<string> previous = LegacyApplication.MessageHandler;
+        LegacyApplication.MessageHandler = messages.Add;
+        try
+        {
+            index.Load();
+        }
+        finally
+        {
+            LegacyApplication.MessageHandler = previous;
+        }
+
+        return [.. messages];
+    }
+
+    // An index with one game in EmailIn of the player, and an index object that has not read it.
+    private void UseIndex(Action<string, EmailGameControl> body)
+    {
+        UseLayers();
+        string previousStartup = EngineFixture.Engine.StartupDirectory;
+        const string serialKey = @"\Software\Triumph Studios\Age of Wonders\General\Serial number";
+        ISettingsStore settings = RtlHost.Settings ?? throw new InvalidOperationException("The settings store is missing.");
+        object? previousSerial = settings.Read(serialKey);
+        try
+        {
+            EngineFixture.Engine.StartupDirectory = GameStartup();
+            Assert.True(RtlHost.Files.CreateDirectory($@"{EngineFixture.Engine.StartupDirectory}EmailIn\"));
+            using EmailGameControl first = new(null) { Holder = EngineFixture.Engine };
+            _ = first.CreateEmailGame("old", emailAddress: "old@example.invalid");
+            using EmailGameControl index = new(null) { Holder = EngineFixture.Engine };
+            body(RtlHost.Files.HostPath($@"{EngineFixture.Engine.StartupDirectory}EmailIn\egames.pfs"), index);
+        }
+        finally
+        {
+            EngineFixture.Engine.StartupDirectory = previousStartup;
+            settings.Write(serialKey, value: previousSerial ?? "none");
         }
     }
 

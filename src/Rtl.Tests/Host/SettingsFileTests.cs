@@ -146,7 +146,7 @@ public sealed class SettingsFileTests
     }
 
     [Fact]
-    public void ALockedTargetWarnsOnceOnWindowsAndReplacesTheFileOnNonWindows()
+    public void ALockedFileWarnsOnceAndIsNotReplaced()
     {
         using ProbeDirectory probe = new();
         using ListLog log = new();
@@ -154,44 +154,54 @@ public sealed class SettingsFileTests
         JsonSettingsStore store = new(probe.Root);
         store.Write("General/Language", value: 2);
         string path = Path.Combine(probe.Root, "settings.json");
+        byte[] kept = File.ReadAllBytes(path);
         using FileStream locked = new(path, mode: FileMode.Open, access: FileAccess.ReadWrite, share: FileShare.None);
         Exception? error = Record.Exception(() => store.Write("Video/Width", value: 800));
         Assert.Null(error);
         Assert.Equal(2, Assert.IsType<int>(store.Read("General/Language")));
-        if (OperatingSystem.IsWindows())
-        {
-            // A share-none handle locks the file on Windows, so the replacement fails, the session
-            // copy keeps the old value, and one warning names the path.
-            Assert.Null(store.Read("Video/Width"));
-            string warning = Assert.Single(log.Warnings);
-            Assert.Contains(path, warning, comparisonType: StringComparison.Ordinal);
-        }
-        else
-        {
-            // A share-none handle makes the pre-write read fail on Linux and macOS, so one warning
-            // says the file was not adopted. File.Move then replaces the open file and the session
-            // copy stores the new value.
-            Assert.Equal(800, Assert.IsType<int>(store.Read("Video/Width")));
-            string warning = Assert.Single(log.Warnings);
-            Assert.Contains(path, warning, comparisonType: StringComparison.Ordinal);
-            Assert.Contains("not adopted", warning, comparisonType: StringComparison.Ordinal);
-        }
+        Assert.Equal(800, Assert.IsType<int>(store.Read("Video/Width")));
+        string warning = Assert.Single(log.Warnings);
+        Assert.Contains(path, warning, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("not adopted", warning, comparisonType: StringComparison.Ordinal);
+        Assert.Null(store.TakeUnreadFile());
+        locked.Dispose();
+        Assert.Equal(kept, File.ReadAllBytes(path));
     }
 
     [Fact]
-    public void ALockedFileAtConstructionStartsEmptyAndLeavesTheFile()
+    public void AValueThatWaitedForALockedFileGoesIntoTheOutsideEdit()
+    {
+        using ProbeDirectory probe = new();
+        JsonSettingsStore store = new(probe.Root);
+        store.Write("General/Language", value: 2);
+        string path = Path.Combine(probe.Root, "settings.json");
+        using (FileStream locked = new(path, mode: FileMode.Open, access: FileAccess.ReadWrite, share: FileShare.None))
+        {
+            store.Write("Video/Width", value: 800);
+            locked.SetLength(0);
+            locked.Write("""{"General/Language":3,"Video/Width":640,"Email/Name":"kept"}"""u8);
+        }
+
+        store.Write("Video/Height", value: 600);
+        JsonSettingsStore next = new(probe.Root);
+        Assert.Equal([3, 800, 600, "kept"], new[] { "General/Language", "Video/Width", "Video/Height", "Email/Name" }.Select(next.Read));
+    }
+
+    [Fact]
+    public void ALockedFileAtConstructionStartsEmptyAndIsNeverWritten()
     {
         using ProbeDirectory probe = new();
         JsonSettingsStore seed = new(probe.Root);
         seed.Write("General/Language", value: 2);
         string path = Path.Combine(probe.Root, "settings.json");
         byte[] kept = File.ReadAllBytes(path);
+        JsonSettingsStore store;
         using (FileStream locked = new(path, mode: FileMode.Open, access: FileAccess.ReadWrite, share: FileShare.None))
         {
             _ = locked;
             using ListLog log = new();
             using IDisposable isolated = RtlHost.IsolateLoggerFactory(log);
-            JsonSettingsStore store = new(probe.Root);
+            store = new(probe.Root);
             Assert.Null(store.Read("General/Language"));
             string warning = Assert.Single(log.Warnings);
             Assert.Contains(path, warning, comparisonType: StringComparison.Ordinal);
@@ -199,7 +209,13 @@ public sealed class SettingsFileTests
             Assert.False(File.Exists(path + ".rejected"));
         }
 
+        // The values of this session are defaults, also after the lock is gone.
+        store.Write("General/Language", value: 1);
+        Assert.Equal(1, store.Read("General/Language"));
+        Assert.Equal(path, store.TakeUnreadFile());
+        Assert.Null(store.TakeUnreadFile());
         Assert.Equal(kept, File.ReadAllBytes(path));
+        Assert.Equal(2, new JsonSettingsStore(probe.Root).Read("General/Language"));
     }
 
     [Fact]

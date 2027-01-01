@@ -27,4 +27,5 @@
   <Project Path="src/Formats/Aow.Formats.csproj" />
   <Project Path="src/Formats.Tests/Aow.Formats.Tests.csproj" />
   <Project Path="src/Convert/Aow.Convert.csproj" />
+  <Project Path="src/ModTool/Aow.ModTool.csproj" />
 </Solution>

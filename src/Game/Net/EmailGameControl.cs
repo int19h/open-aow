@@ -4,9 +4,11 @@ using Aow.Engine.Nodes;
 using Aow.Formats;
 using Aow.Game.Draw;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiStreams;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
@@ -28,13 +30,33 @@ internal enum IncomingRejection
 // The destination ValidateIncomingGame already returned, with the reason it is empty.
 internal readonly record struct IncomingMail(string Destination, IncomingRejection Rejection);
 
+// What the stored index of the e-mail games has to say about a write over it.
+internal enum EmailIndexState
+{
+    // The list has every game of the index, or there is no index.
+    Loaded,
+
+    // The index is there and was not read. Save never writes over it.
+    Unread,
+
+    // The index was read and refused. It moves aside before the first write.
+    Rejected,
+}
+
 // games
 public sealed class EmailGameControl : EngineObject
 {
     // Diplomacy.pas:2489
     public EmailGameControl(CustomNode? owner) : base(owner) => _games = new EmailGameList(null) { Holder = CreationHolder() };
 
+    private const string RejectedSuffix = ".rejected";
+
     private readonly EmailGameList _games;
+
+    // deviations.md section 370
+    private EmailIndexState _indexState;
+
+    private string IndexFileName => $"{Engine.StartupDirectory}EmailIn\\egames.pfs";
 
     // Diplomacy.pas:2498
     public int CreateUniqueLocalId()
@@ -52,16 +74,35 @@ public sealed class EmailGameControl : EngineObject
     public void Load()
     {
         _games.Clear();
-        string fileName = $"{Engine.StartupDirectory}EmailIn\\egames.pfs";
-        if (!RtlHost.Files.FileExists(fileName))
+        _indexState = EmailIndexState.Loaded;
+        string fileName = IndexFileName;
+        NamePresence presence = RtlHost.Files.PresenceOf(fileName);
+        if (presence == NamePresence.Unreadable)
         {
+            ReportUnreadIndex(fileName, reason: "The system refuses to show it.");
+        }
+
+        if (presence != NamePresence.Taken)
+        {
+            return;
+        }
+
+        int checksum;
+        try
+        {
+            checksum = GetFileCrc32(fileName);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            ReportUnreadIndex(fileName, reason: error.Message);
             return;
         }
 
         try
         {
-            if (GetFileCrc32(fileName) != Engine.Registry.ReadEmailGamesCrc())
+            if (checksum != Engine.Registry.ReadEmailGamesCrc())
             {
+                _indexState = EmailIndexState.Rejected;
                 HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. The checksum does not match.");
                 return;
             }
@@ -71,8 +112,35 @@ public sealed class EmailGameControl : EngineObject
         catch (Exception error) when (error is ConversionException or IOException or UnauthorizedAccessException)
         {
             _games.Clear();
+            _indexState = EmailIndexState.Rejected;
             HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. {error.Message}");
         }
+    }
+
+    private void ReportUnreadIndex(string fileName, string reason)
+    {
+        _indexState = EmailIndexState.Unread;
+        HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. {reason}");
+        Engine.DeferUserMessage(PortMessage.Format(PortText.EmailIndexUnread, arguments: [RtlHost.Files.HostPath(fileName)]));
+    }
+
+    // Whether a write loses no index that this list does not have. An index that the player took away is no longer in the way.
+    private bool CanReplaceIndex(string fileName)
+    {
+        if (_indexState == EmailIndexState.Unread && RtlHost.Files.PresenceOf(fileName) != NamePresence.Free)
+        {
+            HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not written: {fileName}. The file there was not read.");
+            return false;
+        }
+
+        if (_indexState == EmailIndexState.Rejected && RtlHost.Files.FileExists(fileName) && !RtlHost.Files.ReplaceFile(fileName, target: fileName + RejectedSuffix))
+        {
+            HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not written: {fileName}. The refused file there cannot be moved.");
+            return false;
+        }
+
+        _indexState = EmailIndexState.Loaded;
+        return true;
     }
 
     // Diplomacy.pas:2514
@@ -80,8 +148,8 @@ public sealed class EmailGameControl : EngineObject
     {
         try
         {
-            string fileName = $"{Engine.StartupDirectory}EmailIn\\egames.pfs";
-            if (!Engine.WriteToFile($"{Engine.StartupDirectory}EmailIn\\egames.pfs", engineObject: _games, progress: null))
+            string fileName = IndexFileName;
+            if (!CanReplaceIndex(fileName) || !Engine.WriteToFile(fileName, engineObject: _games, progress: null))
             {
                 return;
             }

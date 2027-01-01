@@ -476,12 +476,30 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
     }
 
-    /// <summary>Named files come first, then the language files. A draw message that is still waiting follows them.</summary>
+    /// <summary>The settings file and the named files come first, then the language files. A draw message that is still waiting follows them.</summary>
     internal static void ShowPendingMessages()
     {
+        ShowUnreadSettings();
         GameReadFailures.ShowPending();
         ShowLanguageFaults();
         DrawFault.ShowPending();
+    }
+
+    private static void ShowUnreadSettings()
+    {
+        if (RtlHost.Settings?.TakeUnreadFile() is not { } file)
+        {
+            return;
+        }
+
+        try
+        {
+            LegacyApplication.ShowMessage(PortMessage.Format(HostText.SettingsUnread, arguments: [file]));
+        }
+        catch (Exception error)
+        {
+            HostLog.HostError(RtlHost.Logger, error: error, location: "MainForm.ShowUnreadSettings");
+        }
     }
 
     // The game goes on without the files, so one message names them all.

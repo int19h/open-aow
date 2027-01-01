@@ -90,6 +90,9 @@ public interface ISettingsStore
 {
     object? Read(string key);
     void Write(string key, object value);
+
+    // The host path of a settings file that is there and was not read, once. The player gets a message about it.
+    string? TakeUnreadFile() => null;
 }
 
 public sealed class MemorySettingsStore : ISettingsStore

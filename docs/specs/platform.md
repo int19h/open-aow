@@ -324,8 +324,12 @@ for it.
    issue 193) returns entries in upper-cased name order (`rtl-shim.md` 3.5), merged over both
    layers, with `FileAttributeDirectory` honored. It never lists the reserved folder of point 9
    and never lists a shipped file that a marker hides. A folder or a file that the host refuses to read, and a link, is
-   missing from the list, and one warning in the log gives its path and the reason. A refused folder in the installed
-   `Text` does not stop the start. Any other refused folder of the install does.
+   missing from the list, and one warning in the log gives its path and the reason. The same path and reason come once. A
+   folder in the installed `Text` that fails for any reason does not stop the start, and of two names there that differ
+   only in the letter case the first one counts. Two such names in a listed folder of the player follow the same rule, and
+   one warning names the one that counts and the one that does not. Names in two layers are one name too when they differ only
+   in the letter case. The player's one wins over the one of the game, as with equal names, and no line in the log tells it.
+   Any other refused folder of the install stops the start.
    Code that looks for a free name before a write asks `IFileSystem.PresenceOf`. It answers `Free`, `Taken` or
    `Unreadable`. A name that the host lists and does not show, a link, a folder with a refused list and every name in
    such a folder are `Unreadable` (issue 800). The save window then writes nothing and says why, in the words of
@@ -371,7 +375,10 @@ for it.
    `No such file`. A create or a write of a malformed name throws `IOException`, which the save
    path already handles. A create or a write of a drive letter other than the virtual drive throws
    `UnauthorizedAccessException` with the text `Unknown virtual drive.`. The save path already
-   handles that exception, and the host check pins it. A query does not throw and does not log.
+   handles that exception, and the host check pins it. A query does not throw. Three queries write the warning of
+   point 4 for a name that the host refuses and for a link: `FileExists`, `DirectoryExists` and `Enumerate`, and
+   `FindEntries` through these two. `GetAttributes`, `LastWriteTime`, `Layer` and `SetCurrentDirectory` write no line.
+   No query writes a line for a missing or a malformed name.
    OverflowException from an attribute read or a directory listing is one of those failures, and
    it keys on ownership of the node itself.
    Windows refuses the Win32 invalid file name characters,
@@ -383,8 +390,7 @@ for it.
    path computation. On this runtime it accepts `ab:c` and `a?b` as path text, and the query
    refusal is a separate check. A query whose walk meets a link that `RejectLink` refuses returns
    the same failure value and does not throw. `FileExists`, `DirectoryExists`, `GetAttributes`,
-   `LastWriteTime`, `Layer`, `SetCurrentDirectory` and `Enumerate` follow that rule. A read or a
-   write of that link still throws. `RejectLink` refuses a layer root that is itself a link, and
+   `LastWriteTime`, `Layer`, `SetCurrentDirectory` and `Enumerate` follow that rule. A read or a write of that link still throws. `RejectLink` refuses a layer root that is itself a link, and
    a link below a layer root. It does not refuse an ancestor of the root. On macOS and on iOS,
    `/var` is a link to `/private/var`. A layer under `/var/folders` or under
    `/var/mobile/Containers` is a normal directory and is accepted. A link inside that layer is
@@ -535,6 +541,11 @@ wait for the exit. `MainForm.SaveSettings` writes them all. The exit calls it, a
 the background, because a phone ends an application there without an exit (`deviations.md`
 section 324). `Video/VSync`
 is the port's own setting, absent from the original: missing or nonzero means vsync on (section 3).
+
+A settings file that is there and cannot be read at the start stays as it is for the whole run. The session has none of its
+values, so a write would replace them with defaults. The player gets one message with the path (`HostText.SettingsUnread`). A file
+that cannot be read at a later write stays as it is too, and the values wait for the next write that can read it. A file that is
+read and refused goes to `settings.json.rejected` before the first write.
 
 ## 9. Message boxes, plug-ins, networking, e-mail
 

@@ -19,9 +19,10 @@ public sealed class SeatView
     private const int LongestArmyList = 16;
     private const int LongestPlaceList = 16;
 
-    private SeatView(string id, int day, IReadOnlyList<string> lines, IReadOnlyList<SeatOffer> offers)
+    private SeatView(string id, int day, IReadOnlyList<string> lines, IReadOnlyList<SeatOffer> offers, SeatNews news)
     {
         Id = id;
+        News = news;
         Day = day;
         Lines = lines;
         Offers = offers;
@@ -36,6 +37,9 @@ public sealed class SeatView
 
     public IReadOnlyList<SeatOffer> Offers { get; }
 
+    /// <summary>What the line of the news tells and what it has no room for.</summary>
+    internal SeatNews News { get; }
+
     public SeatOffer? FindOffer(string handle) => Offers.FirstOrDefault(offer => offer.Handle == handle);
 
     /// <summary>Reads the view of the seated player from the newest observation of the scout.</summary>
@@ -48,9 +52,10 @@ public sealed class SeatView
         SeatLand land = new(scout);
         SeatDangers dangers = new(scout, land: land);
         AddTowns(scout, dangers: dangers, lines: townLines, offers: offers);
-        SeatGroups groups = new(scout, land: land, dangers: dangers);
-        groups.Read();
-        IReadOnlySet<int> namedContacts = new SortedSet<int>(groups.NamedContacts.Concat(dangers.NamedContacts));
+        SeatArmies armies = new(scout, land: land, dangers: dangers);
+        armies.Read();
+        IReadOnlySet<int> namedContacts = new SortedSet<int>(armies.NamedContacts.Concat(dangers.NamedContacts));
+        SeatNews news = SeatNews.Read(scout);
         List<string> lines =
         [
             SeatText.Goal,
@@ -58,19 +63,19 @@ public sealed class SeatView
             SeatText.OrderRules,
             .. GoalLines(map),
             Line($"Day {map.Day} gold {player.Gems} income {player.Income} upkeep {player.Upkeep} mana {player.MagicControl.Mana}"),
-            .. SeatNews.Read(scout) is { } news ? [news] : Array.Empty<string>(),
+            .. news.Text is { } newsText ? [newsText] : Array.Empty<string>(),
             SeatText.Legend,
             MapLine(scout),
             .. townLines,
             .. ArmyLines(scout, named: namedContacts),
-            .. PlaceLines(scout, named: groups.NamedSites),
-            .. groups.Lines,
+            .. PlaceLines(scout, named: armies.NamedSites),
+            .. armies.Lines,
             $"{SeatEndOffer.EndHandle} {SeatText.EndDescription}",
         ];
-        offers.AddRange(groups.Offers);
+        offers.AddRange(armies.Offers);
         offers.Add(new SeatEndOffer(map.Day));
         string hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', values: lines))));
-        return new SeatView(Line($"{play}-{decision}-{hash[..RequestHashLength]}"), day: map.Day, lines: lines, offers: offers);
+        return new SeatView(Line($"{play}-{decision}-{hash[..RequestHashLength]}"), day: map.Day, lines: lines, offers: offers, news: news);
     }
 
     internal static string Line(FormattableString text) => FormattableString.Invariant(text);
@@ -182,7 +187,7 @@ public sealed class SeatView
         foreach (SeatContact contact in contacts.Take(shownCount))
         {
             string sighting = SightingText(contact.IsSeen, seenDay: contact.SeenDay, hasLeft: contact.HasLeft);
-            yield return Line($"E{contact.Number} {OwnerText(scout, owner: contact.Player)} {PlaceText(contact.Place)} {sighting}{(contact.WouldTalk ? ", ready to talk" : "")}: {UnitsText(contact)}");
+            yield return Line($"E{contact.Number} {OwnerText(scout, owner: contact.Player)} {PlaceText(contact.Place)} {sighting}{TalkText(contact.WouldTalk, isSeen: contact.IsSeen, terms: scout.FindTerms(contact))}: {UnitsText(contact)}");
         }
 
         if (contacts.Length > shownCount)
@@ -190,6 +195,9 @@ public sealed class SeatView
             yield return Line($"And {contacts.Length - shownCount} more foreign armies further away.");
         }
     }
+
+    private static string TalkText(bool wouldTalk, bool isSeen, SeatTerms? terms)
+        => !wouldTalk ? "" : terms is { Gold: var gold } ? Line($", ready to talk for {gold} gold") : isSeen ? ", refused to talk today" : ", ready to talk then";
 
     private static string UnitsText(SeatContact contact)
     {
@@ -200,7 +208,7 @@ public sealed class SeatView
 
     private static IEnumerable<string> PlaceLines(SeatScout scout, IReadOnlySet<int> named)
     {
-        SeatSite[] sites = [.. scout.Sites.Where(site => SeatGroups.IsInteresting(scout, site: site) || site.IsVictorySite || named.Contains(site.Number))
+        SeatSite[] sites = [.. scout.Sites.Where(site => SeatArmies.IsInteresting(scout, site: site) || site.IsVictorySite || named.Contains(site.Number))
             .Where(site => site.Owner != scout.Seat.Index || site.IsVictorySite)
             .OrderByDescending(site => named.Contains(site.Number) || site.IsVictorySite)
             .ThenBy(static site => site.Kind != SeatSiteKind.Town)
@@ -211,7 +219,7 @@ public sealed class SeatView
         {
             string marks = string.Concat(
                 site is { HasWalls: true, IsGuarded: true } && site.Owner != scout.Seat.Index ? ", walls" : "",
-                site.WouldTalk ? ", ready to talk" : "",
+                TalkText(site.WouldTalk, isSeen: site.IsSeen, terms: scout.FindTerms(site)),
                 site.IsRazed ? ", razed" : "",
                 site.IsSearched ? ", searched" : "");
             yield return Line($"P{site.Number} {(site.Kind == SeatSiteKind.Town && site.SeenDay is not null ? "Town " : "")}{site.Name} {PlaceText(site.Place)} {StateText(scout, site: site)}{marks}{(site.IsVictorySite ? ", you need it to win" : "")}");

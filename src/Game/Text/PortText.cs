@@ -21,6 +21,12 @@ internal static class PortText
     // GamePlayDialog, after the player picked another language.
     internal const string LanguageNextStart = "The new language starts with the next start of the game.";
 
+    // LanguageFiles, for the player at the start. The log has the whole path and the reason.
+    internal const string LanguageFileBroken = "The language file %0:s has an error in line %1:s and is not used. Texts without another translation appear in English.";
+    internal const string LanguageFileNotRead = "The language file %0:s cannot be read. Texts without another translation appear in English.";
+    internal const string LanguageWithoutFiles = "The game finds no readable files of the language %0:s in the folder %1:s. The texts appear in English.";
+    internal const string LanguageFileElsewhere = "The language file %0:s is in the folder of the language %1:s, but it says that it is for the language %2:s. The game uses it.";
+
     // DroppedObjectReport, the list of what a load went on without.
     internal const string DroppedObject = "The game loaded with 1 object that could not be read:";
     internal const string DroppedObjects = "The game loaded with %0:d objects that could not be read:";
@@ -53,6 +59,9 @@ internal static class PortText
     internal const string AttachmentFolder = "Check E-mail reads turn files only from a folder inside the user directory %0:s. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder.";
     internal const string KeptTurnFile = "Check E-mail did not finish moving the turn file. The copy is still at %0:s.";
     internal const string StagedCopyExists = "Check E-mail skipped %0:s because an earlier copy is still at %1:s. Move that file out of EmailIn to receive %0:s.";
+
+    // EmailGameControl, the list egames.pfs at the start.
+    internal const string EmailIndexUnread = "The list of your e-mail games cannot be read: %0:s. The game does not write over this file, so it forgets e-mail games that you start now. Make the file readable and start the game again.";
 
     // The files of the folder User and the scenario sets. The last value is a whole sentence with the reason.
     internal const string ScenarioSetNotLoaded = "The scenario set %0:s was not loaded: %1:s";

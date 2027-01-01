@@ -12814,6 +12814,7 @@
           "EngineObject._owner": null,
           "OwningNode._children": []
         },
+        "EmailGameControl._indexState": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"

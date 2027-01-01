@@ -1,4 +1,5 @@
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using Microsoft.Extensions.Logging;
 
 namespace Aow.Platform;
@@ -56,7 +57,7 @@ public static class PlayerFolders
         {
             action();
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        catch (Exception error) when (PhysicalFileSystem.IsCanonicalFailure(error))
         {
             HostLog.HostError(logger, error: error, location: "PlayerFolders");
         }
