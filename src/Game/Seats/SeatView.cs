@@ -21,6 +21,9 @@ public sealed class SeatView
     private const int LongestPlaceList = 16;
     private const int LongestBagList = 6;
 
+    /// <summary>The view names the last paid day when it is at most this many days away.</summary>
+    private const int LongestPay = 15;
+
     /// <summary>The limit of a view in tokens, by <see cref="CountTokens"/>. Lists get shorter for it in the order of <see cref="FitPage"/>, and what always stays can go past it.</summary>
     internal const int LongestView = 9_000;
 
@@ -75,7 +78,7 @@ public sealed class SeatView
             SeatText.OrderRules,
             .. GoalLines(map),
             .. lastDay is { } day ? [string.Format(CultureInfo.InvariantCulture, format: SeatText.MatchEnds, arg0: day)] : Array.Empty<string>(),
-            Line($"Day {map.Day} gold {player.Gems} income {player.Income} upkeep {player.Upkeep} mana {player.MagicControl.Mana}"),
+            Line($"Day {map.Day} gold {player.Gems} income {player.Income} upkeep {player.Upkeep} mana {player.MagicControl.Mana}{PayText(player)}"),
             .. news.Text is { } newsText ? [newsText] : Array.Empty<string>(),
             .. scout.EndedGoals.Select(static goal => goal.Text),
             SeatText.Legend,
@@ -84,6 +87,16 @@ public sealed class SeatView
         (IReadOnlyList<string> lines, IReadOnlyList<SeatOffer> offers) = FitPage(scout, head: head);
         string hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', values: lines))));
         return new SeatView(Line($"{play}-{decision}-{hash[..RequestHashLength]}"), day: map.Day, lines: lines, offers: offers, news: news);
+    }
+
+    // The game takes the income and the upkeep at the start of the next turn (PlayerControl.CreditGoldAndMorale). A player
+    // sees the morale of his units in their panels.
+    private static string PayText(Player player)
+    {
+        int loss = player.Upkeep - player.Income;
+        return loss <= 0 || player.Gems / loss > LongestPay ? ""
+            : player.Gems < loss ? SeatText.GoldIsShort
+            : string.Format(CultureInfo.InvariantCulture, format: SeatText.GoldLasts, arg0: player.Gems / loss);
     }
 
     /// <summary>About how many tokens a model reads for these lines.</summary>

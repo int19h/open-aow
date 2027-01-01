@@ -148,7 +148,7 @@ public sealed class SeatPlayMatchTests(ITestOutputHelper output) : SeatPlayTestB
         string bag = Assert.Single(rival.Status.View, static line => line.StartsWith("I1 ", comparisonType: StringComparison.Ordinal));
         Assert.EndsWith($" seen now: {SeatText.UnknownItems}", bag);
         Assert.DoesNotContain(rival.Status.View, static line => line.Contains("Oak Shield", comparisonType: StringComparison.Ordinal));
-        Assert.Contains(rival.Status.View, static line => line.EndsWith(", free item places: unit 0 8", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(rival.Status.View, static line => line.EndsWith(", free item places: unit 0 8, no order, stays here", comparisonType: StringComparison.Ordinal));
         Assert.Contains($"{name}.go.I1", collection: rival.Status.Offers);
 
         // Two bags that differ only in their content give the same view.

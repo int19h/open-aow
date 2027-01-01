@@ -6,7 +6,8 @@ namespace Aow.Game.Seats;
 /// <summary>Which foreign armies can attack a field before the seat has its next turn, as far as the seat knows.</summary>
 internal sealed class SeatDangers
 {
-    private const int UnseenRadius = 6;
+    /// <summary>About the walk of one day. A foot soldier has 26 points, a rider has more, and a field of easy ground costs 3 or 4.</summary>
+    private const int UnseenRadius = 10;
 
     /// <summary>A hostile army counts as near for this many days after the sighting. Its range grows each day.</summary>
     private const int LongestMemory = 3;
