@@ -40,7 +40,7 @@ public class ResearchSpellAIPlayerAction(CustomNode? owner) : AIPlayerAction(own
 
             if (choices.Count != 0)
             {
-                Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+                Engine.SeedFromStrategicMap();
                 int index = choices.PickWeightedIndex(weight: choice => choice.Value, bonus: 0, generator: Engine.Random);
                 ResearchChoice pickedChoice = choices[index];
                 _ = Control.Player.MagicControl.ExecuteResearchSpell(SpellId.FromOriginal(pickedChoice.Spell.Value));

@@ -192,7 +192,7 @@ public class CallHero : Spell
         Hero? result;
         if (heroes.Count != 0)
         {
-            Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+            Engine.SeedFromStrategicMap();
             int index = heroes.PickWeightedIndex(weight: calledHero => calledHero.Weight, bonus: 0, generator: Engine.Random);
             result = heroes[index].Hero;
         }

@@ -86,6 +86,15 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     // one process draw independent streams (issue 335).
     public DelphiRandomGenerator Random { get; } = new();
 
+    // A roll that follows draws from this generator. The original assigns RandSeed from one
+    // draw of the map generator, AoWHSMap.Random($FFFFFF), immediately before that roll.
+    // CityWall.pas does it before wall damage, UnHolyG.pas before unholy ground damage, and
+    // Diplomacy.pas before the units of a campaign transfer. The draw advances DefendersSeed.
+    // The value it returns then replaces this seed, so the roll follows the map and a seed
+    // left by a picture or by an earlier roll is discarded. $FFFFFF is the bound the original
+    // passes.
+    public void SeedFromStrategicMap() => Random.Seed = StrategicMap.Random(16_777_215);
+
     // The main form sets it before anything draws. A host that draws nothing has none.
     [AllowNull]
     public ImageLibraryFont CombatFont { get; set; }

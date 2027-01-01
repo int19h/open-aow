@@ -155,7 +155,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                         {
                             if (_freeStrikeUnit.UnitHexSprite.ActionDone)
                             {
-                                Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+                                Engine.SeedFromStrategicMap();
                                 Strike = CombatObject.CreateStrikeCombatAction(_freeStrikeUnit, target: Unit, defensive: true);
                                 _freeStrikeUnit.UnitHexSprite.Action = Strike.Damage == 0 ? TacticalBattleUnitHexSprite.SpriteAction.MeleeMiss : TacticalBattleUnitHexSprite.SpriteAction.MeleeHit;
 

@@ -132,7 +132,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
     public void TriggerArmyDamage(ArmyHexSprite armyHexSprite)
     {
         int count = 0;
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
             ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_poisonPlantDamageText),

@@ -119,7 +119,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     {
         if (visit.HexNumber == 0 && ability.StrikeReach.HasFlag(StrikeTargets.Units))
         {
-            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
+            Engine.SeedFromStrategicMap();
             DamageCombatAction? damageAction = ability.CreateStrikeCombatAction(strike.Attacker, target: Unit);
             if (damageAction is not null)
             {
@@ -142,7 +142,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
                     && Owner.TerrainNumber != TerrainType.Water.ToOriginal()
                     && Owner.TerrainNumber != TerrainType.Lava.ToOriginal())))
         {
-            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
+            Engine.SeedFromStrategicMap();
             DamageCombatAction spellDamage = spell.CreateCombatAction<DamageCombatAction>(strike.Attacker, target: Unit, chargeMana: false);
             if (spellDamage.Damage > 0)
             {

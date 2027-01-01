@@ -102,15 +102,15 @@ public partial class ListBox : Control
         switch (_textOnly)
         {
             case 0:
-                LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
-                LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 6);
+                LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.TopEdge);
+                LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.BottomEdge);
                 if (topEdge.Height + bottomEdge.Height > WinHeight)
                 {
                     SetWinHeightWithoutInvalidate(topEdge.Height + bottomEdge.Height);
                 }
 
-                LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3);
-                LibraryImage rightEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 4);
+                LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.LeftEdge);
+                LibraryImage rightEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.RightEdge);
                 if (leftEdge.Width + rightEdge.Width > WinWidth)
                 {
                     SetWinWidthWithoutInvalidate(leftEdge.Width + rightEdge.Width);
@@ -250,9 +250,9 @@ public partial class ListBox : Control
                         SizedRectangle frameRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
                         _imageLibraryFrame!.DrawFrame(_imageLibraryIndexFrame, area: frameRectangle, ref lockedSurface);
-                        LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
-                        LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 6);
-                        LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3);
+                        LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.TopEdge);
+                        LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.BottomEdge);
+                        LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.LeftEdge);
                         SizedRectangle interiorRectangle = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, WinWidth - leftEdge.Width - _scrollWidth, WinHeight - topEdge.Height - bottomEdge.Height);
                         _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTextureNormal, area: interiorRectangle, ref lockedSurface);
                         x = Window.AbsoluteLeft + WinLeft + leftEdge.Width;
@@ -395,7 +395,7 @@ public partial class ListBox : Control
             int itemIndex;
             if (_textOnly == 0)
             {
-                LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
+                LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.TopEdge);
                 itemIndex = ((y - Window.AbsoluteTop - WinTop - topEdge.Height) / ItemHeight) + FirstShownItem;
             }
             else
@@ -484,7 +484,7 @@ public partial class ListBox : Control
             Handled = true;
             if (_textOnly == 0)
             {
-                LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
+                LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.TopEdge);
                 HoverItem = ((y - Window.AbsoluteTop - WinTop - topEdge.Height) / ItemHeight) + FirstShownItem;
             }
             else

@@ -360,7 +360,7 @@ public sealed class CampaignTransferSettings : EngineObject
             _spellsDefault = players.MagicControl.SpellsDefault;
             _researchSpellId = engineStrategicMap.Players[player].MagicControl.ResearchSpellId;
             _researchPointsLeft = engineStrategicMap.Players[player].MagicControl.ResearchPointsLeft;
-            Engine.Random.Seed = engineStrategicMap.Random(16777215);
+            Engine.SeedFromStrategicMap();
             GenerateTransferUnits(units);
             units.Dispose();
         }

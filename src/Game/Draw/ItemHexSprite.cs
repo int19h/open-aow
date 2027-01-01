@@ -117,7 +117,7 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
         if (_generateMode != ItemHexSpriteGenerateMode.UserDefined)
         {
             GameEngine engine = Engine;
-            engine.Random.Seed = engine.StrategicMap.Random(16777215);
+            engine.SeedFromStrategicMap();
             Items.SetChangedHandler(null);
             if (_generateMode == ItemHexSpriteGenerateMode.Random)
             {

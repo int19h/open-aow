@@ -213,7 +213,7 @@ internal static class TacticalTables
                         CityWall? wall = combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild<CityWall>(CityWall.ClassId);
                         if (wall is null && side == CombatSideIndex.Attacker)
                         {
-                            wall = combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild(2_229_510) as CityWall;
+                            wall = combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild(CombatStructure.ClassId) as CityWall;
                         }
 
                         if (distanceFromStart == 1)
@@ -259,7 +259,7 @@ internal static class TacticalTables
                                             while (wall is null && neighborHexNumber <= HexGeometry.NeighborCount)
                                             {
                                                 (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(startX, startY, hexNumber: neighborHexNumber);
-                                                wall = combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild<CityWall>(CityWall.ClassId) ?? combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(2_229_510) as CityWall;
+                                                wall = combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild<CityWall>(CityWall.ClassId) ?? combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(CombatStructure.ClassId) as CityWall;
                                                 neighborHexNumber += 1;
                                             }
 

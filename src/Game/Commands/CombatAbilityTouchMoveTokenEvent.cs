@@ -126,7 +126,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                         {
                                             PathStep otherWallStepForY = Path[0];
                                             PathStep otherWallStepForX = Path[0];
-                                            _wall = engineCombatMap.MapContainer.MapLevels[0].GetField(otherWallStepForX.Location.X, otherWallStepForY.Location.Y).FindOwnedChild(2_229_510) as CityWall;
+                                            _wall = engineCombatMap.MapContainer.MapLevels[0].GetField(otherWallStepForX.Location.X, otherWallStepForY.Location.Y).FindOwnedChild(CombatStructure.ClassId) as CityWall;
                                         }
 
                                         if (_wall is null && touchMoveKind == TouchMoveKind.WallCrushing)
@@ -191,7 +191,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                 {
                                     case TouchMoveKind.WallCrushing:
                                         Step = TokenStep.End;
-                                        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+                                        Engine.SeedFromStrategicMap();
                                         // This ability is not the self destruction, so the test above found the wall.
                                         int defense = _wall!.GetDefense();
                                         int executeDamageRole = AbilityRules.ExecuteDamageRole(TacticalTables.TacticalBattleDamage[0], attackDefense: TacticalTables.TacticalBattleAttack[0] - defense, engine: Engine);
@@ -262,7 +262,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                                     }
                                                     else
                                                     {
-                                                        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+                                                        Engine.SeedFromStrategicMap();
                                                         Strike = CombatObject.CreateStrikeCombatAction(Unit, target: hexSprite.Unit, defensive: true);
                                                         if (Strike.Damage > 0)
                                                         {
@@ -342,7 +342,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                 {
                                     if (!_successful && PreviousUnitOrNull is not null && PreviousUnit.IsEnabled && !PreviousUnit.IsLocked() && CombatObject.MeleeDamageTypes(PreviousUnit) != DamageTypes.None && PreviousUnit.Side != Unit.Side)
                                     {
-                                        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+                                        Engine.SeedFromStrategicMap();
                                         Strike = CombatObject.CreateStrikeCombatAction(PreviousUnit, target: Unit, defensive: true);
                                         PreviousUnit.UnitHexSprite.Action = Strike.Damage == 0 ? TacticalBattleUnitHexSprite.SpriteAction.MeleeMiss : TacticalBattleUnitHexSprite.SpriteAction.MeleeHit;
 
