@@ -81,6 +81,18 @@ public sealed class PoFileTests
     }
 
     [Theory]
+    [InlineData("charset=utf-8")]
+    [InlineData("CHARSET=Utf-8;")]
+    [InlineData("charset=\\\"UTF-8\\\"")]
+    public void TheHeaderNamesUtf8InAnyLetterCaseAndInQuotes(string charset)
+    {
+        PoFile file = Read(Encoding.UTF8.GetBytes($"msgid \"\"\nmsgstr \"\"\n\"Content-Type: Text/Plain; {charset}\\n\"\n\nmsgctxt \"x\"\nmsgid \"a\"\nmsgstr \"b\"\n"));
+        TextEntry entry = Assert.Single(file.Entries);
+        Assert.Equal("b", entry.Translation);
+        Assert.Equal(6, entry.Line);
+    }
+
+    [Theory]
     [InlineData("msgid \"a\"\nmsgstr \"b\"\nbad \"x\"", 3)]
     [InlineData("msgid \"\"\nmsgstr \"\"\n\"Content-Type: text/plain; charset=UTF-8; extra\\n\"", 3)]
     [InlineData("\"without a keyword\"", 1)]

@@ -1,4 +1,7 @@
+using System.Buffers;
+using System.Buffers.Binary;
 using System.IO.Compression;
+using Aow.Formats.Original;
 
 namespace Aow.Formats;
 
@@ -56,9 +59,8 @@ public static class PackedDocument
     }
 
     /// <summary>
-    /// The JSON of a document in any packing. A damaged or cut file and a text over the limit fail
-    /// with a diagnostic. The unpacker of gzip does not see that a file is cut, so the JSON reader
-    /// refuses what is left of the text.
+    /// The JSON of a document in any packing. A damaged or cut file, bytes after the end of the
+    /// compressed data and a text over the limit fail with a diagnostic.
     /// </summary>
     public static byte[] Unpack(byte[] bytes, string? fileName = null, FormatLimits? limits = null)
     {
@@ -68,32 +70,91 @@ public static class PackedDocument
             return bytes;
         }
 
-        long limit = (limits ?? FormatLimits.Default).DecompressedBytes;
+        using UnpackedText text = new((limits ?? FormatLimits.Default).DecompressedBytes, fileName);
         try
         {
-            using MemoryStream input = new(bytes, writable: false);
-            using Stream unpacker = packing == DocumentPacking.Gzip
-                ? new GZipStream(input, mode: CompressionMode.Decompress)
-                : new ZstandardStream(input, mode: CompressionMode.Decompress);
-            using MemoryStream output = new();
-            byte[] buffer = new byte[81_920];
-            int read;
-            while ((read = unpacker.Read(buffer, offset: 0, count: buffer.Length)) > 0)
+            if (packing == DocumentPacking.Gzip)
             {
-                if (output.Length + read > limit)
-                {
-                    throw new ConversionException(new FormatDiagnostic(Codes.Limit, Message: $"The decompressed document exceeds {limit} bytes.") { File = fileName, Offset = 0 });
-                }
-
-                output.Write(buffer, offset: 0, count: read);
+                UnpackGzip(bytes, text);
+            }
+            else
+            {
+                UnpackZstandard(bytes, text);
             }
 
-            return output.ToArray();
+            return text.ToArray();
         }
         catch (Exception error) when (error is InvalidDataException or IOException)
         {
             string name = packing == DocumentPacking.Gzip ? "gzip" : "Zstandard";
             throw new ConversionException(new FormatDiagnostic(Codes.Compression, Message: $"The {name} document is corrupt: {error.Message}") { File = fileName, Offset = 0 });
         }
+    }
+
+    // GZipStream reads joined members as one text, ignores other bytes after the end, and ends a cut file
+    // without an error. The last eight bytes of a whole file are the checksum and the length of its text.
+    private static void UnpackGzip(byte[] bytes, UnpackedText text)
+    {
+        using MemoryStream input = new(bytes, writable: false);
+        using GZipStream unpacker = new(input, mode: CompressionMode.Decompress);
+        byte[] buffer = new byte[81_920];
+        int read;
+        while ((read = unpacker.Read(buffer, offset: 0, count: buffer.Length)) > 0)
+        {
+            text.Add(buffer.AsSpan(0, length: read));
+        }
+
+        byte[] unpacked = text.ToArray();
+        ReadOnlySpan<byte> end = bytes.AsSpan(Math.Max(0, bytes.Length - 8));
+        if (end.Length < 8 || BinaryPrimitives.ReadUInt32LittleEndian(end) != Crc32.Compute(unpacked) || BinaryPrimitives.ReadInt32LittleEndian(end[4..]) != unpacked.Length)
+        {
+            throw new InvalidDataException("The file is cut, or something follows the end of the compressed data.");
+        }
+    }
+
+    private static void UnpackZstandard(byte[] bytes, UnpackedText text)
+    {
+        using ZstandardDecoder decoder = new();
+        ReadOnlySpan<byte> input = bytes;
+        byte[] buffer = new byte[81_920];
+        OperationStatus status;
+        do
+        {
+            status = decoder.Decompress(input, destination: buffer, bytesConsumed: out int consumed, bytesWritten: out int written);
+            text.Add(buffer.AsSpan(0, length: written));
+            input = input[consumed..];
+        }
+        while (status == OperationStatus.DestinationTooSmall);
+
+        string? damage = status switch
+        {
+            OperationStatus.Done => input.IsEmpty ? null : "Something follows the end of the compressed data.",
+            OperationStatus.NeedMoreData => "The file is cut.",
+            OperationStatus.DestinationTooSmall or OperationStatus.InvalidData or _ => "The compressed data is damaged.",
+        };
+        if (damage is not null)
+        {
+            throw new InvalidDataException(damage);
+        }
+    }
+
+    /// <summary>The text that comes out of a file, up to the limit.</summary>
+    private sealed class UnpackedText(long limit, string? fileName) : IDisposable
+    {
+        private readonly MemoryStream _output = new();
+
+        public void Add(ReadOnlySpan<byte> part)
+        {
+            if (_output.Length + part.Length > limit)
+            {
+                throw new ConversionException(new FormatDiagnostic(Codes.Limit, Message: $"The decompressed document exceeds {limit} bytes.") { File = fileName, Offset = 0 });
+            }
+
+            _output.Write(part);
+        }
+
+        public byte[] ToArray() => _output.ToArray();
+
+        public void Dispose() => _output.Dispose();
     }
 }

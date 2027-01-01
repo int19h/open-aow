@@ -582,10 +582,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                 ? $"{Engine.StartupDirectory}Dict\\CampMaps.mld"
                 : $"{Engine.StartupDirectory}Dict\\CustMaps.mld";
 
-            if (RtlHost.Files.FileExists(fileName))
-            {
-                Engine.TranslateEngineObjectFromFile(this, fileName);
-            }
+            Engine.TranslateEngineObjectFromFile(this, fileName);
         }
     }
 

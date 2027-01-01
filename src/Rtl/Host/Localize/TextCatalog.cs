@@ -1,17 +1,39 @@
+using System.Globalization;
+using System.Text;
+using Aow.Rtl.Host;
+using Microsoft.Extensions.Logging;
+
 namespace Aow.Rtl.Localize;
 
-/// <summary>One language, with English as the last source after the installed dictionary.</summary>
+/// <summary>
+/// The texts of one language. A text that it does not have is asked of the next language of its chain, which ends
+/// with English (docs/specs/texts.md).
+/// </summary>
 public sealed class TextCatalog
 {
-    private readonly Dictionary<string, List<TextEntry>> _entries = [];
-    private readonly TextCatalog? _english;
+    // A language can use thousands of characters that the fonts do not have. The log names this many.
+    private const int LoggedCharactersCount = 40;
 
-    public TextCatalog(IEnumerable<TextEntry> entries, TextCatalog? english = null)
+    private const string PortPrefix = TextPlace.PortDomain + "/";
+
+    private readonly Dictionary<string, List<TextEntry>> _entries = [];
+    private readonly HashSet<(string Text, string Reference)> _missing = [];
+    private readonly TextCatalog? _next;
+    private readonly string _tag;
+    private readonly int _column;
+
+    /// <param name="entries">The entries, the strongest last.</param>
+    /// <param name="next">The language that answers when this one does not.</param>
+    /// <param name="tag">The language. Its dictionary of the original answers after the entries of the same place.</param>
+    public TextCatalog(IEnumerable<TextEntry> entries, TextCatalog? next = null, string tag = LocalizationLanguage.English)
     {
-        _english = english;
+        _next = next;
+        _tag = tag;
+        _column = LocalizationLanguage.OwnColumn(tag);
+        SortedSet<int> unknown = [];
         foreach (TextEntry entry in entries)
         {
-            if (entry.Plural is not null || entry.Translation.Length == 0 || entry.Flags.Contains("fuzzy"))
+            if (!entry.IsUsed)
             {
                 continue;
             }
@@ -22,7 +44,12 @@ public sealed class TextCatalog
                 _entries.Add(entry.Text, value: matches);
             }
 
-            matches.Add(entry);
+            matches.Add(Ascii.IsValid(entry.Translation) ? entry : entry with { Translation = Narrow(entry.Translation, unknown) });
+        }
+
+        if (unknown.Count != 0)
+        {
+            HostLog.Warning(RtlHost.Logger, text: UnknownCharacters(tag, unknown));
         }
     }
 
@@ -34,42 +61,134 @@ public sealed class TextCatalog
         }
 
         string key = text.Replace("<eol>", newValue: "\n");
-        return Lookup(key, place: place) ?? dictionary?.Lookup(text, place: place) ?? _english?.Lookup(key, place: place) ?? text;
+        for (TextCatalog? catalog = this; catalog is not null; catalog = catalog._next)
+        {
+            (string? near, string? far) = catalog.Find(key, place: place);
+            string? original = near is null && dictionary is not null && dictionary.Language == catalog._column ? dictionary.Lookup(text, place: place) : null;
+            if ((near ?? original ?? far) is { } translation)
+            {
+                return translation;
+            }
+
+            if (catalog == this && _next is not null)
+            {
+                NoteMissing(key, place: place);
+            }
+        }
+
+        return text;
     }
 
-    private string? Lookup(string key, TextPlace place)
+    /// <summary>The answer of this language alone for a text that the port added, or null.</summary>
+    internal string? OwnPortText(string text)
+    {
+        // A text of the port that only another domain has is no answer.
+        (string? near, string? far) = Find(text, place: new(TextPlace.PortDomain), ownDomainOnly: true);
+        return near ?? far;
+    }
+
+    // Near is an entry of the same place, or else one for the whole domain. An entry without a place serves every domain.
+    // Far is an entry of another place of the domain, or else of another domain. The dictionary of the original comes
+    // before it, because such an entry is written for that other place. An entry of a port text does not serve another
+    // domain: the name of the language stands at the word "English", and that is no translation of the word on a map.
+    private (string? Near, string? Far) Find(string key, TextPlace place, bool ownDomainOnly = false)
     {
         if (!_entries.TryGetValue(key, out List<TextEntry>? matches))
         {
-            return null;
+            return default;
         }
 
-        // Later entries win within a level. An earlier exact place still beats a later domain.
+        // A later entry wins within a level. An earlier exact place still beats a later domain.
         string exact = place.Reference;
         string prefix = place.Domain + "/";
         string? domain = null;
+        string? neighbor = null;
+        string? elsewhere = null;
         for (int index = matches.Count - 1; index >= 0; index--)
         {
             TextEntry entry = matches[index];
             if (entry.References.IsEmpty)
             {
                 domain ??= entry.Translation;
+                continue;
             }
 
+            bool servesElsewhere = true;
             foreach (string reference in entry.References)
             {
                 if (reference == exact)
                 {
-                    return entry.Translation;
+                    return (entry.Translation, null);
                 }
 
-                if (reference == place.Domain || reference.AsSpan().StartsWith(prefix))
+                if (reference == place.Domain)
                 {
                     domain ??= entry.Translation;
                 }
+                else if (reference.AsSpan().StartsWith(prefix))
+                {
+                    neighbor ??= entry.Translation;
+                }
+
+                servesElsewhere &= reference != TextPlace.PortDomain && !reference.AsSpan().StartsWith(PortPrefix);
+            }
+
+            if (servesElsewhere)
+            {
+                elsewhere ??= entry.Translation;
             }
         }
 
-        return domain;
+        return (domain, neighbor ?? (ownDomainOnly ? null : elsewhere));
+    }
+
+    // The list of what a translator still has to do. Each text comes once for each place. Many labels of the forms hold
+    // only number signs or a number until the game fills them.
+    private void NoteMissing(string key, TextPlace place)
+    {
+        if (!RtlHost.Logger.IsEnabled(LogLevel.Debug) || !key.Any(char.IsLetter))
+        {
+            return;
+        }
+
+        string reference = place.Reference;
+        lock (_missing)
+        {
+            if (!_missing.Add((key, reference)))
+            {
+                return;
+            }
+        }
+
+        HostLog.MissingText(RtlHost.Logger, tag: _tag, reference: reference, text: key.Replace("\n", newValue: "\\n"));
+    }
+
+    // The fonts have the characters of Windows code page 1252. Any other character shows as a question mark.
+    private static string Narrow(string translation, SortedSet<int> unknown)
+    {
+        StringBuilder narrowed = new(translation.Length);
+        foreach (Rune rune in UnicodeFormC.Fold(translation).EnumerateRunes())
+        {
+            string character = rune.ToString();
+            if (character.Length == 1 && Cp1252.IsMapped(character[0]))
+            {
+                _ = narrowed.Append(character);
+            }
+            else
+            {
+                _ = narrowed.Append('?');
+                _ = unknown.Add(rune.Value);
+            }
+        }
+
+        return narrowed.ToString();
+    }
+
+    private static string UnknownCharacters(string tag, SortedSet<int> unknown)
+    {
+        string list = string.Join(separator: ", ", values: unknown.Take(LoggedCharactersCount)
+            .Select(code => string.Create(CultureInfo.InvariantCulture, handler: $"{char.ConvertFromUtf32(code)} (U+{code:X4})")));
+        string rest = unknown.Count > LoggedCharactersCount ? $" and {unknown.Count - LoggedCharactersCount} more" : "";
+        return $"The fonts of the game do not have these characters of the language {tag}, and the game shows each one as a question mark: {list}{rest}.";
     }
 }

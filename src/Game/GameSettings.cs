@@ -1,6 +1,7 @@
 // Translated from AoWReg.pas.
 using System.Globalization;
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiConversions;
 using static Aow.Rtl.DelphiStrings;
 
@@ -270,10 +271,30 @@ public sealed partial class GameSettings : DelphiRegistry
     public void WriteDebugMode(bool enabled) => Boolean("General", name: "Debug Mode", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:428
-    public void WriteLanguage(Language language)
+    public void WriteLanguage(Language language) => WriteLanguage((int)language, tag: "");
+
+    /// <summary>Saves the language for the next start of the game. The running game keeps its language.</summary>
+    /// <param name="tag">The name of the language, such as <c>de</c> or <c>pt-BR</c>.</param>
+    public void WriteLanguageTag(string tag)
     {
-        int languageOrdinal = (int)language;
+        LocalizationRuntime.KeepRunningLanguage();
+        WriteLanguage(LocalizationLanguage.FromTag(tag), tag);
+    }
+
+    private void WriteLanguage(int languageOrdinal, string tag)
+    {
         Int32("General", "Language", ref languageOrdinal, mode: ReadWriteMode.Write);
+        String("General", name: "Language Tag", value: ref tag, mode: ReadWriteMode.Write);
+    }
+
+    /// <summary>The saved language. A settings file of the original has only the number.</summary>
+    public string ReadLanguageTag()
+    {
+        string tag = "";
+        String("General", name: "Language Tag", value: ref tag, mode: ReadWriteMode.Read);
+        int languageOrdinal = 0;
+        Int32("General", "Language", ref languageOrdinal, mode: ReadWriteMode.Read);
+        return LocalizationLanguage.IsTag(tag) ? tag : LocalizationLanguage.Tag(languageOrdinal);
     }
 
     // AoWReg.pas:436
@@ -583,12 +604,7 @@ public sealed partial class GameSettings : DelphiRegistry
         => throw new NotImplementedException();
 
     // Automatic and English retain the shipped forcing behavior.
-    public Language ReadLanguage()
-    {
-        int languageOrdinal = 0;
-        Int32("General", "Language", ref languageOrdinal, mode: ReadWriteMode.Read);
-        return languageOrdinal is >= (int)Language.German and <= (int)Language.Italian ? (Language)languageOrdinal : Language.English;
-    }
+    public Language ReadLanguage() => (Language)LocalizationLanguage.FromTag(ReadLanguageTag());
 
     private static Rect StringToRectangle(string rectangleText)
     {

@@ -1068,6 +1068,7 @@ public sealed class DialogReviewFold3Tests
             RealmWindow realm = ui.Add(new RealmWindow(ui));
             FillControls(realm, owner: _bins);
             Events = ui.Add(new MapEvents(ui));
+            FillControls(ui.Add(new TargetSelectionDialog(ui)), owner: _bins);
             PlayerInfoWindow playerInfo = ui.Add(new PlayerInfoWindow(ui));
             FillControls(playerInfo, owner: _bins);
             _ = ui.Add(new VideoDialog(ui));

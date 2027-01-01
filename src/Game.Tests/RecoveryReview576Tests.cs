@@ -443,6 +443,7 @@ public sealed class RecoveryReview576Tests
         SetMember(titleWindow, name: nameof(TitleWindow.MainWindow), value: new Window(owner));
         TaskBar taskBar = ui.Add(new TaskBar(ui));
         SetMember(taskBar, name: nameof(TaskBar.TaskWindow), value: new Window(owner));
+        SetMember(ui.Add(new TargetSelectionDialog(ui)), name: nameof(TargetSelectionDialog.Window), value: new Window(owner));
         PlayerInfoWindow playerInfo = ui.Add(new PlayerInfoWindow(ui));
         SetMember(playerInfo, name: nameof(PlayerInfoWindow.MainWindow), value: new Window(owner));
         ControlWindow controlWindow = ui.Add(new ControlWindow(ui));

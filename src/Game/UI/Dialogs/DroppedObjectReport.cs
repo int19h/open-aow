@@ -79,7 +79,7 @@ public sealed class DroppedObjectReport(string fileName)
             return false;
         }
 
-        Show(dialog, lines: Lines());
+        MessageDialog.ShowNotice(dialog, lines: Lines().AsSpan());
         IsReported = true;
         return true;
     }
@@ -108,19 +108,6 @@ public sealed class DroppedObjectReport(string fileName)
 
         lines.Add(PortMessage.Translate(PortText.FullDroppedList));
         return lines.ToImmutable();
-    }
-
-    // The OK message the way ShowDemoMessage shows one: no event, so OK only hides the dialog.
-    private static void Show(MessageDialog dialog, ImmutableArray<string> lines)
-    {
-        MessageDialog.ResetMessageDialog(dialog);
-        foreach (string line in lines)
-        {
-            _ = dialog.MessageMemo.Items.Add(line);
-        }
-
-        dialog.OKPanel.Visible = true;
-        dialog.Window.Visible = true;
     }
 
     private static string FirstLine(string message)

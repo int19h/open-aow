@@ -287,9 +287,10 @@ public static class FileBoundary
             // An unreadable file lists nothing and logs nothing, as before.
             return new FileOutcome<byte[]>.Worked([]);
         }
-        if (!GameFiles.IsOwnDocument(head))
+        if (!GameFiles.IsOwnDocument(head) && !GameFiles.HasOwnExtension(fileName))
         {
-            // An original lists its leading bytes without a preflight. The open is logged like
+            // An original lists its leading bytes without a preflight. Under an own name such a file can
+            // be a damaged document, so it takes the whole read. The open is logged like
             // every other one.
             _ = Record(files, fileName, report: new GameFileReport
             {

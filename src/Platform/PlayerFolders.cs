@@ -12,6 +12,9 @@ public static class PlayerFolders
     // The folder that a player copies a save into before the game made one.
     private const string SaveFolder = "Save";
 
+    // The folder that a player copies a language into (docs/specs/texts.md). An empty one changes nothing.
+    private const string TextFolder = "Text";
+
     /// <summary>
     /// Makes <paramref name="playerDirectory"/> ready for the start of the application, and moves the player's
     /// files there from <paramref name="settingsDirectory"/>, where an earlier version kept them. A file or a
@@ -35,13 +38,13 @@ public static class PlayerFolders
                 }
             }
         }, logger);
-        EnsureTurnFolders(playerDirectory, logger);
+        EnsureFolders(playerDirectory, logger);
     }
 
-    /// <summary>Makes Save, EmailIn and EmailOut on the first use of <paramref name="playerDirectory"/>.</summary>
-    public static void EnsureTurnFolders(string playerDirectory, ILogger logger)
+    /// <summary>Makes the folders that a player looks for on the first use of <paramref name="playerDirectory"/>: Save, EmailIn, EmailOut and Text.</summary>
+    public static void EnsureFolders(string playerDirectory, ILogger logger)
     {
-        foreach (string name in new[] { "EmailIn", "EmailOut", SaveFolder })
+        foreach (string name in new[] { "EmailIn", "EmailOut", SaveFolder, TextFolder })
         {
             Try(() => _ = Directory.CreateDirectory(Existing(playerDirectory, name: name)), logger);
         }

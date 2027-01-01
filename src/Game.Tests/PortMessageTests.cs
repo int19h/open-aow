@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Aow.Game.Text;
@@ -112,15 +113,15 @@ public sealed class PortMessageTests
                     RtlHost.Settings = new BrokenSettings();
                     break;
                 case "texts that do not load":
-                    LocalizationRuntime.Install("de", load: static () => throw new InvalidOperationException("no texts"));
+                    LocalizationRuntime.Install(new Texts(static () => throw new InvalidOperationException("no texts")));
                     break;
                 default:
                     string value = broken == "a wrong kind of value" ? "%0:d" : "%7:s";
-                    LocalizationRuntime.Install("de", load: () =>
+                    LocalizationRuntime.Install(new Texts(() =>
                     [
                         new(InputFaultText.ContinuedWithSave, Translation: $"Fehler {value}", References: [], Flags: []),
                         new(InputFaultText.DrawLeftOutWithLog, Translation: $"Fehler {value}", References: [], Flags: []),
-                    ]);
+                    ]));
                     break;
             }
 
@@ -130,7 +131,7 @@ public sealed class PortMessageTests
         }
         finally
         {
-            EmbeddedTexts.Install();
+            LanguageFiles.Install();
         }
     }
 
@@ -142,6 +143,11 @@ public sealed class PortMessageTests
         InputFault.ShowMessage = text => shown = text;
         InputFault.NoteIgnored(new InvalidOperationException("probe"));
         return shown;
+    }
+
+    private sealed class Texts(Func<ImmutableArray<TextEntry>> load) : ITextSource
+    {
+        public TextFiles Read(string tag, string folder) => new(load(), HasFolder: false, Faults: []);
     }
 
     private sealed class BrokenSettings : ISettingsStore

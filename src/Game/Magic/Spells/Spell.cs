@@ -3,6 +3,7 @@ using System.Globalization;
 using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
+using Aow.Engine.Storage;
 using Aow.Formats.Tree;
 using Aow.Game.AI;
 using Aow.Game.Audio;
@@ -22,7 +23,7 @@ namespace Aow.Game.Magic.Spells;
 
 // (name, control types, spell ID, base mana cost, sphere, level, type, text, sounds, images.
 // remain unresolved Integers)
-public partial class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>
+public partial class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>, ICatalogText
 {
     // Spells.PAS:187. The share of upkeep the computer still counts as an expense.
     private const double CountedUpkeepShare = 0.8;
@@ -46,6 +47,8 @@ public partial class Spell(SpellId spellId, CustomNode? owner) : EngineObject(ow
     public SpellId SpellId { get; } = spellId;
 
     /// <summary>The catalog key. The mod half is <see cref="CatalogKey.BaseModId"/> until milestone 10.5. The name half is the member name.</summary>
+    string? ICatalogText.TextEntry => SpellId.ToName(SpellId.Value) is { } name ? $"spells.{name}" : null;
+
     public CatalogKey StableKey
     {
         get

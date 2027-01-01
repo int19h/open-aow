@@ -2,6 +2,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
+using Aow.Engine.Storage;
 using Aow.Formats.Tree;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
@@ -16,7 +17,7 @@ namespace Aow.Game.World;
 // the resource of map objects. FEngine (set by the engine activation message),
 // _showPriorityOffset (id 4), _imageLibrary (id 8), _imageSequenceList (nil without complex
 // images. ids 9, 10), _terrainList (id 7), _level (id 5), _name (id 6)
-public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropTarget, IEditorPlacement, IStableOrdered<CatalogKey>
+public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropTarget, IEditorPlacement, IStableOrdered<CatalogKey>, ICatalogText
 {
     public new const int ClassId = 65_876;
 
@@ -278,6 +279,8 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
     public TerrainList TerrainList { get; }
     public int Level { get => _level; init => SetLevel(value); }
     public string Name { get; private set; } = "";
+
+    string? ICatalogText.TextEntry => (Owner as MapObjectResourceList)?.TextEntryOf(this);
 
     public CatalogKey StableKey => Owner is MapObjectResourceList catalog
         ? catalog.KeyOf(this)

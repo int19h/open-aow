@@ -30,7 +30,7 @@ internal static class WindowLayoutCheck
         => Enum.TryParse(Environment.GetEnvironmentVariable("AOW_LAYOUT_LANGUAGE"), result: out GameSettings.Language language) ? language : GameSettings.Language.English;
 
     /// <summary>Starts the game with an image of this size. <see cref="Resize"/> changes it later.</summary>
-    public static void Boot(int width, int height, Action<MainForm, HeadlessDisplayHost> body, bool loadSave = false, GameSettings.Language? language = null, MemorySettingsStore? settings = null)
+    public static void Boot(int width, int height, Action<MainForm, HeadlessDisplayHost> body, bool loadSave = false, GameSettings.Language? language = null, MemorySettingsStore? settings = null, Action<string, ISettingsStore>? prepare = null)
         => TitleSceneSizeTests.Boot(
             fullscreen: false,
             allowSwitches: false,
@@ -44,7 +44,8 @@ internal static class WindowLayoutCheck
             loadSave: loadSave,
             minimumImage: s_minimumImage,
             language: language ?? DefaultLanguage,
-            settings: settings);
+            settings: settings,
+            prepare: prepare);
 
     /// <summary>Gives the running game an image of another size, the way a resized desktop window does.</summary>
     public static void Resize(MainForm form, int width, int height)

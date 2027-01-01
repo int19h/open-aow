@@ -373,7 +373,6 @@ public sealed class FileDialogPreviewErrorTests
         using DialogRun run = new();
         StrategicMap prior = run.InstallGame();
         run.PrepareLoadSurface();
-        SetMember(run.Ui.Add(new TargetSelectionDialog(run.Ui)), nameof(TargetSelectionDialog.Window), new Window(run.Owner));
         File.WriteAllBytes(Path.Combine(run.User, "Save", "phone.oasg"), bytes: PackedDocument.Pack(GameFiles.Write(SaveDocument())));
         run.List("phone.oasg");
         run.Dialog.FileLBChange(run.Dialog.FileList);
@@ -2878,6 +2877,7 @@ public sealed class FileDialogPreviewErrorTests
             RealmWindow realm = Ui.Add(new RealmWindow(Ui));
             SetMember(realm, nameof(RealmWindow.Window), new Window(Owner));
             _ = Ui.Add(new MapEvents(Ui));
+            SetMember(Ui.Add(new TargetSelectionDialog(Ui)), nameof(TargetSelectionDialog.Window), new Window(Owner));
             PlayerInfoWindow playerInfo = Ui.Add(new PlayerInfoWindow(Ui));
             SetMember(playerInfo, nameof(PlayerInfoWindow.MainWindow), new Window(Owner));
             SetMember(playerInfo, nameof(PlayerInfoWindow.PlayerLabel), new Label(Owner));

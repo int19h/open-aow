@@ -112,14 +112,24 @@ public sealed class PlayerFoldersTests : IDisposable
         Assert.Empty(Directory.GetFileSystemEntries(Path.Combine(Player, "Save")));
     }
 
-    // Issue 723. The first use of the player folder makes the three folders a turn needs.
+    // Issues 723 and 536. The first use of the player folder makes the three folders a turn needs and the one of the languages.
     [Fact]
-    public void TheFirstUseMakesTheSaveAndEmailFolders()
+    public void TheFirstUseMakesTheFoldersOfSavesEmailAndLanguages()
     {
         Prepare();
         Assert.Equal(
-            [Path.Combine(Player, "EmailIn"), Path.Combine(Player, "EmailOut"), Path.Combine(Player, "Save")],
+            [Path.Combine(Player, "EmailIn"), Path.Combine(Player, "EmailOut"), Path.Combine(Player, "Save"), Path.Combine(Player, "Text")],
             Directory.GetFileSystemEntries(Player).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void AFolderOfLanguagesInAnotherLetterCaseStaysTheOnlyOne()
+    {
+        Put(Player, "text", "nl", "a.po");
+        Prepare();
+        Prepare();
+        Assert.Equal(["EmailIn", "EmailOut", "Save", "text"], Directory.GetDirectories(Player).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.Equal(["text/nl/a.po"], Files(Player));
     }
 
     private void Prepare() => PlayerFolders.Prepare(playerDirectory: Player, settingsDirectory: Settings, logger: NullLogger.Instance);

@@ -149,6 +149,9 @@ new version of the format:
 | `aowconv compress` | Zstandard, level 19, with a checksum | the same |
 | every other command of `aowconv` | open | open |
 
+A postmortem save of a battle without its world is a tactical map. It is no save of a game, so it
+counts as another document and stays open on a phone too.
+
 The host decides for the game: `IRtlHost.CompressesSaves`, which `SdlHost` answers with the operating
 system. The algorithm and the level are one line of `PackedDocument` (`src/Formats/DocumentPacking.cs`).
 The name of a file does not show its form, and a save over a file of the other form replaces it.
@@ -156,9 +159,11 @@ The name of a file does not show its form, and a save over a file of the other f
 Every reader on every system takes open JSON, gzip and Zstandard. The first bytes decide: `1F 8B`
 is gzip and `28 B5 2F FD` is Zstandard. No writer emits gzip, which is for files that a player
 compressed. The unpacked size has the limit of section 2.7. A damaged or cut file fails with
-`E_COMPRESSION`, or with `E_SYNTAX` where a cut gzip file gives the first part of its text. Nothing of
-it loads. A version of the game from before the compressed saves does
-not read them: it takes such a file for a damaged original. `aowconv decompress` (section 3.2) makes the
+`E_COMPRESSION`, and nothing of it loads. Anything after the end of the compressed data is damage
+too. The gzip format allows several members in one file, and .NET reads them as one text, but a save
+has one member and every other file is refused. Damage in the first bytes hides the form, and
+section 2.9 says what happens then. A version of the game from before the compressed saves does not
+read them: it takes such a file for a damaged original. `aowconv decompress` (section 3.2) makes the
 open form, and so does `zstd -d -c <save> > <open save>`.
 
 There are three formatting exceptions. The first is a list of numbers, booleans and names. It takes
@@ -983,7 +988,16 @@ duplicates and non-whitespace trailing content fail. Writers remove BOMs. A firs
 non-whitespace `{` identifies a JSON candidate even when truncated. The mark of gzip or
 Zstandard selects bounded decompression followed only by own-JSON parsing.
 `GameFiles.IsOwnDocument` is the one place that asks whether a file is an own document. Missing or wrong
-markers, unsupported kinds and unsupported versions never fall back to binary.
+members of the envelope, unsupported kinds and unsupported versions never fall back to binary.
+
+A file without `{` and without a mark is read as an original, because an original can have an own
+name. When that fails, `GameFiles.ImportFile` decides which report the player gets. A map or a save
+of the original starts with `CFS` or has `HSM` in its header. The other originals have no mark, so
+for them an original extension counts as the start of an original. A file that starts as an original
+keeps the report of the original format. Any other file fails with `E_CORRUPT` and the message that
+it is damaged or no file of the game, because the damage can be in the mark of a compressed save or
+in the first `{`. The commands of `aowconv` that read an own document say the same about such a file
+under an own extension, and `to-original --dir` counts it as failed and not as skipped.
 
 CFS magic selects a validated original container. Unwrapped originals require a
 matching profile. Extensions select candidates, but ambiguous headerless input
@@ -1092,7 +1106,8 @@ never uses this option.
 playability without game-content context.
 
 `decompress` writes the JSON of a compressed document as it is, for a look at a save of a phone or
-for an edit of it. `compress` is the way back. It refuses a text that is no document of this version,
+for an edit of it. It refuses a text that is no OpenAoW document, and it takes a document of any
+version. `compress` is the way back. It refuses a text that is no document of this version,
 with the line of the error, and the JSON inside is the input byte for byte. Each system reads both
 results, so an edited save goes back to the phone in either form:
 

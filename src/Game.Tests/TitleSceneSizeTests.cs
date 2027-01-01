@@ -1078,7 +1078,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
 
     internal static void Step(MainForm form) => form.Run((int)form.Display.PresentedFrames + 1);
 
-    internal static void Boot(bool fullscreen, bool allowSwitches, int displayWidth, int displayHeight, int desktopWidth, int desktopHeight, int windowWidth, int windowHeight, Action<MainForm, HeadlessDisplayHost> body, bool loadSave = false, (int Width, int Height)? minimumImage = null, GameSettings.Language language = GameSettings.Language.English, MemorySettingsStore? settings = null)
+    internal static void Boot(bool fullscreen, bool allowSwitches, int displayWidth, int displayHeight, int desktopWidth, int desktopHeight, int windowWidth, int windowHeight, Action<MainForm, HeadlessDisplayHost> body, bool loadSave = false, (int Width, int Height)? minimumImage = null, GameSettings.Language language = GameSettings.Language.English, MemorySettingsStore? settings = null, Action<string, ISettingsStore>? prepare = null)
     {
         // The Engine collection fixture writes the ImageLib and Sound marks back with the statics
         // it restores, so a later boot in this process initializes those units again. The host
@@ -1109,6 +1109,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width", value: displayWidth);
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Display Height", value: displayHeight);
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Allow Resolution Switches", value: allowSwitches);
+            prepare?.Invoke(userDirectory.FullName, settings);
             QuietHost host = new(InstalledSave.Root, files, settings: settings);
             RtlHost.InstallHost(host);
             HeadlessDisplayHost displayHost = new(userDirectory.FullName, width: windowWidth, height: windowHeight)

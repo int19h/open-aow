@@ -267,7 +267,7 @@ public sealed class Checker(TextWriter output, TextWriter errors)
         try
         {
             Stopwatch watch = Stopwatch.StartNew();
-            ImportResult imported = GameFiles.Import(bytes, profile, kind, fileName: name);
+            ImportResult imported = GameFiles.ImportFile(bytes, profile, kind, fileName: name);
             double importMilliseconds = watch.Elapsed.TotalMilliseconds;
             byte[] text = GameFiles.Write(imported.Document);
             ReadResult read = GameFiles.Read(text, fileName: name);

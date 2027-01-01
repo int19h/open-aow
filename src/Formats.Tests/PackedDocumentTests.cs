@@ -102,23 +102,90 @@ public sealed class PackedDocumentTests : FormatsTest, IDisposable
         }
     }
 
-    // .NET reads a cut gzip file to its end without an error. A cut in the last bytes loses only the checksum.
+    // .NET reads a cut gzip file to its end without an error.
     [Fact]
-    public void ACutGzipFileFailsOrReadsTheWholeDocument()
+    public void ACutGzipFileFailsAtEveryLength()
     {
         byte[] bytes = Gzip(Text);
-        for (int length = 4; length < bytes.Length; length++)
+        for (int length = 2; length < bytes.Length; length++)
         {
-            try
+            ConversionException error = Assert.Throws<ConversionException>(() => GameFiles.Read(bytes[..length]));
+            Assert.Equal(Codes.Compression, error.Diagnostic.Code);
+        }
+    }
+
+    // .NET ignores other bytes after the end, and it reads joined files as one text.
+    [Theory]
+    [InlineData(DocumentPacking.Gzip)]
+    [InlineData(DocumentPacking.Zstandard)]
+    public void WhatFollowsTheCompressedDataIsDamage(DocumentPacking packing)
+    {
+        byte[] bytes = Packed(packing, Text);
+        foreach (byte[] rest in (byte[][])[[0], new byte[40], "garbage"u8.ToArray(), bytes, Packed(packing, text: [])])
+        {
+            byte[] joined = [.. bytes, .. rest];
+            File.WriteAllBytes(In("joined.oahl"), bytes: joined);
+            ConversionException error = Assert.Throws<ConversionException>(() => GameFiles.Read(joined));
+            Assert.Equal(Codes.Compression, error.Diagnostic.Code);
+            (int code, _, string errors) = Run("decompress", In("joined.oahl"), In("out.oahl"));
+            Assert.Equal(Program.Error, code);
+            Assert.Contains(Codes.Compression, errors);
+            Assert.False(File.Exists(In("out.oahl")));
+        }
+    }
+
+    // Damage in the mark itself. The file starts as no document and as no original.
+    [Theory]
+    [InlineData(DocumentPacking.Open, 1)]
+    [InlineData(DocumentPacking.Gzip, 2)]
+    [InlineData(DocumentPacking.Zstandard, 4)]
+    public void ADamagedMarkIsADamagedFileUnderAnOwnName(DocumentPacking packing, int markLength)
+    {
+        byte[] bytes = [.. Packed(packing, Text)];
+        string message = GameFiles.Damaged(null).Message;
+        for (int at = 0; at < markLength; at++)
+        {
+            for (int change = 1; change <= 0xFF; change++)
             {
-                Assert.Equal(Text, GameFiles.Write(GameFiles.Read(bytes[..length]).Document));
-                Assert.True(length >= bytes.Length - 10, userMessage: $"{length} of {bytes.Length} bytes");
-            }
-            catch (ConversionException error)
-            {
-                Assert.Equal(Codes.Syntax, error.Diagnostic.Code);
+                byte[] damaged = [.. bytes];
+                damaged[at] ^= (byte)change;
+                if (!GameFiles.IsOwnDocument(damaged))
+                {
+                    Assert.Equal(message, GameBoundary.PrepareLoad(damaged, fileName: "hero.oahl", use: GameProfile.HeroList, validators: []).Report.Error?.Message);
+                    Assert.Equal(message, GameBoundary.PrepareLoad(damaged, fileName: "campaign.oacg", use: GameProfile.Campaign, validators: []).Report.Error?.Message);
+                    Assert.Equal(message, GameBoundary.PrepareLoad(damaged, fileName: "game.oasg", use: GameProfile.WorldMap, validators: []).Report.Error?.Message);
+                }
             }
         }
+
+        bytes[0] ^= 0xFF;
+        _ = Directory.CreateDirectory(In("saves"));
+        foreach (string name in (string[])["a.oahl", "b.oasg", "c.ohsm", "d.oacg"])
+        {
+            string path = Path.Combine(In("saves"), name);
+            File.WriteAllBytes(path, bytes: bytes);
+            foreach (string command in (string[])["to-original", "to-own", "normalize", "compress", "decompress"])
+            {
+                Assert.Contains(message, Run(command, path, In("out.oahl")).Errors);
+            }
+
+            Assert.Contains(message, Run("info", path).Errors);
+        }
+
+        (int code, string output, _) = Run("to-original", "--dir", In("saves"), "--out", In("originals"));
+        Assert.Equal(Program.Error, code);
+        Assert.Contains("0 converted, 4 failed, 0 skipped", output);
+    }
+
+    // An original with damage behind its start keeps the report of its own format, under either name.
+    [Fact]
+    public void ADamagedOriginalKeepsItsReport()
+    {
+        byte[] original = [.. "CFS\0"u8, 2, 0x78, 0x01, 0xFF, 0xFF];
+        Assert.Equal(Codes.Compression, GameBoundary.PrepareLoad(original, fileName: "game.oasg", use: GameProfile.WorldMap, validators: []).Report.Error?.Code);
+        string? message = GameBoundary.PrepareLoad([99, 1, 2], fileName: "hero.ahl", use: GameProfile.HeroList, validators: []).Report.Error?.Message;
+        Assert.NotNull(message);
+        Assert.NotEqual(GameFiles.Damaged(null).Message, message);
     }
 
     // Every value of every byte after the mark. A change either fails with the diagnostic or leaves the text
@@ -208,7 +275,10 @@ public sealed class PackedDocumentTests : FormatsTest, IDisposable
         File.WriteAllBytes(In("other.gz"), bytes: Gzip("other text"u8.ToArray()));
         File.WriteAllBytes(In("cut.oahl"), bytes: PackedDocument.Pack(Text)[..^3]);
         File.WriteAllBytes(In("wrong.oahl"), bytes: "{\n  \"$format\": OpenAoW\n}\n"u8.ToArray());
-        foreach (string name in (string[])["original.ahl", "other.gz", "cut.oahl"])
+        File.WriteAllBytes(In("foreign.json"), bytes: "{\"hello\": 1}"u8.ToArray());
+        File.WriteAllBytes(In("foreign.gz"), bytes: Gzip("{\"hello\": 1}"u8.ToArray()));
+        File.WriteAllBytes(In("foreign.oasg"), bytes: PackedDocument.Pack("{\"$format\": \"Other\"}"u8.ToArray()));
+        foreach (string name in (string[])["original.ahl", "other.gz", "cut.oahl", "foreign.json", "foreign.gz", "foreign.oasg"])
         {
             Assert.Equal(Program.Error, Run("decompress", In(name), In("out.oahl")).Code);
             Assert.Equal(Program.Error, Run("compress", In(name), In("out.oahl")).Code);

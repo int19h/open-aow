@@ -369,7 +369,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
                     sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
                     Player? playerPlayerRace = Engine.StrategicMap.Players[player];
                     string raceNamesPlural = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[playerPlayerRace.RequiredRace]);
-                    string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
+                    string messageText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.NoWarDeclaredFormat), arguments: [raceNamesPlural]);
                     Engine.StrategicMap.ShowMessage(messageText);
                 }
 

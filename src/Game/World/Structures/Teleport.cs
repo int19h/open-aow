@@ -216,7 +216,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                     sbyte fieldPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
                     Player? fieldPlayer = Engine.StrategicMap.Players[fieldPlayerNumber];
                     string raceNamesPlural = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[fieldPlayer.RequiredRace]);
-                    string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
+                    string messageText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.NoWarDeclaredFormat), arguments: [raceNamesPlural]);
                     Engine.StrategicMap.ShowMessage(messageText);
                     result = false;
                 }

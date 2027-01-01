@@ -39,6 +39,9 @@ public abstract class FileProfile
     /// <summary>The bytes G1 compares: the whole file, or for CFS the prefix and the inflated payload.</summary>
     public virtual byte[] Comparable(byte[] file, FormatLimits limits) => file;
 
+    /// <summary>Whether a file starts as an original does, or null for a format without a mark at its start.</summary>
+    public virtual bool? StartsAsOriginal(ReadOnlySpan<byte> file) => null;
+
     /// <summary>Imports a whole original file into its $container and root.</summary>
     internal abstract (JsonObject Container, JsonObject Root) Import(byte[] file, ImportSession session);
 
@@ -270,6 +273,9 @@ public sealed class HsmProfile(string name, string engine, string[] kinds, strin
     public override bool RootHasClass => true;
 
     public static ReadOnlySpan<byte> Magic => "HSM\0"u8;
+
+    public override bool? StartsAsOriginal(ReadOnlySpan<byte> file)
+        => Cfs.HasMagic(file) || (file.Length >= 8 && file.Slice(4, length: 4).SequenceEqual(Magic));
 
     public override byte[] Comparable(byte[] file, FormatLimits limits)
     {

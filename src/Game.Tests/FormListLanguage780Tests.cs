@@ -196,6 +196,13 @@ public sealed class FormListLanguage780Tests
     {
         using AllFormHost host = new();
         List<FormList> lists = FormLists(host.Modules);
+        // A port text stands in a list of a form or is the whole text of a label.
+        List<(TextPlace Place, string Text)> lines =
+        [
+            .. lists.SelectMany(list => list.Lines.Select(line => (new TextPlace("AoW", Form: NameTable.Delphi(list.Module.GetType()), Component: list.Component.Name), line))),
+            .. host.Modules.SelectMany(module => Enumerable.Range(0, count: module.ComponentCount).Select(index => module.Components[index]).OfType<Label>()
+                .Select(label => (new TextPlace("AoW", Form: NameTable.Delphi(module.GetType()), Component: label.Name), label.Text))),
+        ];
         string[] texts = [.. TextCatalogTests.PortConstants().Values];
         foreach (string tag in new[] { "en", "de", "fr", "it", "es" })
         {
@@ -204,8 +211,7 @@ public sealed class FormListLanguage780Tests
             {
                 foreach (string reference in entry.References.Where(reference => reference.StartsWith("AoW/", comparisonType: StringComparison.Ordinal)))
                 {
-                    Assert.Contains(reference, collection: lists.Where(list => list.Lines.Contains(entry.Text))
-                        .Select(list => $"AoW/{NameTable.Delphi(list.Module.GetType())}/{list.Component.Name}"));
+                    Assert.Contains(reference, collection: lines.Where(line => line.Text == entry.Text).Select(line => line.Place.Reference));
                 }
             }
 
@@ -219,9 +225,8 @@ public sealed class FormListLanguage780Tests
                 TextEntry entry = Assert.Single(file.Entries, entry => entry.Text == text);
                 // A later domain translation exposes a lookup that missed the exact place.
                 TextCatalog catalog = new([entry, new(text, Translation: "domain", References: ["AoW"], Flags: [])]);
-                foreach (FormList list in lists.Where(list => list.Lines.Contains(text)))
+                foreach ((TextPlace place, _) in lines.Where(line => line.Text == text))
                 {
-                    TextPlace place = new("AoW", Form: NameTable.Delphi(list.Module.GetType()), Component: list.Component.Name);
                     Assert.Equal(entry.Translation, catalog.Translate(text, place: place));
                 }
             }
@@ -354,6 +359,14 @@ public sealed class FormListLanguage780Tests
                 3 => "Site web",
                 4 => "Sito web",
                 5 => "Sitio web",
+                _ => source,
+            },
+            ("TGamePlayDlg", "LanguageLbl", PortText.Language) => column switch
+            {
+                2 => "Sprache",
+                3 => "Langue",
+                4 => "Lingua",
+                5 => "Idioma",
                 _ => source,
             },
             ("TUnitWindow", "GroundL", PortText.PreviousGroundItems) => column switch

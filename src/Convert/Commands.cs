@@ -31,10 +31,10 @@ internal static class Commands
 
         Classification classification = GameFiles.Classify(bytes, extension: Path.GetExtension(path), kind, profileName: profile);
         return classification.Format != DetectedFormat.Original || classification.Profile is null || classification.Kind is null
-            ? throw new ConversionException(new FormatDiagnostic(Codes.Unknown,
-                Message: "The input is not a recognized original file. Give --kind and --profile for headerless or ambiguous input.")
+            ? throw new ConversionException((classification.Error ?? new FormatDiagnostic(Codes.Unknown,
+                Message: "The input is not a recognized original file. Give --kind and --profile for headerless or ambiguous input.")) with
             { File = path })
-            : GameFiles.Import(bytes, classification.Profile, classification.Kind, fileName: path);
+            : GameFiles.ImportFile(bytes, classification.Profile, classification.Kind, fileName: path);
     }
 
     // A map with a level less gets new level numbers, and a place on no level is lost.
@@ -148,8 +148,13 @@ internal static class Commands
     internal static int Decompress(Options options, TextWriter output, TextWriter errors)
         => Repack(options, output, errors, verb: "decompressed", repack: static (bytes, input) =>
         {
+            if (!GameFiles.IsOwnDocument(bytes))
+            {
+                throw new ConversionException(GameFiles.HasOwnExtension(input) ? GameFiles.Damaged(input) : new FormatDiagnostic(Codes.Format, Message: "The input is not an own document.") { File = input });
+            }
+
             byte[] text = PackedDocument.Unpack(bytes, fileName: input);
-            return PackedDocument.PackingOf(text) == DocumentPacking.Open
+            return Formats.Json.JsonReader.Parse(text, file: input, decompressed: PackedDocument.PackingOf(bytes) != DocumentPacking.Open) is Formats.Json.JsonObject document && document["$format"] is Formats.Json.JsonString { Value: OwnFormat.FormatName }
                 ? text
                 : throw new ConversionException(new FormatDiagnostic(Codes.Format, Message: "The input is not an own document.") { File = input });
         });
@@ -293,6 +298,13 @@ internal static class Commands
             byte[] bytes = File.ReadAllBytes(input);
             if (!GameFiles.IsOwnDocument(bytes))
             {
+                if (Damage(bytes, path: input) is { } damage)
+                {
+                    errors.WriteLine(damage.ToString());
+                    failed++;
+                    continue;
+                }
+
                 output.WriteLine($"{relative}: skipped, not an own document");
                 skipped++;
                 continue;
@@ -332,6 +344,25 @@ internal static class Commands
         }
         output.WriteLine($"to-original: {done} converted, {failed} failed, {skipped} skipped, {losses} losses");
         return failed > 0 ? Program.Error : losses > 0 ? Program.Lossy : Program.Success;
+    }
+
+    // An original under an own name stays out of the export. Any other file under such a name is a damaged document.
+    private static FormatDiagnostic? Damage(byte[] bytes, string path)
+    {
+        if (!GameFiles.HasOwnExtension(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            _ = ImportOriginal(bytes, path, kind: null, profile: null);
+            return null;
+        }
+        catch (ConversionException error)
+        {
+            return error.Diagnostic;
+        }
     }
 
     private static ExportResult ExportDocument(Options options, Formats.Json.JsonObject document, string fileName)

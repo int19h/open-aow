@@ -275,7 +275,7 @@ public static class GameBoundary
         string? suggested = GameFiles.KindForExtension(fileName is null ? null : Path.GetExtension(fileName));
         string kind = suggested is not null && use.Kinds.Contains(suggested) ? suggested : use.Kinds[0];
         report.Kind = kind;
-        ImportResult imported = GameFiles.Import(bytes, use.Profile, kind, fileName);
+        ImportResult imported = GameFiles.ImportFile(bytes, use.Profile, kind, fileName);
         ObjectNode tree = Validate(imported.Document, fileName: fileName, validators: validators, report: report);
         byte[] image;
         try

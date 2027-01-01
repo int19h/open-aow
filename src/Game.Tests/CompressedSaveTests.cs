@@ -3,8 +3,6 @@ using Aow.Formats;
 using Aow.Formats.Json;
 using Aow.Game.Saves;
 using Aow.Game.Session;
-using Aow.Game.UI.Dialogs;
-using Aow.Game.UI.Windows;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Headless;
@@ -129,9 +127,6 @@ public sealed class CompressedSaveTests
     public void EachFormOfACampaignSaveOpensFromTheLoadWindow(DocumentPacking packing)
     {
         using DialogReviewFold3Tests.RunningGame game = Open(campaign: true);
-        TargetSelectionDialog selection = game.General.UI.Add(new TargetSelectionDialog(game.General.UI));
-        using Component bin = new();
-        typeof(TargetSelectionDialog).GetProperty(nameof(TargetSelectionDialog.Window))!.SetValue(selection, value: new Window(bin));
         game.Engine.Campaign!.CurrentScenarioId = 9;
         string path = Write(game, kind: SavedGame.CampaignSave, compresses: packing == DocumentPacking.Zstandard);
         if (packing == DocumentPacking.Gzip)
@@ -252,6 +247,15 @@ public sealed class CompressedSaveTests
             Assert.NotNull(game.Engine.LoadHsm(path, edit: false, progress: null, profile: GameProfile.WorldMap).Record);
             Assert.Same(live, game.Engine.StrategicMap);
         }
+
+        // Damage in the mark hides the form, and the file is no original.
+        damaged = [.. good];
+        damaged[0] ^= 0xFF;
+        File.WriteAllBytes(path, bytes: damaged);
+        Assert.Equal(GameFiles.Damaged(path), FileBoundary.Open(path, profile: GameProfile.WorldMap, operation: "preview").Refusal!.Report.Error);
+        _ = Assert.IsType<FileOutcome<byte[]>.Refused>(FileBoundary.ListingHeader(path, profile: GameProfile.WorldMap, count: 16));
+        Assert.NotNull(game.Engine.LoadHsm(path, edit: false, progress: null, profile: GameProfile.WorldMap).Record);
+        Assert.Same(live, game.Engine.StrategicMap);
 
         File.WriteAllBytes(path, bytes: good);
         Assert.Equal(16, Assert.IsType<FileOutcome<byte[]>.Worked>(FileBoundary.ListingHeader(path, profile: GameProfile.WorldMap, count: 16)).Value.Length);

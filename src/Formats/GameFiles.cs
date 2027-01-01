@@ -127,6 +127,34 @@ public static class GameFiles
         return new ImportResult { Document = NewDocument(kind, container, root), LegacyRules = legacyRules, Renumbered = session.Renumbered };
     }
 
+    /// <summary>
+    /// Imports a file from outside that has no mark of an own document. Where it does not read and
+    /// does not look like an original either, the refusal says that the file is damaged, because the
+    /// damage can be in the mark of an own document.
+    /// </summary>
+    public static ImportResult ImportFile(byte[] file, FileProfile profile, string kind, string? fileName = null)
+    {
+        try
+        {
+            return Import(file, profile, kind, fileName);
+        }
+        catch (ConversionException) when (!(profile.StartsAsOriginal(file) ?? !HasOwnExtension(fileName)))
+        {
+            throw new ConversionException(Damaged(fileName));
+        }
+    }
+
+    /// <summary>The refusal of a file that starts as no own document and as no original.</summary>
+    public static FormatDiagnostic Damaged(string? fileName)
+        => new(Codes.Corrupt, Message: "The file is damaged, or it is no file of the game.") { File = fileName };
+
+    /// <summary>Whether the name has an extension that only own documents take.</summary>
+    public static bool HasOwnExtension(string? fileName)
+    {
+        string? extension = fileName is null ? null : Path.GetExtension(fileName);
+        return DocumentKind.ForExtension(extension)?.IsOwnExtension(extension) ?? false;
+    }
+
     /// <summary>Strict export: refuses unrepresentable state, writes nothing partial.</summary>
     public static ExportResult Export(JsonObject document, string? fileName = null, FormatLimits? limits = null)
     {
@@ -305,6 +333,11 @@ public static class GameFiles
     public static ReadResult Read(byte[] bytes, string? fileName = null, FormatLimits? limits = null)
     {
         limits ??= FormatLimits.Default;
+        if (!IsOwnDocument(bytes) && HasOwnExtension(fileName))
+        {
+            throw new ConversionException(Damaged(fileName));
+        }
+
         DocumentPacking packing = PackedDocument.PackingOf(bytes) ?? DocumentPacking.Open;
         bool packed = packing != DocumentPacking.Open;
         JsonValue value = JsonReader.Parse(PackedDocument.Unpack(bytes, fileName, limits), file: fileName, decompressed: packed, limits);
@@ -369,7 +402,7 @@ public static class GameFiles
 
         FileProfile? originalProfile = profileName is not null ? FileProfile.Find(profileName) : ProfileFor(kind, file: bytes);
         return originalProfile is null || !originalProfile.Kinds.Contains(kind)
-            ? new Classification(DetectedFormat.Unknown, Profile: null, kind, Version: null, Error: null)
+            ? new Classification(DetectedFormat.Unknown, Profile: null, kind, Version: null, Error: FileProfile.All.Any(profile => profile.Kinds.Contains(kind) && profile.StartsAsOriginal(bytes) == false) ? Damaged(fileName: null) : null)
             : new Classification(DetectedFormat.Original, Profile: originalProfile, kind, Version: null, Error: null);
     }
 }

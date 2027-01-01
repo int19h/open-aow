@@ -10171,6 +10171,7 @@
             "GamePlayDialog.Classic7CheckBox": null,
             "GamePlayDialog.Classic8CheckBox": null,
             "GamePlayDialog.CombatResolveModeComboBox": null,
+            "GamePlayDialog.LanguageComboBox": null,
             "GamePlayDialog.MovementSpeedComboBox": null,
             "GamePlayDialog.PasswordEdit": null,
             "GamePlayDialog.Simultaneous1CheckBox": null,
@@ -10183,6 +10184,7 @@
             "GamePlayDialog.Simultaneous8CheckBox": null,
             "GamePlayDialog.SkipIntroCheckBox": null,
             "GamePlayDialog.Window": null,
+            "GamePlayDialog._languages": [],
             "GamePlayDialog._newPassword": "",
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }

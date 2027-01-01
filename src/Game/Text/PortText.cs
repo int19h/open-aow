@@ -14,6 +14,13 @@ internal static class PortText
     internal const string PreviousGroundItems = "Shows the previous items on the ground.";
     internal const string NextGroundItems = "Shows the next items on the ground.";
 
+    // Its translation is the name of the language in the language itself.
+    internal const string LanguageName = "English";
+    internal const string Language = "Language";
+
+    // GamePlayDialog, after the player picked another language.
+    internal const string LanguageNextStart = "The new language starts with the next start of the game.";
+
     // DroppedObjectReport, the list of what a load went on without.
     internal const string DroppedObject = "The game loaded with 1 object that could not be read:";
     internal const string DroppedObjects = "The game loaded with %0:d objects that could not be read:";
