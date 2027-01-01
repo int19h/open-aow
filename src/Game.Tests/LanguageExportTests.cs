@@ -28,7 +28,7 @@ public sealed partial class LanguageExportTests(ITestOutputHelper output)
                 Assert.DoesNotContain("not read", actualString: progress.ToString());
 
                 Dictionary<string, IReadOnlyList<MldEntry>> dictionaries = InstalledGame.Dictionaries(InstalledSave.Root);
-                LanguageFolder export = LanguageExport.From(GameTexts.Collect(dictionaries, asked: recorder!.Texts, codeNames: CodeTexts.Read()), tag: "zz");
+                LanguageFolder export = LanguageExport.From(GameTexts.Collect(dictionaries, asked: recorder!.Texts, codeNames: CodeTexts.Read(), codeTexts: CodeTexts.Literals()), tag: "zz");
                 PoEntry[] entries = [.. export.Files.SelectMany(file => file.Document.Entries)];
                 CheckRows(dictionaries, entries);
                 Assert.All(export.Files, action: file => Assert.DoesNotContain(file.Document.ToString(), filter: character => char.IsControl(character) && character != '\n'));

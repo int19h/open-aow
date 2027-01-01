@@ -143,12 +143,23 @@ internal sealed class LanguageFiles : ITextSource
         return PoFile.Read(stream, file: file);
     }
 
-    // The place tells two entries apart, and a label (msgctxt) does not. So two translations of one text for one place are
-    // a mistake, and the last one counts. An entry of a later file corrects an earlier file, and that is no mistake.
     private static void NoteConflicts(string file, ImmutableArray<TextEntry> entries)
     {
+        foreach ((TextEntry entry, TextEntry winner, string place) in Conflicts(entries))
+        {
+            LocalizationRuntime.NoteOnce($"The language file {file} has two translations for {place} in line {entry.Line} and line {winner.Line}, and the one in line {winner.Line} counts: {entry.Text.Replace("\n", newValue: "\\n")}");
+        }
+    }
+
+    /// <summary>
+    /// The entries of one file that lose against another one, with the place. The place tells two entries apart, and a label
+    /// (msgctxt) does not. So two translations of one text for one place are a mistake, and the last one counts. An entry of a
+    /// later file corrects an earlier file, and that is no mistake.
+    /// </summary>
+    internal static IReadOnlyList<(TextEntry Entry, TextEntry Winner, string Place)> Conflicts(IReadOnlyList<TextEntry> entries)
+    {
         Dictionary<(string Text, string Place), TextEntry> countingEntries = [];
-        List<string> conflicts = [];
+        List<(TextEntry, TextEntry, string)> conflicts = [];
         foreach (TextEntry entry in entries.Where(entry => entry.IsUsed).Reverse())
         {
             SortedSet<int> lines = [];
@@ -157,15 +168,12 @@ internal sealed class LanguageFiles : ITextSource
                 if (!countingEntries.TryAdd((entry.Text, place), value: entry) && countingEntries[(entry.Text, place)] is var winner
                     && winner.Translation != entry.Translation && lines.Add(winner.Line))
                 {
-                    string shownPlace = place.Length == 0 ? "every place" : place;
-                    conflicts.Add($"The language file {file} has two translations for {shownPlace} in line {entry.Line} and line {winner.Line}, and the one in line {winner.Line} counts: {entry.Text.Replace("\n", newValue: "\\n")}");
+                    conflicts.Add((entry, winner, place.Length == 0 ? "every place" : place));
                 }
             }
         }
 
-        foreach (string conflict in Enumerable.Reverse(conflicts))
-        {
-            LocalizationRuntime.NoteOnce(conflict);
-        }
+        conflicts.Reverse();
+        return conflicts;
     }
 }

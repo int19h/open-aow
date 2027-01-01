@@ -28,12 +28,15 @@ internal static class GameTexts
     /// <param name="dictionaries">The rows of the dictionary of each domain. A game without one has no such entry.</param>
     /// <param name="asked">Each text that the running game looked up, with its place.</param>
     /// <param name="codeNames">The names of the texts in the code, as places (<see cref="CodeTexts"/>).</param>
+    /// <param name="codeTexts">Each text that stands in the code.</param>
     /// <param name="includesAddedMaps">Whether the texts of the maps that the player added to the game belong to the result.</param>
-    public static IReadOnlyList<PlacedText> Collect(IReadOnlyDictionary<string, IReadOnlyList<MldEntry>> dictionaries, IReadOnlyCollection<AskedText> asked, ILookup<string, string> codeNames,
+    public static IReadOnlyList<PlacedText> Collect(IReadOnlyDictionary<string, IReadOnlyList<MldEntry>> dictionaries, IReadOnlyCollection<AskedText> asked, ILookup<string, string> codeNames, IReadOnlySet<string> codeTexts,
         bool includesAddedMaps = false)
     {
         ILookup<(string Domain, string Text), string> places = asked.Where(text => text.Place.Domain == Rules)
             .Select(text => (Key: (text.Place.Domain, text.Text), text.Place.Reference)).Distinct().ToLookup(pair => pair.Key, elementSelector: pair => pair.Reference);
+        HashSet<(string Domain, string Text)> askedTexts = [.. asked.Select(text => (text.Place.Domain, text.Text))];
+        HashSet<(string Reference, string Text)> askedPlaces = [.. asked.Select(text => (text.Place.Reference, text.Text))];
         List<PlacedText> texts = [];
         HashSet<(string Domain, string Text)> rows = [];
         foreach (string domain in Domains)
@@ -47,7 +50,10 @@ internal static class GameTexts
             {
                 string text = Lines(row.Native);
                 _ = rows.Add((domain, text));
-                texts.Add(new(text, References: References(domain, row, text), Official: Official(row)));
+                ImmutableArray<string> references = References(domain, row, text);
+                bool isReached = row.Form.Length != 0 ? askedPlaces.Contains((references[0], text))
+                    : askedTexts.Contains((domain, text)) || (domain == Messages && (codeTexts.Contains(text) || codeNames.Contains(text)));
+                texts.Add(new(text, References: references, Official: Official(row), IsReached: isReached));
             }
         }
 

@@ -55,6 +55,9 @@ public sealed partial class Memo : Control
     public DelphiStringList Lines { get; }
 
     /// <summary>The width that <see cref="SetSize"/> gives to the text of one row.</summary>
+    /// <summary>The number of rows that fit into the control at its last size.</summary>
+    internal int CountVisibleRows() => _numberVisible;
+
     internal int RowWidth => WinWidth - (BorderWidth * 2)
         - (NoFrame ? 0 : ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.LeftEdge).Width + (_verticalScrollBar?.WinWidth ?? _scrollWidth));
 

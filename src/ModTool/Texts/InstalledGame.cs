@@ -19,27 +19,51 @@ internal static class InstalledGame
     /// <param name="includesAddedMaps">Whether the texts of maps that did not come with the game belong to the export.</param>
     /// <param name="progress">Receives a line for each map, because the export takes about a minute.</param>
     public static LanguageFolder Export(string gameFolder, string tag, bool includesAddedMaps, TextWriter progress)
+        => Read(gameFolder, tag, includesAddedMaps, progress).Export;
+
+    /// <summary>The export together with the forms as the English game shows them.</summary>
+    public static (LanguageFolder Export, IReadOnlyList<ShownText> Shown) Read(string gameFolder, string tag, bool includesAddedMaps, TextWriter progress)
     {
-        string root = Path.GetFullPath(gameFolder);
-        if (!Directory.Exists(root))
+        string root = Root(gameFolder);
+        Dictionary<string, IReadOnlyList<MldEntry>> dictionaries = Dictionaries(root);
+        if (dictionaries.Count == 0)
         {
-            throw new ToolException($"The folder {root} does not exist.");
+            throw new ToolException($"The folder {root} has no dictionary of the original game in its folder Dict.");
         }
 
-        Dictionary<string, IReadOnlyList<MldEntry>> dictionaries = Dictionaries(root);
-        return dictionaries.Count == 0
-            ? throw new ToolException($"The folder {root} has no dictionary of the original game in its folder Dict.")
-            : LanguageExport.From(GameTexts.Collect(dictionaries, asked: AskedTexts(root, progress), codeNames: CodeTexts.Read(), includesAddedMaps: includesAddedMaps), tag: tag);
+        // The game runs in English with a user folder of its own, so a language folder of the player does not matter.
+        using TextRecorder recorder = new();
+        IReadOnlyList<ShownText> shown = Start(root, language: null, body: form =>
+        {
+            IReadOnlyList<ShownText> firstTexts = ShownText.Of(form);
+            ReadStories(form.UI.Engine, paths: Stories(root), recorder: recorder, progress: progress);
+            return firstTexts;
+        });
+        return (LanguageExport.From(GameTexts.Collect(dictionaries, asked: recorder.Texts, codeNames: CodeTexts.Read(), codeTexts: CodeTexts.Literals(), includesAddedMaps: includesAddedMaps), tag: tag), shown);
     }
 
-    // The names of the files have other letter cases in some copies of the game.
+    /// <summary>The forms as the game shows them in the language of these files.</summary>
+    public static IReadOnlyList<ShownText> Forms(string gameFolder, LanguageFolder language, string tag)
+        => Start(Root(gameFolder), language: (language, tag), body: ShownText.Of);
+
+    private static string Root(string gameFolder)
+    {
+        string root = Path.GetFullPath(gameFolder);
+        return Directory.Exists(root) ? root : throw new ToolException($"The folder {root} does not exist.");
+    }
+
+    // The names of the files have other letter cases in some copies of the game. Linux allows two names that differ only in
+    // that, and the first in ordinal order counts, as in the game.
+    private static string? Named(IEnumerable<string> paths, string name)
+        => paths.Where(path => Path.GetFileName(path).Equals(name, comparisonType: StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal).FirstOrDefault();
+
     internal static Dictionary<string, IReadOnlyList<MldEntry>> Dictionaries(string root)
     {
         Dictionary<string, IReadOnlyList<MldEntry>> dictionaries = [];
-        string? folder = Directory.EnumerateDirectories(root).FirstOrDefault(path => Path.GetFileName(path).Equals("Dict", comparisonType: StringComparison.OrdinalIgnoreCase));
+        string? folder = Named(Directory.EnumerateDirectories(root), name: "Dict");
         foreach (string domain in folder is null ? [] : GameTexts.Domains)
         {
-            if (Directory.EnumerateFiles(folder!).FirstOrDefault(path => Path.GetFileName(path).Equals($"{domain}.mld", comparisonType: StringComparison.OrdinalIgnoreCase)) is { } path)
+            if (Named(Directory.EnumerateFiles(folder!), name: $"{domain}.mld") is { } path)
             {
                 using FileStream stream = File.OpenRead(path);
                 MldDictionary dictionary = new();
@@ -51,17 +75,22 @@ internal static class InstalledGame
         return dictionaries;
     }
 
-    // The game runs in English with a user folder of its own, so a language folder of the player does not matter.
-    private static IReadOnlyCollection<AskedText> AskedTexts(string root, TextWriter progress)
+    // Starts the game with a user folder that goes away afterwards.
+    private static T Start<T>(string root, (LanguageFolder Folder, string Tag)? language, Func<MainForm, T> body)
     {
         DirectoryInfo userFolder = Directory.CreateTempSubdirectory("openaow-aowmod-");
         try
         {
-            RtlHost.InstallHost(new QuietHost(root, files: new LayeredFileSystem(root, userDirectory: userFolder.FullName)));
-            using TextRecorder recorder = new();
+            language?.Folder.Write(Path.Combine(userFolder.FullName, "Text", language.Value.Tag));
+            QuietHost host = new(root, files: new LayeredFileSystem(root, userDirectory: userFolder.FullName));
+            if (language is { Tag: { } tag })
+            {
+                host.Settings.Write(LocalizationRuntime.LanguageTagKey, value: tag);
+            }
+
+            RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(new HeadlessDisplayHost(userFolder.FullName) { CaptureWhen = static () => false }, mute: true, audioOutput: false);
-            ReadStories(form.UI.Engine, paths: Stories(root), recorder: recorder, progress: progress);
-            return recorder.Texts;
+            return body(form);
         }
         finally
         {
@@ -72,7 +101,7 @@ internal static class InstalledGame
     /// <summary>The files of the campaigns and the maps, in a fixed order.</summary>
     internal static IReadOnlyList<string> Stories(string root)
     {
-        string? folder = Directory.EnumerateDirectories(root).FirstOrDefault(path => Path.GetFileName(path).Equals("Scenario", comparisonType: StringComparison.OrdinalIgnoreCase));
+        string? folder = Named(Directory.EnumerateDirectories(root), name: "Scenario");
         return folder is null ? [] : [.. Directory.EnumerateFiles(folder, searchPattern: "*", searchOption: SearchOption.AllDirectories)
             .Where(path => IsCampaign(path) || Path.GetExtension(path).ToLowerInvariant() is ".hsm" or ".csm")
             .OrderBy(path => path, comparer: StringComparer.OrdinalIgnoreCase).ThenBy(path => path, comparer: StringComparer.Ordinal)];

@@ -62,8 +62,17 @@ public sealed class PoDocument
     private static void Write(StringBuilder output, PoEntry entry)
     {
         WriteNotes(output, mark: "#", entry.Notes);
-        WriteNotes(output, mark: "#.", notes: entry.TextNotes);
-        WriteReferences(output, entry.Text.References);
+        if (entry.IsOld)
+        {
+            // The form in which gettext writes an old entry. It has no notes about the text and no places.
+            WriteReferences(output, entry.Text.References, mark: $"#{PoFile.OldPlaces}");
+        }
+        else
+        {
+            WriteNotes(output, mark: "#.", notes: entry.TextNotes);
+            WriteReferences(output, entry.Text.References, mark: "#: ");
+        }
+
         WriteFlags(output, entry.Text.Flags);
         string mark = entry.IsOld ? "#~ " : "";
         string previousMark = entry.IsOld ? "#~| " : "#| ";
@@ -75,6 +84,11 @@ public sealed class PoDocument
         if (entry.PreviousText is { } previousText)
         {
             WriteField(output, mark: previousMark, keyword: "msgid", text: previousText);
+        }
+
+        if (entry.PreviousPlural is { } previousPlural)
+        {
+            WriteField(output, mark: previousMark, keyword: "msgid_plural", text: previousPlural);
         }
 
         if (entry.Text.Label is { } label)
@@ -114,7 +128,7 @@ public sealed class PoDocument
     }
 
     // A text with many places gets several lines. The length is that of the other programs for this format.
-    private static void WriteReferences(StringBuilder output, IReadOnlyCollection<string> references)
+    private static void WriteReferences(StringBuilder output, IReadOnlyCollection<string> references, string mark)
     {
         const int lineLength = 79;
         int length = 0;
@@ -126,8 +140,8 @@ public sealed class PoDocument
                 length = 0;
             }
 
-            _ = output.Append(length == 0 ? "#: " : " ").Append(reference);
-            length += (length == 0 ? 3 : 1) + reference.Length;
+            _ = output.Append(length == 0 ? mark : " ").Append(reference);
+            length += (length == 0 ? mark.Length : 1) + reference.Length;
         }
 
         if (length != 0)
