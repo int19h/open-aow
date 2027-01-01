@@ -39,7 +39,7 @@ public sealed class TwinkleAnimation : Animation
         for (int i = 0, last = _count - 1; i <= last; i++)
         {
             int radius = PresentationRandom.Draw(_radius);
-            int angle = PresentationRandom.Draw(360);
+            int angle = PresentationRandom.Draw(EffectPaths.FullCircleDegrees);
             int delay = PresentationRandom.Draw(_startDelay);
             if (FrameCounter - delay >= 0)
             {

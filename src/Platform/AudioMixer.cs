@@ -1,3 +1,5 @@
+using Aow.Game.Audio;
+
 namespace Aow.Platform;
 
 // The audio thread owns PCM positions and ramps. Game objects stay on the main thread.
@@ -58,7 +60,7 @@ public sealed class AudioMixer : IDisposable
 
     public Ramp MusicGain { get; } = new();
     public Ramp SfxGain { get; } = new();
-    public int Rate { get; set; } = 44_100;
+    public int Rate { get; set; } = SoundSettings.FullSampleRate;
     public int VoiceLimit { get; set; } = 16;
     public long RenderedFrames { get; private set; }
     public bool MusicEnabled { get; set; } = true;

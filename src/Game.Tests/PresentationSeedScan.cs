@@ -221,6 +221,12 @@ internal static class PresentationSeedScan
                     node.SynchronizedDraw = true;
                 }
 
+                // SeedFromStrategicMap draws StrategicMap.Random. The caller keeps the mark the picture walk uses.
+                if (callee is { TypeName: "GameEngine", Name: "SeedFromStrategicMap" })
+                {
+                    node.SynchronizedDraw = true;
+                }
+
                 if (callee.Name == "get_Synchronized")
                 {
                     node.ChecksSynchronization = true;
@@ -289,7 +295,8 @@ internal static class PresentationSeedScan
     {
         int dot = source.LastIndexOf('.');
         string type = dot < 0 ? source : source[..dot];
-        return type is "DelphiRandomGenerator" or "SoundRandom" or "PresentationRandom" || source is "StrategicMap.Random" or "StrategicMap.PortRandom";
+        return type is "DelphiRandomGenerator" or "SoundRandom" or "PresentationRandom"
+            || source is "StrategicMap.Random" or "StrategicMap.PortRandom" or "GameEngine.SeedFromStrategicMap";
     }
 
     private static SeedOp Classify(Callee callee) => callee switch
@@ -298,6 +305,7 @@ internal static class PresentationSeedScan
         { Namespace: "System", TypeName: "Random" } when callee.Name != ".ctor" => SeedOp.Game,
         { TypeName: "StrategicMap", Name: "PortRandom" } => SeedOp.Synchronized,
         { TypeName: "StrategicMap", Name: "Random" } => SeedOp.Game,
+        { TypeName: "GameEngine", Name: "SeedFromStrategicMap" } => SeedOp.Game,
         { Name: "PickWeightedIndex" or "RandomChanceItem" or "GetRandomResource" or "FindDecorationResource" or "FindTerrainResource" or "FindCompatibleResource" } => SeedOp.Game,
         { TypeName: "SoundRandom", Name: "Pick" } => SeedOp.Sound,
         _ => SeedOp.None,
@@ -757,6 +765,12 @@ internal static class PresentationSeedScan
                 }
 
                 if (Refused(node))
+                {
+                    continue;
+                }
+
+                // The draw sits in this method. The caller already carries the mark, so this is not a second reach.
+                if (node.Source == "GameEngine.SeedFromStrategicMap")
                 {
                     continue;
                 }

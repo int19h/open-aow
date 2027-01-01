@@ -404,7 +404,7 @@ public sealed class MouseWheelTests
         bar.CheckMouseDown(MouseButton.Left, shift: default, x, top + bar.WinHeight - 1);
         Assert.Equal(2, bar.Position);
         Assert.Equal(2, changes);
-        Assert.Equal(4, bar.HeldPart);
+        Assert.Equal(ScrollPart.IncrementButton, bar.HeldPart);
 
         bar.Update();
         Assert.Equal(4, bar.Position);

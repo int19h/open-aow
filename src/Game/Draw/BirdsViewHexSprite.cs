@@ -43,7 +43,7 @@ public sealed class BirdsViewHexSprite(CustomNode? owner) : FixedVisibleHexSprit
             for (int i = 0; i <= 200; i++)
             {
                 int radius = PresentationRandom.Draw(448);
-                int direction = PresentationRandom.Draw(360);
+                int direction = PresentationRandom.Draw(EffectPaths.FullCircleDegrees);
                 int delay = PresentationRandom.Draw(30);
                 if (_frame - delay >= 0)
                 {

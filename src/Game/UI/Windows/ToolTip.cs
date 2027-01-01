@@ -73,13 +73,13 @@ public sealed class ToolTip : GenericWindow
         }
 
         LibraryImage frameCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
-        LibraryImage frameBottom = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 5);
+        LibraryImage frameBottom = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.BottomLeft);
         if (frameCorner.Height + frameBottom.Height > WinHeight)
         {
             SetWinHeightWithoutInvalidate(frameCorner.Height + frameBottom.Height);
         }
 
-        LibraryImage frameRight = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 2);
+        LibraryImage frameRight = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.TopRight);
         if (frameCorner.Width + frameRight.Width > WinWidth)
         {
             SetWinWidthWithoutInvalidate(frameCorner.Width + frameCorner.Width);
@@ -155,14 +155,14 @@ public sealed class ToolTip : GenericWindow
                 lineIndex += 1;
             }
 
-            LibraryImage topEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
-            LibraryImage bottomEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
+            LibraryImage topEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.TopEdge);
+            LibraryImage bottomEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.BottomEdge);
             int count = _lines.Count;
             SetWinHeightWithoutInvalidate(topEdge.Height + bottomEdge.Height + (BorderHeight * 2) + (count * ItemHeight));
             string firstLine = _lines[0];
             int firstLineWidth = Font.GetTextWidth(firstLine);
             LibraryImage leftCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
-            LibraryImage rightCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 2);
+            LibraryImage rightCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.TopRight);
             if (firstLineWidth < WinWidth - leftCorner.Width - rightCorner.Width - (BorderWidth * 2))
             {
                 SetWinWidthWithoutInvalidate(firstLineWidth + leftCorner.Width + rightCorner.Width + (BorderWidth * 2));
@@ -171,10 +171,10 @@ public sealed class ToolTip : GenericWindow
 
         if (Masked)
         {
-            LibraryImage leftEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
-            LibraryImage rightEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 4);
-            LibraryImage maskTop = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
-            LibraryImage maskBottom = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
+            LibraryImage leftEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.LeftEdge);
+            LibraryImage rightEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.RightEdge);
+            LibraryImage maskTop = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.TopEdge);
+            LibraryImage maskBottom = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.BottomEdge);
             FrameLeft = leftEdge.Width;
             FrameRight = WinWidth - rightEdge.Width;
             FrameTop = maskTop.Height;
@@ -260,10 +260,10 @@ public sealed class ToolTip : GenericWindow
                 SizedRectangle frameRectangle = new(WinLeft, WinTop, WinWidth, WinHeight);
                 // Validate accepts the control, and picks its style, by the libraries that it has.
                 ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: frameRectangle, ref lockedSurface);
-                LibraryImage topEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
-                LibraryImage bottomEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
-                LibraryImage leftEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
-                LibraryImage rightEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 4);
+                LibraryImage topEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.TopEdge);
+                LibraryImage bottomEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.BottomEdge);
+                LibraryImage leftEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.LeftEdge);
+                LibraryImage rightEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.RightEdge);
                 SizedRectangle interiorRectangle = new(WinLeft + leftEdge.Width, WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
                 ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: interiorRectangle, ref lockedSurface);
                 Font.Color = Color;

@@ -2632,7 +2632,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:2468
     public void TriggerFireDamage()
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
             ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_fireDamageText),
@@ -2723,7 +2723,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:2538
     public void IncomingStorm(StormType storm, int distance, PlayerId? player)
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
             ArmyText = AbilityRules.TranslateResourceString(Engine, text: GameTables.StormTypeTexts[(int)storm]),

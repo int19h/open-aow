@@ -347,7 +347,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
     // CombatTE.pas:602
     public void ExecuteStrike()
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         Strike = _meleeRound!.CreateStrikeCombatAction(_strikeIndex);
         MeleeRound.Strike strike = _meleeRound![_strikeIndex];
         if (strike.Side == CombatSideIndex.Attacker)

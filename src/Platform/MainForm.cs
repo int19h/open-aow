@@ -144,7 +144,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         sampleVoiceSettings.SampleVoices = 16;
         UI.SoundDialog.Settings = sampleVoiceSettings;
         SoundSettings sampleRateSettings = UI.SoundDialog.Settings;
-        sampleRateSettings.SampleRate = UI.SoundDialog.SoundQuality == SoundDialog.LowSoundQuality ? 22_050 : 44_100;
+        sampleRateSettings.SampleRate = UI.SoundDialog.SoundQuality == SoundDialog.LowSoundQuality ? SoundSettings.LowSampleRate : SoundSettings.FullSampleRate;
         UI.SoundDialog.Settings = sampleRateSettings;
         SoundSettings outputModeSettings = UI.SoundDialog.Settings;
         outputModeSettings.OutputMode = UI.SoundDialog.SoundQuality switch
