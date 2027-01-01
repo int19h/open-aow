@@ -32,7 +32,7 @@ public static class PlayerFiles
     /// <summary><see cref="Name"/> without a line in the log, for a caller that has written the path there.</summary>
     public static string ShownName(string path)
     {
-        if (RtlHost.PlayerSeesFiles || !Path.IsPathRooted(path))
+        if (RtlHost.PlayerSeesFiles || !IsAbsolute(path))
         {
             return path;
         }
@@ -237,6 +237,10 @@ public static class PlayerFiles
         end = cursor;
         return true;
     }
+
+    // A full path on every system. A drive letter and a leading separator count where this system uses the other one.
+    private static bool IsAbsolute(string path)
+        => Path.IsPathRooted(path) || (path.Length > 0 && path[0] == '\\') || IsDrivePath(path, start: 0);
 
     private static bool IsDrivePath(string text, int start)
         => start + 2 < text.Length
