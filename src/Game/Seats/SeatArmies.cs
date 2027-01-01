@@ -216,7 +216,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
         string unitList = string.Join(", ", values: army.Units.Select((troop, index) =>
             SeatView.Line($"{index} {(troop == _scout.Player.Leader ? SeatText.LeaderMark : "")}{troop.GetName()}/{troop.GetHitPoints()}/{troop.MovePoints}")));
         string strength = SeatView.Line($"HP {army.Units.Sum(static troop => troop.GetHitPoints())} attack {army.Units.Sum(static troop => troop.GetAttack())} defense {army.Units.Sum(static troop => troop.GetDefense())}");
-        _lines.Add($"{name} {SeatView.PlaceText(army.Location)} {unitList}. {strength}{_scout.GroundAt(army.Location).HarmText(army.Units)}{_dangers.Text(army.Location)}{FreePlacesText(army)}");
+        _lines.Add($"{name} {SeatView.PlaceText(army.Location)} {unitList}. {strength}{_scout.GroundAt(army.Location).HarmText(army.Units)}{_dangers.Text(army.Location)}{FreePlacesText(army)}{MoraleText(army)}{IdleText(army)}");
         AddJourneys(army, name: name);
         AddSearch(army, name: name, units: units);
         AddPickup(army, name: name, units: units);
@@ -290,6 +290,21 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
         string handle = SeatView.Line($"{name}.pick.I{bag.Number}");
         _lines.Add($"{handle} now, {string.Join(", ", values: bag.Items!.Select(static item => item.Name))}");
         _offers.Add(new SeatPickOffer(handle, subject: name, place: bag.Place, units: units));
+    }
+
+    private static string MoraleText(Army army)
+    {
+        string units = string.Join(",", values: army.Units.Index().Where(static entry => Army.IsNearDesertion(entry.Item)).Select(static entry => SeatView.Line($"{entry.Index}")));
+        return units.Length == 0 ? "" : $", units {units} near desertion by low morale";
+    }
+
+    // A player sees that an army stands still. A model that reads the same places each day takes them for the way of the army.
+    private string IdleText(Army army)
+    {
+        SeatJourney[] journeys = [.. JourneysOf(army)];
+        string[] idle = [.. army.Units.Index().Where(entry => !Array.Exists(journeys, journey => (journey.Goal is not null || journey.StopReason is null) && journey.Group.Units.Any(unit => unit.Id == entry.Item.UnitId)))
+            .Select(static entry => SeatView.Line($"{entry.Index}"))];
+        return idle.Length == 0 ? "" : idle.Length == army.Units.Count ? ", no order, stays here" : $", units {string.Join(",", value: idle)} without an order stay here";
     }
 
     // How many items each hero of the army has room for, besides the ones that the hero can wear.
@@ -465,7 +480,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
         foreach ((SeatSite site, MapCoordinate field) in sites)
         {
             _ = _namedSites.Add(site.Number);
-            SeatTarget target = new(SiteName(site), Place: site.Place, Site: site.Number, IsOwnerKnown: site.SeenDay is not null, Owner: site.Owner);
+            SeatTarget target = new(SiteName(site), Place: site.Place, Site: site.Number, IsOwnerKnown: site.IsOwnerKnown, Owner: site.Owner);
             string note = site.Owner == _scout.Seat.Index ? " yours" : SeatLand.IsClosed(site, seat: _scout.Seat.Index) ? " beside it" : "";
             AddGo(SeatView.Line($"{name}.go.P{site.Number}"), target: target, field: field, note: note);
         }
@@ -487,7 +502,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
         foreach (SeatSite site in places.Where(site => site.Owner != _scout.Seat.Index).Take(takeCount).Concat(places.Where(site => site.Owner == _scout.Seat.Index).Take(HoldCount)))
         {
             _ = _namedSites.Add(site.Number);
-            SeatTarget target = new(SiteName(site), Place: site.Place, Site: site.Number, IsOwnerKnown: site.SeenDay is not null, Owner: site.Owner);
+            SeatTarget target = new(SiteName(site), Place: site.Place, Site: site.Number, IsOwnerKnown: site.IsOwnerKnown, Owner: site.Owner);
             AddGoal(site.Owner == _scout.Seat.Index ? SeatGoalKind.Hold : SeatGoalKind.Take, target: target, place: SeatView.Line($".P{site.Number}"));
         }
 
@@ -498,7 +513,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
 
         if (goals.Count != 0)
         {
-            _lines.Add($"goals {string.Join(", ", values: goals)}");
+            _lines.Add($"goals to choose {string.Join(", ", values: goals)}");
         }
 
         void AddGoal(SeatGoalKind kind, SeatTarget target, string place)
