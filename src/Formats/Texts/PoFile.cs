@@ -93,10 +93,6 @@ public sealed class PoFile
                         references.Clear();
                         flags.Clear();
                     }
-                    else if (_current is ['#', not (' ' or '\t' or '.' or '|'), ..])
-                    {
-                        throw Error("Unknown PO comment.");
-                    }
 
                     Advance();
                 }
@@ -189,7 +185,7 @@ public sealed class PoFile
                     result.Language = value;
                     break;
                 case "content-type":
-                    string[] parts = value.Split(';', options: StringSplitOptions.TrimEntries);
+                    string[] parts = (value.EndsWith(';') ? value[..^1] : value).Split(';', options: StringSplitOptions.TrimEntries);
                     if (parts.Length != 2 || !parts[0].Equals("text/plain", comparisonType: StringComparison.OrdinalIgnoreCase)
                         || !parts[1].Equals("charset=UTF-8", comparisonType: StringComparison.OrdinalIgnoreCase))
                     {
@@ -251,8 +247,13 @@ public sealed class PoFile
 
                     character = part[index] switch
                     {
+                        'a' => '\a',
+                        'b' => '\b',
+                        'f' => '\f',
                         'n' => '\n',
+                        'r' => '\r',
                         't' => '\t',
+                        'v' => '\v',
                         '"' => '"',
                         '\\' => '\\',
                         _ => throw Error("Unknown escape."),

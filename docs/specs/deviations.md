@@ -3816,14 +3816,15 @@ The same files translate "Website" on both Help menus (section 346), "Decrease" 
 "Increase" on the touch buttons (section 350), and "Description" and "Spheres" on the
 unit tabs (section 351).
 
-An exact place takes priority over a translation for the whole dictionary. Then the game
-tries the installed dictionary, the English file and finally the source text. The English
+The game first tries the exact place, then any translation in the same dictionary
+domain. Next it tries the installed dictionary, the English file in the same order
+of place and domain, and finally the source text. The English
 file gives the resource string `Undead(plural)` its display text "Undead" even when the
 dictionary is closed. No rule reads these labels, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
-| product tests | `TextCatalogTests` opens the End menu in five languages. `HelpMenuWebsite777Tests` checks both Help menus. The form list tests check the other lines and the space for the translations |
+| product tests | `TextCatalogTests` measures the three menu lines, the small unit tabs and the touch buttons in both windows in five languages. `FormListLanguage780Tests` checks the exact places of the menu lines |
 | forms | the original form keeps its wording. The generator emits the constants of the port for the three changed lines |
 | localization | the original dictionary rows and their lookups stay the same |
 | persistence | unaffected |

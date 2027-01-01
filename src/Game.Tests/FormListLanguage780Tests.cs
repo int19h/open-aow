@@ -1,8 +1,10 @@
 using System.Buffers.Binary;
 using System.Reflection;
 using System.Text;
+using Aow.Formats.Texts;
 using Aow.Game.Draw.Images;
 using Aow.Game.Layout;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
@@ -184,6 +186,43 @@ public sealed class FormListLanguage780Tests
         {
             dictionary.Close();
             RtlHost.Files = previousFiles;
+        }
+    }
+
+    [Fact]
+    public void EachPortFormLineHasAnExactTranslationAtItsOwnPlace()
+    {
+        using AllFormHost host = new();
+        List<FormList> lists = FormLists(host.Modules);
+        string[] texts = [.. TextCatalogTests.PortConstants().Values];
+        foreach (string tag in new[] { "en", "de", "fr", "it", "es" })
+        {
+            PoFile file = EmbeddedTexts.Read(tag);
+            foreach (TextEntry entry in file.Entries)
+            {
+                foreach (string reference in entry.References.Where(reference => reference.StartsWith("AoW/", comparisonType: StringComparison.Ordinal)))
+                {
+                    Assert.Contains(reference, collection: lists.Where(list => list.Lines.Contains(entry.Text))
+                        .Select(list => $"AoW/{NameTable.Delphi(list.Module.GetType())}/{list.Component.Name}"));
+                }
+            }
+
+            if (tag == "en")
+            {
+                continue;
+            }
+
+            foreach (string text in texts)
+            {
+                TextEntry entry = Assert.Single(file.Entries, entry => entry.Text == text);
+                // A later domain translation exposes a lookup that missed the exact place.
+                TextCatalog catalog = new([entry, new(text, Translation: "domain", References: ["AoW"], Flags: [])]);
+                foreach (FormList list in lists.Where(list => list.Lines.Contains(text)))
+                {
+                    TextPlace place = new("AoW", Form: NameTable.Delphi(list.Module.GetType()), Component: list.Component.Name);
+                    Assert.Equal(entry.Translation, catalog.Translate(text, place: place));
+                }
+            }
         }
     }
 

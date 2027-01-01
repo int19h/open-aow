@@ -60,16 +60,36 @@ public sealed class PoFileTests
         Assert.Equal("", file.Entries[2].Translation);
     }
 
+    [Fact]
+    public void ReadsTranslatorCommentsTrailingSemicolonAndControlCharacters()
+    {
+        const string source = """
+            msgid ""
+            msgstr ""
+            "Content-Type: text/plain; charset=UTF-8;\n"
+
+            #translator note
+            #? another note
+            msgid "line\r\n"
+            msgstr "\a\b\f\r\v"
+            """;
+        PoFile file = Read(Encoding.UTF8.GetBytes(source));
+        Assert.Equal("text/plain; charset=UTF-8;", file.ContentType);
+        TextEntry entry = Assert.Single(file.Entries);
+        Assert.Equal("line\r\n", entry.Text);
+        Assert.Equal("\a\b\f\r\v", entry.Translation);
+    }
+
     [Theory]
     [InlineData("msgid \"a\"\nmsgstr \"b\"\nbad \"x\"", 3)]
-    [InlineData("#? unknown", 1)]
+    [InlineData("msgid \"\"\nmsgstr \"\"\n\"Content-Type: text/plain; charset=UTF-8; extra\\n\"", 3)]
     [InlineData("\"without a keyword\"", 1)]
     [InlineData("msgid unquoted", 1)]
     [InlineData("msgid \"no end", 1)]
     [InlineData("msgid \"end\" after", 1)]
     [InlineData("msgid \"extra\"quote\"", 1)]
     [InlineData("msgid \"unfinished\\\"", 1)]
-    [InlineData("msgid \"a\"\nmsgstr \"\\r\"", 2)]
+    [InlineData("msgid \"a\"\nmsgstr \"\\q\"", 2)]
     [InlineData("msgctxt \"a\"\nmsgctxt \"b\"", 2)]
     [InlineData("msgid \"a\"", 1)]
     [InlineData("msgstr \"a\"", 1)]

@@ -1,12 +1,17 @@
 using System.Reflection;
 using Aow.Formats.Texts;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Text;
+using Aow.Game.UI.Controls;
+using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
+using Aow.Platform;
 using Aow.Rtl.Localize;
+using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
-public sealed class TextCatalogTests
+public sealed class TextCatalogTests(ITestOutputHelper output)
 {
     [Fact]
     public void ExactThenDomainThenDictionaryThenEnglishThenSource()
@@ -68,8 +73,7 @@ public sealed class TextCatalogTests
         Assert.Equal("Undead(plural)", dictionary.Translate("Undead(plural)"));
     }
 
-    [Fact]
-    public void EachPortTextHasFourTranslationsAndItsReferencesStillExist()
+    internal static Dictionary<string, string> PortConstants()
     {
         Dictionary<string, string> constants = [];
         foreach (Assembly assembly in IdentityHashCarrierTests.ProductAssemblies())
@@ -86,6 +90,13 @@ public sealed class TextCatalogTests
             }
         }
 
+        return constants;
+    }
+
+    [Fact]
+    public void EachPortTextHasFourTranslationsAndItsReferencesStillExist()
+    {
+        Dictionary<string, string> constants = PortConstants();
         Assert.NotEmpty(constants);
         foreach (string tag in new[] { "en", "de", "fr", "it", "es" })
         {
@@ -113,7 +124,7 @@ public sealed class TextCatalogTests
     }
 
     [InstalledFact]
-    public void EndMenuAndPortLabelsFollowTheSavedLanguage()
+    public void PortLabelsFollowTheSavedLanguageAndFitTheirControls()
     {
         foreach ((GameSettings.Language language, string description, string spheres, string decrease, string increase) in new[]
         {
@@ -124,25 +135,104 @@ public sealed class TextCatalogTests
             (GameSettings.Language.Spanish, "Descripción", "Esferas", "Disminuir", "Aumentar"),
         })
         {
-            WindowLayoutCheck.Boot(width: 640, height: 480, language: language, body: (form, _) =>
+            WindowLayoutCheck.Boot(width: 640, height: 480, language: language, body: (form, host) =>
             {
                 Assert.Equal(description, LocalizationRuntime.TranslatePortText(PortText.Description));
                 Assert.Equal(spheres, LocalizationRuntime.TranslatePortText(PortText.Spheres));
                 Assert.Equal(decrease, LocalizationRuntime.TranslatePortText(PortText.Decrease));
                 Assert.Equal(increase, LocalizationRuntime.TranslatePortText(PortText.Increase));
-                Component popups = form.UI.PopupWindows;
-                Menu menu = Enumerable.Range(0, count: popups.ComponentCount).Select(index => popups.Components[index])
-                    .OfType<Menu>().Single(menu => menu.Name == "EndMenu");
-                Assert.Equal(3, menu.Items.Count);
-                string? expected = FormListLanguage780Tests.PortMenuLine("Exit to Desktop", form: "TPopupWindows",
-                    component: "EndMenu", column: LocalizationLanguage.Column((int)language));
-                Assert.Equal(expected, menu.Items[2]);
+                CheckMenus(form, language: language);
+                WindowLayoutCheck.Resize(form, 640, 480);
+                LeaderSetupWindow dialog = SmallSetupWindowTests.OpenLeader(form);
+                SmallWindowTests.Tap(form, control: dialog.NextButton);
+                SmallWindowTests.Tap(form, control: dialog.ClearButton);
+                host.CursorShown = false;
+                CheckButtons(form, pane: dialog.Phase2Panel, language: language, picture: "leader",
+                    removeName: "RemoveAbility", addName: "AddAbility", decrease: decrease, increase: increase);
+            });
+
+            WindowLayoutCheck.Boot(640, 480, language: language, loadSave: true, body: (form, host) =>
+            {
+                (Troop unit, Hero hero, _) = SmallUnitWindowTests.Subjects(SmallWindowTests.Map(form));
+                foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
+                {
+                    WindowLayoutCheck.Resize(form, width, height);
+                    CheckTab(form, troop: unit, language: language, expected: description, picture: "description");
+                    CheckTab(form, troop: hero, language: language, expected: spheres, picture: "spheres");
+                }
+
+                WindowLayoutCheck.Resize(form, 640, 480);
+                HeroUpgradeDialog dialog = SmallSetupWindowTests.OpenLevelUp(form, extraLevelsCount: 3);
+                host.CursorShown = false;
+                CheckButtons(form, pane: dialog.Window, language: language, picture: "level-up",
+                    removeName: "RemoveBtn", addName: "AddAbilityBtn", decrease: decrease, increase: increase);
+            });
+        }
+    }
+
+    private void CheckMenus(MainForm form, GameSettings.Language language)
+    {
+        Component popups = form.UI.PopupWindows;
+        Menu[] menus = [.. Enumerable.Range(0, count: popups.ComponentCount).Select(index => popups.Components[index]).OfType<Menu>()];
+        foreach ((int width, int height) in (ReadOnlySpan<(int, int)>)[(640, 480), .. WindowLayoutCheck.SmallImages])
+        {
+            WindowLayoutCheck.Resize(form, width, height);
+            foreach (string name in new[] { "EndMenu", "HelpMenu", "TCHelpMenu" })
+            {
+                Menu menu = menus.Single(menu => menu.Name == name);
                 menu.IsHidden = false;
                 menu.SetVisible(true);
                 menu.SetWinLeft(20);
                 menu.SetWinTop(20);
-                WindowLayoutCheck.Draw(form, pictureName: $"end-{language}");
-            });
+                WindowLayoutCheck.Draw(form, pictureName: $"{name}-{language}");
+                Assert.Equal(3, menu.Items.Count);
+                string source = name == "EndMenu" ? PortText.ExitToDesktop : PortText.Website;
+                string? expected = FormListLanguage780Tests.PortMenuLine(source, form: "TPopupWindows",
+                    component: name, column: LocalizationLanguage.Column((int)language));
+                Assert.Equal(expected, menu.Items[2]);
+                CheckWidth(form, language: language, control: menu, text: menu.Items[2], room: FormListPicture780Tests.MenuTextRoom(menu));
+                menu.Visible = false;
+            }
         }
+    }
+
+    private void CheckTab(MainForm form, Troop troop, GameSettings.Language language, string expected, string picture)
+    {
+        UnitWindow dialog = form.UI.UnitWindow;
+        form.UI.General.SelectedUnit = troop;
+        dialog.ShowUnit();
+        dialog.SelectTab(UnitWindow.UnitTab.Details);
+        WindowLayoutCheck.Draw(form, pictureName: $"{picture}-{language}");
+        TabPanel tabs = dialog.UnitTabs;
+        Assert.Equal(expected, tabs.Items[tabs.Selected]);
+        CheckWidth(form, language: language, control: tabs, text: expected, room: tabs.WinWidth / tabs.Items.Count);
+        dialog.MainWindow.Visible = false;
+    }
+
+    private void CheckButtons(MainForm form, BaseWindow pane, GameSettings.Language language, string picture,
+        string removeName, string addName, string decrease, string increase)
+    {
+        Button removeButton = (Button)SmallSetupWindowTests.Find(pane, name: removeName);
+        Button addButton = (Button)SmallSetupWindowTests.Find(pane, name: addName);
+        foreach ((int width, int height) in (ReadOnlySpan<(int, int)>)[(640, 480), .. WindowLayoutCheck.SmallImages])
+        {
+            WindowLayoutCheck.Resize(form, width, height);
+            TitleSceneSizeTests.Step(form);
+            SmallWindowTests.Tap(form, control: SmallSetupWindowTests.Find(pane, name: "AttPnl"));
+            WindowLayoutCheck.Draw(form, pictureName: $"{picture}-{language}");
+            Assert.Equal((decrease, increase), (removeButton.Text, addButton.Text));
+            CheckWidth(form, language: language, control: removeButton, text: decrease, room: removeButton.WinWidth);
+            CheckWidth(form, language: language, control: addButton, text: increase, room: addButton.WinWidth);
+        }
+    }
+
+    private void CheckWidth(MainForm form, GameSettings.Language language, UIComponent control, string text, int room)
+    {
+        Assert.True(control.Visible);
+        int width = control.Font.GetTextWidth(text);
+        WindowManager manager = form.UI.General.Manager;
+        string measurement = $"{language} {manager.WinWidth}x{manager.WinHeight} {control.Name} {text} width {width} room {room}";
+        output.WriteLine(measurement);
+        Assert.True(width <= room, userMessage: measurement);
     }
 }
