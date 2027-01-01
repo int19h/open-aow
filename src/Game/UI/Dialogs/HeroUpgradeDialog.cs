@@ -89,6 +89,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         teardown.Step("close callback", step: () => onClose?.Invoke(hero!));
         teardown.Step("edited hero", step: () => editedHero?.Dispose());
         EditedHero = null;
+        Hero = null;
         teardown.Finish();
     }
 

@@ -445,7 +445,7 @@ public sealed class SmallSetupWindowTests
         Assert.Equal((imageHeight - 50, 40), (buttons.WinTop, buttons.WinHeight));
     }
 
-    private static LeaderSetupWindow OpenLeader(MainForm form)
+    internal static LeaderSetupWindow OpenLeader(MainForm form)
     {
         // The campaign gives the leader. The setup of a scenario has more steps.
         SmallWindowTests.OpenCampaignLeader(form).LeaderPanel.Visible = false;
@@ -519,7 +519,7 @@ public sealed class SmallSetupWindowTests
         Steps(form, count: 2);
     }
 
-    private static UIComponent Find(UIComponent parent, string name)
+    internal static UIComponent Find(UIComponent parent, string name)
         => Walk(parent).First(control => control.Name == name);
 
     private static IEnumerable<UIComponent> Walk(UIComponent control)

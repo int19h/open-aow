@@ -292,24 +292,32 @@ public sealed class MldDictionary
         return null;
     }
 
-    private string Translation(string source, MldEntry? entry)
+    private string? Translation(MldEntry? entry)
     {
         if (entry is null || Language == 0 || Language > entry.Translations.Count)
         {
-            return source;
+            return null;
         }
 
         string translated = entry.Translations[Language - 1];
-        return translated.Length == 0 ? source : translated;
+        return translated.Length == 0 ? null : translated;
     }
 
-    public string Translate(string source) => source.Length == 0 ? source : Translation(source, entry: Find(source));
+    public string Translate(string source) => source.Length == 0 ? source : Translation(Find(source)) ?? source;
 
     public string TranslateContext(string source, string form, string component)
+        => source.Length == 0 ? source : Lookup(source, place: new("", Form: form, Component: component)) ?? source;
+
+    // A dictionary answer equal to the source still takes precedence over the English fallback.
+    internal string? Lookup(string source, TextPlace place)
     {
-        return source.Length == 0 || ContextCode == 0
-            ? Translate(source)
-            : Translation(source, entry: Search(key: $"{source}\u007F{(ContextCode is 1 or 3 ? form : "")}{(ContextCode is 1 or 2 ? component : "")}", entries: _contextual, selector: Key) ?? Find(source));
+        if (ContextCode == 0 || place.Form is null)
+        {
+            return Translation(Find(source));
+        }
+
+        string key = $"{source}\u007F{(ContextCode is 1 or 3 ? place.Form : "")}{(ContextCode is 1 or 2 ? place.Component : "")}";
+        return Translation(Search(_contextual, key: key, selector: Key) ?? Find(source));
     }
 
     private sealed class Reader(byte[] data)

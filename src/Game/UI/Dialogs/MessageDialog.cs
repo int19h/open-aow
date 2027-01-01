@@ -32,6 +32,19 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
     private MessageEventLog? _heldEvent;
     private bool _finishing;
 
+    // A message that waited opens when the close hides the one before it. A notice with no event stays.
+    internal override void ForgetWorld()
+    {
+        _heldEvent = null;
+        _heldDone = null;
+        if (_event is not null)
+        {
+            _event = null;
+            _done = null;
+            Window.Visible = false;
+        }
+    }
+
     // AoWMessageDlg.pas:68
     // Hiding the window raises this method again. The second call returns. After the current
     // event's done call, a message that arrived while a notice was up is shown

@@ -34461,7 +34461,6 @@
               "DelphiStringList._items": "$ref:$.Spell.CastImages.ImageSequenceList.ImageLibraryManager.ImageLibraryManager.DiskList.DelphiStringList._items"
             },
             "Spell.SpellType": 2,
-            "StormSpell._source": null,
             "StormSpell._targetStorm": null
           }
         }
@@ -34585,7 +34584,6 @@
               "DelphiStringList._items": "$ref:$.Spell.CastImages.ImageSequenceList.ImageLibraryManager.ImageLibraryManager.DiskList.DelphiStringList._items"
             },
             "Spell.SpellType": 2,
-            "StormSpell._source": null,
             "StormSpell._targetStorm": null
           }
         }
@@ -34612,7 +34610,6 @@
               "Spell.SpellName": "",
               "Spell.SpellText": null,
               "Spell.SpellType": 0,
-              "StormSpell._source": null,
               "StormSpell._targetStorm": null
             }
           }
@@ -34736,7 +34733,6 @@
               "DelphiStringList._items": "$ref:$.Spell.CastImages.ImageSequenceList.ImageLibraryManager.ImageLibraryManager.DiskList.DelphiStringList._items"
             },
             "Spell.SpellType": 2,
-            "StormSpell._source": null,
             "StormSpell._targetStorm": null
           }
         }
@@ -34860,7 +34856,6 @@
               "DelphiStringList._items": "$ref:$.Spell.CastImages.ImageSequenceList.ImageLibraryManager.ImageLibraryManager.DiskList.DelphiStringList._items"
             },
             "Spell.SpellType": 2,
-            "StormSpell._source": null,
             "StormSpell._targetStorm": null
           }
         }
@@ -34887,7 +34882,6 @@
               "Spell.SpellName": "",
               "Spell.SpellText": null,
               "Spell.SpellType": 0,
-              "StormSpell._source": null,
               "StormSpell._targetStorm": null
             }
           }
@@ -35011,7 +35005,6 @@
               "DelphiStringList._items": "$ref:$.Spell.CastImages.ImageSequenceList.ImageLibraryManager.ImageLibraryManager.DiskList.DelphiStringList._items"
             },
             "Spell.SpellType": 2,
-            "StormSpell._source": null,
             "StormSpell._targetStorm": null
           }
         }
@@ -35135,7 +35128,6 @@
               "DelphiStringList._items": "$ref:$.Spell.CastImages.ImageSequenceList.ImageLibraryManager.ImageLibraryManager.DiskList.DelphiStringList._items"
             },
             "Spell.SpellType": 2,
-            "StormSpell._source": null,
             "StormSpell._targetStorm": null
           }
         }
@@ -35162,7 +35154,6 @@
               "Spell.SpellName": "",
               "Spell.SpellText": null,
               "Spell.SpellType": 0,
-              "StormSpell._source": null,
               "StormSpell._targetStorm": null
             }
           }
@@ -35286,7 +35277,6 @@
               "DelphiStringList._items": "$ref:$.Spell.CastImages.ImageSequenceList.ImageLibraryManager.ImageLibraryManager.DiskList.DelphiStringList._items"
             },
             "Spell.SpellType": 2,
-            "StormSpell._source": null,
             "StormSpell._targetStorm": null
           }
         }
@@ -35410,7 +35400,6 @@
               "DelphiStringList._items": "$ref:$.Spell.CastImages.ImageSequenceList.ImageLibraryManager.ImageLibraryManager.DiskList.DelphiStringList._items"
             },
             "Spell.SpellType": 2,
-            "StormSpell._source": null,
             "StormSpell._targetStorm": null
           }
         }
@@ -35437,7 +35426,6 @@
               "Spell.SpellName": "",
               "Spell.SpellText": null,
               "Spell.SpellType": 0,
-              "StormSpell._source": null,
               "StormSpell._targetStorm": null
             }
           }
@@ -35561,7 +35549,6 @@
               "DelphiStringList._items": "$ref:$.Spell.CastImages.ImageSequenceList.ImageLibraryManager.ImageLibraryManager.DiskList.DelphiStringList._items"
             },
             "Spell.SpellType": 2,
-            "StormSpell._source": null,
             "StormSpell._targetStorm": null
           }
         }
@@ -35685,7 +35672,6 @@
               "DelphiStringList._items": "$ref:$.Spell.CastImages.ImageSequenceList.ImageLibraryManager.ImageLibraryManager.DiskList.DelphiStringList._items"
             },
             "Spell.SpellType": 2,
-            "StormSpell._source": null,
             "StormSpell._targetStorm": null
           }
         }
@@ -35712,7 +35698,6 @@
               "Spell.SpellName": "",
               "Spell.SpellText": null,
               "Spell.SpellType": 0,
-              "StormSpell._source": null,
               "StormSpell._targetStorm": null
             }
           }
@@ -35836,7 +35821,6 @@
               "DelphiStringList._items": "$ref:$.Spell.CastImages.ImageSequenceList.ImageLibraryManager.ImageLibraryManager.DiskList.DelphiStringList._items"
             },
             "Spell.SpellType": 2,
-            "StormSpell._source": null,
             "StormSpell._targetStorm": null
           }
         }
@@ -35960,7 +35944,6 @@
               "DelphiStringList._items": "$ref:$.Spell.CastImages.ImageSequenceList.ImageLibraryManager.ImageLibraryManager.DiskList.DelphiStringList._items"
             },
             "Spell.SpellType": 2,
-            "StormSpell._source": null,
             "StormSpell._targetStorm": null
           }
         }
@@ -35987,7 +35970,6 @@
               "Spell.SpellName": "",
               "Spell.SpellText": null,
               "Spell.SpellType": 0,
-              "StormSpell._source": null,
               "StormSpell._targetStorm": null
             }
           }

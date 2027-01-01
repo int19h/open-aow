@@ -9,8 +9,7 @@ public sealed record TranslationTarget(string ClassName, string PropertyName, in
 
 public static class TranslatorProperties
 {
-    internal sealed record Binding(Type Type, string Name, Func<Component, string[]> Read,
-        Action<Component, string[]> Write, bool IsList)
+    internal sealed record Binding(Type Type, string Name, Func<Component, string[]> Read, Action<Component, string[]> Write)
     {
         // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
         public override int GetHashCode()
@@ -24,7 +23,7 @@ public static class TranslatorProperties
 
     public static void Register<T>(string name, Func<T, string> read, Action<T, string> write) where T : Component
         => Add(new(typeof(T), name, Read: component => [read((T)component)],
-            Write: (component, values) => write((T)component, values[0]), IsList: false));
+            Write: (component, values) => write((T)component, values[0])));
 
     private static void Add(Binding binding)
     {
@@ -71,7 +70,7 @@ public static class TranslatorProperties
             {
                 strings.EndUpdate();
             }
-        }, IsList: true));
+        }));
     }
 
     internal static Binding? Find(Type type, string name)
@@ -130,6 +129,7 @@ public class IvCustomTranslator(Component? owner = null) : Component(owner)
         }
 
         string form = NameTable.Delphi(module.GetType());
+        TextCatalog catalog = LocalizationRuntime.Catalog(dictionary.Language);
         Visit(module);
 
         void Visit(Component component)
@@ -155,21 +155,20 @@ public class IvCustomTranslator(Component? owner = null) : Component(owner)
                     values.Add(name, native);
                 }
                 string componentName = ReferenceEquals(component, module) ? "" : component.Name;
-                if (binding.IsList)
+                if (native.Length == 0)
                 {
-                    if (native.Length == 0)
-                    {
-                        continue;
-                    }
+                    continue;
+                }
 
-                    string joined = Join(native);
-                    string translated = dictionary.TranslateContext(joined, form, component: componentName);
-                    binding.Write(component, translated == joined ? native : Split(translated));
-                }
-                else
+                // AoW.mld has one entry for each line, with the form and the component as the context.
+                // The count stays, because a menu is read by its index. A line with no entry stays as it is.
+                string[] translated = new string[native.Length];
+                for (int line = 0; line < native.Length; line++)
                 {
-                    binding.Write(component, [dictionary.TranslateContext(native[0], form, component: componentName)]);
+                    translated[line] = catalog.Translate(native[line], place: new(DictionaryName, Form: form, Component: componentName), dictionary: dictionary);
                 }
+
+                binding.Write(component, translated);
             }
             for (int index = 0; index < component.ComponentCount; index++)
             {
@@ -194,36 +193,5 @@ public class IvCustomTranslator(Component? owner = null) : Component(owner)
         }
 
         return false;
-    }
-
-    private static string Join(string[] values) => string.Join(separator: "<eol>", value: values);
-
-    private static string[] Split(string text)
-    {
-        List<string> result = [];
-        do
-        {
-            int marker = DelphiStrings.Pos("<eol>", haystack: text);
-            int lineFeed = DelphiStrings.Pos("\n", haystack: text);
-            if (marker != 0 && (lineFeed == 0 || marker < lineFeed))
-            {
-                result.Add(DelphiStrings.Copy(text, index: 1, count: marker - 1));
-                text = DelphiStrings.Copy(text, index: marker + 5, count: text.Length - marker - 4);
-            }
-            else if (lineFeed != 0)
-            {
-                // The same break as TranslateTextStream. A carriage return that touches no line feed stays.
-                LineFeedSplit.Cut cut = LineFeedSplit.BreakAt(text, lineFeed: lineFeed);
-                result.Add(DelphiStrings.Copy(text, index: 1, count: cut.LineLength));
-                text = DelphiStrings.Copy(text, index: cut.Next, count: text.Length - cut.Next + 1);
-            }
-            else
-            {
-                result.Add(text);
-                break;
-            }
-        }
-        while (text.Length > 0);
-        return [.. result];
     }
 }

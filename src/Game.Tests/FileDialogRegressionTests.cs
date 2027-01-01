@@ -506,6 +506,21 @@ public sealed class FileDialogRegressionTests : IDisposable
         Assert.EndsWith($"({drive})", fixture.Dialog.DriveComboBox.Items[0], comparisonType: StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void TheDialogShowsTheDriveAndTheFolderOfAFrameFixture()
+    {
+        UseLayers();
+        using DialogFixture fixture = new();
+        string directory = RtlHost.Files.CurrentDirectory.TrimEnd('\\');
+        fixture.Dialog.ShownDrive = (Name: "Capture", Root: "Shown");
+
+        fixture.Dialog.FindDrives();
+
+        Assert.Equal(1, fixture.Dialog.DriveComboBox.Items.Count);
+        Assert.Equal("Capture", fixture.Dialog.DriveComboBox.Items[0]);
+        Assert.Equal($"Shown{directory[RtlHost.Files.VirtualDrive.Length..]}\\", fixture.Dialog.PathEdit.Text);
+    }
+
     // deviations.md section 159. The remembered folder still holds the running file. The folder on
     // screen has another file of the same name.
     [Fact]

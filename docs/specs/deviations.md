@@ -978,19 +978,17 @@ place names move without their actions.
 
 **Original.** `TTranslateTextStream.TranslateStrings` (`Army.PAS` 5614 to 5644) splits a translation on `<eol>` or a line feed. After it copies the line in front of a line feed it runs `if (Length(S) < LineFeed + 1) and (S[LineFeed + 1] = #13) then Inc(LineFeed)`. `Pos` never returns a line feed past `Length(S)`, so the comparison is true only when the line feed is the last character. A Delphi string is 1-based and null-terminated. With range checks off, `S[Length(S) + 1]` reads the terminating zero. That byte is not a carriage return, so the increment never runs. A carriage return before the line feed stays inside the copied line. A carriage return after the line feed is not consumed, because the comparison is false whenever another character follows and the `and` then skips the index.
 
-`IvCustomTranslator.Split` splits a form list on `<eol>` or a line feed. The copy stops at the character before the line feed, so a carriage return before it stays in the line. The next copy starts at the character after the line feed, so a carriage return there stays at the start of the next line. The `<eol>` copy does not drop a carriage return.
-
-**Port.** Both splitters use one rule. A line feed together with every carriage return directly before it and directly after it is one break. A lone carriage return that touches no line feed stays in the text. The `<eol>` branch is unchanged. The read stays inside the string.
+**Port.** The stream splitter uses one rule. A line feed together with every carriage return directly before it and directly after it is one break. A lone carriage return that touches no line feed stays in the text. The `<eol>` branch is unchanged. The read stays inside the string. A form list is a separate lookup. Each line is its own entry, with the form and the component as the context, and the line count stays.
 
 The German language-frames host loads `Release.mld` entry 313. That fixture sets registry `Language` to 2 and starts a new game, and `InitializeHexSpriteSet` loads `Release.hss`. Entry 313 in the German column holds four carriage-return line-feed pairs in the middle of the help text. No fixture opens the Help window. The map save does not hold those lines. No compared result reads the loaded text.
 
 Italian entry 778 of `Release.mld` ends with a carriage return and a line feed. On main the indexer throws there. `TreeReader.ReadObject` goes on when the load has no error handler, so `LoadHss` returns. The line in front of that line feed is already in the list, with the carriage return still on it, and the visit stops on that item.
 
-The installed dictionaries that reach the line-feed branch are `Release.mld` entry 313 (German and Spanish, carriage return in the middle), entry 763 (Spanish, carriage return in the middle) and entry 778 (Italian, carriage return at the end). `ResStr.mld` entry 239 in French is the single string `Caverne` followed by a carriage return and a line feed. Resource strings go through `TranslateString`, which does not split. No list translation in the English or French columns of the game dictionaries contains a line feed. `AoW.mld`, `Campaign.mld`, `CampMaps.mld`, `CustMaps.mld` and `AoWSetup.mld` have no carriage return or line feed in any column. `AoWEd.mld` entries 597 and 598 carry carriage-return line-feed pairs in the native memo text and empty translations, so `Split` does not run. The game does not load that dictionary.
+The installed dictionaries that reach the line-feed branch are `Release.mld` entry 313 (German and Spanish, carriage return in the middle), entry 763 (Spanish, carriage return in the middle) and entry 778 (Italian, carriage return at the end). `ResStr.mld` entry 239 in French is the single string `Caverne` followed by a carriage return and a line feed. Resource strings go through `TranslateString`, which does not split. No list translation in the English or French columns of the game dictionaries contains a line feed. `AoW.mld`, `Campaign.mld`, `CampMaps.mld`, `CustMaps.mld` and `AoWSetup.mld` have no carriage return or line feed in any column. `AoWEd.mld` entries 597 and 598 carry carriage-return line-feed pairs in the native memo text and empty translations. The game does not load that dictionary.
 
 | layer | handling |
 |---|---|
-| product tests | `TranslateTextStreamTests` pins the break on both splitters, including every carriage return directly beside a line feed, a lone carriage return, and an unchanged `<eol>` branch. `InstalledDictionaryLineFeedsDropTheAdjacentCarriageReturn` pins each installed column's line count and the absence of carriage returns. `ItalianGamePackLoadSplitsEntry778WithoutATrailingCarriageReturn` loads the installed scenario set in Italian, reads entry 778, and checks that a `TextControl` item after that entry is translated. `AFailedPackLoadRestoresTheHostGlobals` checks that a thrown load restores the globals the fixture changed |
+| product tests | `TranslateTextStreamTests` pins the stream break, including every carriage return directly beside a line feed, a lone carriage return, and an unchanged `<eol>` branch. `FormListLanguage780Tests` pins that a form list, a menu included, is looked up one line at a time and that a line feed or `<eol>` inside one translation stays in that line. `InstalledDictionaryLineFeedsDropTheAdjacentCarriageReturn` pins each installed column's line count and the absence of carriage returns. `ItalianGamePackLoadSplitsEntry778WithoutATrailingCarriageReturn` loads the installed scenario set in Italian, reads entry 778, and checks that a `TextControl` item after that entry is translated. `AFailedPackLoadRestoresTheHostGlobals` checks that a thrown load restores the globals the fixture changed |
 | language-frames | unaffected. The German host loads entry 313 and no compared result reads those lines |
 | frames, oracle, scenarios | unaffected. Those fixtures leave the language at English, and no English list translation contains a line feed |
 | persistence | unaffected. The help lines are filled in at load and are not a field of the map save |
@@ -2932,11 +2930,13 @@ These steps run for the battle on the map only. The window of a quick battle sho
 
 **Port.** `Army.Update` and the start of a turn (`Army.GuardWalk`) give the lock back when they fail. So does the new army of units that desert (`Army.MakeIndependent`). When it fails after it got its hex, it stays there and gets its orders. When the units fail before the new armies exist, they go back to their army. The event of a battle for the logbook gives its synchronized section back.
 
+The step that takes an army without units off the map comes after the update. When the update fails at the moment the last unit leaves, the army leaves the map all the same, because no later update comes (issue 760). The army notes its new view and its new upkeep before the map and the player tell them. In the original a failure at that moment made the next update count the change twice.
+
 The lock is not in a save, in the port and by the source of the original. A game of an older version with such an army is repaired when it is saved and loaded.
 
 | layer | handling |
 |---|---|
-| product tests | `ArmyLock685Tests` lets a unit fail in an update, at the start of a turn and at each question while it deserts, and saves and loads an army with a lock |
+| product tests | `ArmyLock685Tests` lets a unit fail in an update, at the start of a turn and at each question while it deserts, and saves and loads an army with a lock. `EmptyArmy760Tests` takes the last unit out of an army in seven ways, with an update that works and with one that fails at the view, at the upkeep or at the report of the map |
 | oracle, scenarios, frames | unaffected. No compared run has an update that fails, so there is no emulation |
 
 ## 230. The dice of a battle do not follow the pictures (issue 683)
@@ -3633,7 +3633,7 @@ With `GateSwitches.EmulateOriginalBugs` the eleven texts are null and a silent r
 
 **Original.** The third item of the Help menu, on the world map and in a battle, reads "www.ageofwonders.com" and opens `http://www.ageofwonders.com` (`AoWPWindows.pas` 115). That address leads to the page of a newer game now.
 
-**Port.** The item reads "Website" and opens `https://github.com/int19h/open-aow`. The address is `PopupWindows.ProjectWebsiteUrl`. The text is English in every language until issue 536 decides where the port keeps translations of its own texts. No rule of the game reads the item, so there is no emulation switch.
+**Port.** The item reads "Website" and opens `https://github.com/int19h/open-aow`. The address is `PopupWindows.ProjectWebsiteUrl`. Both menus use the translation of the port (section 361). No rule of the game reads the item, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
@@ -3702,7 +3702,7 @@ From 480 rows on nothing changes, so there is no emulation switch.
 - Leader setup: the page has the height of the image. The race of a campaign leader stands beside the name. Step 2 has three columns: the values, the abilities of the leader and the available abilities. It takes the room of the pane with the portrait. Step 3 has the spheres in two rows, with each opposing pair one above the other. The pairs come from `MagicSphere.Opposite`, which `Leader.CanAddSphere` uses too.
 - Level-up: the window covers the bottom bar, and its two lists are shorter.
 
-On an image of any size a finger works in another way than a mouse in step 2 of the leader setup and in the level-up window (`General.IsTouch`, `PointSelection`). The arrows are gone. A completed tap on a value selects it with the colors of a list. A hold or the start of a drag leaves the value selection alone. The two buttons below the lists then say "Decrease" and "Increase" and press the arrows, so the rules for the points and the limits are the same. One thing is selected at a time over the values and both lists. A button is grey when it changes nothing. With a mouse nothing changes, also when the finger and the mouse change places in the open window. The two texts are English in every language.
+On an image of any size a finger works in another way than a mouse in step 2 of the leader setup and in the level-up window (`General.IsTouch`, `PointSelection`). The arrows are gone. A completed tap on a value selects it with the colors of a list. A hold or the start of a drag leaves the value selection alone. The two buttons below the lists then say "Decrease" and "Increase" and press the arrows, so the rules for the points and the limits are the same. One thing is selected at a time over the values and both lists. A button is grey when it changes nothing. With a mouse nothing changes, also when the finger and the mouse change places in the open window. The two buttons use the translations of the port (section 361).
 
 For values and lists, as elsewhere, two nearby taps within 500 ms form a pair. The second tap goes to the first tap's place. A third tap starts a new pair at its own place. A hold, a drag or a contact cancelled by the system ends the wait for a second tap.
 
@@ -3725,7 +3725,7 @@ For values and lists, as elsewhere, two nearby taps within 500 ms form a pair. T
 | Unit, tabs | a fourth tab before Items shows the description of a unit ("Description") or the spheres of a hero ("Spheres"). Info keeps the three facts side by side. The open tab stays open when the unit or the image changes. A tab that the new case does not have gives way to Info (the fourth tab) or to Abilities (Items) |
 | Unit, items | the backpack is a block of three columns at the left of the body, and the ground a block of nine slots at the right. The items on the ground fill the columns from top to bottom. One press of an arrow moves the block by one column of three items, and the last page keeps a free slot. The slots 6 to 9 (`Gnd6` to `Gnd9`) and the page of the fourth tab exist only in the port. The window gets them on the first small image, so the loaded window equals the original form |
 
-The two new texts are English in every language until issue 536 decides where the port keeps translations of its own texts. A new size of the image closes the unit window, as in the original (`ResetLayout`). The end of a target selection opens it again without `ShowUnit`, and an item in the hand of the player is still there then.
+The two new tabs use the translations of the port (section 361). A new size of the image closes the unit window, as in the original (`ResetLayout`). The end of a target selection opens it again without `ShowUnit`, and an item in the hand of the player is still there then.
 
 | layer | handling |
 |---|---|
@@ -3773,11 +3773,11 @@ When the presses come from a finger (`General.IsTouch`), the campaign map works 
 | the selected party, structure or unit changes, or a new day starts | no change |
 | the map comes back after a battle or a story | no change. The start of a battle ends the selection |
 
-The buttons to minimize and close a panel are gone, and the help and center buttons stay. The buttons of the bottom bar that only show and hide a panel are gone too, and the others move together. A closed panel is a window with `Window.CutRows`: only its title bar is there, and its controls keep the places of the open panel. The two small maps keep the proportions that they have on an image of 480 rows (`ScannerField`). They are in the middle of their panel, and paper fills the rows above and below. A place, a size and a minimized or closed state from a full image comes back with the next full image. While the image is small the registry keeps the places of the full image and never one of the stack. From 480 rows on nothing changes, so there is no emulation switch.
+The buttons to minimize and close a panel are gone, and the help and center buttons stay. The buttons of the bottom bar that only show and hide a panel are gone too, and the others move together. A closed panel is a window with `Window.CutRows`: only its title bar is there, and its controls keep the places of the open panel. The two small maps keep the proportions that they have on an image of 480 rows (`ScannerField`). They are in the middle of their panel, and paper fills the rows above and below. The list of events shows its newest entry whatever height the panel gets, and a list that the player scrolled back keeps its place (`ListBox.KeepsEnd`, issue 784). A place, a size and a minimized or closed state from a full image comes back with the next full image. While the image is small the registry keeps the places of the full image and never one of the stack. From 480 rows on nothing changes, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
-| product tests | `SidePanelStackTests` checks the places, the presses on each title bar and in each open panel, the rules of the table, the way to a full image and back during a selection, an aiming and a battle, the registry, and the presses on the small maps, on full images and at three small sizes. `SidePanelWidth776Tests` looks for each panel in the row of its title bar |
+| product tests | `SidePanelStackTests` checks the places, the presses on each title bar and in each open panel, the rules of the table, the way to a full image and back during a selection, an aiming and a battle, the newest event in the list, the registry, and the presses on the small maps, on full images and at three small sizes. `SidePanelWidth776Tests` looks for each panel in the row of its title bar |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
 
@@ -3807,6 +3807,30 @@ A scroll bar has no such area, because a finger that moves over the list or the 
 |---|---|
 | product tests | `SmallDisjunctionWindowTests` and `SmallSoundWindowTests` check the places, the presses and the scroll position at four sizes. `WindowTouchAreaTests` presses beside each slider and arrow with the mouse and with a finger, on a full and on a small image |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their pointer is a mouse |
+| persistence | unaffected |
+
+## 361. Exit to Desktop and the translations of the port (issues 535 and 536)
+
+**Original.** The third item of the End menu on the world map reads "Exit to Windows".
+The game translates that line from the form dictionary.
+
+**Port.** The item reads "Exit to Desktop" on every platform. Its position and action stay
+the same. The game looks up the line in its embedded PO file for the selected language.
+The same files translate "Website" on both Help menus (section 346), "Decrease" and
+"Increase" on the touch buttons (section 350), and "Description" and "Spheres" on the
+unit tabs (section 351).
+
+The game first tries the exact place, then any translation in the same dictionary
+domain. Next it tries the installed dictionary, the English file in the same order
+of place and domain, and finally the source text. The English
+file gives the resource string `Undead(plural)` its display text "Undead" even when the
+dictionary is closed. No rule reads these labels, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `TextCatalogTests` measures the three menu lines, the small unit tabs and the touch buttons in both windows in five languages. `FormListLanguage780Tests` checks the exact places of the menu lines |
+| forms | the original form keeps its wording. The generator emits the constants of the port for the three changed lines |
+| localization | the original dictionary rows and their lookups stay the same |
 | persistence | unaffected |
 
 ## 362. A command on a finger press needs a completed tap (issue 789)

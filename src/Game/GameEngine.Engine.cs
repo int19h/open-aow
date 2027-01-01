@@ -143,6 +143,7 @@ public partial class GameEngine : OwningNode
 
             HexSpriteMapLoaded = null;
             HexSpriteMapClosing = null;
+            HexSpriteMapClosed = null;
             CloseHsm(null);
         }
 
@@ -153,6 +154,7 @@ public partial class GameEngine : OwningNode
         {
             HexSpriteMapLoaded = null;
             HexSpriteMapClosing = null;
+            HexSpriteMapClosed = null;
             HexSpriteSetLoaded = null;
             HexSpriteSetClosing = null;
             DictionaryOrNull?.Dispose();

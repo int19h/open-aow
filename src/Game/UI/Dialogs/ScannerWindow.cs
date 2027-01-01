@@ -17,6 +17,8 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
     public Scanner Scanner { get; private set; } = null!;
     public Label TitleLabel { get; private set; } = null!;
 
+    internal override void ForgetWorld() => Scanner.SetMap(null);
+
     // AoWSWindow.pas:51
     public void ScannerTabChange()
     {
