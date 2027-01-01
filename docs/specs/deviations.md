@@ -4076,3 +4076,15 @@ The places of the map window in the world and in a battle still get lost at each
 | product tests | `SidePanelStackTests.Restart.cs` starts the game again with the settings of the first run: each panel on a full and on a small image, a smaller image and the larger one after it, full screen, closed panels, the reset of the player, the values of an older version at four image heights, and the four other windows. It also moves Realm, Magic and Chat on a small image, and opens closed panels by their title bars in the stack |
 | oracle, scenarios, frames | unaffected. Their runs start without saved places |
 | persistence | unaffected. A save holds no place of a window |
+
+## 366. Every window over a dirty rectangle gets all of it (issue 799)
+
+**Original.** `TAOWWinManager.InvalidateRect` takes a rectangle through the windows from below (`AOWWinManager.pas` 204 to 237). A window without a back surface, such as the map, adds it to its draw list. That list cuts off the parts that it holds already, and the walk goes on with what is left. So a window above, such as the bottom bar, does not hear of the rest, and the background that the manager drew there stays. It shows when a menu closes and a window opens in one frame, because the window moves from the place of its layout to its place on the image.
+
+**Port.** The walk goes on with the whole rectangle. With the switch on, it goes on with the cut one.
+
+| layer | handling |
+|---|---|
+| product tests | `FirstOpening799Tests` opens the game settings from the start menu, and every window that the save can show, at 720 by 360, 734 by 372 and 640 by 480. It compares the bottom bar and the side panels with a redraw of the whole image, for the window and for a message after it |
+| oracle, scenarios, frames | emulated. The hosts start with the switch, so the compared dirty rectangles stay cut |
+| persistence | unaffected. Dirty rectangles are not saved state |
