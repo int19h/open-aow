@@ -21,7 +21,7 @@ namespace Aow.Game.Tests;
 /// A seat that another program plays through two files (deviations.md section 363), on the save After the Fall with
 /// seed 229. Each game runs in its own process, so the engine stays off the shared fixture.
 /// </summary>
-public sealed class SeatPlayTests(ITestOutputHelper output)
+public sealed partial class SeatPlayTests(ITestOutputHelper output)
 {
     private const string CaseVariable = "AOW_SEAT_PLAY_CASE";
     private const string ViewMarker = "VIEW ";
@@ -42,10 +42,10 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
 
         string[] windows = [ViewOf(await RunChild()), ViewOf(await RunChild())];
         string[] headless = [await RunHeadless(), await RunHeadless()];
-        Assert.Contains("Day 2 objective None gold 238 income 17 upkeep 14 mana 15", windows[0]);
+        Assert.Contains("Day 2 gold 238 income 17 upkeep 14 mana 15", windows[0]);
         Assert.Contains("queued 1", windows[0]);
-        Assert.Contains("A0 98,100,0 0 Leader Lundar/10/36, 1 Battering Ram/10/20, 2 Elf Archer/5/26", windows[0]);
-        Assert.Contains("A1 97,99,0 0 Elven Scout/7/36", windows[0]);
+        Assert.Contains("A92 98,100,0 0 Leader Lundar/10/36, 1 Battering Ram/10/20, 2 Elf Archer/5/26", windows[0]);
+        Assert.Contains("A94 97,99,0 0 Elven Scout/7/36", windows[0]);
         Assert.Equal(windows[0], actual: windows[1]);
         Assert.Equal(windows[0], actual: headless[0]);
         Assert.Equal(windows[0], actual: headless[1]);
@@ -63,10 +63,10 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         Refuse("""{"request": """, reason: "not the expected JSON");
         Refuse(RecordedReply.Replace("\"why\"", newValue: "\"goal\"", comparisonType: StringComparison.Ordinal), reason: "not the expected JSON");
         Refuse(Reply(request, orders: ""), reason: "no orders");
-        Refuse(Reply(request, orders: """{"offer":"S9.9"}"""), reason: "no offer S9.9");
-        Refuse(Reply(request, orders: """{"offer":"A0.6","units":[1]},{"offer":"A0.1","units":[1]}"""), reason: "Elven Scout already has an order");
-        Refuse(Reply(request, orders: """{"offer":"A0.6","units":[9]}"""), reason: "no unit 9");
-        Refuse(Reply(request, orders: """{"offer":"END"},{"offer":"S0.1"}"""), reason: "after the end of the turn");
+        Refuse(Reply(request, orders: """{"offer":"S99.9"}"""), reason: "no offer S99.9");
+        Refuse(Reply(request, orders: """{"offer":"A92.6","units":[1]},{"offer":"A92.1","units":[1]}"""), reason: "Elven Scout already has an order");
+        Refuse(Reply(request, orders: """{"offer":"A92.6","units":[9]}"""), reason: "no unit 9");
+        Refuse(Reply(request, orders: """{"offer":"END"},{"offer":"S3.1"}"""), reason: "after the end of the turn");
         Assert.Equal(before, actual: Snapshot(map));
 
         // The reply that fits waits for the player. A second one changes nothing.
@@ -74,7 +74,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         Assert.Equal("paused", rival.Status.State);
         rival.Send(form, reply: Reply(request, orders: """{"offer":"END"}"""));
         Assert.Contains($"Request {request} already has a reply", rival.Status.RefusedReply);
-        Assert.Equal(["S0.1", "A0.6", "END"], rival.Status.LastOrders.Select(static order => order.Offer));
+        Assert.Equal(["S3.1", "A92.6", "END"], rival.Status.LastOrders.Select(static order => order.Offer));
         Assert.All(rival.Status.LastOrders, static order => Assert.Equal(SeatOrderState.Accepted, order.State));
         Assert.Equal(before, actual: Snapshot(map));
 
@@ -119,14 +119,14 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         // The last order runs when the player presses Step once more.
         string request = rival.WaitForRequest(form);
         StrategicMap map = form.UI.Engine.StrategicMap;
-        rival.Send(form, reply: Reply(request, orders: """{"offer":"A0.6","units":[1]}"""));
+        rival.Send(form, reply: Reply(request, orders: """{"offer":"A92.6","units":[1]}"""));
         PressDuringOrder();
         string second = WaitForNext(request);
         AssertHeld(second);
 
         // The player gives an order between the press of Step and the frame that runs it.
         string third = WaitForNext(second);
-        rival.Send(form, reply: Reply(third, orders: """{"offer":"A1.6"},{"offer":"END"}"""));
+        rival.Send(form, reply: Reply(third, orders: """{"offer":"A94.6"},{"offer":"END"}"""));
         Click(form, button: "Seat01Btn");
         ArmyHexSprite army = map.Players[PlayerId.Player1].Armies[0].FindArmyHexSprite()!;
         (int x, int y) = HexGeometry.CenterHexNumberToHex(army.HexX, army.HexY, hexNumber: 4);
@@ -243,9 +243,8 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         ArmyHexSprite visible = Raise(map, player: PlayerId.Player2, isConcealed: false);
         Assert.True(visible.Army.AddUnit(NewUnit(map, player: PlayerId.Player2, isConcealed: true)));
         Place(visible, place: fields[0]);
-        string contact = Assert.Single(View().Except(before));
-        Assert.StartsWith("3 ", contact);
-        Assert.EndsWith($" {map.Players[PlayerId.Player2].GetName()} 2 units", contact);
+        string contact = Assert.Single(View().Except(before), line => line.Contains($" {map.Players[PlayerId.Player2].GetName()} (no relation yet) {fields[0].X},{fields[0].Y},0 seen now: ", comparisonType: StringComparison.Ordinal));
+        Assert.StartsWith("E", contact);
 
         bool IsFreeGrass(HexPosition place)
         {
@@ -266,7 +265,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
             Run(form, count: 1);
         }
 
-        string[] View() => [.. SeatView.Read(map, seat: seat, play: 1, decision: 1).Lines];
+        string[] View() => [.. SeatView.Read(Watch(map), play: 1, decision: 1).Lines];
     });
 
     [InstalledCreateFact]
@@ -282,7 +281,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         Assert.False(File.Exists(Path.Combine(rival.Folder, FileSeatExchange.ReplyName)));
 
         // The player loads the same position while a reply lies there, and while a reply waits for the player.
-        string second = Load(writesFirst: true);
+        string second = LoadStart(writesFirst: true);
         Assert.Equal("waiting", rival.Status.State);
         Assert.Empty(rival.Status.LastOrders);
         Assert.NotEqual(request, actual: second);
@@ -292,24 +291,21 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         rival.Send(form, reply: RecordedReply.Replace(request, newValue: second, comparisonType: StringComparison.Ordinal));
         Assert.Equal("paused", rival.Status.State);
         SeatPlay left = form.SeatWatch!.Play!;
-        string third = Load(writesFirst: false);
+        string third = LoadStart(writesFirst: false);
         Assert.NotEqual(second, actual: third);
         Assert.Empty(rival.Status.LastOrders);
         Assert.Null(rival.Status.RefusedReply);
         Assert.All(left.LastReply!.Orders, static order => Assert.Equal(SeatOrderState.Cancelled, order.State));
         Assert.True(form.SeatWatch.Panel.Window.Visible);
 
-        string Load(bool writesFirst)
+        string LoadStart(bool writesFirst)
         {
-            StrategicMap map = form.UI.Engine.StrategicMap;
             if (writesFirst)
             {
                 rival.Write(RecordedReply);
             }
 
-            form.UI.FileDialogWindow.LoadSelectedGame(Path.Combine(Path.GetDirectoryName(rival.Folder)!, "Save", TestData.PlayedSaveName));
-            RunUntil(form, () => form.UI.Engine.StrategicMapOrNull is { } next && next != map);
-            Run(form, count: 1);
+            Load(form, save: rival.SavePath(TestData.PlayedSaveName));
             return rival.WaitForRequest(form);
         }
 
@@ -336,7 +332,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         map.ConnectionType = PlayerConnectionType.Local;
         typeof(StrategicMap).GetProperty(nameof(StrategicMap.PlayMode))!.SetValue(map, value: PlayMode.Simultaneous);
         Assert.Equal(SeatText.OnlyClassicTurns, SeatPlay.Refusal(map, seat: 1));
-        using SeatPlay play = new(map, seat: 1, exchange: new FileSeatExchange(Path.Combine(rival.Folder, "other")), isPaused: true);
+        using SeatPlay play = new(map, seat: 1, exchange: new FileSeatExchange(Path.Combine(rival.Folder, "other")), store: FileSeatStore.InFolder(Path.Combine(rival.Folder, "other")), isPaused: true, waitLimit: null);
         Assert.True(play.Advance());
         Assert.Equal(SeatText.OnlyClassicTurns, play.StageText);
     });
@@ -370,7 +366,16 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
     {
         string[] run = ["--game-root", "game", "--load", "save.oasg", "--turns", "1", "--out", "out"];
         Assert.Null(HostRequest.Parse(run).ModelSeat);
-        Assert.Equal(3, HostRequest.Parse([.. run, "--model-seat", "3", "--model-files", "files"]).ModelSeat!.Seat);
+        SeatRequest request = HostRequest.Parse([.. run, "--model-seat", "3", "--model-files", "files"]).ModelSeat!;
+        Assert.Equal(3, request.Seat);
+        Assert.Null(request.WaitLimit);
+        Assert.Equal(TimeSpan.FromSeconds(4), HostRequest.Parse([.. run, "--model-seat", "3", "--model-files", "files", "--model-wait", "4"]).ModelSeat!.WaitLimit);
+        Assert.Equal(SeatRequest.DefaultWaitLimit, SeatRequest.From("3", directory: "files", waitSeconds: null, defaultWaitLimit: SeatRequest.DefaultWaitLimit)!.WaitLimit);
+        Assert.Null(SeatRequest.From("3", directory: "files", waitSeconds: "0", defaultWaitLimit: SeatRequest.DefaultWaitLimit)!.WaitLimit);
+        Assert.Equal(SeatRequest.NeedsSeconds, Assert.Throws<ArgumentException>(() => HostRequest.Parse([.. run, "--model-wait", "4"])).Message);
+        Assert.Equal(SeatRequest.NeedsSeconds, Assert.Throws<ArgumentException>(() => HostRequest.Parse([.. run, "--model-seat", "3", "--model-files", "files", "--model-wait", "soon"])).Message);
+        _ = Assert.Throws<ArgumentException>(() => HostRequest.Parse([.. run, "--model-seat", "3", "--model-files", "files", "--model-replay", "journal.jsonl"]));
+        _ = Assert.Throws<ArgumentException>(() => HostRequest.Parse([.. run, "--model-save-day", "2"]));
         Assert.Equal(SeatRequest.NeedsBoth, Assert.Throws<ArgumentException>(() => HostRequest.Parse([.. run, "--model-seat", "3"])).Message);
         Assert.Equal(SeatRequest.NeedsBoth, Assert.Throws<ArgumentException>(() => HostRequest.Parse([.. run, "--model-files", "files"])).Message);
         Assert.Equal(SeatRequest.NeedsBoth, Assert.Throws<ArgumentException>(() => HostRequest.Parse([.. run, "--model-seat", "13", "--model-files", "files"])).Message);
@@ -460,6 +465,19 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         form.MouseUp(MouseButton.Left, shift: default, x, y);
     }
 
+    private static void Load(MainForm form, string save)
+    {
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        form.UI.FileDialogWindow.LoadSelectedGame(save);
+        RunUntil(form, () => form.UI.Engine.StrategicMapOrNull is { } next && next != map);
+        for (int i = 0; i < 3; i++)
+        {
+            // The notice that the turn continues lies over the panel, and the status file gets its content one frame late.
+            form.UI.NewTurnDialog.Window.Visible = false;
+            Run(form, count: 1);
+        }
+    }
+
     private static ArmyHexSprite Raise(StrategicMap map, PlayerId player, bool isConcealed)
     {
         ArmyHexSprite army = new(null) { Holder = map };
@@ -469,6 +487,9 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
     }
 
     private static Unit NewUnit(StrategicMap map, PlayerId player, bool isConcealed)
+        => NewUnit(map, player: player, isWanted: unit => unit.MoveTypes.Contains(MoveTypes.Walking) && (unit.GetAbilityEnabled(AbilityId.GrassConcealment) || unit.GetAbilityEnabled(AbilityId.Invisibility)) == isConcealed);
+
+    private static Unit NewUnit(StrategicMap map, PlayerId player, Predicate<Unit> isWanted)
     {
         UnitResourceList resources = map.Engine.GamePack.UnitResources;
         for (int i = 0; i < resources.Count; i++)
@@ -477,7 +498,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
             {
                 Unit unit = new(null) { Holder = map, Player = player };
                 unit.SetUnitResource(resource);
-                if (unit.MoveTypes.Contains(MoveTypes.Walking) && (unit.GetAbilityEnabled(AbilityId.GrassConcealment) || unit.GetAbilityEnabled(AbilityId.Invisibility)) == isConcealed)
+                if (isWanted(unit))
                 {
                     return unit;
                 }
@@ -502,16 +523,16 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
             Run(form, count: 1);
         }
 
-        Assert.True(isReached());
+        Assert.True(isReached(), userMessage: $"{form.SeatWatch?.Play?.Stage}: {string.Join(separator: " | ", values: form.SeatWatch?.Panel.Lines ?? [])}");
     }
 
     private static bool IsChild([CallerMemberName] string name = "") => Environment.GetEnvironmentVariable(CaseVariable) == name;
 
-    private async Task RunAlone(Action<MainForm, Rival> play, int width = 640, int height = 480, [CallerMemberName] string name = "")
+    private async Task RunAlone(Action<MainForm, Rival> play, int width = 640, int height = 480, TimeSpan? waitLimit = null, [CallerMemberName] string name = "")
     {
         if (IsChild(name))
         {
-            Play(play, width, height);
+            Play(play, width, height, waitLimit: waitLimit);
             return;
         }
 
@@ -546,7 +567,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
         return log;
     }
 
-    private static void Play(Action<MainForm, Rival> play, int width = 640, int height = 480)
+    private static void Play(Action<MainForm, Rival> play, int width = 640, int height = 480, TimeSpan? waitLimit = null)
     {
         DirectoryInfo user = Directory.CreateTempSubdirectory("openaow-seat-");
         try
@@ -560,7 +581,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
                 engine.Random.IsRandomizeSuppressed = true;
             });
             string folder = Path.Combine(user.FullName, "seat");
-            form.WatchSeat(new SeatRequest(Seat: 1, Directory: folder));
+            form.WatchSeat(new SeatRequest(Seat: 1, Directory: folder, WaitLimit: waitLimit));
             play(form, new Rival(folder));
         }
         finally
@@ -573,8 +594,20 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
     private static async Task<string> RunHeadless()
     {
         DirectoryInfo folder = Directory.CreateTempSubdirectory("openaow-seat-");
-        Rival rival = new(Path.Combine(folder.FullName, "seat"));
-        using Process process = StartHeadless(folder.FullName, seat: "1");
+        try
+        {
+            return await RunHeadless(folder.FullName);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    private static async Task<string> RunHeadless(string folder)
+    {
+        Rival rival = new(Path.Combine(folder, "seat"));
+        using Process process = StartHeadless(folder, seat: "1");
         try
         {
             Task<string> stdout = process.StandardOutput.ReadToEndAsync();
@@ -594,19 +627,19 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
                 process.Kill(entireProcessTree: true);
                 await process.WaitForExitAsync();
             }
-
-            folder.Delete(recursive: true);
         }
     }
 
-    private static Process StartHeadless(string folder, string seat)
+    private static Process StartHeadless(string folder, string seat) => StartHeadless(folder, seatArguments: [SeatRequest.SeatSwitch, seat, SeatRequest.FilesSwitch, Path.Combine(folder, "seat")]);
+
+    private static Process StartHeadless(string folder, string[] seatArguments)
     {
         ProcessStartInfo start = new("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (string argument in new[]
         {
             typeof(Program).Assembly.Location, "--game-root", InstalledSave.Root, "--load", InstalledSave.Save, "--seed", $"{Seed}", "--turns", "2",
-            "--out", Path.Combine(folder, "run"), SeatRequest.SeatSwitch, seat, SeatRequest.FilesSwitch, Path.Combine(folder, "seat"),
-        })
+            "--out", Path.Combine(folder, "run"), "--record-tokens",
+        }.Concat(seatArguments))
         {
             start.ArgumentList.Add(argument);
         }
@@ -618,6 +651,8 @@ public sealed class SeatPlayTests(ITestOutputHelper output)
     private sealed class Rival(string folder)
     {
         public string Folder => folder;
+
+        public string SavePath(string name) => Path.Combine(Path.GetDirectoryName(folder)!, "Save", name);
 
         public SeatStatus Status => JsonSerializer.Deserialize<SeatStatus>(File.ReadAllText(Path.Combine(folder, FileSeatExchange.RequestName)), options: SeatJson.Options)!;
 

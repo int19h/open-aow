@@ -62,9 +62,12 @@ public sealed class SeatOrder(SeatOffer offer, IReadOnlyList<SeatUnit> units)
 }
 
 /// <summary>A reply that fits its view: the orders in the order in which they run and the reason in one sentence.</summary>
-public sealed class SeatReply(string request, string why, IReadOnlyList<SeatOrder> orders)
+public sealed class SeatReply(string request, string why, IReadOnlyList<SeatOrder> orders, bool isDefault = false)
 {
     public string Request => request;
+
+    /// <summary>Whether the game decided, because no usable reply came. The reason then says why.</summary>
+    public bool IsDefault => isDefault;
 
     public string Why => why;
 
@@ -202,7 +205,7 @@ public sealed class SeatStatus
     public string ToJson() => $"{JsonSerializer.Serialize(this, options: SeatJson.Options)}\n";
 }
 
-/// <summary>How the two files hold their values.</summary>
+/// <summary>How the files of a seat hold their values.</summary>
 internal static class SeatJson
 {
     /// <summary>Names in camel case, and the names of units and cities stay readable.</summary>
@@ -216,4 +219,7 @@ internal static class SeatJson
         NewLine = "\n",
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
+
+    /// <summary>The same values on one line, for a file with one entry on each line.</summary>
+    public static JsonSerializerOptions LineOptions { get; } = new(Options) { WriteIndented = false };
 }

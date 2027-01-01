@@ -1191,9 +1191,13 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
     }
 
+    /// <summary>Whether this game goes on from a save. A map that starts on its first day does not.</summary>
+    internal bool IsContinued { get; private set; }
+
     // AoWHSMap.PAS:2615
     public void StartLoadedMap()
     {
+        IsContinued = true;
         Engine.Hooks.BeforeStartLoadedMap?.Invoke(this);
         if (!GateSwitches.EmulateOriginalBugs)
         {

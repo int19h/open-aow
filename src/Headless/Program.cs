@@ -15,8 +15,10 @@ using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
 using Aow.Game.Recording;
 using Aow.Game.Saves;
+using Aow.Game.Seats;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
+using Aow.Platform;
 using Aow.Platform.Logging;
 using Aow.Rtl;
 using Aow.Rtl.Host;
@@ -377,9 +379,15 @@ internal static class Program
                     pbemTurn = new(map, order: pbemAttack, recorder: recorder, replay: injector is not null, sendChoice: pbemSend);
                 }
 
+                FileSeatStore seatStore = new(() => Path.Combine(output, "seat-journal.jsonl"));
                 if (request.ModelSeat is { } modelSeat)
                 {
-                    seatRun = new(map, request: modelSeat, logger: logger);
+                    seatRun = new(map, seat: modelSeat.Seat, exchange: modelSeat.CreateExchange(), store: seatStore, waitLimit: modelSeat.WaitLimit, logger: logger);
+                }
+                else if (request.ModelReplayPath is { } replayPath)
+                {
+                    RecordedSeatExchange recorded = new(FileSeatStore.ReadJournal(replayPath));
+                    seatRun = new(map, seat: recorded.Seat, exchange: recorded, store: seatStore, waitLimit: null, logger: logger);
                 }
 
                 map.GameEnded += (_, _) =>
@@ -498,6 +506,21 @@ internal static class Program
                     saves.Add(new { day, file = name, sha256 = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file))) });
                     HostLog.Information(logger, text: $"day {day}: {name}, frame {frames}, viewport {map.ViewWidth}x{map.ViewHeight}");
                 }
+                // A save that a player makes in the middle of a turn, at the first decision of the day.
+                void SaveSeat()
+                {
+                    string file = Path.Combine(output, $"seat-day-{map.Day:D2}{DayExtension(map)}");
+                    host.FilesForRun.AutoSaveTarget = file;
+                    map.PlayerControl.AutoSave();
+                    host.FilesForRun.AutoSaveTarget = null;
+                    if (!File.Exists(file) || !File.Exists(FileSeatStore.CompanionOf(file)))
+                    {
+                        throw new IOException($"AutoSave did not write {file} and its companion");
+                    }
+
+                    HostLog.Information(logger, text: $"seat save on day {map.Day}: {file}");
+                }
+
                 // A PBEM turn's loaded state and the next seat's turn file, written by AutoSave as the
                 // native harness writes them.
                 void SaveAs(string name, PlayerControl control)
@@ -915,6 +938,7 @@ internal static class Program
                     TacticalInput.Install(map, viewer);
                     Stopwatch watchdog = Stopwatch.StartNew();
                     int previous = day, previousProgress = 0;
+                    bool hasSeatSave = false;
                     while (!ended && seatRun?.IsOver != true && (injector is null || !injector.IsStalled) && (pbemTurn is null ? map.Day < firstDay + turns : !pbemTurn.IsHandedOff))
                     {
                         frames++;
@@ -959,6 +983,11 @@ internal static class Program
                         if (seatRun?.Advance() != false)
                         {
                             map.NewFrame();
+                        }
+                        else if (!hasSeatSave && seatRun.IsWaiting && map.Day == request.ModelSaveDay)
+                        {
+                            hasSeatSave = true;
+                            SaveSeat();
                         }
 
                         seatRun?.CheckQuestions();
@@ -1013,7 +1042,11 @@ internal static class Program
                     complete = pbemTurn is null
                         ? ended || seatRun?.IsOver == true || saves.Count >= (resumeSegment is not null ? turns : turns + 1)
                         : pbemTurn.IsHandedOff;
-
+                    if (seatRun?.FindUnasked(ended) is { } unasked)
+                    {
+                        error = unasked;
+                        HostLog.Warning(logger, text: unasked);
+                    }
                 }
 
                 HostLog.Information(logger, text: $"complete: {complete}, day {day}, turns {day - firstDay}, frames {frames}, TODOs reached {exceptionDiagnostics.TodoCount}, dialogs {host.DialogCount}, game ended {ended}, invariant checks {hooks.Invariants.CheckCount} in {hooks.Invariants.CheckTime.TotalMilliseconds:F1} ms, violations {invariantViolations.Count}");

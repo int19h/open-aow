@@ -1,0 +1,469 @@
+using System.Globalization;
+using Aow.Game.Combat;
+using Aow.Game.Draw;
+using Aow.Game.Events;
+using Aow.Game.Magic.Abilities;
+using Aow.Game.Session;
+using Aow.Game.Units;
+using Aow.Game.World.Map;
+using Aow.Game.World.Movement;
+
+namespace Aow.Game.Seats;
+
+/// <summary>Where an order is: <see cref="SeatOrderState.Running"/> while the game needs frames for it, or how it ended.</summary>
+/// <param name="Reason">What the seat reads about the end, or null.</param>
+internal readonly record struct SeatProgress(SeatOrderState State, string? Reason = null)
+{
+    public static SeatProgress Running() => new(SeatOrderState.Running);
+
+    public static SeatProgress Done(string? news = null) => new(SeatOrderState.Done, Reason: news);
+
+    public static SeatProgress Stopped(string reason) => new(SeatOrderState.Stopped, Reason: reason);
+
+    public static SeatProgress Refused(string reason) => new(SeatOrderState.Refused, Reason: reason);
+}
+
+/// <summary>
+/// An order that takes more than one command of the game. Each command is one that a player gives with a click, and
+/// before each one the errand looks again at what the seat knows.
+/// </summary>
+internal abstract class SeatErrand(SeatScout scout)
+{
+    protected SeatScout Scout => scout;
+
+    /// <summary>Whether the order can end between two commands of the game when the player drops it.</summary>
+    public abstract bool CanBreakOff { get; }
+
+    /// <summary>Goes on when the game is idle.</summary>
+    public abstract SeatProgress Next();
+
+    /// <summary>Forgets what is left of the order.</summary>
+    public virtual void BreakOff()
+    {
+    }
+
+    private protected static string Text(string format, params object[] arguments) => string.Format(CultureInfo.InvariantCulture, format, args: arguments);
+}
+
+/// <summary>Brings units to a field step by step. Neither a fight nor a talk starts here.</summary>
+internal abstract class SeatMarch(SeatScout scout) : SeatErrand(scout)
+{
+    /// <summary>The units stop when the plan grows by more days than this. An army on the way costs a detour.</summary>
+    private const int SpareDayCount = 2;
+
+    private MapCoordinate? _stepSource;
+
+    /// <summary>
+    /// The journey of an order that starts, in the place of the older ones of these units, or the one in the record
+    /// when a save interrupted the order. That one knows the armies that the seat knew at the start.
+    /// </summary>
+    public static SeatJourney TakeJourney(SeatScout scout, IReadOnlyList<SeatUnit> units, SeatTarget target, bool isResumed)
+    {
+        if (isResumed && scout.FindJourney(units) is { } journey)
+        {
+            return journey;
+        }
+
+        scout.Drop(units);
+        return new SeatJourney { Units = units, Target = target, Place = scout.FindUnits(units)!.Value, KnownArmies = scout.KnownArmies() };
+    }
+
+    private protected abstract SeatJourney Journey { get; set; }
+
+    /// <summary>Why the units do not go on, or null. Asked before each step.</summary>
+    private protected abstract string? FindStop(SeatLand land);
+
+    private protected abstract bool IsGoal(SeatLand land, MapCoordinate field);
+
+    private protected abstract SeatProgress Arrive();
+
+    private protected abstract SeatProgress EndDay(int arrivalDay);
+
+    public override SeatProgress Next()
+    {
+        if (Scout.FindUnits(Journey.Units) is not { } place)
+        {
+            return SeatProgress.Stopped(SeatText.UnitsAreApart);
+        }
+
+        if (_stepSource == place)
+        {
+            return SeatProgress.Stopped(SeatText.WayIsBlocked);
+        }
+
+        Journey = Journey with { Place = place, WalkedDay = Scout.Map.Day };
+        if (Scout.FindAlarm(Journey) is { } contact)
+        {
+            return SeatProgress.Stopped(SeatScout.AlarmText(contact));
+        }
+
+        SeatLand land = new(Scout);
+        if (IsGoal(land, field: place))
+        {
+            return Arrive();
+        }
+
+        if (FindStop(land) is { } reason)
+        {
+            return SeatProgress.Stopped(reason);
+        }
+
+        (ArmyHexSprite sprite, TroopSelection units) = SeatUnits.Find(Scout.Map, seat: Scout.Seat, units: Journey.Units)!.Value;
+        SeatWalker walker = SeatWalker.Of(sprite.Army, units: units);
+        if (land.FindRoute(place, walker: walker, isGoal: field => IsGoal(land, field: field)) is not { } route || route.Plan(walker) is not { } plan)
+        {
+            return SeatProgress.Stopped(SeatText.NoKnownWay);
+        }
+
+        int arrivalDay = Scout.Map.Day + plan.NightCount;
+        Journey = Journey with { ArrivalDay = Journey.ArrivalDay ?? arrivalDay };
+        if (arrivalDay > Journey.ArrivalDay + SpareDayCount)
+        {
+            return SeatProgress.Stopped(Text(SeatText.WayIsLonger, arrivalDay));
+        }
+
+        if (plan.TodayCount == 0)
+        {
+            return EndDay(arrivalDay);
+        }
+
+        // Units that pass an own army do it in one move, because a stop there joins the two.
+        int stepCount = 1 + route.Steps.TakeWhile(static step => step.IsOccupied).Count();
+        _stepSource = place;
+        MovePath path = [];
+        foreach (SeatRouteStep step in route.Steps.Take(stepCount).Reverse())
+        {
+            _ = path.Add(new PathStep(step.Place, MoveCost: checked((sbyte)step.Cost)));
+        }
+
+        _ = path.Add(new PathStep(place, MoveCost: 0));
+        MapCoordinate target = path[0].Location;
+
+        // A save at any moment of the step finds the journey in the record.
+        Journey = Journey with { IsUnderWay = true };
+        Scout.Keep(Journey);
+        return SeatUnits.IsTaken(Scout, place: target) || !ArmyHexSprite.MoveArmy(sprite, units: units, path: path, mode: ArmyMoveModes.None, force: false)
+            ? SeatProgress.Stopped(SeatText.WayIsBlocked)
+            : SeatProgress.Running();
+    }
+}
+
+/// <summary>Walks the part of a journey that fits into this day.</summary>
+internal sealed class SeatTravel(SeatScout scout, SeatJourney journey) : SeatMarch(scout)
+{
+    private bool _hasArrived;
+
+    private protected override SeatJourney Journey { get; set; } = journey;
+
+    public override bool CanBreakOff => true;
+
+    public override void BreakOff() => Scout.Drop(Journey.Units);
+
+    /// <summary>The journey for the record after <see cref="Next"/> stopped it.</summary>
+    public SeatJourney StoppedJourney(string reason) => Journey with { IsUnderWay = false, StopReason = reason, IsStopShown = false };
+
+    public override SeatProgress Next()
+    {
+        SeatProgress progress = base.Next();
+        if (progress.State == SeatOrderState.Done && !_hasArrived)
+        {
+            Scout.Keep(Journey with { IsUnderWay = false });
+        }
+        else if (progress.State != SeatOrderState.Running)
+        {
+            Scout.Drop(Journey.Units);
+        }
+
+        return progress;
+    }
+
+    private protected override string? FindStop(SeatLand land)
+    {
+        SeatTarget target = Journey.Target;
+        return target.Site is not { } number
+            ? null
+            : Scout.FindSite(number) is not { } site
+            ? SeatText.TargetIsGone
+            : target.IsOwnerKnown && site.Owner != target.Owner ? SeatText.TargetHasNewOwner : null;
+    }
+
+    private protected override bool IsGoal(SeatLand land, MapCoordinate field)
+        => Journey.Target.IsReached(Scout, land: land, field: field, units: Journey.Units);
+
+    private protected override SeatProgress Arrive()
+    {
+        _hasArrived = true;
+        return SeatProgress.Done(ArrivalText(Journey.Place));
+    }
+
+    public static string ArrivalText(MapCoordinate place) => Text(SeatText.Arrived, place.X, place.Y);
+
+    private protected override SeatProgress EndDay(int arrivalDay) => SeatProgress.Done(Text(SeatText.DayEnds, Journey.Place.X, Journey.Place.Y, arrivalDay));
+}
+
+/// <summary>Walks to the field beside a target and attacks it with a fast battle.</summary>
+internal sealed class SeatAssault(SeatScout scout, SeatPrey prey, SeatJourney journey) : SeatMarch(scout)
+{
+    private bool _hasFought;
+
+    private protected override SeatJourney Journey { get; set; } = journey;
+
+    // A battle goes to its end.
+    public override bool CanBreakOff => !_hasFought;
+
+    public override SeatProgress Next() => _hasFought ? prey.FindOutcome(Scout, units: Journey.Units) ?? UnreportedOutcome() : base.Next();
+
+    // The game took the command, and the event list of the seat has no battle for it.
+    private SeatProgress UnreportedOutcome()
+        => prey.IsThere(Scout)
+            ? SeatProgress.Stopped(Text(SeatText.BattleWithoutWinner, SeatText.BattleWithoutReport))
+            : SeatProgress.Done(Text(SeatText.BattleWon, Scout.CountAlive(Journey.Units), Journey.Units.Count));
+
+    private protected override string? FindStop(SeatLand land) => prey.FindChange(Scout);
+
+    private protected override bool IsGoal(SeatLand land, MapCoordinate field) => SeatScout.Distance(field, second: prey.Place) == 1 && (field == Journey.Place || land.IsFree(field));
+
+    private protected override SeatProgress Arrive()
+    {
+        if (prey.FindChange(Scout) is { } change)
+        {
+            return SeatProgress.Stopped(change);
+        }
+
+        (ArmyHexSprite sprite, TroopSelection selection) = SeatUnits.Find(Scout.Map, seat: Scout.Seat, units: Journey.Units)!.Value;
+        int cost = new SeatLand(Scout).EntryCost(SeatWalker.Of(sprite.Army, units: selection), field: prey.Place);
+        if (cost == MovePoints.Impassable || cost > sprite.Army.MovePoints(selection))
+        {
+            return SeatProgress.Stopped(SeatText.NotEnoughMovement);
+        }
+
+        MovePath path = [new PathStep(prey.Place, MoveCost: checked((sbyte)cost)), new PathStep(Journey.Place, MoveCost: 0)];
+        if (ArmyHexSprite.CreateArmyCombatMoveTokenEvent(sprite, units: selection, path: path, mode: ArmyMoveModes.None) is not { } move)
+        {
+            return SeatProgress.Stopped(SeatText.OrderHadNoEffect);
+        }
+
+        _hasFought = true;
+        move.ChooseCombatType(CombatType.Fast);
+        Scout.Map.TokenManager.GetTokenControl(Scout.Seat).AddEvent(move);
+        return SeatProgress.Running();
+    }
+
+    private protected override SeatProgress EndDay(int arrivalDay) => SeatProgress.Stopped(SeatText.NotEnoughMovement);
+}
+
+/// <summary>
+/// Walks the next part of each journey and then ends the turn. A journey that stops keeps the turn open. Everything
+/// that the end of a turn needs is in the record, so it goes on after a load.
+/// </summary>
+internal sealed class SeatTurnEnd(SeatScout scout, bool isResumed) : SeatErrand(scout)
+{
+    private readonly int _day = scout.Map.Day;
+    private bool _isPrepared = isResumed;
+    private SeatTravel? _travel;
+    private bool _hasEnded;
+
+    public override bool CanBreakOff => !_hasEnded;
+
+    public override void BreakOff() => _travel?.BreakOff();
+
+    public override SeatProgress Next()
+    {
+        if (Scout.Map.CurrentPlayer != Scout.Seat || Scout.Map.Day != _day)
+        {
+            return SeatProgress.Done();
+        }
+
+        if (_hasEnded)
+        {
+            return SeatProgress.Refused(SeatText.OrderHadNoEffect);
+        }
+
+        if (!_isPrepared)
+        {
+            _isPrepared = true;
+            PrepareJourneys();
+        }
+
+        while (true)
+        {
+            if (_travel is { } travel)
+            {
+                (SeatOrderState state, string? reason) = travel.Next();
+                if (state == SeatOrderState.Running)
+                {
+                    return SeatProgress.Running();
+                }
+
+                _travel = null;
+                if (state != SeatOrderState.Done)
+                {
+                    Scout.Keep(travel.StoppedJourney(reason ?? ""));
+                }
+            }
+
+            if (Scout.Journeys.FirstOrDefault(journey => journey.StopReason is null && (journey.IsUnderWay || journey.WalkedDay != _day)) is not { } next)
+            {
+                break;
+            }
+
+            _travel = new SeatTravel(Scout, journey: next);
+        }
+
+        SeatJourney[] stopped = [.. Scout.Journeys.Where(static journey => journey.StopReason is not null)];
+        foreach (SeatJourney journey in stopped)
+        {
+            Scout.Drop(journey.Units);
+        }
+
+        if (stopped.Length != 0)
+        {
+            return SeatProgress.Stopped(string.Join(' ', values: stopped.Select(static journey => Text(SeatText.JourneyStopped, journey.Units[0].Name, journey.Target.Name, journey.StopReason!))));
+        }
+
+        _hasEnded = AbilityRules.EndPlayerTurn(Scout.Seat, Scout.Map.Engine);
+        return _hasEnded ? SeatProgress.Running() : SeatProgress.Refused(SeatText.OrderHadNoEffect);
+    }
+
+    // The seat saw the newest view before it ended the turn, so it knows each army in it. A stop that the view told
+    // is over, and a journey whose units went somewhere else has another order.
+    private void PrepareJourneys()
+    {
+        IReadOnlyList<SeatKnownArmy> knownArmies = Scout.KnownArmies();
+        foreach (SeatJourney journey in Scout.Journeys.ToArray())
+        {
+            if (journey is { StopReason: not null, IsStopShown: false })
+            {
+                continue;
+            }
+
+            if (journey.StopReason is not null || Scout.FindUnits(journey.Units) != journey.Place)
+            {
+                Scout.Drop(journey.Units);
+            }
+            else
+            {
+                Scout.Keep(journey with { KnownArmies = knownArmies });
+            }
+        }
+    }
+}
+
+/// <summary>What an attack is for: an army, or a site without an army that the seat sees.</summary>
+/// <param name="Name">The name that the view shows.</param>
+/// <param name="Place">The field that the units attack.</param>
+/// <param name="Contact">The number of the army, or null.</param>
+/// <param name="Site">The number of the site, or null.</param>
+/// <param name="UnitCount">The count of the units that the view showed there.</param>
+internal sealed record SeatPrey(string Name, MapCoordinate Place, int? Contact, int? Site, int UnitCount)
+{
+    public bool IsThere(SeatScout scout)
+        => Contact is { } number
+            ? scout.FindContact(number) is { IsSeen: true } contact && contact.Place == Place
+            : scout.FindSite(Site) is { } site && SeatLand.IsClosed(site, seat: scout.Seat.Index);
+
+    /// <summary>
+    /// How the attack of these units ended, or null when it shows no end: nobody fought since the order started, or the
+    /// winners did not enter the place yet.
+    /// </summary>
+    public SeatProgress? FindOutcome(SeatScout scout, IReadOnlyList<SeatUnit> units)
+    {
+        int aliveCount = scout.CountAlive(units);
+        if (SeatUnits.FindArmy(scout.Map, location: Place)?.Army.Player == scout.Seat)
+        {
+            return Won();
+        }
+
+        CombatEventLog? battle = scout.Battles().LastOrDefault(battle => battle.Id > scout.OrderEvent && battle.Logbook.FinalData.Location == Place);
+        return battle is null || battle.Logbook.FinalData.CombatResult is (int)CombatResult.NoDefenders
+            ? null
+            : aliveCount == 0
+            ? SeatProgress.Done(SeatText.BattleLost)
+            : IsThere(scout) ? SeatProgress.Stopped(Format(SeatText.BattleWithoutWinner, battle.GetText().TrimEnd('.'))) : Won();
+
+        SeatProgress Won() => SeatProgress.Done(Format(SeatText.BattleWon, aliveCount, units.Count));
+
+        static string Format(string text, params object[] arguments) => string.Format(CultureInfo.InvariantCulture, format: text, args: arguments);
+    }
+
+    /// <summary>Why this is not the target of the view anymore, or null when it is.</summary>
+    public string? FindChange(SeatScout scout)
+    {
+        if (!IsThere(scout))
+        {
+            return SeatText.TargetIsGone;
+        }
+
+        SeatContact? contact = scout.Contacts.FirstOrDefault(contact => contact.IsSeen && contact.Place == Place);
+        return !scout.IsHostile(contact?.Player ?? scout.FindSite(Site)?.Owner)
+            ? SeatText.TargetHasTreaty
+            : (contact?.Units.Count ?? 0) > UnitCount ? SeatText.TargetIsStronger : null;
+    }
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatPrey does not support identity hashing on the game thread (issue 417).");
+}
+
+/// <summary>Finds the units of a seat on the map.</summary>
+internal static class SeatUnits
+{
+    public static ArmyHexSprite? FindArmy(StrategicMap map, MapCoordinate location) => map.MapContainer.GetField(location.X, location.Y, location.MapLevel).FindArmyHexSprite();
+
+    /// <summary>
+    /// The army of the seat that holds all of the units, or null when they are not together. A save in the middle of a
+    /// step can put them on another field beside their army (deviations.md section 220), so only their ids find them.
+    /// </summary>
+    public static (ArmyHexSprite Sprite, TroopSelection Units)? Find(StrategicMap map, PlayerId seat, IReadOnlyCollection<SeatUnit> units)
+    {
+        foreach (Army army in map.Players[seat].Armies)
+        {
+            TroopSelection selection = TroopSelection.Of(army.Units, selected: army.Units.Where(troop => units.Any(unit => unit.Id == troop.UnitId)));
+            if (selection.Count == units.Count && army.FindArmyHexSprite() is { } sprite)
+            {
+                return (sprite, selection);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Whether the seat sees somebody on the field, so that a step there is a fight or a talk.</summary>
+    public static bool IsTaken(SeatScout scout, MapCoordinate place)
+        => scout.IsSeen(place) && scout.Map.MapContainer.GetField(place.X, place.Y, place.MapLevel).GetMoveAction(scout.Seat) is MoveAction.Attack or MoveAction.Negotiate;
+
+    /// <summary>
+    /// Whether a journey to the site ends on this field: the site itself when the units can enter it and have room
+    /// there, otherwise a field beside it.
+    /// </summary>
+    public static bool IsArrival(SeatScout scout, SeatLand land, SeatSite site, MapCoordinate field, IReadOnlyList<SeatUnit> units)
+    {
+        bool isEntered = !SeatLand.IsClosed(site, seat: scout.Seat.Index) && HasRoom(scout, place: site.Place, units: units);
+        return isEntered
+            ? field == site.Place
+            : (land.IsFree(field) || scout.FindUnits(units) == field) && !site.Fields.Contains(field) && site.Fields.Any(part => SeatScout.Distance(part, second: field) == 1);
+    }
+
+    /// <summary>
+    /// Why the units cannot leave the others of their army, or null: they need the unit that carries them, or they are
+    /// that unit and the others stay on a field where they cannot stand.
+    /// </summary>
+    /// <param name="hasWay">Whether a group that moves like this has a way to the target of the order.</param>
+    public static string? CarrierProblem(Army army, TroopSelection units, Func<SeatWalker, bool> hasWay)
+    {
+        if (army.Transporter(TroopSelection.All(army)) is not { } carrier)
+        {
+            return null;
+        }
+
+        string? problem = units.Contains(carrier)
+            ? army.ValidateMoveSelection(units).Contains(carrier) ? null : SeatText.PassengersNeedCarrier
+            : !hasWay(SeatWalker.Of(army, units: units)) && hasWay(SeatWalker.Of(army, units: units.Including(carrier))) ? SeatText.NeedsCarrier : null;
+        return problem is null ? null : string.Format(CultureInfo.InvariantCulture, format: problem, army.Units.IndexOf(carrier), carrier.GetName());
+    }
+
+    private static bool HasRoom(SeatScout scout, MapCoordinate place, IReadOnlyList<SeatUnit> units)
+        => FindArmy(scout.Map, location: place) is not { } resident || resident.Army.Player != scout.Seat || units.All(unit => resident.Army.Units.FindId(unit.Id) is not null)
+            || (Find(scout.Map, seat: scout.Seat, units: units) is { } walking
+                && resident.Army.CanCombine(walking.Sprite.Army, units: walking.Units));
+}

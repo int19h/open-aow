@@ -60,8 +60,11 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
         Id = persister.Int32("Id", value: Id);
     }
 
+    /// <summary>The text of a kind that has none of its own.</summary>
+    internal const string UnnamedText = "Default TEventLog";
+
     // EventLog.pas:371
-    public virtual string GetText() => "Default TEventLog";
+    public virtual string GetText() => UnnamedText;
 
     // EventLog.pas:376
     public virtual Color TextColor

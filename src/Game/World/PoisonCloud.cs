@@ -179,8 +179,11 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
 
     // PoisonC.pas:129
     public bool CanDoDamage(UnitUserList units)
-        => units.FindLastIndex(static troop =>
-            !troop.ImmunityTypes.Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying)) >= 0;
+        => units.FindLastIndex(Harms) >= 0;
+
+    internal static bool Harms(Troop troop) => !troop.ImmunityTypes.Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying);
+
+    public FieldHazards HazardsOn(MapFieldVisit visit) => base.Resource.TerrainList.Terrain[visit.HexNumber].IsCovered ? FieldHazards.Poison : FieldHazards.None;
 
     // PoisonC.pas:142
     public void ArmyPlaced(ArmyHexSprite armyHexSprite)

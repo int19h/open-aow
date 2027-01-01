@@ -12204,6 +12204,7 @@
             "StrategicMap.HeroCountMax": 5,
             "StrategicMap.IgnoreStreamErrors": false,
             "StrategicMap.InitialRandomSeed": 0,
+            "StrategicMap.IsContinued": false,
             "StrategicMap.ItemControl": {
               "$type": "Aow.Game.Units.ItemControl",
               "EngineObject.ConstructionHolder": null,
@@ -15234,6 +15235,7 @@
             "StrategicMap.HeroCountMax": 5,
             "StrategicMap.IgnoreStreamErrors": false,
             "StrategicMap.InitialRandomSeed": 0,
+            "StrategicMap.IsContinued": false,
             "StrategicMap.ItemControl": {
               "$type": "Aow.Game.Units.ItemControl",
               "EngineObject.ConstructionHolder": null,
@@ -17833,6 +17835,7 @@
               "StrategicMap.HeroCountMax": 0,
               "StrategicMap.IgnoreStreamErrors": false,
               "StrategicMap.InitialRandomSeed": 0,
+              "StrategicMap.IsContinued": false,
               "StrategicMap.ItemControl": null,
               "StrategicMap.Keyboard": null,
               "StrategicMap.LeaderChanged": null,

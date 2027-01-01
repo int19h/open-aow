@@ -9,8 +9,12 @@ public interface ISeatExchange
     /// <summary>Sends the kept status. One that cannot go out now stays for the next call.</summary>
     void Send();
 
-    /// <summary>Starts a play and returns its number, from 1 on. Each request of the play has the number, so a reply for another play never fits.</summary>
-    int StartPlay();
+    /// <summary>Starts a play and returns its number. Each request of the play has the number, so a reply for another play never fits.</summary>
+    /// <param name="previousNumber">The number of the play that a loaded game goes on with, or 0. The new number is higher.</param>
+    int StartPlay(int previousNumber);
+
+    /// <summary>Why no reply for the open request comes anymore, or null while the game can wait for one.</summary>
+    string? SilenceReason { get; }
 
     /// <summary>Throws away a reply that nobody asked for.</summary>
     /// <returns>Whether no reply is there now.</returns>

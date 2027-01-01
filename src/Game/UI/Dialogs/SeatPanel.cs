@@ -83,7 +83,7 @@ public sealed class SeatPanel : UIModule
             return [.. lines, SeatText.NoOrders];
         }
 
-        lines.Add(Text(SeatText.ReasonLine, reply.Why));
+        lines.Add(reply.IsDefault ? reply.Why : Text(SeatText.ReasonLine, reply.Why));
         for (int i = 0; i < reply.Orders.Count; i++)
         {
             SeatReceipt receipt = reply.Orders[i].Receipt();

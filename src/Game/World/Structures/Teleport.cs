@@ -18,7 +18,7 @@ using Aow.Rtl;
 namespace Aow.Game.World.Structures;
 
 // DestinationX, DestinationY, DestinationMapLevel, State (bit 0 razed)
-public partial class Teleport(CustomNode? owner) : Structure(owner)
+public partial class Teleport(CustomNode? owner) : Structure(owner), IFieldLink
 {
 
     // Teleport.pas:105
@@ -58,6 +58,11 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
             ShowTeleportAnimations();
         }
     }
+
+    // A teleporter without a partner keeps the place 0, 0.
+    IReadOnlyList<FieldLink> IFieldLink.Links => State.Contains(States.Razed) || Destination.X <= 0
+        ? []
+        : [new FieldLink(new MapCoordinate(HexX, Y: HexY, MapLevel: HexLevel), Target: Destination, IsFree: true)];
 
     // Teleport.pas:138
     public override void MoveExclusive(in HexSpriteSenderInfo info)

@@ -3,6 +3,7 @@ using Aow.Game.Invariants;
 using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
+using Aow.Rtl;
 
 namespace Aow.Game.Host;
 
@@ -163,6 +164,24 @@ public sealed class EngineHooks
 
     /// <summary>Raised once after each <see cref="TokenExecutor.Process"/> call completes.</summary>
     public event EventHandler? ProcessCompleted;
+
+    /// <summary>
+    /// Raised after the game wrote a save, with the name of the file (deviations.md section 363). The game at this moment
+    /// is the one in the file. A subscriber that fails leaves the save as it is.
+    /// </summary>
+    public event EventHandler<GameSavedEventArgs>? GameSaved;
+
+    internal void RaiseGameSaved(string fileName)
+    {
+        try
+        {
+            GameSaved?.Invoke(this, e: new GameSavedEventArgs(fileName));
+        }
+        catch (Exception error)
+        {
+            HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+        }
+    }
 
     internal void RaiseTokenEventAdded(TokenExecutor executor, TokenEvent tokenEvent, TokenEventQueue queue, PlayerId? player)
         => TokenEventAdded?.Invoke(executor, new TokenEventAddedEventArgs { TokenEvent = tokenEvent, Queue = queue, Player = player });

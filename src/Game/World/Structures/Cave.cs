@@ -18,7 +18,7 @@ namespace Aow.Game.World.Structures;
 
 // { ot=1 }
 // Entrance
-public partial class Cave(CustomNode? owner) : Structure(owner)
+public partial class Cave(CustomNode? owner) : Structure(owner), IFieldLink
 {
     // The up entrance draws the down entrance's terrain image plus this block.
     private const int UpEntranceImageOffset = 30;
@@ -75,6 +75,10 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
         FootprintCell<TerrainType> terrain = base.Resource.TerrainList.Terrain[index];
         return terrain.IsCovered ? FootprintCell<OverlayType>.Keep : FootprintCell<OverlayType>.Outside;
     }
+
+    IReadOnlyList<FieldLink> IFieldLink.Links => DestinationLevel(Entrance)?.GetField(StoredHexX, StoredHexY) is { } exit && exit.TryGetTerrain() is not null
+        ? [new FieldLink(new MapCoordinate(HexX, Y: HexY, MapLevel: HexLevel), Target: exit.MapCoordinate, IsFree: false)]
+        : [];
 
     // Cave.pas:257
     public override void MoveExclusive(in HexSpriteSenderInfo info)

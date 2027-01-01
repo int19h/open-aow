@@ -529,6 +529,8 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
                 map?.RestoreModified(isModified);
                 throw;
             }
+
+            Hooks.RaiseGameSaved(fileName);
         }
     }
 

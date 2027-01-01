@@ -122,7 +122,7 @@ public sealed partial class TextTableTests
         Add(shapes, reason: catalog, type: "Aow.Game.Catalog.CatalogMaps",
             "Abilities", "Spells", "CityEnchantments", "ProductionOrders", "ConstructionControls", "DiplomaticProposals",
             "Units", "Races", "Items", "Heroes", "HeroLibrary", "Text", "MapObjects", "Faces", "UnitGraphics", "ItemGraphics");
-        Add(shapes, reason: "The options of the JSON files of a seat. They hold no text.", type: "Aow.Game.Seats.SeatJson", "Options");
+        Add(shapes, reason: "The options of the JSON files of a seat. They hold no text.", type: "Aow.Game.Seats.SeatJson", "LineOptions", "Options");
         Add(shapes, reason: "The answers to the windows of a run without a player. Its keys are the view keys, not game text.", type: "Aow.Game.Seats.SeatQuestions", "s_answers");
         Add(shapes, reason: "A state of the play of a seat. Its texts are constants of SeatText.", type: "Aow.Game.Seats.SeatStage", "Watching", "Waiting", "Paused", "Running", "TakenOver", "Over", "Unsupported", "Closed");
         Add(shapes, reason: catalog, type: "Aow.Game.Session.DiplomaticProposal", "s_kinds");
