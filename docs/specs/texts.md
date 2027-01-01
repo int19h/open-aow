@@ -55,14 +55,15 @@ msgstr "Sluiten"
 | `#:` | the places of the text, with blanks between them (section 3). An entry has any number of these lines |
 | `#,` | flags. An entry with the flag `fuzzy` is not finished, and the game does not use it |
 | `#~` | an old entry. The game does not read it |
-| `msgctxt` | a label that tells two entries with one text apart. It is free text, and the game does not read it |
+| `msgctxt` | a free label for people and translation programs. The game never chooses by it (section 3) |
 | `msgid` | the English text, letter by letter |
 | `msgstr` | the translation. An empty one is not finished, and the game shows the next language instead |
 
 - A long text goes on in more lines, each in quotes. `\n` is a line break, `\"` a quote, `\\` a backslash and `\t` a
   tab. The dictionaries of the original write `<eol>` for a line break, and the files write `\n`.
-- The first entry has an empty `msgid` and holds the header. The game checks only that the character set is UTF-8. A
-  file without a header works.
+- The first entry has an empty `msgid` and holds the header. A file without a header works. The game reads two lines of
+  it. `Content-Type` is `text/plain; charset=UTF-8`, in any letter case and with or without quotes around the character
+  set, and a file with another value is not used. `Language` names the language of the folder (section 7).
 - `%s`, `%d` and `%0:s` stand for a name or a number that the game puts in. A translation has the same ones. A number
   before the colon names the position, so `%1:s` before `%0:s` turns the order around. A wrong placeholder does not
   stop the game. The player sees the sentence without its values. In a message that the port added (`OpenAoW`) the
@@ -72,6 +73,9 @@ msgstr "Sluiten"
 ## 3. Places
 
 The same English word often needs two translations. The line `#:` says for which place an entry is.
+The place is all that tells two entries with one English text apart. The label `msgctxt` does not. So a program that
+merges entries has to keep the lines `#:`. Two different translations of one text for one place in one file are a mistake:
+the last one counts, and the log has a line about them (section 6).
 
 | place | texts |
 |---|---|
@@ -86,19 +90,22 @@ The same English word often needs two translations. The line `#:` says for which
 
 The entry of `Release` is a permanent name. It starts with `units.`, `heroes.`, `races.`, `abilities.`, `spells.`,
 `text.`, `mapObjects.` or `battleObjects.`, and it does not change when a mod adds or moves something. An entry for
-`Release` alone serves all of them. An entry without a line `#:` serves every place.
+`Release` alone serves all of them. An entry for one whole place, such as `Release/units.Human.Swordsman/Name`, is
+written for that place. Another place gets it only when nothing better is there (section 4). An entry without a line `#:`
+serves every place.
 
 ## 4. Which translation the game takes
 
 For each text the game asks in this order and takes the first answer:
 
 1. an entry for exactly this place
-2. an entry for the same first part of the place, such as `Release`, or an entry without a place
+2. an entry for the first part of the place alone, such as `Release`, or an entry without a place
 3. the dictionary of the original, for German, French, Italian and Spanish
-4. an entry for any other place. An entry for `OpenAoW` alone is the exception, because the name of a language stands
+4. an entry for another whole place with the same first part, such as another unit
+5. an entry for any other place. An entry for `OpenAoW` alone is the exception, because the name of a language stands
    at the word "English" there
-5. the next language: `pt-BR` asks `pt`, and every language asks English
-6. the English text itself
+6. the next language: `pt-BR` asks `pt`, and every language asks English
+7. the English text itself
 
 So a language that is half finished shows English for the rest. A text that stands once in the files serves every place
 where the game uses it. A language of the original takes a folder as well: `Text/de` corrects single texts of the
@@ -114,6 +121,8 @@ The picker shows each language by its own name. The name is the translation of t
 msgid "English"
 msgstr "jbobau"
 ```
+
+The entry needs its place `OpenAoW`. Without a place it translates the word "English" everywhere, on maps too.
 
 The file has the last word. A language whose files do not have the entry gets its name from a short list in the game,
 such as "Nederlands" for `nl` and "Português (pt-BR)" for `pt-BR`. A language that is not on the list shows its tag. The
@@ -136,7 +145,9 @@ tag is the stronger one. A settings file with the number alone keeps its meaning
 - one line for each text that the language does not have, with its place. The text comes up when the game first needs
   it, so the list grows with the windows that the player opens:
   `The language nl has no text for AoW/TPopupWindows/EndMenu: Exit to Desktop`
-- one line lists the characters that the fonts do not have
+- one line lists the characters that the fonts do not have, at most 40 of them, and the number of the rest
+- one line for each text with two different translations for one place in one file, with both lines of the file and the
+  one that counts
 
 ## 7. A broken file
 
@@ -145,11 +156,15 @@ and it goes on with the other files of the language:
 
 `The language file ...\Text\nl\2-messages.po has an error in line 17 and is not used. Expected msgid and a quoted string.`
 
+A file whose header names another language than its folder is probably in the wrong folder. The game uses it, and it shows
+a sentence with the file and both languages. `pt_BR` and `pt-BR` are the same, a file for `pt` fits the folder `pt-BR`,
+and an empty `Language` is no mistake.
+
 ## 8. Characters
 
 The fonts of the game have the characters of western European languages (Windows code page 1252). An accent that is
 written as a separate character joins its letter first. The game shows a question mark for every other character, and
-the log names each of them once. Some fonts have no picture for a few characters of the code page. The player sees a
+the log lists them (section 6). Some fonts have no picture for a few characters of the code page. The player sees a
 gap there (`deviations.md` section 343).
 
 ## 9. Saves

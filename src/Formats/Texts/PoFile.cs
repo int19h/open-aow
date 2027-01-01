@@ -124,11 +124,11 @@ public sealed class PoFile
                     }
                     while (_current?.StartsWith("msgstr[", comparisonType: StringComparison.Ordinal) == true);
                     entries.Add(new(text, Translation: "", References: [.. references], Flags: [.. flags], Label: label,
-                        Plural: plural, PluralTranslations: [.. translations]));
+                        Plural: plural, PluralTranslations: [.. translations], Line: start.Line));
                 }
                 else
                 {
-                    entries.Add(new(text, Translation: Field("msgstr"), References: [.. references], Flags: [.. flags], Label: label));
+                    entries.Add(new(text, Translation: Field("msgstr"), References: [.. references], Flags: [.. flags], Label: label, Line: start.Line));
                 }
 
                 first = false;
@@ -187,7 +187,7 @@ public sealed class PoFile
                 case "content-type":
                     string[] parts = (value.EndsWith(';') ? value[..^1] : value).Split(';', options: StringSplitOptions.TrimEntries);
                     if (parts.Length != 2 || !parts[0].Equals("text/plain", comparisonType: StringComparison.OrdinalIgnoreCase)
-                        || !parts[1].Equals("charset=UTF-8", comparisonType: StringComparison.OrdinalIgnoreCase))
+                        || parts[1].ToLowerInvariant() is not ("charset=utf-8" or "charset=\"utf-8\""))
                     {
                         throw Error("Expected text/plain with charset=UTF-8.", position: position);
                     }

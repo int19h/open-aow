@@ -118,7 +118,7 @@ public sealed partial class SidePanelStackTests
             ResizeWindow(form, displayHost, 640, 480);
             string[] restarted = Places(form);
             ResizeWindow(form, displayHost, 734, 372);
-            form.UI.General.ForgetSidePanelPlaces();
+            form.UI.General.ForgetPlacesOfPlayer();
             ResizeWindow(form, displayHost, 640, 480);
             Assert.Equal(Places(form), actual: restarted);
         });

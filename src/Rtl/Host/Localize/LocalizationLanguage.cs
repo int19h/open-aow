@@ -63,6 +63,13 @@ public static class LocalizationLanguage
         return end > 0 ? tag[..end] : TagComparer.Equals(tag, English) ? null : English;
     }
 
+    /// <summary>
+    /// Whether the header of a file names another language than its folder. <c>pt_BR</c> is <c>pt-BR</c>, and a language
+    /// and its variant are no contradiction. A header can have a script behind an at sign, such as <c>sr@latin</c>.
+    /// </summary>
+    internal static bool IsAnother(string? header, string tag)
+        => header is { Length: > 0 } && header.Split('@')[0].Split('-', '_').Zip(tag.Split('-', '_')).Any(part => !TagComparer.Equals(part.First, part.Second));
+
     /// <summary>Whether the text names a language. The name is also the name of a folder.</summary>
     public static bool IsTag(string tag)
         => tag.Length is > 0 and <= 35 && char.IsAsciiLetter(tag[0]) && char.IsAsciiLetterOrDigit(tag[^1])

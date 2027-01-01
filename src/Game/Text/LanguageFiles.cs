@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using Aow.Formats;
 using Aow.Formats.Texts;
@@ -36,6 +37,14 @@ internal sealed class LanguageFiles : ITextSource
             {
                 PoFile texts = ReadFile(path, file: file);
                 entries.AddRange(texts.Entries);
+                NoteConflicts(file, texts.Entries);
+                if (LocalizationLanguage.IsAnother(texts.Language, tag))
+                {
+                    string other = $"The language file {file} is in the folder of the language {tag}, but its header names the language {texts.Language}. The game uses the file.";
+                    HostLog.Warning(RtlHost.Logger, text: other);
+                    faults.Add(other);
+                }
+
                 read.Add($"{file} ({texts.Entries.Length} texts)");
             }
             catch (Exception error) when (IsFileFailure(error))
@@ -76,6 +85,32 @@ internal sealed class LanguageFiles : ITextSource
     {
         using Stream stream = RtlHost.Files.Open(path, mode: FileOpenMode.Read);
         return PoFile.Read(stream, file: file);
+    }
+
+    // The place tells two entries apart, and a label (msgctxt) does not. So two translations of one text for one place are
+    // a mistake, and the last one counts. An entry of a later file corrects an earlier file, and that is no mistake.
+    private static void NoteConflicts(string file, ImmutableArray<TextEntry> entries)
+    {
+        Dictionary<(string Text, string Place), TextEntry> counting = [];
+        List<string> conflicts = [];
+        foreach (TextEntry entry in entries.Where(entry => entry.IsUsed).Reverse())
+        {
+            SortedSet<int> lines = [];
+            foreach (string place in entry.References.IsEmpty ? [""] : entry.References)
+            {
+                if (!counting.TryAdd((entry.Text, place), value: entry) && counting[(entry.Text, place)] is var winner
+                    && winner.Translation != entry.Translation && lines.Add(winner.Line))
+                {
+                    string shownPlace = place.Length == 0 ? "every place" : place;
+                    conflicts.Add($"The language file {file} has two translations for {shownPlace} in line {entry.Line} and line {winner.Line}, and the one in line {winner.Line} counts: {entry.Text.Replace("\n", newValue: "\\n")}");
+                }
+            }
+        }
+
+        foreach (string conflict in Enumerable.Reverse(conflicts))
+        {
+            HostLog.Warning(RtlHost.Logger, text: conflict);
+        }
     }
 
     private static string Sentence(string file, Exception error)

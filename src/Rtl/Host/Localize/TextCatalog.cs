@@ -33,7 +33,7 @@ public sealed class TextCatalog
         SortedSet<int> unknown = [];
         foreach (TextEntry entry in entries)
         {
-            if (entry.Plural is not null || entry.Translation.Trim(' ', '\n', '\t').Length == 0 || entry.Flags.Contains("fuzzy"))
+            if (!entry.IsUsed)
             {
                 continue;
             }
@@ -63,9 +63,9 @@ public sealed class TextCatalog
         string key = text.Replace("<eol>", newValue: "\n");
         for (TextCatalog? catalog = this; catalog is not null; catalog = catalog._next)
         {
-            (string? near, string? elsewhere) = catalog.Find(key, place: place);
+            (string? near, string? far) = catalog.Find(key, place: place);
             string? original = near is null && dictionary is not null && dictionary.Language == catalog._column ? dictionary.Lookup(text, place: place) : null;
-            if ((near ?? original ?? elsewhere) is { } translation)
+            if ((near ?? original ?? far) is { } translation)
             {
                 return translation;
             }
@@ -80,12 +80,18 @@ public sealed class TextCatalog
     }
 
     /// <summary>The answer of this language alone for a text that the port added, or null.</summary>
-    internal string? OwnPortText(string text) => Find(text, place: new(TextPlace.PortDomain)).Near;
+    internal string? OwnPortText(string text)
+    {
+        // A text of the port that only another domain has is no answer.
+        (string? near, string? far) = Find(text, place: new(TextPlace.PortDomain), ownDomainOnly: true);
+        return near ?? far;
+    }
 
-    // Near is an entry of the same place, or else of the same domain. An entry without a place serves every domain.
-    // Elsewhere is an entry of another domain. An entry of a port text does not serve elsewhere: the name of the
-    // language stands at the word "English", and that is no translation of the word on a map.
-    private (string? Near, string? Elsewhere) Find(string key, TextPlace place)
+    // Near is an entry of the same place, or else one for the whole domain. An entry without a place serves every domain.
+    // Far is an entry of another place of the domain, or else of another domain. The dictionary of the original comes
+    // before it, because such an entry is written for that other place. An entry of a port text does not serve another
+    // domain: the name of the language stands at the word "English", and that is no translation of the word on a map.
+    private (string? Near, string? Far) Find(string key, TextPlace place, bool ownDomainOnly = false)
     {
         if (!_entries.TryGetValue(key, out List<TextEntry>? matches))
         {
@@ -96,6 +102,7 @@ public sealed class TextCatalog
         string exact = place.Reference;
         string prefix = place.Domain + "/";
         string? domain = null;
+        string? neighbor = null;
         string? elsewhere = null;
         for (int index = matches.Count - 1; index >= 0; index--)
         {
@@ -114,9 +121,13 @@ public sealed class TextCatalog
                     return (entry.Translation, null);
                 }
 
-                if (reference == place.Domain || reference.AsSpan().StartsWith(prefix))
+                if (reference == place.Domain)
                 {
                     domain ??= entry.Translation;
+                }
+                else if (reference.AsSpan().StartsWith(prefix))
+                {
+                    neighbor ??= entry.Translation;
                 }
 
                 servesElsewhere &= reference != TextPlace.PortDomain && !reference.AsSpan().StartsWith(PortPrefix);
@@ -128,7 +139,7 @@ public sealed class TextCatalog
             }
         }
 
-        return (domain, elsewhere);
+        return (domain, neighbor ?? (ownDomainOnly ? null : elsewhere));
     }
 
     // The list of what a translator still has to do. Each text comes once for each place. Many labels of the forms hold

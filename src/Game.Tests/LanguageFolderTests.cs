@@ -169,6 +169,58 @@ public sealed class LanguageFolderTests
     }
 
     [Fact]
+    public void TwoTranslationsForOnePlaceInOneFileGiveOneLineInTheLog()
+    {
+        using Folders folders = new();
+        const string labeled = "#: ResStr AoW/TForm/One\nmsgctxt \"button\"\nmsgid \"One\"\nmsgstr \"first\"\n\n"
+            + "#: ResStr AoW/TForm/One\nmsgctxt \"window\"\nmsgid \"One\"\nmsgstr \"second\"\n\n";
+        folders.Write("user/Text/zz/a.po", labeled, Entry("One", translation: "elsewhere", place: "AoW/TForm/Two"),
+            "msgid \"Two\"\nmsgstr \"2\"\n\nmsgid \"Two\"\nmsgstr \"II\"\n\n",
+            Entry("Three", translation: "3"), Entry("Three", translation: "3"), Entry("Four", translation: ""), Entry("Four", translation: "4"));
+        folders.Write("user/Text/zz/b.po", Entry("Three", translation: "three corrected"));
+        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: TestTag);
+
+        Assert.Equal("second", Text("ResStr", text: "One"));
+        Assert.Equal("elsewhere", Form("One", form: "TForm", component: "Two"));
+        Assert.Equal("II", Text("ResStr", text: "Two"));
+        Assert.Equal("three corrected", Text("ResStr", text: "Three"));
+        string file = folders.HostPath("user/Text/zz/a.po");
+        Assert.Equal(
+            [
+                $"The language file {file} has two translations for ResStr in line 3 and line 8, and the one in line 8 counts: One",
+                $"The language file {file} has two translations for every place in line 15 and line 18, and the one in line 18 counts: Two",
+            ],
+            actual: folders.Lines(LogLevel.Warning));
+        Assert.Empty(LocalizationRuntime.TakeFaults());
+    }
+
+    [Theory]
+    [InlineData("zz", "fr", true)]
+    [InlineData("pt-BR", "pt_PT", true)]
+    [InlineData("pt-BR", "pt_br", false)]
+    [InlineData("pt_BR", "pt-BR", false)]
+    [InlineData("pt-BR", "pt", false)]
+    [InlineData("de", "de_DE", false)]
+    [InlineData("sr", "sr@latin", false)]
+    [InlineData("zz", "", false)]
+    public void FileOfAnotherLanguageIsNamedAndStillServes(string tag, string header, bool isNamed)
+    {
+        using Folders folders = new();
+        folders.Write($"user/Text/{tag}/a.po", $"msgid \"\"\nmsgstr \"\"\n\"Language: {header}\\n\"\n\n", Entry("One", translation: "uno"));
+        folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: tag);
+        List<string> shown = [];
+        LegacyApplication.MessageHandler = shown.Add;
+
+        Assert.Equal("uno", Text("ResStr", text: "One"));
+        MainForm.ShowPendingMessages();
+        string[] expected = isNamed
+            ? [$"The language file {folders.HostPath($"user/Text/{tag}/a.po")} is in the folder of the language {tag}, but its header names the language {header}. The game uses the file."]
+            : [];
+        Assert.Equal(expected, shown);
+        Assert.Equal(expected, folders.Lines(LogLevel.Warning));
+    }
+
+    [Fact]
     public void EmptyTextFolderChangesNothing()
     {
         using Folders folders = new();

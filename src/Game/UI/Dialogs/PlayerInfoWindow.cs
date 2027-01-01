@@ -48,7 +48,8 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
             int raceIndex = toStringStrategicMap.Players[toStringStrategicMap.SeatedPlayer].PlayerRace ?? RaceNumber.Independents;
 
             UI.PlayerInfoWindow.RaceShield.CurrentImage = raceIndex + UIGraphics.RaceShieldPictureBase;
-            UI.PlayerInfoWindow.MainWindow.Visible = true;
+            // The original shows a panel that the player closed again when the seated player changes (deviations.md section 365).
+            UI.PlayerInfoWindow.MainWindow.Visible = !UI.General.IsClosedByPlayer(UI.PlayerInfoWindow.MainWindow);
         }
     }
 
@@ -71,6 +72,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
+        UI.General.NoteClosedByPlayer(MainWindow, isClosed: true);
     }
 
     // AoWPInfoWin.pas:72

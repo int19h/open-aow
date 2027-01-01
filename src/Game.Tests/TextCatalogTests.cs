@@ -14,7 +14,7 @@ namespace Aow.Game.Tests;
 public sealed class TextCatalogTests(ITestOutputHelper output)
 {
     [Fact]
-    public void ExactThenDomainThenDictionaryThenElsewhereThenEnglishThenSource()
+    public void ExactThenDomainThenDictionaryThenNeighborThenElsewhereThenEnglishThenSource()
     {
         TextPlace place = new("AoW", Form: "TMenu", Component: "Close");
         TextCatalog english = new([
@@ -23,7 +23,8 @@ public sealed class TextCatalogTests(ITestOutputHelper output)
         ]);
         TextCatalog catalog = new([
             new("Close", Translation: "Exact", References: ["Release", "AoW/TMenu/Close"], Flags: [], Label: "one"),
-            new("Close", Translation: "Domain", References: ["AoW/TMenu/Other"], Flags: [], Label: "two"),
+            new("Close", Translation: "Domain", References: ["AoW"], Flags: [], Label: "two"),
+            new("Close", Translation: "Neighbor", References: ["AoW/TMenu/Other"], Flags: [], Label: "three"),
             new("Close", Translation: "Draft", References: ["AoW/TMenu/Close"], Flags: ["fuzzy"]),
             new("Close", Translation: "", References: ["AoW/TMenu/Close"], Flags: []),
         ], next: english);
@@ -31,6 +32,14 @@ public sealed class TextCatalogTests(ITestOutputHelper output)
         Assert.Equal("Exact", catalog.Translate("Close", place: place, dictionary: dictionary));
         TextPlace another = place with { Component = "Back" };
         Assert.Equal("Domain", catalog.Translate("Close", place: another, dictionary: dictionary));
+        // An entry for one control serves another one only when the dictionary has nothing.
+        TextCatalog neighbor = new([
+            new("Close", Translation: "Neighbor", References: ["AoW/TMenu/Other"], Flags: []),
+            new("Close", Translation: "Other domain", References: ["Release"], Flags: []),
+        ], next: english);
+        Assert.Equal("Dictionary", neighbor.Translate("Close", place: another, dictionary: dictionary));
+        Assert.Equal("Neighbor", neighbor.Translate("Close", place: another));
+        Assert.Equal("Neighbor", neighbor.Translate("Close", place: place with { Component = "Other" }, dictionary: dictionary));
         TextCatalog fallback = new([
             new("Close", Translation: "Other domain", References: ["Release"], Flags: []),
             new("Close", Translation: "", References: [], Flags: []),

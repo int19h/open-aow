@@ -33,7 +33,7 @@ public sealed class SidePanelStack
     private bool _isArranging;
 
     // The image became full after the last frame. One change of the display resets the layout more than once, and the
-    // windows return to the places of the player at the end of each reset.
+    // windows that the player had minimized or closed return to that state at the end of each reset.
     private bool _isReturning;
 
     /// <param name="manager">The manager that shows the windows.</param>
@@ -67,13 +67,16 @@ public sealed class SidePanelStack
 
     public SidePanel? Find(Window window) => Panels.FirstOrDefault(panel => panel.Window == window);
 
-    /// <summary>A new game or a new battle starts with every panel visible, so the first one opens when nothing is selected.</summary>
+    /// <summary>
+    /// A new game or a new battle starts with every panel visible that the player did not close, so the first of them
+    /// opens when nothing is selected.
+    /// </summary>
     public void Start()
     {
         _isOpenPlaceChosen = false;
         foreach (SidePanel panel in Panels)
         {
-            panel.IsFullVisible = true;
+            panel.IsFullVisible = !panel.IsClosedByPlayer;
         }
     }
 
@@ -102,9 +105,24 @@ public sealed class SidePanelStack
         }
     }
 
+    /// <summary>Begins a reset of the layout. The places that the player chose on a full image stay in mind.</summary>
+    public void BeginReset()
+    {
+        FollowImage();
+        if (IsActive)
+        {
+            return;
+        }
+
+        foreach (SidePanel panel in Panels)
+        {
+            panel.BeginReset();
+        }
+    }
+
     /// <summary>
-    /// Ends a reset of the layout, which gave every window the first place for this image. When the image is full again,
-    /// the windows that the player had moved, minimized or closed return to that state.
+    /// Ends a reset of the layout, which gave every window the first place for this image. On a full image the windows
+    /// return to the places that the player chose, and a window that the player closed stays closed.
     /// </summary>
     public void FinishReset()
     {
@@ -116,25 +134,30 @@ public sealed class SidePanelStack
 
         foreach (SidePanel panel in Panels)
         {
-            panel.NoteReset();
+            panel.FinishReset(_manager);
+            if (!_isShown())
+            {
+                continue;
+            }
+
             if (_isReturning)
             {
-                panel.ReturnToMovedPlace();
-                if (_isShown())
-                {
-                    panel.Window.Visible = panel.HasContent && panel.IsFullVisible;
-                }
+                panel.Window.Visible = panel.HasContent && panel.IsFullVisible;
+            }
+            else if (panel.IsClosedByPlayer)
+            {
+                panel.Window.Visible = false;
             }
         }
     }
 
     /// <summary>The windows got their places from the registry. They are the places for a full image.</summary>
-    /// <param name="movedWindows">The windows that the player had moved. The others have the first layout.</param>
-    public void KeepPlaces(IReadOnlyCollection<Window> movedWindows)
+    /// <param name="chosenWindows">The windows with a place that the player chose. The others have the first layout.</param>
+    public void KeepPlaces(IReadOnlyCollection<Window> chosenWindows)
     {
         foreach (SidePanel panel in Panels)
         {
-            panel.KeepPlace(isMoved: movedWindows.Contains(panel.Window));
+            panel.KeepPlace(isChosen: chosenWindows.Contains(panel.Window));
         }
 
         ForgetCutRows();
@@ -144,12 +167,9 @@ public sealed class SidePanelStack
     public void ForgetPlaces()
     {
         _isReturning = false;
-        if (IsActive)
+        foreach (SidePanel panel in Panels)
         {
-            foreach (SidePanel panel in Panels)
-            {
-                panel.ForgetPlace();
-            }
+            panel.ForgetPlace();
         }
     }
 
@@ -337,6 +357,12 @@ public sealed class SidePanelStack
             && !panel.Window.Children.Any(child => child.Handled))
         {
             _titleBarPressed();
+            if (panel.IsClosedByPlayer)
+            {
+                panel.IsClosedByPlayer = false;
+                panel.IsFullVisible = true;
+            }
+
             Open(place);
         }
     }

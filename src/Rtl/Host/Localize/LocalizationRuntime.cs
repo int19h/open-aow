@@ -70,7 +70,7 @@ public static class LocalizationRuntime
         }
     }
 
-    /// <summary>The sentences about language files that were left out. Each one comes once.</summary>
+    /// <summary>The sentences about language files that were left out or that name another language. Each one comes once.</summary>
     public static IReadOnlyList<string> TakeFaults()
     {
         lock (s_lock)
