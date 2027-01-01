@@ -139,13 +139,30 @@ tag is the stronger one. A settings file with the number alone keeps its meaning
 
 ## 6. What the log says
 
-`openaow.log` in the user directory helps the translator:
+`openaow.log` helps the translator. A translator who needs the list of the missing texts plays on a desktop computer,
+because an iPhone and an iPad do not show the log, and on Android a computer has to reach it over USB:
+
+| platform | place of `openaow.log` |
+|---|---|
+| Windows | `%LOCALAPPDATA%\OpenAoW` |
+| Linux | `$XDG_DATA_HOME/openaow`, by default `.local/share/openaow` in the home directory |
+| macOS | `Library/Application Support/OpenAoW` in the home directory |
+| iPhone and iPad | `Library/Application Support/OpenAoW` of the app. The Files app does not show this folder |
+| Android | `Android/data/io.github.int19h.openaow/files/user` on the shared storage |
+
+On a desktop `--user-data` and `--single-directory` move the log together with the files of the player, and the
+environment variable `OPENAOW_LOG_DIRECTORY` moves the log alone.
+
+The log has these lines:
 
 - one line names the files of the language and how many entries each one has
 - one line for each text that the language does not have, with its place. The text comes up when the game first needs
   it, so the list grows with the windows that the player opens:
   `The language nl has no text for AoW/TPopupWindows/EndMenu: Exit to Desktop`
 - one line lists the characters that the fonts do not have, at most 40 of them, and the number of the rest
+- one line for each folder or file that the game is not allowed to read, with its path and the reason. The game goes on
+  without it, and a language without a readable file is not in the picker. A link to a folder or a file counts as one
+  that the game does not read
 - one line for each text with two different translations for one place in one file, with both lines of the file and the
   one that counts
 

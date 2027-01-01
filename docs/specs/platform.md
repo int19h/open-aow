@@ -323,7 +323,9 @@ for it.
 4. The directory search `IFileSystem.FindEntries` (Delphi `FindFirst` and `FindNext`, replaced by
    issue 193) returns entries in upper-cased name order (`rtl-shim.md` 3.5), merged over both
    layers, with `FileAttributeDirectory` honored. It never lists the reserved folder of point 9
-   and never lists a shipped file that a marker hides.
+   and never lists a shipped file that a marker hides. A folder or a file that the host refuses to read, and a link, is
+   missing from the list, and one warning in the log gives its path and the reason. A refused folder in the installed
+   `Text` does not stop the start. Any other refused folder of the install does.
 5. The directories the game uses: `Release\` (`RELEASE.HSS`, `GENERAL.PFS`), `Scenario\Custom\`,
    `Scenario\Campaign\`, `TCMaps`, `Save\` (saves and autosaves, user layer), `User\` (`.ahl` hero
    and `.ail` item lists, user layer), `EmailIn\` and `EmailOut\` (play by e-mail, user layer),

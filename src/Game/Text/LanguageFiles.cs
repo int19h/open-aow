@@ -76,10 +76,14 @@ internal sealed class LanguageFiles : ITextSource
         }
         catch (Exception error) when (IsFileFailure(error))
         {
-            HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+            NoteUnreadFolder(languageFolder, error);
             return [];
         }
     }
+
+    // The file system has a line of its own for a folder that the host refuses. This one is for any other failure.
+    internal static void NoteUnreadFolder(string folder, Exception error)
+        => HostLog.Warning(RtlHost.Logger, text: $"The language folder {RtlHost.Files.HostPath(folder)} was not read. {error.Message}");
 
     internal static PoFile ReadFile(string path, string file)
     {
@@ -113,7 +117,7 @@ internal sealed class LanguageFiles : ITextSource
         }
     }
 
-    private static string Sentence(string file, Exception error)
+    internal static string Sentence(string file, Exception error)
         => error is ConversionException { Diagnostic: { Span.IsKnown: true } diagnostic }
             ? $"The language file {file} has an error in line {diagnostic.Span.Line} and is not used. {diagnostic.Message}"
             : $"The language file {file} was not read. {(error as ConversionException)?.Diagnostic.Message ?? error.Message}";
