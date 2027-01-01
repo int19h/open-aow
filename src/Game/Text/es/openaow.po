@@ -674,18 +674,18 @@ msgstr "No se puede escribir la lista de tus partidas por correo electrónico. E
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.AttachmentFolderClosed
-msgid "Check E-mail reads turn files only from a folder inside the folder of the game in the Files app. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder."
-msgstr "Los archivos de turno sólo se leen de una carpeta dentro de la carpeta del juego en la app Archivos. En la configuración del correo-e, elige como directorio para archivos adjuntos una carpeta que esté allí, por ejemplo Attachments, y haz que tu programa de correo-e guarde en ella los archivos adjuntos de los turnos."
+msgid "Check E-mail reads turn files only from a folder inside the folder of the game. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder."
+msgstr "Los archivos de turno sólo se leen de una carpeta dentro de la carpeta del juego. En la configuración del correo-e, elige como directorio para archivos adjuntos una carpeta que esté allí, por ejemplo Attachments, y haz que tu programa de correo-e guarde en ella los archivos adjuntos de los turnos."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.AttachmentDirectoryClosed
-msgid "Attachment directory: a folder inside the folder of the game in the Files app."
-msgstr "Directorio para archivos adjuntos: una carpeta dentro de la carpeta del juego en la app Archivos."
+msgid "Attachment directory: a folder inside the folder of the game."
+msgstr "Directorio para archivos adjuntos: una carpeta dentro de la carpeta del juego."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.KeptTurnClosed
-msgid "Check E-mail did not finish moving the turn file. The copy is still in the folder of the game in the Files app."
-msgstr "El archivo de turno no se ha terminado de mover. La copia sigue en la carpeta del juego en la app Archivos."
+msgid "Check E-mail did not finish moving the turn file. The copy is still in the folder of the game."
+msgstr "El archivo de turno no se ha terminado de mover. La copia sigue en la carpeta del juego."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.PicturesNotLoaded

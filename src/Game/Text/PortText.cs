@@ -59,10 +59,10 @@ internal static class PortText
 
     // Pop3Dialog, the turn files of an e-mail game.
     internal const string AttachmentFolder = "Check E-mail reads turn files only from a folder inside the user directory %0:s. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder.";
-    internal const string AttachmentFolderClosed = "Check E-mail reads turn files only from a folder inside the folder of the game in the Files app. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder.";
-    internal const string AttachmentDirectoryClosed = "Attachment directory: a folder inside the folder of the game in the Files app.";
+    internal const string AttachmentFolderClosed = "Check E-mail reads turn files only from a folder inside the folder of the game. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder.";
+    internal const string AttachmentDirectoryClosed = "Attachment directory: a folder inside the folder of the game.";
     internal const string KeptTurnFile = "Check E-mail did not finish moving the turn file. The copy is still at %0:s.";
-    internal const string KeptTurnClosed = "Check E-mail did not finish moving the turn file. The copy is still in the folder of the game in the Files app.";
+    internal const string KeptTurnClosed = "Check E-mail did not finish moving the turn file. The copy is still in the folder of the game.";
     internal const string StagedCopyExists = "Check E-mail skipped %0:s because an earlier copy is still at %1:s. Move that file out of EmailIn to receive %0:s.";
     internal const string StagedCopyClosed = "Check E-mail skipped a turn file because an earlier copy is still in EmailIn. Move that file out of EmailIn to receive the turn.";
 

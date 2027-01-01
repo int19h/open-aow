@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 
@@ -121,6 +122,10 @@ public sealed record SeatSite
 
     /// <summary>The day on which the seat lost the site without a look at the new owner, or null. The next look ends that.</summary>
     public int? LostDay { get; init; }
+
+    /// <summary>Whether the seat knows who owns the site. A look at the new owner of a lost site tells something new, and it is no change of the owner.</summary>
+    [JsonIgnore]
+    public bool IsOwnerKnown => SeenDay is not null && LostDay is null;
 
     /// <summary>Whether the cursor of the player shows a talk over this town of the independents and not an attack.</summary>
     public bool WouldTalk { get; init; }

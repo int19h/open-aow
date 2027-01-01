@@ -674,18 +674,18 @@ msgstr "Die Liste Ihrer E-Mail-Spiele kann nicht geschrieben werden. Das Spiel v
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.AttachmentFolderClosed
-msgid "Check E-mail reads turn files only from a folder inside the folder of the game in the Files app. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder."
-msgstr "Rundendateien werden nur aus einem Ordner im Ordner des Spiels in der App Dateien gelesen. Wählen Sie in den E-Mail-Einstellungen als Anhangsverzeichnis einen Ordner darin, zum Beispiel Attachments, und lassen Sie Ihr E-Mail-Programm die Anhänge mit den Runden dort speichern."
+msgid "Check E-mail reads turn files only from a folder inside the folder of the game. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder."
+msgstr "Rundendateien werden nur aus einem Ordner im Ordner des Spiels gelesen. Wählen Sie in den E-Mail-Einstellungen als Anhangsverzeichnis einen Ordner darin, zum Beispiel Attachments, und lassen Sie Ihr E-Mail-Programm die Anhänge mit den Runden dort speichern."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.AttachmentDirectoryClosed
-msgid "Attachment directory: a folder inside the folder of the game in the Files app."
-msgstr "Anhangsverzeichnis: ein Ordner im Ordner des Spiels in der App Dateien."
+msgid "Attachment directory: a folder inside the folder of the game."
+msgstr "Anhangsverzeichnis: ein Ordner im Ordner des Spiels."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.KeptTurnClosed
-msgid "Check E-mail did not finish moving the turn file. The copy is still in the folder of the game in the Files app."
-msgstr "Die Rundendatei konnte nicht vollständig verschoben werden. Die Kopie liegt noch im Ordner des Spiels in der App Dateien."
+msgid "Check E-mail did not finish moving the turn file. The copy is still in the folder of the game."
+msgstr "Die Rundendatei konnte nicht vollständig verschoben werden. Die Kopie liegt noch im Ordner des Spiels."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.PicturesNotLoaded

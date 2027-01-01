@@ -84,7 +84,6 @@ public sealed partial class TextTableTests
         const string generic = "An empty or marker value of a generic definition. It holds no entries.";
         Dictionary<string, string> shapes = [with(StringComparer.Ordinal)];
         Add(shapes, reason: generic, type: "Aow.Engine.Collections.ImmutableOrderedSet`2", "Empty");
-        Add(shapes, reason: "The mark of a song whose file is not there. The object is compared and holds no text.", type: "Aow.Game.Audio.StartupSongList", "s_missing");
         Add(shapes, reason: ViewOver("Aow.Engine.EngineClass.s_catalog", returned: "s_catalog.All"), type: "Aow.Engine.EngineClass", "All");
         Add(shapes, reason: ViewOver("Aow.Engine.EngineClass.s_aliases", returned: "that field"), type: "Aow.Engine.EngineClass", "Aliases");
         Add(shapes, reason: ViewOver("Aow.Engine.Nodes.EditorClass.s_catalog", returned: "s_catalog.All"), type: "Aow.Engine.Nodes.EditorClass", "All");
@@ -97,6 +96,7 @@ public sealed partial class TextTableTests
         Add(shapes, reason: notice, type: "Aow.Engine.Nodes.IEngineAttachment", "AttachToEngineNotice", "RegisterWithControlsNotice");
         Add(shapes, reason: catalog, type: "Aow.Game.AI.AIPlayerActionClass", "s_catalog");
         Add(shapes, reason: catalog, type: "Aow.Game.AI.Groups.AIGroupClass", "s_catalog");
+        Add(shapes, reason: "A mark for a song whose file did not open. It is not a table.", type: "Aow.Game.Audio.StartupSongList", "s_missing");
         Add(shapes, reason: live, type: "Aow.Game.Audio.AudioHost", "SoundSystem");
         Add(shapes, reason: live, type: "Aow.Game.Audio.AudioHost", "SongPlayer", "SoundSystems", "SampleList");
         Add(shapes, reason: ViewOver("Aow.Game.Audio.AudioHost.SongPlayer", returned: "that property"), type: "Aow.Game.Audio.AudioHost", "SongPlayerOrNull");
@@ -126,6 +126,7 @@ public sealed partial class TextTableTests
         Add(shapes, reason: "The options of the JSON files of a seat. They hold no text.", type: "Aow.Game.Seats.SeatJson", "LineOptions", "Options");
         Add(shapes, reason: "The answers to the windows of a run without a player. Its keys are the view keys, not game text.", type: "Aow.Game.Seats.SeatQuestions", "s_answers");
         Add(shapes, reason: "A state of the play of a seat. Its texts are constants of SeatText.", type: "Aow.Game.Seats.SeatStage", "Watching", "Waiting", "Paused", "Running", "TakenOver", "Over", "Unsupported", "Closed");
+        Add(shapes, reason: "The names of the skills of a new level. Each name is a constant of SeatText, not an original text table.", type: "Aow.Game.Seats.SeatSkill", "s_values");
         Add(shapes, reason: catalog, type: "Aow.Game.Session.DiplomaticProposal", "s_kinds");
         Add(shapes, reason: notice, type: "Aow.Game.Session.IPlayerListObserver", "PlayersChangedNotice");
         Add(shapes, reason: notice, type: "Aow.Game.Session.ISeatedPlayerView", "ForgetRememberedUnfogNotice", "UpdateForSeatedPlayerNotice", "UpdateVisibilityNotice", "UpdateVisibleForSeatedPlayerNotice");

@@ -128,7 +128,9 @@ public static class InputFault
     // The log line keeps the full path. The Files list shows this save under Postmortem, so the phone names that folder.
     internal static string ContinuedMessage(string saved)
     {
-        string shown = RtlHost.PlayerSeesFiles ? saved : "Postmortem/" + Path.GetFileName(saved);
+        int slash = saved.LastIndexOfAny(['\\', '/']);
+        string fileName = slash < 0 ? saved : saved[(slash + 1)..];
+        string shown = RtlHost.PlayerSeesFiles ? saved : "Postmortem/" + fileName;
         return PortMessage.Format(InputFaultText.ContinuedWithSave, arguments: [shown]);
     }
 

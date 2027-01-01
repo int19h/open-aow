@@ -25,13 +25,18 @@ public sealed class SeatPlayGoalTests(ITestOutputHelper output) : SeatPlayTestBa
         SeatUnit[] units = UnitsOf(army);
         Assert.Equal(5, actual: units.Length);
         SeatScout scout = Watch(map);
+        string[] before = Facts(scout);
+        Assert.Contains(before, static line => line.StartsWith("goals to choose A", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(before, line => line.StartsWith($"{SeatGroup.Of(army).Name} ", comparisonType: StringComparison.Ordinal) && line.EndsWith(", no order, stays here", comparisonType: StringComparison.Ordinal));
         SeatGoalOffer explore = Assert.Single(SeatView.Read(scout, play: 1, decision: 1).Offers.OfType<SeatGoalOffer>(), static offer => offer.Goal == SeatGoalKind.Explore);
         Assert.Equal(SeatProgress.Done(SeatText.GoalStands), actual: explore.Start(scout, units: units));
         string name = new SeatGroup(units).Name;
+        Assert.DoesNotContain(Facts(scout), static line => line.Contains("stays here", comparisonType: StringComparison.Ordinal));
         Assert.Contains(Facts(scout), line => line.EndsWith($" with the goal explore goes on with each END, {name}.stop ends that", comparisonType: StringComparison.Ordinal));
 
         // An order for one of them leaves the goal with the others, and an order for most of them ends it.
         scout.Drop([units[4]]);
+        Assert.Contains(Facts(scout), static line => line.EndsWith(", units 4 without an order stay here", comparisonType: StringComparison.Ordinal));
         Assert.Equal(units[..4], actual: Assert.Single(scout.Journeys).Group.Units);
         SeatSightings four = scout.Sightings;
         scout.Drop([units[1], units[2], units[3]]);
@@ -77,6 +82,27 @@ public sealed class SeatPlayGoalTests(ITestOutputHelper output) : SeatPlayTestBa
         rival.Send(form, reply: Reply(request, orders: EndReply));
         RunUntilQuiet(form, () => rival.Status.Request is { } next && next != request);
         Assert.NotEqual(second, actual: Assert.Single(form.SeatWatch.Play.Sightings.Journeys).Place);
+    });
+
+    // The stop is for a place that somebody took on the way, and not for the first look at the one who took it from the seat.
+    [InstalledCreateFact]
+    public Task AWayToALostPlaceGoesOnWhenTheSeatSeesItsNewOwner() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        MapCoordinate home = map.Players[s_seat].Armies[0].Location;
+        PlayerStructure mine = Enumerable.Range(0, count: map.StructureControl.Count).Select(index => map.StructureControl[index]).OfType<PlayerStructure>().Where(static site => site is not City).MinBy(site => SeatScout.Distance(PlaceOf(site), second: home))!;
+        PlayerId enemy = PlayerId.Player10;
+        SeatScout scout = Watch(map);
+        GiveSite(map, site: mine, player: s_seat);
+        scout.Observe();
+        GiveSite(map, site: mine, player: enemy);
+        scout.Observe();
+        int number = scout.FindSite(PlaceOf(mine))!.Number;
+        Assert.Equal((null, map.Day), (scout.FindSite(number)!.Owner, scout.FindSite(number)!.LostDay));
+        SeatTarget[] targets = [.. SeatView.Read(scout, play: 1, decision: 1).Offers.Select(static offer => offer is SeatGoOffer go ? go.Target : (offer as SeatGoalOffer)?.Target).OfType<SeatTarget>().Where(target => target.Site == number)];
+        Assert.NotEmpty(targets);
+        Assert.All(targets, static target => Assert.False(target.IsOwnerKnown));
     });
 
     [InstalledCreateFact]

@@ -115,7 +115,7 @@ internal static class SeatGoals
     /// </summary>
     public static SeatJourney Agree(SeatScout scout, SeatJourney journey) => journey with
     {
-        Target = scout.FindSite(journey.Target.Site) is { } site ? journey.Target with { IsOwnerKnown = site.SeenDay is not null, Owner = site.Owner } : journey.Target,
+        Target = scout.FindSite(journey.Target.Site) is { } site ? journey.Target with { IsOwnerKnown = site.IsOwnerKnown, Owner = site.Owner } : journey.Target,
         Goal = journey.Goal! with { AgreedCount = CountInside(scout, target: journey.Target) },
     };
 

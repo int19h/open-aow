@@ -6,7 +6,7 @@ namespace Aow.Rtl.Host;
 /// <summary>
 /// What a message for the player says about a file. A player who can open the folders of the game reads the full path. A
 /// phone names a file as the Files app shows it, from the folder of the game on, and names a file in a closed folder by its
-/// file name alone. The log gets what a message leaves out.
+/// file name alone. A relative path keeps the folders it already names. The log gets what a message leaves out.
 /// </summary>
 public static class PlayerFiles
 {
@@ -32,7 +32,7 @@ public static class PlayerFiles
     /// <summary><see cref="Name"/> without a line in the log, for a caller that has written the path there.</summary>
     public static string ShownName(string path)
     {
-        if (RtlHost.PlayerSeesFiles)
+        if (RtlHost.PlayerSeesFiles || !IsAbsolute(path))
         {
             return path;
         }
@@ -90,8 +90,9 @@ public static class PlayerFiles
     }
 
     /// <summary>
-    /// A finished text on a phone. Each full path of a known folder goes, and what stands behind it stays. Nothing else is a
-    /// path here: a slash also stands in TCP/IP, in a date and in a fraction.
+    /// A finished text on a phone. The player folder leaves the name from that folder on. A closed folder leaves the file
+    /// name, and so does a full path that matches no known folder. A slash in TCP/IP, a date, a fraction, km/h or and/or is
+    /// not a path, and an address stays.
     /// </summary>
     /// <param name="text">A text that is finished, so that the paths in it are not known as values.</param>
     /// <param name="file">The path of the file that the text is about, when it is known.</param>
@@ -107,7 +108,7 @@ public static class PlayerFiles
             text = WithoutFolder(text, folder: folder);
         }
 
-        return text;
+        return WithoutUnknownPaths(text);
     }
 
     /// <summary>
@@ -170,13 +171,117 @@ public static class PlayerFiles
             }
 
             bool hasName = end + 1 < text.Length && text[end] is '\\' or '/' && !IsPathEnd(text[end + 1]);
-            string shown = hasName ? RestOfPath(text, start: end + 1) : Leaf(folder);
-            int next = hasName ? end + 1 + shown.Length : end;
+            string rest = hasName ? RestOfPath(text, start: end + 1) : "";
+            // The rest of a path is a name the player can open only inside the player folder.
+            string shown = hasName ? (IsPlayerFolder(folder) ? rest : Leaf(rest)) : Leaf(folder);
+            int next = hasName ? end + 1 + rest.Length : end;
             text = text[..first] + shown + text[next..];
             start = first + shown.Length;
         }
 
         return text;
+    }
+
+    // A full path starts at the beginning of the text, or after a space, a quote or a bracket. It is /name/name with at
+    // least two separators, or a drive letter with :\. It ends at a quote, a space, or the punctuation that ends the sentence.
+    private static string WithoutUnknownPaths(string text)
+    {
+        int index = 0;
+        while (index < text.Length)
+        {
+            if (MayStartPath(text, index: index) && TryFullPath(text, start: index, end: out int end))
+            {
+                string leaf = Leaf(text[index..end]);
+                if (leaf.Length == 0)
+                {
+                    index++;
+                    continue;
+                }
+
+                text = text[..index] + leaf + text[end..];
+                index += leaf.Length;
+            }
+            else
+            {
+                index++;
+            }
+        }
+
+        return text;
+    }
+
+    private static bool MayStartPath(string text, int index)
+        => index == 0 || text[index - 1] is ' ' or '\t' or '\n' or '\r' or '\'' or '"' or '(' or ')' or '[' or ']' or '{' or '}';
+
+    private static bool TryFullPath(string text, int start, out int end)
+    {
+        end = start;
+        bool drive = IsDrivePath(text, start);
+        if (!drive && (start >= text.Length || text[start] is not ('/' or '\\')))
+        {
+            return false;
+        }
+
+        int cursor = drive ? start + 3 : start;
+        while (cursor < text.Length && ContinuesPath(text, index: cursor))
+        {
+            cursor++;
+        }
+
+        bool hasFile = drive ? cursor > start + 3 : CountSeparators(text, start: start, end: cursor) >= 2;
+        if (!hasFile)
+        {
+            return false;
+        }
+
+        end = cursor;
+        return true;
+    }
+
+    // A full path on every system. A drive letter and a leading separator count where this system uses the other one.
+    private static bool IsAbsolute(string path)
+        => Path.IsPathRooted(path) || (path.Length > 0 && path[0] == '\\') || IsDrivePath(path, start: 0);
+
+    private static bool IsDrivePath(string text, int start)
+        => start + 2 < text.Length
+            && text[start] is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z')
+            && text[start + 1] == ':'
+            && text[start + 2] is '\\' or '/';
+
+    private static bool ContinuesPath(string text, int index)
+    {
+        char character = text[index];
+        if (character is '/' or '\\' || IsNamePart(character))
+        {
+            return true;
+        }
+
+        // A dot in Example.ttc stays. The dot that ends the sentence does not.
+        int next = index + 1;
+        return character == '.' && next < text.Length && !EndsSentence(text[next]);
+    }
+
+    private static bool EndsSentence(char character)
+        => character is ' ' or '\t' or '\n' or '\r' or '\'' or '"' or '(' or ')' or '[' or ']' or '{' or '}' or ',' or ';' or '!' or '?' or ':';
+
+    private static int CountSeparators(string text, int start, int end)
+    {
+        int count = 0;
+        for (int index = start; index < end; index++)
+        {
+            if (text[index] is '/' or '\\')
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    private static bool IsPlayerFolder(string folder)
+    {
+        string player = Flat(RtlHost.Files.UserDirectory ?? "");
+        return player.Length > 1 && HostNameComparer.OrdinalIgnoreCase.Equals(folder, y: player);
     }
 
     private static string RestOfPath(string text, int start)

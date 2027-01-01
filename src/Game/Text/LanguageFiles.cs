@@ -57,7 +57,7 @@ internal sealed class LanguageFiles : ITextSource
         foreach (string path in paths)
         {
             string file = ShownPath(path);
-            string shortName = Path.Combine("Text", tag, DelphiPaths.ExtractFileName(path));
+            string shortName = ReportedName(path, tag);
             try
             {
                 PoFile texts = ReadFile(path, file: file);
@@ -142,6 +142,22 @@ internal sealed class LanguageFiles : ITextSource
         => LocalizationRuntime.NoteOnce(ErrorLine(error) is { } line
             ? $"The language file {file} has an error in line {line} and is not used. {Reason(error)}"
             : $"The language file {file} was not read. {Reason(error)}");
+
+    /// <summary>
+    /// The name in a message. A desktop keeps <c>Text</c>, the language and the file. A phone names a file in the player
+    /// folder from that folder on, and a file in a closed folder by its file name.
+    /// </summary>
+    internal static string ReportedName(string path, string tag)
+    {
+        string fileName = DelphiPaths.ExtractFileName(path);
+        if (RtlHost.PlayerSeesFiles)
+        {
+            return Path.Combine("Text", tag, fileName);
+        }
+
+        string host = ShownPath(path);
+        return Path.IsPathRooted(host) ? PlayerFiles.ShownName(host) : fileName;
+    }
 
     /// <summary>The path of the computer. A folder that the host refuses can refuse this too, and then the path of the game names the file.</summary>
     internal static string ShownPath(string path)
