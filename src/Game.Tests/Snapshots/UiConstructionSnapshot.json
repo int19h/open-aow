@@ -10061,6 +10061,7 @@
             "FileDialogWindow.ScenarioPlayersLabel": null,
             "FileDialogWindow.ScenarioSizeLabel": null,
             "FileDialogWindow.ScenarioTownsLabel": null,
+            "FileDialogWindow.ShownDrive": null,
             "FileDialogWindow.TitleLabel": null,
             "FileDialogWindow.Window": null,
             "FileDialogWindow._attemptCampaign": null,

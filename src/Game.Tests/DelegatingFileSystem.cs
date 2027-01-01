@@ -51,7 +51,7 @@ internal class DelegatingFileSystem(IFileSystem inner) : IFileSystem
 
     public DateTime? LastWriteTime(string path) => Inner.LastWriteTime(path);
 
-    public IEnumerable<RtlFileEntry> Enumerate(string directory) => Inner.Enumerate(directory);
+    public virtual IEnumerable<RtlFileEntry> Enumerate(string directory) => Inner.Enumerate(directory);
 }
 
 public sealed class DelegatingFileSystemTests

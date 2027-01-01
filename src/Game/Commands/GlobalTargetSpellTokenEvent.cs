@@ -1,5 +1,4 @@
 // Translated from GlobalTargetSpells.pas.
-using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
@@ -23,8 +22,7 @@ public class GlobalTargetSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(ow
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        int location = persister.Int32("Location", value: StoredCoordinateImage.From(Location).ToInt32());
-        Location = StoredCoordinateImage.FromInt32(location).ReadCheckedLocation("Location", ownDocument: persister.OwnDocument(), refuseOriginal: false);
+        Location = persister.PackedCoordinate("Location", value: Location);
     }
 
     public void SetLocation(int x, int y, int layer)

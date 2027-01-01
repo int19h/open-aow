@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
+using Aow.Formats.Mapping;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
 using Aow.Game.Draw;
@@ -779,6 +780,16 @@ public partial class GameMap : OwningNode, IEngineAttachment
         {
             UpdateHexSelector();
         }
+    }
+
+    // The visit of the places took the map for one that is saved, and it is changed. The view is a position in the
+    // list (HSMAP.PAS:677), here the one from before the removal, which is also the old number of the level. A view
+    // of the level that is gone shows the first level, as the editor does (MDIForm.pas:1696).
+    internal void LevelsRenumbered(LevelNumbers numbers)
+    {
+        ViewMapLevel = numbers.PositionOf(ViewMapLevel) ?? 0;
+        StaticSceneInvalid = true;
+        SetModified();
     }
 
     // HSMAP.PAS:91

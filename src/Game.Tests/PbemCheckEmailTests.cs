@@ -841,7 +841,7 @@ public sealed class PbemCheckEmailTests
         }
     }
 
-    // DlgUpdate polls CheckAttachments every 151 frames while Check E-mail stays open. A leftover
+    // DlgUpdate polls CheckAttachments at the interval of the settings while Check E-mail stays open. A leftover
     // staged copy is reported once per dialog opening, and again after ResetSearch.
     [PbemSendHostTests.PbemTurnFact]
     public void ALeftoverStagedCopyIsReportedOnceUntilResetSearch()

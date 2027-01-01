@@ -3128,11 +3128,11 @@ These places keep the original form, because the next use sets the value again o
 
 The counter of the enchantments of the world (`TGlobalMagicControl`, `Spells.PAS` 2677) starts at 1 in a new control, and a load without a stored counter sets it to 0. 38 stock maps store none. The first enchantment of the world or of a city on such a map gets the id 0. `ValidateEnchantmentID` (`Spells.PAS` 2706) takes 0 for "no id" and numbers that enchantment again at each load.
 
-**Port.** The counter of the units steps past each id that it gives, and past the id of each unit that is registered with one, as a load does. So the id of a dead unit is not given again. A window, a hunting group or a spell that waits for its target holds the unit or the enchantment itself and not the id. So it never takes the new one for the dead one, also when `GateSwitches.EmulateOriginalBugs` gives an id again. A load without a counter of enchantments starts at 1. An own document stores the counters with this meaning (`own-formats.md` 2.2, version 15). An event of an original save can name a dead unit with an id at or above the stored counter, and a load does not look for one. An export for the original keeps the numbers, and the original accepts them.
+**Port.** The counter of the units steps past each id that it gives, and past the id of each unit that is registered with one, as a load does. So the id of a dead unit is not given again. A window, a hunting group or a spell that waits for its target holds the unit or the enchantment itself and not the id. So it never takes the new one for the dead one, also when `GateSwitches.EmulateOriginalBugs` gives an id again. A load without a counter of enchantments starts at 1. An own document stores the counters with this meaning (`own-formats.md` 2.2, version 15). An event, a group or an order of an original save can name a dead unit with an id at or above the stored counter. So the load of an original file also steps past the highest id that any member of the file names (`UnitIdVisitor`, issue 711). The members come from the schema, and a test compares the list with it. A document that `aowconv` made from an original save keeps the stored counter of that save, and its load does not look for such an id. An export for the original keeps the numbers, and the original accepts them.
 
 | layer | handling |
 |---|---|
-| product tests | `IdCounter674Tests` covers a unit that takes the place of a dead one, a stored counter below the id of a loaded unit, and a map without a counter of enchantments, each with the switch on and off. |
+| product tests | `IdCounter674Tests` covers a unit that takes the place of a dead one, a stored counter below the id of a loaded unit, and a map without a counter of enchantments, each with the switch on and off. `NamedUnitIdTests` puts the id of a dead unit into each member that holds one, and loads a save with such an id |
 | oracle, scenarios, frames | the old rule stays behind `GateSwitches.EmulateOriginalBugs`, so every run against the original keeps its ids |
 | persistence | an original without the counter keeps that fact in `$original.$absent`. Its export is unchanged |
 
@@ -3226,6 +3226,9 @@ A second `Handled` of a player does nothing.
 | the campaign map after a load of a campaign | the message, then the title. The save is unchanged |
 | `Handled`, or another step of the end | the title in a game that is over or that did not take the player out. Every other step still runs |
 | closing the map on the way to the title (Continue, Exit, Quit) | the message, then the title |
+| the window of the leader or the start of the next mission, from the campaign map | the message, then the title |
+
+The scenario setup and the leader window of a single game each take the place of the screen before. When one does not open, the screen before comes back after the message, also with the switch below. The relations window sets its overlay last, so a show that fails closes no other window to the mouse.
 
 The title is the end of the chain. When its own pictures do not load, the game has no screen left to show.
 
@@ -3807,6 +3810,51 @@ A scroll bar has no such area, because a finger that moves over the list or the 
 |---|---|
 | product tests | `SmallDisjunctionWindowTests` and `SmallSoundWindowTests` check the places, the presses and the scroll position at four sizes. `WindowTouchAreaTests` presses beside each slider and arrow with the mouse and with a finger, on a full and on a small image |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their pointer is a mouse |
+| persistence | unaffected |
+
+## 356. A map that lost a middle level opens (issue 687)
+
+**Original.** `TMapContainer.RemoveLevel` takes the level out of the list, and the other levels keep the numbers that they stored. A map with the levels 0, 1 and 2 that loses level 1 has the levels 0 and 2 in its file. A place names its level by the number, and the game uses that number as an index into the list. The port refused such a file, because its own document needs the numbers 0 and 1.
+
+**Port.** The import of an original file gives the levels the numbers 0, 1, 2 and so on in the order of the file (`LevelRenumbering`). Every member that names a level follows: the coordinates, the paths, the passages between levels, the storms, the enchantments of cities, the groups of the computer players, the event logs and the orders. The schema says which members hold a place, so the import has no list of its own. It does the same for the map inside a campaign.
+
+A place on a level that the map does not have becomes no place, and a path with such a step becomes empty. The same holds for a number that two levels have. The import reports each one with its member and does not guess. `aowconv` prints the report, and the game writes it to `openaow.log`. A map with the numbers 0 to n in order does not change. A place that names no level in such a map stays as it is.
+
+The view of the map and the views of the players are no numbers of levels. They are positions in the list (`THSMap.GetMapLevel(FViewL)`, `HSMAP.PAS` 677), and a file without the level has the position in its own shorter list. So the import leaves them, and they show the same level as in the original. A view past the last level is lost: the map shows the first level, and the player gets no view.
+
+`MapContainer.RemoveLevel` of the port does the same to a map in memory (`LevelMove`). A view there is a position in the list from before the removal, so it moves with its level. It is a step of editing and not a move in a running game. An own document does not change its format.
+
+| layer | handling |
+|---|---|
+| product tests | `LevelRenumberingTests` takes a level out of a real save with the code of the port, because no file of the original editor with this fault is at hand. It opens the file, moves each member with a place, reads the report for a number of two levels, and plays on after `RemoveLevel` |
+| oracle, scenarios, frames | unaffected. The maps of the game have no gap |
+| persistence | unaffected for a map without a gap. A map with one gets an own document with the new numbers, and its export has them too |
+
+## 357. The check of e-mail keeps the interval of the settings (issue 767)
+
+**Original.** The settings hold an interval in minutes. `TPOP3Dlg.DlgUpdate` (`AoWPOP3Dlg.pas` 135) computes the delay from it and writes 150 over it on the next line. So the game checks every 151 updates, which is 5 seconds, whatever the settings say.
+
+**Port.** The computed delay stays. One minute is 1,800 updates. An interval of 0 minutes checks once per second. There is no emulation, because no recording checks e-mail.
+
+| layer | handling |
+|---|---|
+| product tests | `PbemDialogTests.TheChecksKeepTheIntervalOfTheSettings` counts the updates to the next check for 0, 1 and 3 minutes |
+| oracle, scenarios, frames, persistence | unaffected |
+
+## 360. A new owner ends the looting of a city (issue 677)
+
+**Original.** `TCity.SetPlayer` (`City.pas` 1092) ends a running migration when the owner of the city changes, and it lets a looting run on. A city that a player captures in the middle of a looting is razed for the new owner, who did not order it. The cancel of the migration comes after the change and pays the relation points back to the owner of the city. So the new owner gets points that the old owner paid.
+
+**Port.** Each change of the owner ends a looting as it ends a migration: a conquest, an offer to join, a spell, a rebellion, armies of two players in the city, and a player who leaves the game. The cancel pays the player who gave the order (`ProductionSettings.Player`), and the new owner gets nothing and loses nothing. He finds an empty queue. An order that waits in the queue has cost nothing, so it goes without a payment. The word "looting" over the city asks the city (`CityOverlayHexSprite.ShowsLooting`), so it goes with the order and comes back after a load.
+
+A finished looting costs 10 relation points: 30 at the start, and the razing gives 20 back. This is the original, and the port keeps it.
+
+`GateSwitches.EmulateOriginalBugs` restores the running looting, the payment to the new owner and the stored word.
+
+| layer | handling |
+|---|---|
+| product tests | `Issue677LootingTests` changes the owner on both days of a looting and of a migration, with a save and a load in between, with a player who leaves, and with an order that waits. It also reads the 10 points of a finished looting |
+| oracle, scenarios, frames | the original rule stays behind the switch |
 | persistence | unaffected |
 
 ## 361. Exit to Desktop and the translations of the port (issues 535 and 536)

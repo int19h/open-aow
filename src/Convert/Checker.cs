@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 
 using Aow.Formats;
+using Aow.Formats.Json;
 using Aow.Formats.Original;
 using Aow.Formats.Schema;
 using Aow.Game.Saves;
@@ -297,7 +298,9 @@ public sealed class Checker(TextWriter output, TextWriter errors)
                 Add(_legacy, rule, count, file: name);
             }
 
-            OriginalComparisonResult comparison = GameFiles.CompareG1(bytes, exported: exported.Bytes, profile: profile, document: imported.Document, kind: kind);
+            OriginalComparisonResult comparison = imported.Renumbered is { } renumbered
+                ? GameFiles.CompareG1Image(bytes, profile: profile, container: (JsonObject)imported.Document["$container"]!, image: renumbered.StoredImage, document: imported.Document, kind: kind)
+                : GameFiles.CompareG1(bytes, exported: exported.Bytes, profile: profile, document: imported.Document, kind: kind);
             if (comparison.Kind == OriginalMatchKind.Mismatch)
             {
                 _differences++;

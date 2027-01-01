@@ -24,10 +24,8 @@ public class PatrolAIGroup : AIGroup, IAIGroupClass
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        int from = persister.Int32("PatrolFrom", value: StoredCoordinateImage.From(PatrolFrom).ToInt32());
-        PatrolFrom = StoredCoordinateImage.FromInt32(from).ReadCheckedLocation("PatrolFrom", ownDocument: persister.OwnDocument(), refuseOriginal: false);
-        int to = persister.Int32("PatrolTo", value: StoredCoordinateImage.From(PatrolTo).ToInt32());
-        PatrolTo = StoredCoordinateImage.FromInt32(to).ReadCheckedLocation("PatrolTo", ownDocument: persister.OwnDocument(), refuseOriginal: false);
+        PatrolFrom = persister.PackedCoordinate("PatrolFrom", value: PatrolFrom);
+        PatrolTo = persister.PackedCoordinate("PatrolTo", value: PatrolTo);
         PreviousHeading = persister.Narrow<sbyte>("PreviousHeading", persister.UnsignedByte(name: "PreviousHeading", value: PreviousHeading));
         PatrolStrength = persister.Int32("PatrolStrength", value: PatrolStrength);
     }
