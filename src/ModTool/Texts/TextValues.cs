@@ -90,4 +90,8 @@ internal readonly record struct TextValues(IReadOnlyDictionary<(int Position, ch
         IReadOnlyDictionary<(int, char), int> translated = Of(translation).Values;
         return Of(text).Values.Any(value => translated.GetValueOrDefault(value.Key) < value.Value);
     }
+
+    // The hash of the dictionary is its identity hash, and two equal texts then have two hashes (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("TextValues does not support identity hashing (issue 417).");
 }

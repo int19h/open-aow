@@ -602,7 +602,7 @@ public sealed class LanguageToolTests
             Assert.Equal("in the way", File.ReadAllText(Path.Combine(target, "1.po")));
 
             ToolException error = Assert.Throws<ToolException>(() => LanguageFolder.RequireEmpty(target));
-            Assert.Contains($"the rest of its files is in {side}. Delete both folders", actualString: error.Message);
+            Assert.Contains($"the rest of its files is in {side}. Look first whether one of them holds a file of yours.", actualString: error.Message);
 
             File.Delete(Path.Combine(target, "1.po"));
             File.WriteAllText(Path.Combine(side, "2.po"), contents: "two");
