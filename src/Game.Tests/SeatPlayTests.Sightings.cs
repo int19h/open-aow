@@ -131,7 +131,7 @@ public sealed partial class SeatPlayTests
         SeatScout scout = Watch(map);
         string name = $"P{scout.FindSite(PlaceOf(site))!.Number}";
         string enemy = map.Players[s_enemy].GetName();
-        Assert.Contains(Facts(scout), line => line.StartsWith($"{name} ", comparisonType: StringComparison.Ordinal) && line.Contains($"{enemy}, seen now, E", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(Facts(scout), line => line.StartsWith($"{name} ", comparisonType: StringComparison.Ordinal) && line.Contains($"{enemy} (war), seen now, E", comparisonType: StringComparison.Ordinal));
         map.Day = 2;
         Put(map, sprite: outpost, place: away);
         string[] before = Facts(scout);
@@ -283,7 +283,7 @@ public sealed partial class SeatPlayTests
         Assert.Contains("Independents, seen now, E1 inside", town);
 
         // The order to go there ends beside the town, and nobody fights.
-        rival.Send(form, reply: Reply(request, orders: """{"offer":"A0.go.P2"}"""));
+        rival.Send(form, reply: Reply(request, orders: """{"offer":"A92.go.P2"}"""));
         RunUntil(form, () => rival.Status.Request is { } next && next != request);
         Assert.Equal([SeatOrderState.Done], rival.States);
         Player player = map.Players[s_seat];
@@ -293,7 +293,7 @@ public sealed partial class SeatPlayTests
         Assert.Equal(1, player.Structures.Count);
 
         string second = rival.Status.Request!;
-        rival.Send(form, reply: Reply(second, orders: """{"offer":"A0.attack.E1"}"""));
+        rival.Send(form, reply: Reply(second, orders: """{"offer":"A92.attack.E1"}"""));
         RunUntil(form, () =>
         {
             // The report of the battle belongs to the player.
@@ -317,7 +317,7 @@ public sealed partial class SeatPlayTests
         _ = rival.WaitForRequest(form);
         StrategicMap map = form.UI.Engine.StrategicMap;
         Assert.Contains("Scenario After the Fall. Objective: Conquer the map. Allied victory: Disabled.", collection: rival.Status.View);
-        Assert.Contains("Leader Lundar", Assert.Single(rival.Status.View, static line => line.StartsWith("A0 ", comparisonType: StringComparison.Ordinal)));
+        Assert.Contains("Leader Lundar", Assert.Single(rival.Status.View, static line => line.StartsWith("A92 ", comparisonType: StringComparison.Ordinal)));
         typeof(StrategicMap).GetProperty(nameof(StrategicMap.VictoryCondition))!.SetValue(map, value: StrategicMapVictoryCondition.AccumulateGold);
         typeof(StrategicMap).GetProperty(nameof(StrategicMap.VictoryGold))!.SetValue(map, value: 5_000);
         map.DayLimit = 60;
@@ -349,7 +349,7 @@ public sealed partial class SeatPlayTests
     private static MapCoordinate PlaceOf(StrategicMap map, Troop troop) => map.Players[s_seat].Armies.First(army => army.Units.Contains(troop)).Location;
 
     // The offer of the first army for the unknown land with the latest arrival.
-    private static string LongestWay(IEnumerable<string> view) => view.Last(static line => line.StartsWith("A0.go.U", comparisonType: StringComparison.Ordinal)).Split(' ')[0];
+    private static string LongestWay(IEnumerable<string> view) => view.Last(static line => line.StartsWith("A92.go.U", comparisonType: StringComparison.Ordinal)).Split(' ')[0];
 
     // Changes the owner without the message of a capture, which only a running event writes.
     private static void GiveSite(StrategicMap map, PlayerStructure site, PlayerId player)

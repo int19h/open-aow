@@ -1,5 +1,7 @@
+using System.Globalization;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -10,7 +12,7 @@ namespace Aow.Game.Seats;
 /// The part of a view about the armies of the seat: the steps, the places to go to, the attacks and what can reach
 /// them tonight.
 /// </summary>
-internal sealed class SeatGroups(SeatScout scout)
+internal sealed class SeatGroups(SeatScout scout, SeatLand land, SeatDangers dangers)
 {
     /// <summary>A way that takes more days is not worth an offer.</summary>
     private const int LongestWay = 8;
@@ -29,22 +31,15 @@ internal sealed class SeatGroups(SeatScout scout)
     /// <summary>Two edges of the unknown land for one army are at least this far from each other.</summary>
     private const int EdgeDistance = 10;
 
-    private const int UnseenRadius = 6;
-
-    /// <summary>A hostile army counts as near for this many days after the sighting. Its range grows each day.</summary>
-    private const int LongestMemory = 3;
-
-    private const int LongestThreatList = 4;
-
     private readonly SeatScout _scout = scout;
-    private readonly SeatLand _land = new(scout);
+    private readonly SeatLand _land = land;
+    private readonly SeatDangers _dangers = dangers;
     private readonly List<string> _lines = [];
     private readonly List<SeatOffer> _offers = [];
     private readonly SortedSet<int> _namedContacts = [];
     private readonly SortedSet<int> _namedSites = [];
     private readonly Dictionary<MapCoordinate, List<SeatSite>> _siteGoals = [];
     private readonly Dictionary<MapCoordinate, List<SeatPrey>> _preyGoals = [];
-    private readonly Dictionary<MapCoordinate, List<SeatContact>> _threats = [];
 
     public IReadOnlyList<string> Lines => _lines;
 
@@ -64,20 +59,21 @@ internal sealed class SeatGroups(SeatScout scout)
         SeatSiteKind.Other or _ => false,
     };
 
-    /// <summary>Reads the armies: the one of the leader first, the others in the order of the game.</summary>
+    /// <summary>Reads the armies: the one of the leader first, the others in the order of their names.</summary>
     public void Read()
     {
         FindGoals();
-        FindThreats();
-        (Army Army, int Index)[] armies = [.. _scout.Player.Armies.Select(static (army, index) => (army, index))
-            .Where(static pair => pair.army.FindArmyHexSprite() is not null)
-            .OrderBy(pair => !pair.army.Units.Any(troop => troop == _scout.Player.Leader))
-            .ThenBy(static pair => pair.index)];
-        foreach ((Army army, int index) in armies)
+        Army[] armies = [.. _scout.Player.Armies.Where(static army => army.FindArmyHexSprite() is not null)
+            .OrderBy(army => !army.Units.Any(troop => troop == _scout.Player.Leader))
+            .ThenBy(OldestUnit)];
+        foreach (Army army in armies)
         {
-            AddArmy(army.FindArmyHexSprite()!, name: SeatView.Line($"A{index}"));
+            AddArmy(army.FindArmyHexSprite()!, name: SeatView.Line($"A{OldestUnit(army)}"));
         }
     }
+
+    // The id that names an army. It stays while the unit lives, whatever joins or leaves the army.
+    private static int OldestUnit(Army army) => army.Units.Min(static troop => troop.UnitId);
 
     // The fields where the way to a site ends, and the fields from where the seat attacks.
     private void FindGoals()
@@ -120,21 +116,6 @@ internal sealed class SeatGroups(SeatScout scout)
         }
     }
 
-    // Where each hostile army can be before the seat has its next turn. An army that the seat saw some days ago had more time.
-    private void FindThreats()
-    {
-        foreach (SeatContact contact in _scout.Contacts.Where(contact => _scout.IsHostile(contact.Player) && _scout.Map.Day - contact.SeenDay <= LongestMemory))
-        {
-            SeatWalker walker = SeatWalker.Of(contact);
-            int range = walker.PointsEachDay * (_scout.Map.Day - contact.SeenDay + 1);
-            _land.Search(contact.Place, walker: walker, maximumCost: range, ignoresArmies: true, visit: (field, _) =>
-            {
-                Add(_threats, goal: field, value: contact);
-                return true;
-            });
-        }
-    }
-
     private static void Add<T>(Dictionary<MapCoordinate, List<T>> goals, MapCoordinate goal, T value)
     {
         if (!goals.TryGetValue(goal, out List<T>? values))
@@ -152,7 +133,7 @@ internal sealed class SeatGroups(SeatScout scout)
         string unitList = string.Join(", ", values: army.Units.Select((troop, index) =>
             SeatView.Line($"{index} {(troop == _scout.Player.Leader ? SeatText.LeaderMark : "")}{troop.GetName()}/{troop.GetHitPoints()}/{troop.MovePoints}")));
         string strength = SeatView.Line($"HP {army.Units.Sum(static troop => troop.GetHitPoints())} attack {army.Units.Sum(static troop => troop.GetAttack())} defense {army.Units.Sum(static troop => troop.GetDefense())}");
-        _lines.Add($"{name} {SeatView.PlaceText(army.Location)} {unitList}. {strength}{DangerText(army.Location)}");
+        _lines.Add($"{name} {SeatView.PlaceText(army.Location)} {unitList}. {strength}{_scout.GroundAt(army.Location).HarmText(army.Units)}{_dangers.Text(army.Location)}");
         AddJourney(army, name: name);
         AddSteps(sprite, name: name, units: units);
         AddPlaces(army, name: name, units: units);
@@ -209,7 +190,7 @@ internal sealed class SeatGroups(SeatScout scout)
             }
 
             string handle = SeatView.Line($"{name}.{number}");
-            steps.Add($"{handle} {place} {step}");
+            steps.Add($"{handle} {place} {step}{_scout.GroundAt(target).HarmText(sprite.Army.Units)}{CarrierText(sprite.Army, fields: [target])}");
             _offers.Add(new SeatStepOffer(handle, subject: name, source: sprite.Army.Location, target: target, units: units));
         }
 
@@ -268,7 +249,7 @@ internal sealed class SeatGroups(SeatScout scout)
         MapCoordinate source = army.Location;
         List<(SeatSite Site, MapCoordinate Field)> sites = [];
         List<MapCoordinate> edges = [];
-        List<(SeatPrey Prey, int Cost)> preys = [];
+        List<(SeatPrey Prey, MapCoordinate Field, int Cost)> preys = [];
         _land.Search(source, walker: walker, maximumCost: walker.PointsEachDay * LongestWay, ignoresArmies: false, visit: (field, cost) =>
         {
             if (field != source && !_land.IsFree(field))
@@ -289,7 +270,7 @@ internal sealed class SeatGroups(SeatScout scout)
                 int entryCost = _land.EntryCost(walker, field: prey.Place);
                 if (preys.Count < AttackCount && entryCost != MovePoints.Impassable && cost + entryCost <= walker.PointsToday && !preys.Exists(found => found.Prey.Name == prey.Name))
                 {
-                    preys.Add((prey, cost + entryCost));
+                    preys.Add((prey, field, cost + entryCost));
                 }
             }
 
@@ -301,11 +282,12 @@ internal sealed class SeatGroups(SeatScout scout)
             return cost <= walker.PointsToday || sites.Count + edges.Count < enoughPlaces || (edges.Count == 0 && cost <= walker.PointsEachDay * LongestWayToEdge);
         });
 
-        foreach ((SeatPrey prey, int cost) in preys)
+        foreach ((SeatPrey prey, MapCoordinate field, int cost) in preys)
         {
             _ = prey.Contact is { } contact ? _namedContacts.Add(contact) : _namedSites.Add(prey.Site!.Value);
             string handle = SeatView.Line($"{name}.attack.{(prey.Contact is null ? SeatView.Line($"P{prey.Site}") : prey.Name)}");
-            _lines.Add(SeatView.Line($"{handle} today, cost {cost}{(prey.UnitCount == 0 ? ", no army seen inside" : "")}"));
+            string carrier = CarrierText(army, fields: [.. _land.RouteTo(field).Steps.Select(static step => step.Place), prey.Place]);
+            _lines.Add(SeatView.Line($"{handle} today, cost {cost}{PreyText(prey)}{_scout.GroundAt(prey.Place).HarmText(army.Units)}{carrier}"));
             _offers.Add(new SeatAttackOffer(handle, subject: name, source: source, prey: prey, units: units));
         }
 
@@ -333,9 +315,33 @@ internal sealed class SeatGroups(SeatScout scout)
 
             MapCoordinate tonight = plan.TodayCount == 0 ? source : route.Steps[plan.TodayCount - 1].Place;
             string arrival = plan.NightCount == 0 ? "today" : SeatView.Line($"day {_scout.Map.Day + plan.NightCount}, tonight {SeatView.PlaceText(tonight)}");
-            _lines.Add($"{handle}{note} {arrival}{DangerText(tonight)}");
+            _lines.Add($"{handle}{note} {arrival}{CarrierText(army, fields: route.Steps.Select(static step => step.Place))}{_dangers.Text(tonight)}");
             _offers.Add(new SeatGoOffer(handle, subject: name, source: source, target: target, units: units));
         }
+    }
+
+    // What a player sees at the target before the click.
+    private string PreyText(SeatPrey prey)
+    {
+        SeatSite? site = _scout.Sites.FirstOrDefault(site => SeatLand.IsClosed(site, seat: _scout.Seat.Index) && site.Fields.Contains(prey.Place));
+        int? owner = prey.Contact is { } number ? _scout.FindContact(number)?.Player : site?.Owner;
+        string stranger = _scout.RelationTo(owner) == DiplomaticRelation.Unknown ? $", {string.Format(CultureInfo.InvariantCulture, format: SeatText.NoWarYet, arg0: _scout.NameOf(owner!.Value))}" : "";
+        return $"{(site is { HasWalls: true } ? ", walls" : "")}{(prey.UnitCount == 0 ? ", no army seen inside" : "")}{stranger}";
+    }
+
+    // The unit that has to come along because it carries the others over some of the fields, or an empty text.
+    private string CarrierText(Army army, IEnumerable<MapCoordinate> fields)
+    {
+        TroopSelection all = TroopSelection.All(army);
+        if (army.Transporter(all) is not { } carrier || army.Units.Count == 1)
+        {
+            return "";
+        }
+
+        SeatWalker passengers = SeatWalker.Of(army, units: all.Except(carrier));
+        return fields.Any(field => _land.EntryCost(passengers, field: field) == MovePoints.Impassable)
+            ? SeatView.Line($", needs unit {army.Units.IndexOf(carrier)} along")
+            : "";
     }
 
     private static string SiteName(SeatSite site) => SeatView.Line($"P{site.Number} {site.Name}");
@@ -349,37 +355,4 @@ internal sealed class SeatGroups(SeatScout scout)
         SeatSiteKind.Ruin => RuinCount,
         SeatSiteKind.Other or _ => 0,
     };
-
-    private string DangerText(MapCoordinate place)
-    {
-        IReadOnlyList<SeatContact> threats = _threats.GetValueOrDefault(place) ?? [];
-        List<string> names = [];
-        foreach (SeatContact contact in threats.Take(LongestThreatList))
-        {
-            _ = _namedContacts.Add(contact.Number);
-            names.Add(contact.IsSeen ? SeatView.Line($"E{contact.Number}") : SeatView.Line($"E{contact.Number}(d{contact.SeenDay})"));
-        }
-
-        if (threats.Count > LongestThreatList)
-        {
-            names.Add(SeatView.Line($"+{threats.Count - LongestThreatList}"));
-        }
-
-        int unseenCount = CountUnseen(place);
-        return $"{(names.Count == 0 ? "" : $", reach {string.Join(' ', values: names)}")}{(unseenCount == 0 ? "" : SeatView.Line($", unseen {unseenCount}"))}";
-    }
-
-    private int CountUnseen(MapCoordinate place)
-    {
-        int result = 0;
-        HexNumberWalkData walk = new(place.X, place.Y, radius: 0);
-        while (walk.Radius <= UnseenRadius)
-        {
-            MapCoordinate field = new(walk.X, Y: walk.Y, MapLevel: place.MapLevel);
-            result += _land.IsOnMap(field) && !_scout.IsSeen(field) ? 1 : 0;
-            walk.Advance();
-        }
-
-        return result;
-    }
 }

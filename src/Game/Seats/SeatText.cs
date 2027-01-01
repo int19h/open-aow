@@ -1,3 +1,5 @@
+using Aow.Game.Session;
+using Aow.Game.World.Map;
 using Aow.Rtl;
 
 namespace Aow.Game.Seats;
@@ -78,6 +80,9 @@ public static class SeatText
     public const string BattleWithoutWinner = "{0}. The target is still there.";
     public const string BattleWithoutReport = "The battle has no winner";
 
+    public const string NeedsCarrier = "Unit {0} {1} has to come along. It carries these units there.";
+    public const string PassengersNeedCarrier = "Unit {0} {1} carries the units that stay, so it does not go without them.";
+
     public const string BuildDescription = "Build {0} in {1}";
     public const string StepDescription = "Move {0} to {1},{2}";
     public const string GoDescription = "Send {0} to {1}";
@@ -87,14 +92,38 @@ public static class SeatText
 
     // The first lines of each view. They tell the reader what to do and how to answer.
     public const string Goal = "Play one classic turn. Protect your leader. Scout for towns and take them. Avoid blind attacks. Leave a garrison.";
-    public const string ReplyForm = "Reply with JSON: {\"request\": \"the request id\", \"orders\": [{\"offer\": \"S0.0\"}, {\"offer\": \"A0.go.U1\", \"units\": [1]}, {\"offer\": \"END\"}], \"why\": \"one sentence\"}.";
+    public const string ReplyForm = "Reply with JSON: {\"request\": \"the request id\", \"orders\": [{\"offer\": \"S3.0\"}, {\"offer\": \"A7.go.U1\", \"units\": [1]}, {\"offer\": \"END\"}], \"why\": \"one sentence\"}.";
     public const string OrderRules = "Orders run in this order. Each offer and each unit has one order at most. Without units the whole army goes. A go order lasts until the arrival: END walks its next part each day. It stops, and the turn stays open, when an enemy comes near or the way changes. Only an attack order starts a fight, a fast battle. END ends the turn. Without END a new view follows.";
 
     public const string UnknownTown = "Town";
     public const string Independents = "Independents";
+    public const string You = "you";
+    public const string NewsTitle = "News: ";
+    public const string NoWarYet = "no war with {0} yet";
 
     public const string LeaderMark = "Leader ";
-    public const string Legend = "Offset x,y,level. S your towns: builds unit gold/upkeep/days. E foreign armies: unit/HP, sums of HP, attack and defense. P places. U edges of the land that you never saw. A your armies: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. go: arrival and field tonight. reach: known enemies that can walk over known land to the field of tonight, d with the day of an old sighting. Without reach no enemy that you know can. unseen: fields within 6 steps of it that you do not see now, left out for none. Hidden units and enemies that you never saw are not in any count. Only a name with a point, such as A0.1, A0.go.P2 or S0.0, takes an order.";
+    public const string Legend = "Offset x,y,level. News: what the game told you since your last view. S your towns, numbered like the places P: builds unit gold/upkeep/days. E foreign armies: unit/HP, sums of HP, attack and defense. An old sighting and an army seen now can be the same army. ready to talk: units that join without a fight, and no order does that yet. P places. U edges of the land that you never saw. A your armies, numbered after their oldest unit: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. harms: what takes HP of these units on the field. go: arrival and field tonight. reach: armies without a treaty, seen in the last 3 days, that can walk over known land to your field of tonight or your town, d with the day of an old sighting. No reach means only that none of these can. Older sightings, hidden units and enemies that you never saw are not in it. unseen: fields within 6 steps of it that you do not see now, left out for none. Only a name with a point, such as A7.1, A7.go.P2 or S3.0, takes an order.";
+
+    /// <summary>The relation of the seat to another player. The screen calls the last one unknown.</summary>
+    public static string RelationName(DiplomaticRelation relation) => relation switch
+    {
+        DiplomaticRelation.Peace => "peace",
+        DiplomaticRelation.War => "war",
+        DiplomaticRelation.Alliance => "alliance",
+        DiplomaticRelation.Unknown => "no relation yet",
+        _ => throw new ArgumentOutOfRangeException(nameof(relation)),
+    };
+
+    /// <summary>The words of the screen for what harms units on a field.</summary>
+    public static string HazardName(FieldHazards hazard) => hazard switch
+    {
+        FieldHazards.Poison => "Poison Cloud",
+        FieldHazards.Fire => "Fire",
+        FieldHazards.HolyGround => "Holy Ground",
+        FieldHazards.UnholyGround => "Unholy Ground",
+        FieldHazards.PoisonPlant => "Poison Plant",
+        FieldHazards.None or _ => throw new ArgumentOutOfRangeException(nameof(hazard)),
+    };
 
     /// <summary>The word of the panel for the state of an order.</summary>
     public static string StateName(SeatOrderState state) => state switch

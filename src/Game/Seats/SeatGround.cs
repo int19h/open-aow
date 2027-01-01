@@ -25,10 +25,28 @@ internal readonly record struct SeatGround(byte Terrain, byte OverlayIndex, Fiel
 
     /// <summary>Whether a unit takes harm from these. It is the rule of the path search of the game for each of the sprites.</summary>
     public static bool Harms(FieldHazards hazards, Troop troop)
-        => (hazards.Contains(FieldHazards.Poison) && PoisonCloud.Harms(troop))
+        => ((hazards.Contains(FieldHazards.Poison) || hazards.Contains(FieldHazards.PoisonPlant)) && PoisonCloud.Harms(troop))
         || (hazards.Contains(FieldHazards.Fire) && Fire.Harms(troop))
         || (hazards.Contains(FieldHazards.HolyGround) && HolyGround.Harms(troop))
         || (hazards.Contains(FieldHazards.UnholyGround) && UnholyGround.Harms(troop));
+
+    /// <summary>The hazards of the field that harm some of the units, each with the numbers of these units, or an empty text.</summary>
+    /// <param name="units">The army in the order of the view.</param>
+    public string HarmText(IReadOnlyList<Troop> units)
+    {
+        FieldHazards hazards = Hazards;
+        List<string> harms = [];
+        foreach (FieldHazards hazard in Enum.GetValues<FieldHazards>().Where(hazard => hazard != FieldHazards.None && hazards.Contains(hazard)))
+        {
+            int[] harmed = [.. Enumerable.Range(0, count: units.Count).Where(index => Harms(hazard, troop: units[index]))];
+            if (harmed.Length != 0)
+            {
+                harms.Add($", {SeatText.HazardName(hazard)} harms {(harmed.Length == units.Count ? "all" : $"units {string.Join(',', values: harmed)}")}");
+            }
+        }
+
+        return string.Concat(harms);
+    }
 
     /// <summary>The fields as base64 of four bytes each, in the order of the properties.</summary>
     public static string ToText(ReadOnlySpan<SeatGround> fields)

@@ -115,6 +115,12 @@ internal sealed class SeatStepOffer(string handle, string subject, MapCoordinate
             return SeatText.TargetIsTaken;
         }
 
+        SeatGround ground = scout.GroundAt(target);
+        if (SeatUnits.CarrierProblem(sprite.Army, units: selection, hasWay: walker => walker.CostOf(ground) != MovePoints.Impassable) is { } problem)
+        {
+            return problem;
+        }
+
         if (action == MoveAction.Combine && !field.FindArmyHexSprite()!.Army.CanCombine(sprite.Army, units: selection))
         {
             return SeatText.TargetIsFull;
@@ -176,7 +182,20 @@ internal sealed class SeatGoOffer(string handle, string subject, MapCoordinate s
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.GoDescription, string.Join(", ", values: units.Select(static unit => unit.Name)), target.Name);
 
     internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
-        => SeatUnits.Find(scout.Map, seat: scout.Seat, location: source, units: units) is null ? SeatText.UnitsAreGone : null;
+    {
+        if (SeatUnits.Find(scout.Map, seat: scout.Seat, location: source, units: units) is not { Sprite.Army: var army, Units: var selection })
+        {
+            return SeatText.UnitsAreGone;
+        }
+
+        SeatLand land = new(scout);
+        return SeatUnits.CarrierProblem(army, units: selection, hasWay: walker => land.FindRoute(source, walker: walker, isGoal: IsGoal) is not null);
+
+        bool IsGoal(MapCoordinate field)
+            => target.Site is { } number
+                ? scout.FindSite(number) is { } site && SeatUnits.IsArrival(scout, land: land, site: site, field: field, units: units)
+                : field == target.Place;
+    }
 
     private protected override SeatErrand CreateErrand(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {
@@ -199,7 +218,16 @@ internal sealed class SeatAttackOffer(string handle, string subject, MapCoordina
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.AttackDescription, prey.Name, string.Join(", ", values: units.Select(static unit => unit.Name)));
 
     internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
-        => SeatUnits.Find(scout.Map, seat: scout.Seat, location: source, units: units) is null ? SeatText.UnitsAreGone : prey.FindChange(scout);
+    {
+        if (SeatUnits.Find(scout.Map, seat: scout.Seat, location: source, units: units) is not { Sprite.Army: var army, Units: var selection })
+        {
+            return SeatText.UnitsAreGone;
+        }
+
+        SeatLand land = new(scout);
+        return prey.FindChange(scout) ?? SeatUnits.CarrierProblem(army, units: selection, hasWay: walker => land.EntryCost(walker, field: prey.Place) != MovePoints.Impassable
+            && land.FindRoute(source, walker: walker, isGoal: field => SeatScout.Distance(field, second: prey.Place) == 1 && (field == source || land.IsFree(field))) is not null);
+    }
 
     private protected override SeatErrand CreateErrand(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {

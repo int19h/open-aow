@@ -9,4 +9,5 @@ public enum FieldHazards : byte
     Fire = 1 << 1,
     HolyGround = 1 << 2,
     UnholyGround = 1 << 3,
+    PoisonPlant = 1 << 4,
 }

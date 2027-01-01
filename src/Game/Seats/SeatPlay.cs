@@ -32,6 +32,9 @@ public sealed class SeatPlay : IDisposable
 
     // An order that the game carries out goes to its end, also when the player drops the rest of its reply.
     private SeatOrder? _running;
+
+    // The newest event of the game when the last order started. The harm that came after it belongs to that order.
+    private int _eventBeforeOrder;
     private bool _startsOrder;
     private bool _hasNews = true;
     private bool _isDisposed;
@@ -228,7 +231,7 @@ public sealed class SeatPlay : IDisposable
                 return true;
             }
 
-            Finish(running, state: progress.State, reason: progress.Reason);
+            Finish(running, state: progress.State, reason: WithHarm(progress.Reason));
             _running = null;
         }
 
@@ -270,6 +273,7 @@ public sealed class SeatPlay : IDisposable
 
             DecisionCount++;
             _view = SeatView.Read(_scout, play: _number, decision: DecisionCount);
+            _scout.MarkNewsTold();
             RefusedReply = null;
             _hasNews = true;
             Log($"request {_view.Id} on day {_view.Day} with {_view.Offers.Count} offers");
@@ -309,6 +313,7 @@ public sealed class SeatPlay : IDisposable
             return false;
         }
 
+        _eventBeforeOrder = SeatNews.NewestEvent(_scout.Player) ?? 0;
         SeatProgress progress = GiveCommand(() => order.Offer.Start(_scout, units: order.Units));
         if (progress.State != SeatOrderState.Running)
         {
@@ -321,6 +326,10 @@ public sealed class SeatPlay : IDisposable
         _hasNews = true;
         return true;
     }
+
+    // What the order did, and then why units lost hit points on the way.
+    private string? WithHarm(string? reason)
+        => SeatNews.HarmSince(_scout, after: _eventBeforeOrder) is { } harm ? reason is null ? harm : $"{reason} {harm}" : reason;
 
     // TokenEventAdded tells a command of this play from one of the player.
     private SeatProgress GiveCommand(Func<SeatProgress> command)

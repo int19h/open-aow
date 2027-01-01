@@ -45,9 +45,12 @@ public sealed class SeatView
         Player player = scout.Player;
         List<string> townLines = [];
         List<SeatOffer> offers = [];
-        AddTowns(scout, lines: townLines, offers: offers);
-        SeatGroups groups = new(scout);
+        SeatLand land = new(scout);
+        SeatDangers dangers = new(scout, land: land);
+        AddTowns(scout, dangers: dangers, lines: townLines, offers: offers);
+        SeatGroups groups = new(scout, land: land, dangers: dangers);
         groups.Read();
+        IReadOnlySet<int> namedContacts = new SortedSet<int>(groups.NamedContacts.Concat(dangers.NamedContacts));
         List<string> lines =
         [
             SeatText.Goal,
@@ -55,10 +58,11 @@ public sealed class SeatView
             SeatText.OrderRules,
             .. GoalLines(map),
             Line($"Day {map.Day} gold {player.Gems} income {player.Income} upkeep {player.Upkeep} mana {player.MagicControl.Mana}"),
+            .. SeatNews.Read(scout) is { } news ? [news] : Array.Empty<string>(),
             SeatText.Legend,
             MapLine(scout),
             .. townLines,
-            .. ArmyLines(scout, named: groups.NamedContacts),
+            .. ArmyLines(scout, named: namedContacts),
             .. PlaceLines(scout, named: groups.NamedSites),
             .. groups.Lines,
             $"{SeatEndOffer.EndHandle} {SeatText.EndDescription}",
@@ -117,22 +121,23 @@ public sealed class SeatView
         return Line($"Map {container.Width}x{container.Height}x{container.LevelCount} seen now {seenCount} explored {exploredCount} of {fieldCount} cells including borders.");
     }
 
-    private static void AddTowns(SeatScout scout, List<string> lines, List<SeatOffer> offers)
+    private static void AddTowns(SeatScout scout, SeatDangers dangers, List<string> lines, List<SeatOffer> offers)
     {
         Player player = scout.Player;
         List<string> otherSites = [];
         for (int i = 0; i < player.Structures.Count; i++)
         {
+            // The seat sees every field around its own sites, so the record has them.
             PlayerStructure structure = player.Structures[i];
             MapCoordinate place = new(structure.HexX, Y: structure.HexY, MapLevel: structure.HexLevel);
-            string siteName = scout.FindSite(place) is { } site ? Line($"P{site.Number} ") : "";
+            int number = scout.FindSite(place)!.Number;
             if (structure is not City city)
             {
-                otherSites.Add($"{siteName}{structure.GetName()} {PlaceText(place)}");
+                otherSites.Add(Line($"P{number} {structure.GetName()} {PlaceText(place)}{(structure.IsRazed ? ", razed" : "")}{dangers.ReachText(place)}"));
                 continue;
             }
 
-            string subject = Line($"S{i}");
+            string subject = Line($"S{number}");
             ProductionControl production = city.Production;
             List<string> builds = [];
             for (int slot = 0; production.Queue.Count == 0 && slot < production.UnitProductions.Count; slot++)
@@ -158,7 +163,7 @@ public sealed class SeatView
 
             string garrison = SeatUnits.FindArmy(scout.Map, location: place) is null ? ", no army inside" : "";
             string offered = builds.Count == 0 ? "" : $": {string.Join("; ", values: builds)}";
-            lines.Add(Line($"{subject} {siteName}City {city.GetName()} {PlaceText(place)} {production.Status} {city.ActiveAction} queued {production.Queue.Count}{garrison}{offered}"));
+            lines.Add(Line($"{subject} City {city.GetName()} {PlaceText(place)} {production.Status} {city.ActiveAction} queued {production.Queue.Count}{(city.IsRazed ? ", razed" : "")}{garrison}{dangers.Text(place)}{offered}"));
         }
 
         if (otherSites.Count != 0)
@@ -178,7 +183,7 @@ public sealed class SeatView
         foreach (SeatContact contact in contacts.Take(shownCount))
         {
             string sighting = SightingText(contact.IsSeen, seenDay: contact.SeenDay, hasLeft: contact.HasLeft);
-            yield return Line($"E{contact.Number} {OwnerText(scout, owner: contact.Player)} {PlaceText(contact.Place)} {sighting}: {UnitsText(contact)}");
+            yield return Line($"E{contact.Number} {OwnerText(scout, owner: contact.Player)} {PlaceText(contact.Place)} {sighting}{(contact.WouldTalk ? ", ready to talk" : "")}: {UnitsText(contact)}");
         }
 
         if (contacts.Length > shownCount)
@@ -205,7 +210,12 @@ public sealed class SeatView
         int shownCount = Math.Max(sites.Count(site => named.Contains(site.Number) || site.IsVictorySite), val2: LongestPlaceList);
         foreach (SeatSite site in sites.Take(shownCount))
         {
-            yield return Line($"P{site.Number} {(site.Kind == SeatSiteKind.Town && site.SeenDay is not null ? "Town " : "")}{site.Name} {PlaceText(site.Place)} {StateText(scout, site: site)}{(site is { HasWalls: true, IsGuarded: true } && site.Owner != scout.Seat.Index ? ", walls" : "")}{(site.IsVictorySite ? ", you need it to win" : "")}");
+            string marks = string.Concat(
+                site is { HasWalls: true, IsGuarded: true } && site.Owner != scout.Seat.Index ? ", walls" : "",
+                site.WouldTalk ? ", ready to talk" : "",
+                site.IsRazed ? ", razed" : "",
+                site.IsSearched ? ", searched" : "");
+            yield return Line($"P{site.Number} {(site.Kind == SeatSiteKind.Town && site.SeenDay is not null ? "Town " : "")}{site.Name} {PlaceText(site.Place)} {StateText(scout, site: site)}{marks}{(site.IsVictorySite ? ", you need it to win" : "")}");
         }
 
         if (sites.Length > shownCount)
@@ -222,7 +232,7 @@ public sealed class SeatView
             return "yours";
         }
 
-        string owner = site.SeenDay is null ? "owner unknown" : site.Owner is null ? "without an owner" : OwnerText(scout, owner: site.Owner);
+        string owner = site.LostDay is { } day ? Line($"you lost it on day {day}, owner unknown") : site.SeenDay is null ? "owner unknown" : site.Owner is { } known ? OwnerText(scout, owner: known) : "without an owner";
         string army = !SeatLand.IsClosed(site, seat: scout.Seat.Index)
             ? ""
             : scout.FindGarrison(site) is { } garrison
@@ -231,11 +241,8 @@ public sealed class SeatView
         return $"{owner}, {SightingText(site.IsSeen, seenDay: site.SeenDay, hasLeft: false)}{army}";
     }
 
-    private static string OwnerText(SeatScout scout, int? owner)
-    {
-        string name = owner == PlayerId.Independent.Index ? SeatText.Independents : scout.Map.Players[PlayerId.FromInt32(owner!.Value)].GetName();
-        return scout.IsHostile(owner) ? name : $"{name} (treaty)";
-    }
+    private static string OwnerText(SeatScout scout, int owner)
+        => scout.RelationTo(owner) is { } relation ? $"{scout.NameOf(owner)} ({SeatText.RelationName(relation)})" : scout.NameOf(owner);
 
     private static int NearestDistance(SeatScout scout, MapCoordinate place)
         => scout.Player.Armies.Select(static army => army.Location)

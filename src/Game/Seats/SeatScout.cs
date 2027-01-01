@@ -25,6 +25,12 @@ internal sealed class SeatScout
     /// <summary>A contact that left its field stays for this many days.</summary>
     private const int LeftContactDays = 3;
 
+    /// <summary>
+    /// An army that the seat last saw on open land stays for this many days. One in a town or a holding stays until
+    /// the seat sees the place again, because guards do not walk away and each place has one of them at most.
+    /// </summary>
+    private const int OldSightingDays = 14;
+
     private readonly SeatGround[][] _ground;
     private readonly SortedDictionary<int, SeatSite> _sites = [];
     private readonly Dictionary<MapCoordinate, int> _siteNumbers = [];
@@ -35,8 +41,8 @@ internal sealed class SeatScout
     private int _nextContact = 1;
 
     // The armies that the seat saw at the last observation. Between two observations a human player follows a moving
-    // army with the eyes, so it keeps its number.
-    private List<(Army Army, int Number)> _seenArmies = [];
+    // army with the eyes, so it keeps its number, and the player sees when it joins another one.
+    private List<SeenArmy> _seenArmies = [];
     private int _battleCount;
 
     /// <summary>Starts to watch.</summary>
@@ -55,6 +61,7 @@ internal sealed class SeatScout
 
         _nextSite = previous.NextSiteNumber;
         _nextContact = previous.NextContactNumber;
+        ToldEvent = previous.ToldEvent;
         _journeys.AddRange(previous.Journeys);
         for (int level = 0; level < _ground.Length; level++)
         {
@@ -92,7 +99,12 @@ internal sealed class SeatScout
 
     public IReadOnlyList<SeatJourney> Journeys => _journeys;
 
-    public IEnumerable<FieldLink> Links => _bridgeLinks.Values.SelectMany(static links => links).Concat(_sites.Values.SelectMany(static site => site.Links));
+    /// <summary>The passages that the seat can use: the ones where it knows the ground at both ends.</summary>
+    public IEnumerable<FieldLink> Links => _bridgeLinks.Values.SelectMany(static links => links).Concat(_sites.Values.SelectMany(static site => site.Links))
+        .Where(link => GroundAt(link.Source).IsKnown && GroundAt(link.Target).IsKnown);
+
+    /// <summary>The newest event that a view told the seat, or null before the first view.</summary>
+    public int? ToldEvent { get; private set; }
 
     /// <summary>The multi-step order that the game carries out now.</summary>
     public SeatErrand? Errand { get; set; }
@@ -102,6 +114,7 @@ internal sealed class SeatScout
         Day = Map.Day,
         NextSiteNumber = _nextSite,
         NextContactNumber = _nextContact,
+        ToldEvent = ToldEvent,
         Sites = [.. _sites.Values],
         Contacts = [.. _contacts.Values],
         Journeys = [.. _journeys],
@@ -128,9 +141,17 @@ internal sealed class SeatScout
     /// <summary>The ground of a level as the seat saw it last, row by row.</summary>
     public ReadOnlySpan<SeatGround> GroundOf(int level) => _ground[level];
 
+    public SeatGround GroundAt(MapCoordinate place) => _ground[place.MapLevel][(place.Y * Map.MapContainer.Width) + place.X];
+
     /// <summary>Whether the seat attacks this player without breaking a treaty. The screen shows every relation.</summary>
     public bool IsHostile(int? player)
-        => player == PlayerId.Independent.Index || (player is { } index && Map.Players.GetDiplomaticRelation(Seat, otherPlayer: PlayerId.FromInt32(index)).AllowsAttack);
+        => player == PlayerId.Independent.Index || RelationTo(player) is { AllowsAttack: true };
+
+    /// <summary>The relation of the seat to another player, or null for the independents and for nobody.</summary>
+    public DiplomaticRelation? RelationTo(int? player)
+        => player is { } index && index != PlayerId.Independent.Index ? Map.Players.GetDiplomaticRelation(Seat, otherPlayer: PlayerId.FromInt32(index)) : null;
+
+    public string NameOf(int player) => player == PlayerId.Independent.Index ? SeatText.Independents : Map.Players[PlayerId.FromInt32(player)].GetName();
 
     public bool IsSeen(MapCoordinate place) => IsSeen(Map.MapContainer.GetField(place.X, place.Y, place.MapLevel));
 
@@ -157,6 +178,9 @@ internal sealed class SeatScout
             journey = journey.StopReason is null ? journey : journey with { IsStopShown = true };
         }
     }
+
+    /// <summary>Notes that a view told the seat about every event so far.</summary>
+    public void MarkNewsTold() => ToldEvent = SeatNews.NewestEvent(Player) ?? ToldEvent ?? 0;
 
     /// <summary>Looks at the map. It changes nothing in the game.</summary>
     public void Observe()
@@ -225,7 +249,12 @@ internal sealed class SeatScout
             bool isSeen = !Map.FogEnabled || !structure.Fogged;
             if (FindSite(place) is { } known)
             {
-                if (NeedsUpdate(known, structure: structure, isSeen: isSeen))
+                if (!isSeen && known.Owner == Seat.Index && OwnerOf(structure) != Seat.Index)
+                {
+                    // The list of its own towns tells a player that one is gone, and not who has it.
+                    _sites[known.Number] = known with { IsSeen = false, Owner = null, LostDay = Map.Day };
+                }
+                else if (NeedsUpdate(known, structure: structure, isSeen: isSeen))
                 {
                     _sites[known.Number] = isSeen ? SiteOf(structure, number: known.Number) : known with { IsSeen = false };
                 }
@@ -254,7 +283,7 @@ internal sealed class SeatScout
     private bool NeedsUpdate(SeatSite known, Structure structure, bool isSeen)
         => isSeen
             ? !known.IsSeen || known.SeenDay != Map.Day || known.Owner != OwnerOf(structure) || known.IsRazed != structure.IsRazed || known.HasWalls != HasWalls(structure)
-                || known.IsSearched != IsSearched(structure) || known.Name != structure.GetName() || !LinksOf(structure).SequenceEqual(known.Links)
+                || known.IsSearched != IsSearched(structure) || known.Name != structure.GetName() || known.WouldTalk != WouldTalk(structure) || !LinksOf(structure).SequenceEqual(known.Links)
             : known.IsSeen;
 
     private SeatSite SiteOf(Structure structure, int number) => new()
@@ -272,6 +301,7 @@ internal sealed class SeatScout
         HasWalls = HasWalls(structure),
         IsSearched = IsSearched(structure),
         IsVictorySite = structure is PlayerStructure holding && holding.GetVictoryLocation(Seat),
+        WouldTalk = WouldTalk(structure),
         Links = LinksOf(structure),
     };
 
@@ -310,22 +340,43 @@ internal sealed class SeatScout
                let field = HexGeometry.CenterHexNumberToHex(structure.HexX, structure.HexY, hexNumber: index)
                select new MapCoordinate(field.X, Y: field.Y, MapLevel: structure.HexLevel)];
 
-    // The seat knows where a passage leads when it explored the field at the other end.
-    private IReadOnlyList<FieldLink> LinksOf(Structure structure)
-        => structure is IFieldLink link
-            ? [.. link.Links.Where(way => !Map.ExplorationEnabled || Map.MapContainer.GetField(way.Target.X, way.Target.Y, way.Target.MapLevel).GetExplored(Seat))]
-            : [];
+    private static IReadOnlyList<FieldLink> LinksOf(Structure structure) => structure is IFieldLink { Links: var links } ? links : [];
+
+    // The rule of the cursor over a town, asked only for the units that the seat detects, so a hidden one changes nothing.
+    private bool WouldTalk(Structure structure)
+    {
+        if (structure is not City { IsRazed: false } city || city.Player != PlayerId.Independent || city.Mode.Contains(City.Modes.WarMode))
+        {
+            return false;
+        }
+
+        IReadOnlyList<MapCoordinate> fields = FieldsOf(city);
+        Troop[] guards = [.. fields.Where(IsSeen).Select(field => SeatUnits.FindArmy(Map, location: field)?.Army).OfType<Army>()
+            .SelectMany(army => DetectedUnits(army).Select(index => army.Units[index]))];
+        return fields.All(IsSeen) && (guards.Length == 0 ? Map.Races.GetRace(city.Race).GetPlayerRelation(Seat).IsWellDisposed : Array.TrueForAll(guards, guard => guard.CanJoin(Seat)));
+    }
+
+    // The same for an army outside of a town or a holding. Inside, the cursor asks the place.
+    private bool WouldTalk(Army army, int[] detectedUnits)
+    {
+        Troop[] units = [.. detectedUnits.Select(index => army.Units[index])];
+        return army.Player == PlayerId.Independent && Array.Exists(units, unit => unit.OfferToJoin(Seat))
+            && (!Array.Exists(units, static unit => unit.IsTransporter()) || Array.TrueForAll(units, unit => unit.CanJoin(Seat)))
+            && !IsInside(army.Location);
+    }
+
+    private bool IsInside(MapCoordinate place) => _sites.Values.Any(site => site.IsGuarded && site.Fields.Contains(place));
 
     private void ObserveArmies()
     {
         int battleCount = CountBattles();
         bool hadBattle = battleCount > _battleCount;
         _battleCount = battleCount;
-        List<(Army Army, int Number)> seenArmies = [];
+        List<SeenArmy> seenArmies = [];
         foreach ((Army army, int[] detectedUnits) in ByPlace(DetectedArmies(), placeOf: static seen => seen.Army.Location))
         {
             int number = FindNumber(army, detectedUnits: detectedUnits, seenArmies: seenArmies);
-            seenArmies.Add((army, number));
+            seenArmies.Add(new SeenArmy(army, Number: number, UnitIds: [.. detectedUnits.Select(index => army.Units[index].UnitId)]));
             SeatContact contact = ContactOf(army, number: number, detectedUnits: detectedUnits);
             if (!_contacts.TryGetValue(number, out SeatContact? known) || !known.Units.SequenceEqual(contact.Units) || known with { Units = contact.Units } != contact)
             {
@@ -340,9 +391,13 @@ internal sealed class SeatScout
                 continue;
             }
 
-            if (contact.HasLeft ? Map.Day - contact.SeenDay > LeftContactDays : contact.IsSeen && hadBattle)
+            int age = Map.Day - contact.SeenDay;
+            bool isOver = contact.IsSeen
+                // An army that was there before a battle and is not there after it fell, and one whose units now stand in another army joined that one.
+                ? hadBattle || HasJoined(contact.Number, seenArmies: seenArmies)
+                : contact.HasLeft ? age > LeftContactDays : age > OldSightingDays && !IsInside(contact.Place);
+            if (isOver)
             {
-                // An army that was there before a battle of the seat and is not there after it fell.
                 _ = _contacts.Remove(contact.Number);
             }
             else if (contact.IsSeen || (!contact.HasLeft && IsSeen(contact.Place)))
@@ -367,7 +422,7 @@ internal sealed class SeatScout
 
     // An army that the seat follows with the eyes, one with a hero of the same name, or one that stands where the seat
     // left an army of the same player. Another army is new.
-    private int FindNumber(Army army, int[] detectedUnits, List<(Army Army, int Number)> seenArmies)
+    private int FindNumber(Army army, int[] detectedUnits, List<SeenArmy> seenArmies)
     {
         if (_seenArmies.Find(seen => seen.Army == army) is { Army: not null, Number: var number } && _contacts.ContainsKey(number))
         {
@@ -377,16 +432,14 @@ internal sealed class SeatScout
         int player = PlayerIdExtensions.ToOriginal(army.Player);
         string[] heroes = [.. detectedUnits.Select(index => army.Units[index]).OfType<Hero>().Select(static hero => hero.GetName())];
         SeatContact[] candidates = [.. _contacts.Values.Where(contact => contact.Player == player && !HasNumber(seenArmies, number: contact.Number) && !HasNumber(_seenArmies, number: contact.Number))];
-        SeatContact[] sameHero = [.. candidates.Where(contact => contact.Units.Any(unit => unit.IsHero && heroes.Contains(unit.Name)))];
-        foreach (SeatContact older in sameHero.Skip(1))
-        {
-            _ = _contacts.Remove(older.Number);
-        }
-
-        return (sameHero.FirstOrDefault() ?? candidates.FirstOrDefault(contact => !contact.HasLeft && contact.Place == army.Location))?.Number ?? _nextContact++;
+        SeatContact? sameHero = candidates.Where(contact => contact.Units.Any(unit => unit.IsHero && heroes.Contains(unit.Name))).OrderByDescending(static contact => contact.SeenDay).FirstOrDefault();
+        return (sameHero ?? candidates.FirstOrDefault(contact => !contact.HasLeft && contact.Place == army.Location))?.Number ?? _nextContact++;
     }
 
-    private static bool HasNumber(List<(Army Army, int Number)> armies, int number) => armies.Exists(seen => seen.Number == number);
+    private static bool HasNumber(List<SeenArmy> armies, int number) => armies.Exists(seen => seen.Number == number);
+
+    private bool HasJoined(int number, List<SeenArmy> seenArmies)
+        => _seenArmies.Find(seen => seen.Number == number).UnitIds is { } unitIds && seenArmies.Exists(seen => seen.UnitIds.Any(unitIds.Contains));
 
     private SeatContact ContactOf(Army army, int number, int[] detectedUnits) => new()
     {
@@ -395,6 +448,7 @@ internal sealed class SeatScout
         Place = army.Location,
         SeenDay = Map.Day,
         IsSeen = true,
+        WouldTalk = WouldTalk(army, detectedUnits: detectedUnits),
         Units = [.. detectedUnits.Select(index => UnitOf(army.Units[index]))],
     };
 
@@ -436,4 +490,7 @@ internal sealed class SeatScout
         => Player.Armies.FirstOrDefault(army => units.All(unit => army.Units.FindId(unit.Id) is not null)) is { } army && army.FindArmyHexSprite() is not null ? army.Location : null;
 
     public bool IsSeen(MapField field) => !Map.FogEnabled || field.FogCount != 0;
+
+    /// <param name="UnitIds">The units that the seat detected.</param>
+    private readonly record struct SeenArmy(Army Army, int Number, int[] UnitIds);
 }

@@ -126,7 +126,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
         => units.FindLastIndex(PoisonCloud.Harms) >= 0;
 
     public FieldHazards HazardsOn(MapFieldVisit visit)
-        => base.Resource.TerrainList.GetTerrain(visit.HexNumber).Value is not null && PoisonPlantActive() ? FieldHazards.Poison : FieldHazards.None;
+        => base.Resource.TerrainList.GetTerrain(visit.HexNumber).Value is not null && PoisonPlantActive() ? FieldHazards.PoisonPlant : FieldHazards.None;
 
     // PoisonP.pas:120
     public void TriggerArmyDamage(ArmyHexSprite armyHexSprite)

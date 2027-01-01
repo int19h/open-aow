@@ -397,6 +397,24 @@ internal static class SeatUnits
             : (land.IsFree(field) || scout.FindUnits(units) == field) && !site.Fields.Contains(field) && site.Fields.Any(part => SeatScout.Distance(part, second: field) == 1);
     }
 
+    /// <summary>
+    /// Why the units cannot leave the others of their army, or null: they need the unit that carries them, or they are
+    /// that unit and the others stay on a field where they cannot stand.
+    /// </summary>
+    /// <param name="hasWay">Whether a group that moves like this has a way to the target of the order.</param>
+    public static string? CarrierProblem(Army army, TroopSelection units, Func<SeatWalker, bool> hasWay)
+    {
+        if (army.Transporter(TroopSelection.All(army)) is not { } carrier)
+        {
+            return null;
+        }
+
+        string? problem = units.Contains(carrier)
+            ? army.ValidateMoveSelection(units).Contains(carrier) ? null : SeatText.PassengersNeedCarrier
+            : !hasWay(SeatWalker.Of(army, units: units)) && hasWay(SeatWalker.Of(army, units: units.Including(carrier))) ? SeatText.NeedsCarrier : null;
+        return problem is null ? null : string.Format(CultureInfo.InvariantCulture, format: problem, army.Units.IndexOf(carrier), carrier.GetName());
+    }
+
     private static bool HasRoom(SeatScout scout, MapCoordinate place, IReadOnlyList<SeatUnit> units)
         => FindArmy(scout.Map, location: place) is not { } resident || resident.Army.Player != scout.Seat || units.All(unit => resident.Army.Units.FindId(unit.Id) is not null)
             || (scout.FindUnits(units) is { } location && Find(scout.Map, seat: scout.Seat, location: location, units: units) is { } walking

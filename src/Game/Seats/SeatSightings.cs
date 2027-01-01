@@ -16,6 +16,9 @@ public sealed record SeatSightings
 
     public required int NextContactNumber { get; init; }
 
+    /// <summary>The newest event of the game that a view told the seat, as the id in the logbook of its player, or null before the first view.</summary>
+    public int? ToldEvent { get; init; }
+
     /// <summary>The sites in the order of their numbers.</summary>
     public required IReadOnlyList<SeatSite> Sites { get; init; }
 
@@ -78,6 +81,12 @@ public sealed record SeatSite
     /// <summary>The number of the owner, 0 for the independents, or null for nobody. It has a meaning only with a <see cref="SeenDay"/>.</summary>
     public int? Owner { get; init; }
 
+    /// <summary>The day on which the seat lost the site without a look at the new owner, or null. The next look ends that.</summary>
+    public int? LostDay { get; init; }
+
+    /// <summary>Whether the cursor of the player shows a talk over this town of the independents and not an attack.</summary>
+    public bool WouldTalk { get; init; }
+
     /// <summary>Whether nobody enters it without a fight or a talk while it has another owner.</summary>
     public bool IsGuarded { get; init; }
 
@@ -92,6 +101,7 @@ public sealed record SeatSite
     /// <summary>Whether the seat has to hold it to win.</summary>
     public bool IsVictorySite { get; init; }
 
+    /// <summary>Where the site leads to. The seat uses a link when it knows the ground at both ends.</summary>
     public IReadOnlyList<FieldLink> Links { get; init; } = [];
 
     // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
@@ -116,6 +126,9 @@ public sealed record SeatContact
 
     /// <summary>Whether the seat saw the field without this army later. Nobody knows where it went.</summary>
     public bool HasLeft { get; init; }
+
+    /// <summary>Whether the cursor of the player shows a talk over this army of the independents and not an attack.</summary>
+    public bool WouldTalk { get; init; }
 
     /// <summary>The units that the seat detected.</summary>
     public required IReadOnlyList<SeatContactUnit> Units { get; init; }

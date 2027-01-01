@@ -44,8 +44,8 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         string[] headless = [await RunHeadless(), await RunHeadless()];
         Assert.Contains("Day 2 gold 238 income 17 upkeep 14 mana 15", windows[0]);
         Assert.Contains("queued 1", windows[0]);
-        Assert.Contains("A0 98,100,0 0 Leader Lundar/10/36, 1 Battering Ram/10/20, 2 Elf Archer/5/26", windows[0]);
-        Assert.Contains("A1 97,99,0 0 Elven Scout/7/36", windows[0]);
+        Assert.Contains("A92 98,100,0 0 Leader Lundar/10/36, 1 Battering Ram/10/20, 2 Elf Archer/5/26", windows[0]);
+        Assert.Contains("A94 97,99,0 0 Elven Scout/7/36", windows[0]);
         Assert.Equal(windows[0], actual: windows[1]);
         Assert.Equal(windows[0], actual: headless[0]);
         Assert.Equal(windows[0], actual: headless[1]);
@@ -63,10 +63,10 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         Refuse("""{"request": """, reason: "not the expected JSON");
         Refuse(RecordedReply.Replace("\"why\"", newValue: "\"goal\"", comparisonType: StringComparison.Ordinal), reason: "not the expected JSON");
         Refuse(Reply(request, orders: ""), reason: "no orders");
-        Refuse(Reply(request, orders: """{"offer":"S9.9"}"""), reason: "no offer S9.9");
-        Refuse(Reply(request, orders: """{"offer":"A0.6","units":[1]},{"offer":"A0.1","units":[1]}"""), reason: "Elven Scout already has an order");
-        Refuse(Reply(request, orders: """{"offer":"A0.6","units":[9]}"""), reason: "no unit 9");
-        Refuse(Reply(request, orders: """{"offer":"END"},{"offer":"S0.1"}"""), reason: "after the end of the turn");
+        Refuse(Reply(request, orders: """{"offer":"S99.9"}"""), reason: "no offer S99.9");
+        Refuse(Reply(request, orders: """{"offer":"A92.6","units":[1]},{"offer":"A92.1","units":[1]}"""), reason: "Elven Scout already has an order");
+        Refuse(Reply(request, orders: """{"offer":"A92.6","units":[9]}"""), reason: "no unit 9");
+        Refuse(Reply(request, orders: """{"offer":"END"},{"offer":"S3.1"}"""), reason: "after the end of the turn");
         Assert.Equal(before, actual: Snapshot(map));
 
         // The reply that fits waits for the player. A second one changes nothing.
@@ -74,7 +74,7 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         Assert.Equal("paused", rival.Status.State);
         rival.Send(form, reply: Reply(request, orders: """{"offer":"END"}"""));
         Assert.Contains($"Request {request} already has a reply", rival.Status.RefusedReply);
-        Assert.Equal(["S0.1", "A0.6", "END"], rival.Status.LastOrders.Select(static order => order.Offer));
+        Assert.Equal(["S3.1", "A92.6", "END"], rival.Status.LastOrders.Select(static order => order.Offer));
         Assert.All(rival.Status.LastOrders, static order => Assert.Equal(SeatOrderState.Accepted, order.State));
         Assert.Equal(before, actual: Snapshot(map));
 
@@ -119,14 +119,14 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         // The last order runs when the player presses Step once more.
         string request = rival.WaitForRequest(form);
         StrategicMap map = form.UI.Engine.StrategicMap;
-        rival.Send(form, reply: Reply(request, orders: """{"offer":"A0.6","units":[1]}"""));
+        rival.Send(form, reply: Reply(request, orders: """{"offer":"A92.6","units":[1]}"""));
         PressDuringOrder();
         string second = WaitForNext(request);
         AssertHeld(second);
 
         // The player gives an order between the press of Step and the frame that runs it.
         string third = WaitForNext(second);
-        rival.Send(form, reply: Reply(third, orders: """{"offer":"A1.6"},{"offer":"END"}"""));
+        rival.Send(form, reply: Reply(third, orders: """{"offer":"A94.6"},{"offer":"END"}"""));
         Click(form, button: "Seat01Btn");
         ArmyHexSprite army = map.Players[PlayerId.Player1].Armies[0].FindArmyHexSprite()!;
         (int x, int y) = HexGeometry.CenterHexNumberToHex(army.HexX, army.HexY, hexNumber: 4);
@@ -243,7 +243,7 @@ public sealed partial class SeatPlayTests(ITestOutputHelper output)
         ArmyHexSprite visible = Raise(map, player: PlayerId.Player2, isConcealed: false);
         Assert.True(visible.Army.AddUnit(NewUnit(map, player: PlayerId.Player2, isConcealed: true)));
         Place(visible, place: fields[0]);
-        string contact = Assert.Single(View().Except(before), line => line.Contains($" {map.Players[PlayerId.Player2].GetName()} {fields[0].X},{fields[0].Y},0 seen now: ", comparisonType: StringComparison.Ordinal));
+        string contact = Assert.Single(View().Except(before), line => line.Contains($" {map.Players[PlayerId.Player2].GetName()} (no relation yet) {fields[0].X},{fields[0].Y},0 seen now: ", comparisonType: StringComparison.Ordinal));
         Assert.StartsWith("E", contact);
 
         bool IsFreeGrass(HexPosition place)
