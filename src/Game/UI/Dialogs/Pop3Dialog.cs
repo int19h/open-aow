@@ -414,7 +414,7 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     {
         string named = PlayerFiles.Name(attachmentDirectory);
         bool showsName = RtlHost.PlayerSeesFiles
-            || !Path.IsPathRooted(attachmentDirectory)
+            || named == attachmentDirectory
             || PlayerFiles.Inside(attachmentDirectory).Length > 0;
         return showsName
             ? AbilityRules.Format(translatedFormat, arguments: [named])
