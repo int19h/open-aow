@@ -15,6 +15,8 @@ namespace Aow.Game.Magic.Spells;
 // inherited multiple targets, target range, dispel resistance, AI value
 public class DispelMagic : UnitSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Other;
+
     // UnitSpells.pas:1031. Mana is this base plus this many for each level of spell casting.
     private const int DispelManaPerSpellcastingLevel = 15;
     private const int DispelManaBase = 25;

@@ -9,6 +9,7 @@ using Aow.Game.World;
 using Aow.Game.World.Hexes;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
+using Aow.Rtl;
 
 namespace Aow.Game.Seats;
 
@@ -31,6 +32,9 @@ internal sealed class SeatScout
     /// the seat sees the place again, because guards do not walk away and each place has one of them at most.
     /// </summary>
     private const int OldSightingDays = 14;
+
+    /// <summary>More characters of the own notes are cut off.</summary>
+    internal const int LongestNotes = 400;
 
     private readonly SeatGround[][] _ground;
     private readonly SortedDictionary<int, SeatSite> _sites = [];
@@ -74,6 +78,8 @@ internal sealed class SeatScout
         ToldHealth = previous.ToldHealth;
         OrderEvent = previous.OrderEvent;
         Find = previous.Find;
+        ManaMark = previous.ManaMark;
+        Notes = previous.Notes;
         _askings.AddRange(previous.Askings);
         _unitsBeforeJoin = previous.UnitsBeforeJoin;
         _nextBag = previous.NextBagNumber;
@@ -153,6 +159,12 @@ internal sealed class SeatScout
     /// <summary>What the search of the newest order found, or null before it is won.</summary>
     public SeatFind? Find { get; set; }
 
+    /// <summary>What the seat wrote down for itself, or null. Each view has it.</summary>
+    public string? Notes { get; private set; }
+
+    /// <summary>The magic of the seat when the newest order started a cast, or null.</summary>
+    public SeatManaMark? ManaMark { get; set; }
+
     /// <summary>The multi-step order that the game carries out now.</summary>
     public SeatErrand? Errand { get; set; }
 
@@ -167,6 +179,8 @@ internal sealed class SeatScout
         ToldHealth = ToldHealth,
         OrderEvent = OrderEvent,
         Find = Find,
+        ManaMark = ManaMark,
+        Notes = Notes,
         UnitsBeforeJoin = _unitsBeforeJoin,
         Askings = [.. _askings],
         Sites = [.. _sites.Values],
@@ -392,11 +406,19 @@ internal sealed class SeatScout
         }
     }
 
+    /// <summary>Keeps new notes of the seat in the place of the old ones. Without a word the old ones stay.</summary>
+    public void KeepNotes(string? text)
+    {
+        string notes = string.Join(' ', value: (text ?? "").Split((char[]?)null, options: StringSplitOptions.RemoveEmptyEntries));
+        Notes = notes.Length == 0 ? Notes : notes.Length <= LongestNotes ? notes : DelphiStrings.TrimRight(notes[..(char.IsHighSurrogate(notes[LongestNotes - 1]) ? LongestNotes - 1 : LongestNotes)]);
+    }
+
     /// <summary>Notes that an order starts.</summary>
     public void MarkOrder()
     {
         OrderEvent = NewestEvent;
         Find = null;
+        ManaMark = null;
         _unitsBeforeJoin = [];
     }
 

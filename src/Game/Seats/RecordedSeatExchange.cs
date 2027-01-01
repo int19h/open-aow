@@ -95,7 +95,7 @@ public sealed class RecordedSeatExchange : ISeatExchange
         else
         {
             _unread = JsonSerializer.Serialize(
-                new SeatReplyDocument { Request = request, Why = reply.Why, Usage = reply.Usage, Orders = [.. reply.Orders.Select(ToOrder)] },
+                new SeatReplyDocument { Request = request, Why = reply.Why, Usage = reply.Usage, Notes = reply.Notes, Orders = [.. reply.Orders.Select(ToOrder)] },
                 options: SeatJson.Options);
         }
     }

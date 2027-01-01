@@ -15,6 +15,8 @@ namespace Aow.Game.Magic.Spells;
 // targeting storm, caster
 public class StormSpell : Spell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Strike;
+
     // Storms.pas:889. The cast is worth it when net damage exceeds this share of the mana cost.
     private const double DamageWorthManaShare = 0.75;
 
@@ -149,6 +151,10 @@ public class StormSpell : Spell
 
     // Storms.pas:156
     public virtual Storm CreateStorm() => throw AbstractErrorException.Create("Abstract Error");
+
+    internal override bool AllowsTarget(Troop source, Troop? target, MapCoordinate place) => IsInReach(source, place: place, range: MapTargetRange);
+
+    internal override bool CastAt(Troop source, Troop? target, MapCoordinate place) => ExecuteStormSpell(source, place.X, place.Y, mapLevel: place.MapLevel);
 
     // Storms.pas:768
     public virtual bool ExecuteStormSpell(Troop source, int x, int y, int mapLevel)

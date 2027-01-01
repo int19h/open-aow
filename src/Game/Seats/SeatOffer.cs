@@ -26,6 +26,11 @@ namespace Aow.Game.Seats;
 [JsonDerivedType(typeof(SeatHireOffer), typeDiscriminator: "hire")]
 [JsonDerivedType(typeof(SeatLevelOffer), typeDiscriminator: "level")]
 [JsonDerivedType(typeof(SeatStudyOffer), typeDiscriminator: "study")]
+[JsonDerivedType(typeof(SeatCastOffer), typeDiscriminator: "cast")]
+[JsonDerivedType(typeof(SeatPrepareOffer), typeDiscriminator: "prepare")]
+[JsonDerivedType(typeof(SeatStopCastOffer), typeDiscriminator: "stopCast")]
+[JsonDerivedType(typeof(SeatPowerOffer), typeDiscriminator: "power")]
+[JsonDerivedType(typeof(SeatDismissOffer), typeDiscriminator: "dismiss")]
 [JsonDerivedType(typeof(SeatGoalOffer), typeDiscriminator: "goal")]
 [JsonDerivedType(typeof(SeatAnswerOffer), typeDiscriminator: "answer")]
 [JsonDerivedType(typeof(SeatHaltOffer), typeDiscriminator: "halt")]
@@ -44,6 +49,9 @@ public abstract class SeatOffer(string handle)
 
     [JsonIgnore]
     public virtual bool EndsTurn => false;
+
+    /// <summary>The id of a unit that leaves the seat with this order, or null. No later order of the reply has this unit.</summary>
+    public virtual int? LeavingUnit => null;
 
     /// <summary>Whether a reply with this order holds no other one.</summary>
     [JsonIgnore]

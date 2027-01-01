@@ -9,6 +9,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class CosmagicSurgery : UnitSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Other;
+
     // UnitSpells.pas:901
     public CosmagicSurgery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.CosmagicSurgery)
     {

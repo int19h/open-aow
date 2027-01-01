@@ -471,6 +471,7 @@ public sealed class SeatPlay : IDisposable
         if (!reply.IsDefault)
         {
             _scout.MarkTold(_view!.News);
+            _scout.KeepNotes(reply.Notes);
         }
 
         _hasNews = true;
@@ -480,7 +481,8 @@ public sealed class SeatPlay : IDisposable
             IsDefault: reply.IsDefault,
             Why: reply.Why,
             Orders: [.. reply.Orders.Select(static order => new SeatJournalEntry.PlannedOrder { Offer = order.Offer, Units = order.Units })],
-            Usage: reply.Usage));
+            Usage: reply.Usage,
+            Notes: reply.Notes));
     }
 
     // True when the order reached the game and needs frames.
@@ -628,7 +630,7 @@ public sealed class SeatPlay : IDisposable
                     started = null;
                     break;
                 case SeatJournalEntry.Replied reply:
-                    _reply = new SeatReply(reply.Request, why: reply.Why, orders: [.. reply.Orders.Select(static order => new SeatOrder(order.Offer, units: order.Units))], isDefault: reply.IsDefault, usage: reply.Usage);
+                    _reply = new SeatReply(reply.Request, why: reply.Why, orders: [.. reply.Orders.Select(static order => new SeatOrder(order.Offer, units: order.Units))], isDefault: reply.IsDefault, usage: reply.Usage, notes: reply.Notes);
                     LastReply = _reply;
                     break;
                 case SeatJournalEntry.Receipt receipt:

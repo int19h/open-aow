@@ -35,6 +35,12 @@ public sealed record SeatSightings
     /// <summary>What the search of that order found, or null.</summary>
     public SeatFind? Find { get; init; }
 
+    /// <summary>What the seat wrote down for itself, or null.</summary>
+    public string? Notes { get; init; }
+
+    /// <summary>The magic of the seat when the newest cast started, or null.</summary>
+    public SeatManaMark? ManaMark { get; init; }
+
     /// <summary>
     /// The ids of the own units when the seat agreed that somebody joins it, or nothing before that. A unit of the seat
     /// that is not in it joined with the newest order.

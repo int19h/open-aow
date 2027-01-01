@@ -15,6 +15,8 @@ namespace Aow.Game.Magic.Spells;
 // inherited name, spell ID, mana, sphere, level, type, sounds, images
 public class CallHero : Spell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Summon;
+
     // GlobalSpells.pas:1184
     public CallHero(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.CallHero)
     {

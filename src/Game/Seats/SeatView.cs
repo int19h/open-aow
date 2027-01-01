@@ -21,9 +21,6 @@ public sealed class SeatView
     private const int LongestPlaceList = 16;
     private const int LongestBagList = 6;
 
-    /// <summary>The view names the last paid day when it is at most this many days away.</summary>
-    private const int LongestPay = 15;
-
     /// <summary>The limit of a view in tokens, by <see cref="CountTokens"/>. Lists get shorter for it in the order of <see cref="FitPage"/>, and what always stays can go past it.</summary>
     internal const int LongestView = 9_000;
 
@@ -71,6 +68,7 @@ public sealed class SeatView
         StrategicMap map = scout.Map;
         Player player = scout.Player;
         SeatNews news = SeatNews.Read(scout);
+        List<SeatOffer> dismissals = [];
         string[] head =
         [
             SeatText.Goal,
@@ -78,25 +76,16 @@ public sealed class SeatView
             SeatText.OrderRules,
             .. GoalLines(map),
             .. lastDay is { } day ? [string.Format(CultureInfo.InvariantCulture, format: SeatText.MatchEnds, arg0: day)] : Array.Empty<string>(),
-            Line($"Day {map.Day} gold {player.Gems} income {player.Income} upkeep {player.Upkeep} mana {player.MagicControl.Mana}{PayText(player)}"),
+            Line($"Day {map.Day} gold {player.Gems} income {player.Income} upkeep {player.Upkeep} mana {player.MagicControl.Mana}{SeatTreasury.Read(scout, offers: dismissals)}"),
             .. news.Text is { } newsText ? [newsText] : Array.Empty<string>(),
+            .. scout.Notes is { } notes ? [$"{SeatText.NotesTitle}{notes}"] : Array.Empty<string>(),
             .. scout.EndedGoals.Select(static goal => goal.Text),
             SeatText.Legend,
             MapLine(scout),
         ];
-        (IReadOnlyList<string> lines, IReadOnlyList<SeatOffer> offers) = FitPage(scout, head: head);
+        (IReadOnlyList<string> lines, IReadOnlyList<SeatOffer> offers) = FitPage(scout, head: head, headOffers: dismissals);
         string hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', values: lines))));
         return new SeatView(Line($"{play}-{decision}-{hash[..RequestHashLength]}"), day: map.Day, lines: lines, offers: offers, news: news);
-    }
-
-    // The game takes the income and the upkeep at the start of the next turn (PlayerControl.CreditGoldAndMorale). A player
-    // sees the morale of his units in their panels.
-    private static string PayText(Player player)
-    {
-        int loss = player.Upkeep - player.Income;
-        return loss <= 0 || player.Gems / loss > LongestPay ? ""
-            : player.Gems < loss ? SeatText.GoldIsShort
-            : string.Format(CultureInfo.InvariantCulture, format: SeatText.GoldLasts, arg0: player.Gems / loss);
     }
 
     /// <summary>About how many tokens a model reads for these lines.</summary>
@@ -106,7 +95,7 @@ public sealed class SeatView
     // armies that are far, and then the lines of own armies that do what they were told and have no news. Their room
     // takes far places again. Questions, proposals, stops, towns and the line of an army without an order always stay.
     // When nothing else is left, such an army names fewer of its ways and steps, and its goals stay.
-    private static (IReadOnlyList<string> Lines, IReadOnlyList<SeatOffer> Offers) FitPage(SeatScout scout, IReadOnlyList<string> head)
+    private static (IReadOnlyList<string> Lines, IReadOnlyList<SeatOffer> Offers) FitPage(SeatScout scout, IReadOnlyList<string> head, IReadOnlyList<SeatOffer> headOffers)
     {
         SeatLand land = new(scout);
         SeatDangers dangers = new(scout, land: land);
@@ -115,6 +104,10 @@ public sealed class SeatView
         SeatProposals.Read(scout, lines: questionLines, offers: questionOffers);
         SeatHeroes.Read(scout, lines: questionLines, offers: questionOffers);
         questionLines.Add(SeatStudies.Read(scout, offers: questionOffers));
+        SeatSpells spells = new(scout, land: land, dangers: dangers);
+        spells.Read();
+        questionLines.AddRange(spells.Lines);
+        questionOffers.AddRange(spells.Offers);
         List<string> lines = [];
         List<SeatOffer> offers = [];
         foreach (SeatArmyDetail detail in s_details)
@@ -122,12 +115,13 @@ public sealed class SeatView
             dangers.ForgetNames();
             lines = [];
             offers = [];
+            lines.AddRange(dangers.SumLines());
             AddTowns(scout, dangers: dangers, lines: lines, offers: offers);
             SeatArmies armies = new(scout, land: land, dangers: dangers, detail: detail);
             armies.Read();
-            SeatTailList places = PlaceLines(scout, named: armies.NamedSites);
+            SeatTailList places = PlaceLines(scout, named: new SortedSet<int>(armies.NamedSites.Concat(spells.NamedSites)));
             SeatTailList bags = BagLines(scout, named: armies.NamedBags);
-            SeatTailList contacts = ArmyLines(scout, named: new SortedSet<int>(armies.NamedContacts.Concat(dangers.NamedContacts)));
+            SeatTailList contacts = ArmyLines(scout, named: new SortedSet<int>(armies.NamedContacts.Concat(dangers.NamedContacts).Concat(spells.NamedContacts)));
             string[] firstLines = [.. head, .. lines, .. questionLines];
             string[] lastLines =
             [
@@ -135,7 +129,7 @@ public sealed class SeatView
                 $"{SeatSurrenderOffer.SurrenderHandle} {SeatText.SurrenderNote}",
                 $"{SeatEndOffer.EndHandle} {SeatText.EndDescription}",
             ];
-            offers = [.. offers, .. questionOffers, .. armies.Offers, new SeatSurrenderOffer(), new SeatEndOffer(scout.Map.Day)];
+            offers = [.. headOffers, .. offers, .. questionOffers, .. armies.Offers, new SeatSurrenderOffer(), new SeatEndOffer(scout.Map.Day)];
             int spareCount = LongestView - CountTokens(firstLines.Concat(lastLines));
             foreach (SeatTailList list in new[] { places, bags, contacts })
             {

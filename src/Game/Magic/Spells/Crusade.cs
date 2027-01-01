@@ -18,6 +18,8 @@ namespace Aow.Game.Magic.Spells;
 // inherited name, spell ID, mana, sphere, level, type, sounds, images
 public class Crusade : Spell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Rule;
+
     // GlobalSpells.pas:1377. The chance, out of a hundred, that the party is the large unit.
     private const int LargePartyChance = 20;
 

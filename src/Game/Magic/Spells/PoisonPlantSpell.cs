@@ -14,6 +14,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class PoisonPlantSpell : GlobalTargetSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Block;
+
     public PoisonPlantSpell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.PoisonPlants)
     {
         SpellName = AbilityRules.TranslateResourceString(Engine, text: s_poisonPlantsText);

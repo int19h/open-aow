@@ -14,6 +14,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class HolyGroundSpell : GlobalTargetSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Block;
+
     public HolyGroundSpell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.HolyWoods)
     {
         SpellName = AbilityRules.TranslateResourceString(Engine, text: s_holyGroundsText);

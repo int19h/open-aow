@@ -11,6 +11,8 @@ namespace Aow.Game.Magic.Spells;
 // AIBasePriority
 public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, SpellId spellId) : Spell(owner, holder: holder, spellId: spellId)
 {
+    public override SpellPurpose Purpose => SpellPurpose.Rule;
+
     // The priority for a computer player, and null when it never casts the spell.
     public int? AIBasePriority { get; protected init; }
 

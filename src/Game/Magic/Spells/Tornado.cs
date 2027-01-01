@@ -15,6 +15,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class Tornado : GlobalTargetSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Strike;
+
     // GlobalTargetSpells.pas:1571. The search stops before this radius.
     private const int TornadoRadius = 15;
 

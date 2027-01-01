@@ -7,6 +7,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class Remedy : UnitSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Mend;
+
     // UnitSpells.pas:458. The hits this spell restores.
     private const int RestoredHits = 5;
 

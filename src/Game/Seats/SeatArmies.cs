@@ -26,7 +26,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
     /// <summary>One edge of the unknown land inside this many days comes into the list, whatever else is near.</summary>
     private const int LongestWayToEdge = 3;
 
-    private const int TownCount = 2, HoldingCount = 2, RuinCount = 1, OwnTownCount = 1, BagCount = 1, EdgeCount = 2, AttackCount = 3, TalkCount = 2, TakeCount = 2, HoldCount = 1;
+    private const int TownCount = 2, HoldingCount = 2, RuinCount = 1, OwnPlaceCount = 1, BagCount = 1, EdgeCount = 2, AttackCount = 3, TalkCount = 2, TakeCount = 2, HoldCount = 2;
 
     /// <summary>A search past this day ends when it has enough places. The nearest ones are in the list then.</summary>
     private const int EnoughPlaces = 6, EnoughPlacesOfMany = 4;
@@ -141,8 +141,8 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
     {
         foreach (SeatSite site in _scout.Sites)
         {
-            bool isOwnTown = site.Kind == SeatSiteKind.Town && site.Owner == _scout.Seat.Index;
-            if (!isOwnTown && !IsInteresting(_scout, site: site))
+            bool isOwnPlace = site.Kind is SeatSiteKind.Town or SeatSiteKind.Holding && site.Owner == _scout.Seat.Index;
+            if (!isOwnPlace && !IsInteresting(_scout, site: site))
             {
                 continue;
             }
@@ -449,7 +449,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
                 edges.Add(field);
             }
 
-            return cost <= walker.PointsToday || sites.Count + edges.Count < enoughPlaces || (edges.Count == 0 && cost <= walker.PointsEachDay * LongestWayToEdge);
+            return cost <= walker.PointsToday || sites.Count(found => found.Site.Kind != SeatSiteKind.Holding || found.Site.Owner != _scout.Seat.Index) + edges.Count < enoughPlaces || (edges.Count == 0 && cost <= walker.PointsEachDay * LongestWayToEdge);
         });
 
         int takeCount = Math.Clamp(_detail.LongestWayList, min: 1, max: TakeCount), wayCount = sites.Count + bags.Count + edges.Count;
@@ -581,8 +581,8 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
 
     private int CountOf(SeatSite site) => site.Kind switch
     {
-        SeatSiteKind.Town => site.Owner == _scout.Seat.Index ? OwnTownCount : TownCount,
-        SeatSiteKind.Holding => HoldingCount,
+        SeatSiteKind.Town => site.Owner == _scout.Seat.Index ? OwnPlaceCount : TownCount,
+        SeatSiteKind.Holding => site.Owner == _scout.Seat.Index ? OwnPlaceCount : HoldingCount,
         SeatSiteKind.Ruin => RuinCount,
         SeatSiteKind.Other or _ => 0,
     };

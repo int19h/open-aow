@@ -13,6 +13,8 @@ namespace Aow.Game.Magic.Spells;
 // inherited name, spell ID, mana, sphere, level, spell type
 public class BirdsView : Spell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Scout;
+
     // GlobalSpells.pas:489
     public BirdsView(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.BirdsView)
     {

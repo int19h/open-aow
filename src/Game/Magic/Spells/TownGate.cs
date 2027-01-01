@@ -16,6 +16,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class TownGate : CityTargetSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Retreat;
+
     // CitySpells.pas:478. The army is placed inside this radius of the gate.
     private const int GateRadius = 4;
 
@@ -127,6 +129,9 @@ public class TownGate : CityTargetSpell
         CastingDone(source, mana: tokenEvent.EventMana);
         return false;
     }
+
+    // The gate has no range.
+    internal override bool AllowsTarget(Troop source, Troop? target, MapCoordinate place) => IsValidTown(source, place: place);
 
     // CitySpells.pas:545
     public override void SetupTargetSelection(Troop source, TargetSelectionControl targetSelection)

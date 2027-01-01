@@ -7,6 +7,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class HealingWater : UnitSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Mend;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Effect;
     public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
 

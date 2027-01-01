@@ -158,6 +158,7 @@ public sealed class RefusalRegister733Tests
         ("src/Game/Seats/SeatTalk.cs", 1, "The receipt of a talk of another program. A refusal without a text gets one of SeatText."),
         ("src/Game/Seats/SeatOffer.cs", 1, "The receipt of an order of another program. A refusal without a text gets one of SeatText."),
         ("src/Game/Seats/SeatHeroes.cs", 1, "The receipt of a hero that another program hires. A refusal without a text gets one of SeatText."),
+        ("src/Game/Seats/SeatSpells.cs", 1, "The receipt of a spell that another program casts. A refusal without a text gets one of SeatText."),
     ];
 
     [Fact]
@@ -194,6 +195,7 @@ public sealed class RefusalRegister733Tests
         "src/Game/Magic/Spells/AnimateHero.cs|CanActivate|CanActivate",
         "src/Game/Magic/Spells/CallHero.cs|CanActivate|CanActivate",
         "src/Game/Magic/Spells/ResurrectHero.cs|CanActivate|CanActivate",
+        "src/Game/Seats/SeatSpells.cs|CanCast|CanCastSpellInstantly",
         "src/Game/World/BuildRoadsControl.cs|CanConstruct|CanConstruct",
         "src/Game/World/Structures/TowerConstructionControl.cs|CanConstruct|CanConstruct",
     ];

@@ -137,7 +137,7 @@ public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBa
         foreach ((int gold, string end) in new[] { (160, $" mana {player.MagicControl.Mana}"), (35, " and the gold pays it for 3 more days."), (9, " units with low morale desert. The first paid day ends that.") })
         {
             player.SetGems(gold);
-            Assert.EndsWith(end, Assert.Single(Facts(scout), static line => line.StartsWith("Day 1 gold ", comparisonType: StringComparison.Ordinal)));
+            Assert.EndsWith(end, Assert.Single(Facts(scout), static line => line.StartsWith("Day 1 gold ", comparisonType: StringComparison.Ordinal)).Split(" To dismiss")[0]);
         }
 
         Assert.DoesNotContain(Facts(scout), static line => line.Contains("near desertion", comparisonType: StringComparison.Ordinal));

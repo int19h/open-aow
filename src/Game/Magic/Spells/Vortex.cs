@@ -14,6 +14,11 @@ namespace Aow.Game.Magic.Spells;
 
 public class Vortex : GlobalTargetSpell
 {
+    internal override bool AllowsTarget(Troop source, Troop? target, MapCoordinate place)
+        => base.AllowsTarget(source, target: target, place: place) && Engine.StrategicMap.MapContainer.GetField(place.X, place.Y, place.MapLevel).TerrainNumber is (sbyte)TerrainType.Water or (sbyte)TerrainType.UndergroundWater;
+
+    public override SpellPurpose Purpose => SpellPurpose.Strike;
+
     // GlobalTargetSpells.pas:2069
     public Vortex(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Vortex)
     {

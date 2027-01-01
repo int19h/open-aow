@@ -157,6 +157,24 @@ public static class SeatText
     public const string HireDescription = "Take {0} for {1} gold";
     public const string LevelDescription = "Teach {0}: {1}";
     public const string StudyDescription = "Learn {0}";
+    public const string CastDescription = "Cast {0}";
+    public const string CastOnDescription = "Cast {0} on {1}";
+    public const string PrepareDescription = "Prepare {0}";
+    public const string StopCastDescription = "Give up {0}";
+    public const string PowerDescription = "Use {0} percent of the power for research";
+    public const string CasterIsGone = "The hero who casts is not on the map anymore.";
+    public const string SpellIsUnknown = "You do not have this spell now.";
+    public const string SpellIsRefused = "The hero cannot cast this spell now.";
+    public const string SpellTargetIsGone = "The target is out of sight, out of reach or not fit for this spell anymore.";
+    public const string OwnUnitsAreNear = "Your own units stand too near to the target, and the spell harms them too.";
+    public const string NoSuchPreparation = "The hero does not prepare this spell.";
+    public const string ManaLeft = "{0} mana left.";
+    public const string SpellIsPrepared = "Ready in {0} days.";
+    public const string DismissNote = "To dismiss a unit for good: {0} gold a day.";
+    public const string DismissDescription = "Dismiss {0}";
+    public const string UnitStays = "The unit is not yours anymore, or it cannot leave you now.";
+    public const string UpkeepNow = "Income {0}, upkeep {1} now.";
+    public const string NotesTitle = "Your notes: ";
     public const string SurrenderDescription = "Give the game up";
     public const string SurrenderNote = "gives the game up, a defeat. It is the only order of its reply.";
     public const string HaltDescription = "Stop the way to {0}";
@@ -164,7 +182,7 @@ public static class SeatText
 
     // The first lines of each view. They tell the reader what to do and how to answer.
     public const string Goal = "Play one classic turn. Protect your leader. Scout for towns and take them. Avoid blind attacks. Leave a garrison.";
-    public const string ReplyForm = "Reply with JSON: {\"request\": \"the request id\", \"orders\": [{\"offer\": \"S3.0\"}, {\"offer\": \"A7.go.U1\", \"units\": [1]}, {\"offer\": \"END\"}], \"why\": \"one sentence\"}.";
+    public const string ReplyForm = "Reply with JSON: {\"request\": \"the request id\", \"orders\": [{\"offer\": \"S3.0\"}, {\"offer\": \"A7.go.U1\", \"units\": [1]}, {\"offer\": \"END\"}], \"why\": \"one sentence\", \"notes\": \"your plan\"}. Your notes come back in each view, at most 400 characters. Without new notes the old ones stay.";
     public const string OrderRules = "Orders run in this order. Each offer and each unit has one order at most. Without units the whole army goes. A go order lasts until the arrival: END walks its next part each day. It stops, and the turn stays open, when an enemy comes near or the way changes. Only an attack or a search starts a fight, a fast battle. END ends the turn. Without END a new view follows.";
 
     public const string MatchEnds = "The match ends after day {0}. Without a winner the score is the mean of two shares among the players who are still in the game: your share of their towns and of the value of their units.";
@@ -176,7 +194,7 @@ public static class SeatText
     public const string NoWarYet = "no war with {0} yet";
 
     public const string LeaderMark = "Leader ";
-    public const string Legend = "Offset x,y,level. News: what the game told you since your last view. S your towns, numbered like the places P: builds unit gold/upkeep/days. E foreign armies: unit/HP, sums of HP, attack and defense. An old sighting and an army seen now can be the same army. ready to talk: independents that join without a fight for that gold. talk: pays and takes them, offered when you can pay. search: a second order once the army stands on a ruin. A hero of the army with a free place takes the items, the others stay on the ground. Prisoners join. H heroes: hire takes one for that gold, level spends its points, both today. R your research. P places. I items on the ground, pick picks them up. D proposals of other players: yes or no, both today. goals to choose: none of them runs before you order it. A group works on its goal with each END until stop or another order for it. take goes to the place and attacks who is in it, hold goes there and stays, explore goes from edge to edge. A goal keeps the turn open once a day when an enemy comes near or more units are in the place than your last view showed. It ends when it is reached, when waiting does not help, or when the same thing stops it on 3 days in a row, and the next view says so. U edges of the land that you never saw. A your armies, numbered after their oldest unit: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. harms: what takes HP of these units on the field. go: arrival and field tonight. reach: armies without a treaty, seen in the last 3 days, that can walk over known land to your field of tonight or your town, d with the day of an old sighting. No reach means only that none of these can. Older sightings, hidden units and enemies that you never saw are not in it. unseen: fields within 10 steps of it, about the walk of one day, that you do not see now, left out for none. An army that you never saw can come from there. Only a name with a point, such as A7.1, A7.go.P2 or S3.0, takes an order.";
+    public const string Legend = "Offset x,y,level. News: what the game told you since your last view. S your towns, numbered like the places P: builds unit gold/upkeep/days. E foreign armies: unit/HP, sums of HP, attack and defense. An old sighting and an army seen now can be the same army. ready to talk: independents that join without a fight for that gold. talk: pays and takes them, offered when you can pay. search: a second order once the army stands on a ruin. A hero of the army with a free place takes the items, the others stay on the ground. Prisoners join. H heroes: hire takes one for that gold, level spends its points, both today. R your research. Magic: M splits your power between mana and research from the next day on. C your heroes who cast: the best casts on the map now, with target, price and effect. A cast takes the points of the hero for today, also for his battles. ready in days: the hero prepares it, pays the mana at once and casts nothing else until it is cast. A fast battle casts by itself. P places. I items on the ground, pick picks them up. D proposals of other players: yes or no, both today. goals to choose: none of them runs before you order it. A group works on its goal with each END until stop or another order for it. take goes to the place and attacks who is in it, hold goes there and stays, explore goes from edge to edge. A goal keeps the turn open once a day when an enemy comes near or more units are in the place than your last view showed. It ends when it is reached, when waiting does not help, or when the same thing stops it on 3 days in a row, and the next view says so. U edges of the land that you never saw. A your armies, numbered after their oldest unit: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. harms: what takes HP of these units on the field. go: arrival and field tonight. reach: armies without a treaty, seen in the last 3 days, that can walk over known land to your field of tonight or your town, d with the day of an old sighting. No reach means only that none of these can. Older sightings, hidden units and enemies that you never saw are not in it. unseen: fields within 10 steps of it, about the walk of one day, that you do not see now, left out for none. An army that you never saw can come from there. Danger: the armies that can arrive there within 2 days, seen now or in the last 3 days, and their sums against yours. dismiss: the unit leaves you for good and can stand against you. Only a name with a point, such as A7.1, A7.go.P2 or S3.0, takes an order.";
 
     /// <summary>The relation of the seat to another player. The screen calls the last one unknown.</summary>
     public static string RelationName(DiplomaticRelation relation) => relation switch

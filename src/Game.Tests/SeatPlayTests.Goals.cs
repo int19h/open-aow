@@ -95,6 +95,13 @@ public sealed class SeatPlayGoalTests(ITestOutputHelper output) : SeatPlayTestBa
         PlayerId enemy = PlayerId.Player10;
         SeatScout scout = Watch(map);
         GiveSite(map, site: mine, player: s_seat);
+
+        // An own mine is a place to go to and to hold, like an own town.
+        SeatScout ownScout = Watch(map);
+        int ownNumber = ownScout.FindSite(PlaceOf(mine))!.Number;
+        string[] handles = [.. SeatView.Read(ownScout, play: 1, decision: 1).Offers.Select(static offer => offer.Handle)];
+        Assert.Contains(handles, handle => handle.EndsWith($".go.P{ownNumber}", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(handles, handle => handle.EndsWith($".hold.P{ownNumber}", comparisonType: StringComparison.Ordinal));
         scout.Observe();
         GiveSite(map, site: mine, player: enemy);
         scout.Observe();
