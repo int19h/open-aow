@@ -215,7 +215,16 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                     }
                 }
 
-                if (HeldPart == 5)
+                if (HeldPart == 5 && IsFingerDrag(shift))
+                {
+                    int trackOffset = ScrollType == Style.Scroll ? ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp).Height : 0;
+                    if (TakeGrip(y, trackStart: Window.AbsoluteTop + WinTop + trackOffset))
+                    {
+                        IsDrawn = false;
+                        RaiseChange();
+                    }
+                }
+                else if (HeldPart == 5)
                 {
                     switch (ScrollType)
                     {

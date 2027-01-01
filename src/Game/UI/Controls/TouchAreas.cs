@@ -25,14 +25,18 @@ public sealed class TouchAreas(ImmutableArray<Control> controls)
             && controls.Where(control => Reaches(control, window, x, y)).MinBy(control => Distance(control, x, y)) is { } nearest)
         {
             _pressed = (nearest, window);
+            return NearestPoint(nearest, x, y);
         }
 
-        return Move(x, y);
+        return (x, y);
     }
 
-    /// <summary>A finger that leaves the area leaves the control too, as the mouse does at the edge.</summary>
+    /// <summary>
+    /// A finger that leaves the area leaves the control too, as the mouse does at the edge. The grip of a slider
+    /// follows the finger itself, or it stops before the last values.
+    /// </summary>
     public (int X, int Y) Move(int x, int y)
-        => _pressed is (var control, var window) && Reaches(control, window, x, y) ? NearestPoint(control, x, y) : (x, y);
+        => _pressed is (not ScrollBar and var control, var window) && Reaches(control, window, x, y) ? NearestPoint(control, x, y) : (x, y);
 
     public (int X, int Y) Release(int x, int y)
     {

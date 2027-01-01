@@ -219,7 +219,12 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                     }
                 }
 
-                if (HeldPart == 5)
+                if (HeldPart == 5 && IsFingerDrag(shift))
+                {
+                    int trackOffset = ScrollType == Style.Scroll ? ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp).Width : 0;
+                    _ = TakeGrip(x, trackStart: Window.AbsoluteLeft + WinLeft + trackOffset);
+                }
+                else if (HeldPart == 5)
                 {
                     switch (ScrollType)
                     {

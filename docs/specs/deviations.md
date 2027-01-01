@@ -3954,9 +3954,11 @@ This covers ending or cancelling a turn on either map, the items of a menu, auto
 
 Ordinary selection, focus, scrolling and sliders still take the press. A hold still opens right-button help and popups. A button that clicks on release keeps that rule.
 
+A finger that starts a drag on the track of a slider or a scroll bar takes the grip (`ScrollBar.TakeGrip`). A start on the grip keeps its distance to the finger, and a start beside it brings the middle of the grip to the finger. In the original such a press is one step toward its place, and the drag after it does nothing. The grip of the power distribution is six pixels wide, so a finger rarely hits it. A tap on the track, a mouse, a trackpad and a start on an arrow at the end of a bar keep the step.
+
 | layer | handling |
 |---|---|
-| product tests | `TouchCommandTests` sends gestures and mouse clicks to both turn buttons, the End menu, automatic battle and the unit banner. `SmallSetupWindowTests` and `TouchGesturesTests` cover value selection and cancellation |
+| product tests | `TouchCommandTests` sends gestures and mouse clicks to both turn buttons, the End menu, automatic battle and the unit banner. `SmallSetupWindowTests` and `TouchGesturesTests` cover value selection and cancellation. `FingerGripTests` drags sliders and the bar of a list |
 | oracle, scenarios, frames | their mouse presses keep the original behavior |
 | persistence | the source travels only with the input event |
 
