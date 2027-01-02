@@ -781,6 +781,12 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     // AoWWorldMap.pas:602
     public void CancelClick()
     {
+        if (Campaign is null)
+        {
+            Book.Visible = false;
+            return;
+        }
+
         Campaign.ResetNextScenario();
         Campaign.State = WorldMapCampaignState.ChoosePath;
         _ = AudioPlayback.PlaySample("Sfx\\Int\\BookClse.wav");

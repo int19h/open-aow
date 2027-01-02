@@ -160,6 +160,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             AudioPlayback.SetSfxVolume(UI.SoundDialog.EffectsVolumeSlider.Position);
         }
         VideoDialog.SetVideoScale(UI.VideoDialog, scale: _host.RequestedScale);
+        UI.VideoDialog.LargeTitleScreen = UI.Engine.Registry.ReadLargeTitleScreen();
         VideoDialog.SetVideoMode(UI.VideoDialog, fullScreen: _host.Fullscreen ? VideoDialog.ScreenMode.Game : VideoDialog.ScreenMode.Windowed);
         if (_host.Fullscreen)
         {
@@ -830,6 +831,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         {
             registry.WriteDisplayScale(UI.VideoDialog.Scale);
         }
+        registry.WriteLargeTitleScreen(UI.VideoDialog.LargeTitleScreen);
         registry.WriteUseDirectSound(UI.SoundDialog.Settings.UseDirectSound);
         registry.WriteSfxEnabled(UI.SoundDialog.Settings.SfxEnabled);
         registry.WriteMusicEnabled(UI.SoundDialog.Settings.MusicEnabled);

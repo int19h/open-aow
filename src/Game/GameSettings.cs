@@ -276,7 +276,15 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:390
-    public void WriteAllowResolutionSwitches(bool enabled) => Boolean("Video", name: "Allow Resolution Switches", value: ref enabled, mode: ReadWriteMode.Write);
+    /// <summary>The title sizing choice, falling back to the original switch when the new key is absent.</summary>
+    public bool ReadLargeTitleScreen()
+    {
+        bool result = ReadAllowResolutionSwitches();
+        Boolean("Video", name: "Large Title Screen", value: ref result, mode: ReadWriteMode.Read);
+        return result;
+    }
+
+    public void WriteLargeTitleScreen(bool enabled) => Boolean("Video", name: "Large Title Screen", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:395
     public bool ReadDebugMode()

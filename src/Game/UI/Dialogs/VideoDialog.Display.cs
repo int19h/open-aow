@@ -44,13 +44,18 @@ public sealed partial class VideoDialog
         return (Math.Max(1, desktopWidth / host.Scale), Math.Max(1, desktopHeight / host.Scale));
     }
 
-    /// <summary>The full screen title keeps the wide W by 480 rule that Allow Resolution Switches
-    /// gave when it was on. The retired setting no longer changes it.</summary>
+    /// <summary>The full screen title uses the wide W by 480 rule when Large Title Screen is on,
+    /// and the game's chosen scale when it is off.</summary>
     public (int Width, int Height) FullscreenTitleSize()
     {
         if (GameHost.MainFormOrNull is not { } form)
         {
             return (640, 480);
+        }
+
+        if (!LargeTitleScreen)
+        {
+            return ScaleSize();
         }
 
         (int desktopWidth, int desktopHeight) = form.Display.Host.DesktopSize;
@@ -137,7 +142,6 @@ public sealed partial class VideoDialog
         }
 
         UpdateModes();
-        UI.General.ResetLayout();
     }
 
     /// <summary>The size a switch to full screen takes. The title and explicit scenes keep their

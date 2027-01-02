@@ -577,7 +577,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         SetAction(null);
         UI.General.Manager.OverlayPriority = 0;
         FinishEvent();
-        UI.Engine.StrategicMap.TutorialControl.ShowMessage(71, isImmediate: true, isShownOnce: true);
+        UI.Engine.StrategicMapOrNull?.TutorialControl.ShowMessage(71, isImmediate: true, isShownOnce: true);
     }
 
     // AoWRelations.pas:524
@@ -858,7 +858,13 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWRelations.pas:763
-    public void PlyrGlowDraw(LockedSurface surface) => ImageDraw.Required(UI.Graphics.RelationWindow, index: 44).ShowBlended(PlayerGlow.WinLeft, PlayerGlow.WinTop, lockedSurface: surface, table: GraphicsState.IntensityBlendTable.LookupTables[_glowIntensity]);
+    public void PlyrGlowDraw(LockedSurface surface)
+    {
+        if (SelectedPlayer is not null && _glowIntensity is > 0 and <= 100 && UI.Engine.StrategicMapOrNull is not null)
+        {
+            ImageDraw.Required(UI.Graphics.RelationWindow, index: 44).ShowBlended(PlayerGlow.WinLeft, PlayerGlow.WinTop, lockedSurface: surface, table: GraphicsState.IntensityBlendTable.LookupTables[_glowIntensity]);
+        }
+    }
 
     // AoWRelations.pas:768. A player without a leader has no face, and the frame stays empty.
     public void FaceFrPreDraw(LockedSurface surface)
@@ -866,9 +872,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         Rect faceRectangle = new(FaceFrame.WinLeft + 1, FaceFrame.WinTop, FaceFrame.WinLeft + FaceFrame.WinWidth, FaceFrame.WinTop + FaceFrame.WinHeight);
         if (_action is null)
         {
-            if (SelectedPlayer is not null)
+            if (SelectedPlayer is not null && UI.Engine.StrategicMapOrNull is { } strategicMap && strategicMap.SeatedPlayer is not null)
             {
-                StrategicMap strategicMap = UI.Engine.StrategicMap;
                 if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(SelectedPlayer) is not null)
                 {
                     strategicMap.Players[SelectedPlayer].Leader?.ShowFace(faceRectangle, lockedSurface: surface);

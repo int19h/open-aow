@@ -73,7 +73,7 @@ public partial class RelationWindow
         // The glow of the player who has the turn lies above the portrait and colors the badge.
         PlayerGlow.Drawn += (_, e) =>
         {
-            if (UI.Engine.StrategicMap.SeatedPlayer is { } seatedPlayer && Players.IndexOf(seatedPlayer) is >= 0 and var slot)
+            if (UI.Engine.StrategicMapOrNull?.SeatedPlayer is { } seatedPlayer && Players.IndexOf(seatedPlayer) is >= 0 and var slot)
             {
                 DrawSmallPortrait(SlotCheckBoxes[slot], slot, surface: e.Surface);
             }

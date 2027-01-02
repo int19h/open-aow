@@ -98,6 +98,11 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
     // TCFCDlg.pas:88
     public void MapViewDraw(UserDrawBox sender, LockedSurface lockedSurface)
     {
+        if (UI.Engine.StrategicMapOrNull is null)
+        {
+            return;
+        }
+
         Rect viewRectangle = new(Window.WinLeft + sender.WinLeft, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth, Window.WinTop + sender.WinTop + sender.WinHeight);
         int viewWidth = viewRectangle.Right - viewRectangle.Left;
         int viewHeight = viewRectangle.Bottom - viewRectangle.Top;

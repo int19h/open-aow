@@ -237,18 +237,23 @@ public class WindowControl(Component? owner) : UIComponent(owner)
     // AoWWinControl.pas:208
     public virtual void Blit(Surface? surface)
     {
+        if (BackSurface is null || surface is null)
+        {
+            return;
+        }
+
         Blitting?.Invoke(this, e: new DrawSurfaceEventArgs { Surface = surface, Left = WinLeft, Top = WinTop });
 
         Rect windowRectangle = new(0, 0, WinWidth, WinHeight);
         if (!Masked)
         {
             // The window draws into its back surface before it copies it, and the caller passes the display's surface.
-            _ = BackSurface!.BlitAreaClipped(surface!, area: windowRectangle, WinLeft, WinTop);
+            _ = BackSurface.BlitAreaClipped(surface, area: windowRectangle, WinLeft, WinTop);
         }
         else
         {
-            int color2PixelInfo = PixelFormats.Color2PixelInfo(pixelFormatId: BackSurface!.ReadPixelFormatId(), color: MaskColor, palette: null);
-            _ = BackSurface.BlitAreaColorKeyClipped(surface!, area: windowRectangle, WinLeft, WinTop, colorKey: color2PixelInfo);
+            int color2PixelInfo = PixelFormats.Color2PixelInfo(pixelFormatId: BackSurface.ReadPixelFormatId(), color: MaskColor, palette: null);
+            _ = BackSurface.BlitAreaColorKeyClipped(surface, area: windowRectangle, WinLeft, WinTop, colorKey: color2PixelInfo);
         }
 
         Blitted?.Invoke(this, e: new DrawSurfaceEventArgs { Surface = surface, Left = WinLeft, Top = WinTop });

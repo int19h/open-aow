@@ -902,3 +902,13 @@ msgstr "%0:dx (%1:dx%2:d)"
 #: OpenAoW/PortText.VideoScaleCurrent
 msgid "%0:dx (%1:dx%2:d) (%3:s)"
 msgstr "%0:dx (%1:dx%2:d) (%3:s)"
+
+#. not checked by a native speaker
+#: AoW/TVideoDialog/LargeTitleLbl
+msgid "Large Title Screen"
+msgstr "Grand écran de titre"
+
+#. not checked by a native speaker
+#: AoW/TVideoDialog/LargeTitleCB
+msgid "In full screen, the title screen is as large as it fits. Otherwise it has the same scale as the game."
+msgstr "En plein écran, l’écran de titre est aussi grand que possible. Sinon, il utilise la même échelle que le jeu."

@@ -96,6 +96,11 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:280
     public bool ValidateHero()
     {
+        if (ReferencedHero is null)
+        {
+            return false;
+        }
+
         Hero = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(ReferencedHero.UnitId);
         bool isHeroInPlay = HeroOrNull is not null;
         if (!isHeroInPlay)

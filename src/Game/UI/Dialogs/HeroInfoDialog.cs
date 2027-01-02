@@ -55,6 +55,11 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
     // AoWHeroInfoDlg.pas:118
     public void DrawUnit(int index, in Rect unitRectangle, ref LockedSurface surface)
     {
+        if (ArmyInfoOrNull is null)
+        {
+            return;
+        }
+
         UnitShowInfo info;
         if (index < ArmyInfo.ArmyView.Units.Count)
         {
@@ -97,6 +102,11 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
     // AoWHeroInfoDlg.pas:152
     public void FaceFramePreDraw(LockedSurface surface)
     {
+        if (ArmyInfoOrNull is null)
+        {
+            return;
+        }
+
         Rect faceRectangle = default;
         faceRectangle.Left = FaceFrame.WinLeft + Window.WinLeft;
         faceRectangle.Right = FaceFrame.WinWidth + faceRectangle.Left;

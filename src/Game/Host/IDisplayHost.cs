@@ -23,6 +23,9 @@ public interface IDisplayHost
 
     bool Fullscreen { get; set; }
 
+    /// <summary>The state the video dialog shows. On iOS this is the system window's FillsScreen, on other hosts it is Fullscreen.</summary>
+    bool FullscreenForDialog => Fullscreen;
+
     /// <summary>Records that the player chose the display mode. A host with nothing to save does nothing.</summary>
     void NoteDisplayModeChosenByPlayer() { }
 

@@ -732,7 +732,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // AoWCityScreen.pas:343
     public void ProductionsUpdate(CheckBox sender, int slot)
     {
-        UnitProduction? unitProduction = City.Production.UnitProductions.GetItemOrNull(slot);
+        UnitProduction? unitProduction = City?.Production.UnitProductions.GetItemOrNull(slot);
         sender.CaptureInput = unitProduction is not null;
     }
 
@@ -816,10 +816,10 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         UnitShowInfo info = default;
         Rect slotRectangle = new(ActivityPanel.AbsoluteLeft + sender.WinLeft, ActivityPanel.AbsoluteTop + sender.WinTop, ActivityPanel2.AbsoluteLeft + sender.WinLeft + sender.WinWidth, ActivityPanel.AbsoluteTop + sender.WinTop + sender.WinHeight);
         // { Original uses two different panels. }
-        UnitProduction? unitProduction = City.Production.UnitProductions.GetItemOrNull(slot);
+        UnitProduction? unitProduction = City?.Production.UnitProductions.GetItemOrNull(slot);
         if (unitProduction is not null)
         {
-            Unit? unit = City.Production.CreateUnitProduction(slot);
+            Unit? unit = City?.Production.CreateUnitProduction(slot);
             info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.None;
             info.Animation = 0;
@@ -975,7 +975,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     public void CurrentActionImageDraw(Image sender, LockedSurface lockedSurface)
     {
         UnitShowInfo info = default;
-        if (City.Production.Queue.Count != 0)
+        if (City is not null && City.Production.Queue.Count != 0)
         {
             if (City.Production.Queue[0].Order.UnitProductionIndex is int index)
             {

@@ -324,7 +324,7 @@ public partial class BaseWindow(Component? owner) : WindowControl(owner)
 
                         if (locked)
                         {
-                            _ = BackSurface!.Unlock();
+                            _ = BackSurface?.Unlock();
                         }
 
                         SetWinLeftWithoutInvalidate(oldLeft);

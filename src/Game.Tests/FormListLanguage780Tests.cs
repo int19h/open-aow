@@ -393,6 +393,22 @@ public sealed class FormListLanguage780Tests
                 5 => "Pantalla completa",
                 _ => source,
             },
+            ("TVideoDialog", "LargeTitleLbl", "Large Title Screen") => column switch
+            {
+                2 => "Großer Titelbildschirm",
+                3 => "Grand écran de titre",
+                4 => "Schermata del titolo grande",
+                5 => "Pantalla de título grande",
+                _ => source,
+            },
+            ("TVideoDialog", "LargeTitleCB", "In full screen, the title screen is as large as it fits. Otherwise it has the same scale as the game.") => column switch
+            {
+                2 => "Im Vollbild ist der Titelbildschirm so groß wie möglich. Andernfalls hat er dieselbe Skalierung wie das Spiel.",
+                3 => "En plein écran, l’écran de titre est aussi grand que possible. Sinon, il utilise la même échelle que le jeu.",
+                4 => "A schermo intero, la schermata del titolo è più grande possibile. Altrimenti usa la stessa scala del gioco.",
+                5 => "A pantalla completa, la pantalla de título es tan grande como cabe. En caso contrario, usa la misma escala que el juego.",
+                _ => source,
+            },
             ("TVideoDialog", "VideoLbl", "Scaling") => column switch
             {
                 2 => "Skalierung",

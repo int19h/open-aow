@@ -564,7 +564,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     // AoWProdScreen.pas:389
     public void UFaceDraw(UserDrawBox sender, LockedSurface lockedSurface)
     {
-        Unit? unit = Place.ProductionControl.CreateUnitProduction(_productionIndex);
+        Unit? unit = Place?.ProductionControl.CreateUnitProduction(_productionIndex);
         if (unit is not null)
         {
             Rect faceRectangle = new(UnitPictureFramePanel.AbsoluteLeft + sender.WinLeft + 2, UnitPictureFramePanel.AbsoluteTop + sender.WinTop + 2, UnitPictureFramePanel.AbsoluteLeft + sender.WinLeft + sender.WinWidth - 4, UnitPictureFramePanel.AbsoluteTop + sender.WinTop + sender.WinHeight - 2);
@@ -632,7 +632,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     public void CurrentActionImageDraw(Image sender, LockedSurface lockedSurface)
     {
         UnitShowInfo info = default;
-        if (Place.ProductionControl.Queue.Count != 0)
+        if (Place is not null && Place.ProductionControl.Queue.Count != 0)
         {
             if (Place.ProductionControl.Queue[0].Order.UnitProductionIndex is not null)
             {

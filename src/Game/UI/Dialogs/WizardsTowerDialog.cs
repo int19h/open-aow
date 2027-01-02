@@ -70,6 +70,11 @@ public sealed partial class WizardsTowerDialog(UIContext ui) : UIModule(ui)
     // AoWWizardsTowerDlg.pas:87
     public void SpellIcnDraw(Image sender, LockedSurface lockedSurface)
     {
+        if (EventOrNull is null)
+        {
+            return;
+        }
+
         WizardsTower wizardsTower = Event.Tower;
         if (wizardsTower.SpellId is not null)
         {

@@ -388,6 +388,11 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     {
         try
         {
+            if (_viewer is null || UI.Engine.StrategicMapOrNull?.CombatMap is null)
+            {
+                return;
+            }
+
             if (!_viewer.Status.Contains(CombatViewerStatuses.Paused))
             {
                 _animationFrame += 1;

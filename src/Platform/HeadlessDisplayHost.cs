@@ -11,6 +11,7 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
 {
     private (int Width, int Height)? _desktopSize;
     private (int Width, int Height)? _outputSize;
+    private int _smallestScale;
     private readonly List<PresentedView> _presented = [];
 
     public (int Width, int Height) ClientSize { get; private set; } = (width, height);
@@ -40,8 +41,39 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
 
     public int RequestedScale { get; private set; } = 1;
 
+    public ISystemWindow? SystemWindow
+    {
+        get;
+        set
+        {
+            field = value;
+            _smallestScale = DesiredScale;
+            value?.SetSmallest(MinimumImage.Width * _smallestScale, MinimumImage.Height * _smallestScale);
+            FitWindowToOutput();
+        }
+    }
+
+    public bool FullscreenForDialog => SystemWindow?.FillsScreen ?? Fullscreen;
+
+    private int DesiredScale => SystemWindow is null
+        ? RequestedScale
+        : VideoScale.Fit(RequestedScale, DesktopSize.Width, DesktopSize.Height, MinimumImage.Width, MinimumImage.Height);
+
+    private void SetSystemSmallest()
+    {
+        int desired = DesiredScale;
+        if (desired == _smallestScale)
+        {
+            return;
+        }
+
+        _smallestScale = desired;
+        SystemWindow?.SetSmallest(MinimumImage.Width * desired, MinimumImage.Height * desired);
+    }
+
     private void FitWindowToOutput()
     {
+        SetSystemSmallest();
         if (_outputSize is not { } output)
         {
             AppliedScale = RequestedScale;
@@ -60,8 +92,12 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
     /// <summary>The desktop the full screen letterbox is fitted to. Unset, it follows the client, as the interface default does. A test sets it after construction when the desktop changes.</summary>
     public (int Width, int Height) DesktopSize
     {
-        get => _desktopSize ?? ClientSize;
-        set => _desktopSize = value;
+        get => SystemWindow?.ScreenPixels ?? _desktopSize ?? ClientSize;
+        set
+        {
+            _desktopSize = value;
+            FitWindowToOutput();
+        }
     }
 
     /// <summary>Integer-scale sizes of a set desktop. Unset, the video dialog keeps its fixed list.</summary>

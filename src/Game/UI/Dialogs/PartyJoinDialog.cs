@@ -53,7 +53,7 @@ public sealed partial class PartyJoinDialog(UIContext ui) : UIModule(ui)
     }
 
     // The window is open only while it holds its offer.
-    private bool IsOfferValid() => JoinEvent.Validate() && JoinEvent.HasUnitInPlay();
+    private bool IsOfferValid() => JoinEventOrNull is not null && JoinEvent.Validate() && JoinEvent.HasUnitInPlay();
 
     // AoWPartyJoin.pas:79
     public void FinishDialog()

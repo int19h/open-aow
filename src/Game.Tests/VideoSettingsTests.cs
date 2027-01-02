@@ -142,6 +142,52 @@ public sealed class VideoSettingsTests
     }
 
     [Fact]
+    public void SystemWindowGetsTheDesiredMinimumBeforeTheOutputIsFitted()
+    {
+        SystemWindowDouble systemWindow = new() { ScreenPixels = (2_752, 2_064) };
+        HeadlessDisplayHost host = new("unused", width: 640, height: 320)
+        {
+            OutputSize = (640, 320),
+            MinimumImage = (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight),
+            SystemWindow = systemWindow,
+        };
+        Assert.Equal((640, 320), Assert.Single(systemWindow.Smallest));
+
+        systemWindow.Resize = size => host.OutputSize = size;
+        host.Scale = 3;
+        Assert.Equal((1_920, 960), systemWindow.Smallest[^1]);
+        Assert.Equal(3, host.Scale);
+
+        systemWindow.Resize = null;
+        host.OutputSize = (640, 320);
+        Assert.Equal(1, host.Scale);
+        Assert.Equal(2, systemWindow.Smallest.Count);
+    }
+
+    internal sealed class SystemWindowDouble : ISystemWindow
+    {
+        public bool FillsScreen { get; set; }
+        public (int Width, int Height) ScreenPixels { get; set; }
+        public List<(int Width, int Height)> Smallest { get; } = [];
+        public Action<(int Width, int Height)>? Resize { get; set; }
+
+        public void SetSmallest(int width, int height)
+        {
+            Smallest.Add((width, height));
+            Resize?.Invoke((width, height));
+        }
+    }
+
+    [Fact]
+    public void EqualPictureRowsKeepEveryScaleBecauseTheWindowGrows()
+    {
+        IReadOnlyList<VideoScaleChoice> choices = VideoScale.Choices(640, 320, 1_920, 960, 640, 320, fullscreen: false);
+        Assert.Equal([1, 2, 3], choices.Select(choice => choice.Scale));
+        Assert.All(choices, choice => Assert.Equal((640, 320), (choice.Width, choice.Height)));
+        Assert.Equal((1_920, 960), (choices[^1].WindowWidth, choices[^1].WindowHeight));
+    }
+
+    [Fact]
     public void StoredScaleIsOptionalAndTheOldResolutionSwitchStillReads()
     {
         MemorySettingsStore store = new();
@@ -152,6 +198,10 @@ public sealed class VideoSettingsTests
             store.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Allow Resolution Switches", value: false);
             GameSettings settings = new();
             Assert.Null(settings.ReadDisplayScale());
+            Assert.False(settings.ReadAllowResolutionSwitches());
+            Assert.False(settings.ReadLargeTitleScreen());
+            settings.WriteLargeTitleScreen(true);
+            Assert.True(settings.ReadLargeTitleScreen());
             Assert.False(settings.ReadAllowResolutionSwitches());
             settings.WriteDisplayScale(3);
             Assert.Equal(3, settings.ReadDisplayScale());

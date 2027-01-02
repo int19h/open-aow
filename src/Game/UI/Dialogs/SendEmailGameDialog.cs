@@ -95,7 +95,11 @@ public sealed partial class SendEmailGameDialog(UIContext ui) : UIModule(ui)
     public void ExitBtnClick()
     {
         // The window is open only while it holds its event.
-        SendEvent.Mode = SendEmailGameMode.None;
+        if (SendEventOrNull is not null)
+        {
+            SendEvent.Mode = SendEmailGameMode.None;
+        }
+
         Window.Visible = false;
     }
 

@@ -206,6 +206,11 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     public void BookStartClick()
     {
         Book.Visible = false;
+        if (UI.WorldMap.Campaign is null)
+        {
+            return;
+        }
+
         _ = AudioPlayback.PlaySample("Sfx\\Int\\BookClse.wav");
         WorldMapCampaign campaign = UI.WorldMap.Campaign;
         campaign.State += 1;
@@ -216,8 +221,13 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     public void CancelClick()
     {
         Book.Visible = false;
+        if (UI.Engine.Campaign is null)
+        {
+            return;
+        }
+
         // The world map opens this dialog, and it shows a campaign.
-        UI.Engine.Campaign!.ResetNextScenario();
+        UI.Engine.Campaign.ResetNextScenario();
         _ = AudioPlayback.PlaySample("Sfx\\Int\\BookClse.wav");
         UI.WorldMap.Campaign.State = WorldMapCampaignState.ChoosePath;
         UI.WorldMap.UpdateCampaignState();
@@ -753,7 +763,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     private void ForgetCandidates() => _candidates = null;
 
     private IReadOnlyList<CampaignTransferCandidate> Candidates()
-        => _candidates ??= TransferSettings.Candidates;
+        => _candidates ??= UI.Engine.Campaign?.TransferSettings.Candidates ?? [];
 
     private T? At<T>(int index) where T : CampaignTransferCandidate
         => Candidates().OfType<T>().FirstOrDefault(choice => choice.Index == index);

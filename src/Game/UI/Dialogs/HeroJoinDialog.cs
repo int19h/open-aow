@@ -56,7 +56,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
         return isOfferValid;
     }
 
-    private bool IsOfferValid() => JoinEvent.Validate() && UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(JoinEvent.FirstUnitId) is not null;
+    private bool IsOfferValid() => JoinEventOrNull is not null && JoinEvent.Validate() && UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(JoinEvent.FirstUnitId) is not null;
 
     // AoWHeroJoinDlg.pas:74
     public void FinishDialog()

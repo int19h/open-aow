@@ -13,8 +13,10 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
     public Window Window { get; private set; } = null!;
     public ListBox DisplayModesList { get; private set; } = null!;
     public CheckBox FullscreenCheckBox { get; private set; } = null!;
+    public CheckBox LargeTitleCheckBox { get; private set; } = null!;
     public Label ScalesLabel { get; private set; } = null!;
     public Label FullscreenLabel { get; private set; } = null!;
+    public Label LargeTitleLabel { get; private set; } = null!;
     public Panel ScalesPanel { get; private set; } = null!;
 
     private IReadOnlyList<VideoScaleChoice> _choices = [];
@@ -27,6 +29,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
 
     public bool ModeChanged { get; private set; }
     public int Scale { get; private set; } = 1;
+    public bool LargeTitleScreen { get; set; } = true;
 
     // The pyre, the splash and the intro keep an explicit scene size. Play and the scale list use
     // SetPlayScene instead, so their full screen picture follows the desktop and the chosen scale.
@@ -65,11 +68,11 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
     {
         if (GameHost.MainFormOrNull is { } form)
         {
-            _pendingFullscreen = form.Display.Host.Fullscreen;
+            _pendingFullscreen = form.Display.Host.FullscreenForDialog;
         }
 
         UpdateModeControls();
-        UpdateModes();
+        UpdateModes(preserveSelection: false);
         Window.Visible = true;
     }
 
@@ -79,7 +82,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         {
             if (GameHost.MainFormOrNull is { } form)
             {
-                _pendingFullscreen = form.Display.Host.Fullscreen;
+                _pendingFullscreen = form.Display.Host.FullscreenForDialog;
             }
 
             UpdateModeControls();
@@ -106,14 +109,14 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         }
     }
 
-    public void UpdateModes()
+    public void UpdateModes(bool preserveSelection = true)
     {
         if (GameHost.MainFormOrNull is not { } form)
         {
             return;
         }
 
-        int selectedScale = SelectedScale() ?? form.Display.Host.Scale;
+        int selectedScale = preserveSelection ? SelectedScale() ?? form.Display.Host.Scale : form.Display.Host.Scale;
         IDisplayHost host = form.Display.Host;
         (int desktopWidth, int desktopHeight) = host.DesktopSize;
         (int outputWidth, int outputHeight) = _pendingFullscreen ? (desktopWidth, desktopHeight) : host.OutputSize;
@@ -126,7 +129,6 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
             _ = DisplayModesList.Items.AddObject(entry, item: IntToObject(choice.Scale));
         }
 
-        DisplayModesList.Selected = IndexOfScale(selectedScale);
         int current = CurrentMode();
         if (current >= 0)
         {
@@ -134,6 +136,8 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
             VideoScaleChoice choice = _choices[current];
             DisplayModesList.Items[current] = PortMessage.Format(PortText.VideoScaleCurrent, arguments: [choice.Scale, choice.Width, choice.Height, currentText]);
         }
+
+        DisplayModesList.Selected = IndexOfScale(selectedScale);
     }
 
     public void VideoDialogCreate() { }
@@ -163,13 +167,19 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
+        IDisplayHost host = form.Display.Host;
+        if (selectedScale == host.RequestedScale && _pendingFullscreen == host.FullscreenForDialog)
+        {
+            UpdateModes();
+            return;
+        }
+
         Scale = selectedScale;
         if (_pendingFullscreen)
         {
             SetPlayScene();
         }
 
-        IDisplayHost host = form.Display.Host;
         bool changeMode = host.FullscreenCapability == FullscreenCapability.Changeable && _pendingFullscreen != host.Fullscreen;
         _fullScreen = _pendingFullscreen ? ScreenMode.Game : ScreenMode.Windowed;
         if (_pendingFullscreen)
@@ -197,7 +207,18 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
 
         UI.General.PlayButtonSound(sender.Checked ? ButtonSound.Check : ButtonSound.Uncheck);
         _pendingFullscreen = sender.Checked;
+        UpdateModeControls();
         UpdateModes();
+    }
+
+    public void LargeTitleCBChange(CheckBox sender)
+    {
+        UI.General.PlayButtonSound(sender.Checked ? ButtonSound.Check : ButtonSound.Uncheck);
+        LargeTitleScreen = sender.Checked;
+        if (_isTitleScene && GameHost.MainFormOrNull is { } form && form.Display.Host.Fullscreen)
+        {
+            ModeChanged = true;
+        }
     }
 
     public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
@@ -219,7 +240,12 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         FullscreenCheckBox.Valid = capability == FullscreenCapability.Changeable;
         FullscreenCheckBox.Checked = _pendingFullscreen;
         FullscreenLabel.Visible = visible;
-        Window.WinHeight = visible ? 280 : 248;
+        bool largeTitleVisible = capability == FullscreenCapability.Changeable;
+        LargeTitleCheckBox.Visible = largeTitleVisible;
+        LargeTitleCheckBox.Valid = largeTitleVisible && _pendingFullscreen;
+        LargeTitleCheckBox.Checked = LargeTitleScreen;
+        LargeTitleLabel.Visible = largeTitleVisible;
+        Window.WinHeight = visible ? largeTitleVisible ? 312 : 280 : 248;
         ScalesPanel.Alignment.BottomOffset = visible ? 82 : 50;
     }
 

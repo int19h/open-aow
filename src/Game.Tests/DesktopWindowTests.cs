@@ -694,6 +694,12 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
         }
     }
 
+    private static unsafe void PushWindowModeEvent(SDL_EventType type)
+    {
+        SDL_Event sdlEvent = new() { window = new SDL_WindowEvent { type = type, windowID = SDL_GetWindowID(SdlWindow()) } };
+        Assert.True(SDL_PushEvent(&sdlEvent), userMessage: SDL_GetError());
+    }
+
     // Alt+Return as SDL delivers it, through the host's event pump and input mapper.
     private static unsafe void PushAltReturn()
     {
@@ -839,6 +845,17 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
             Assert.False(host.Display.Fullscreen);
             Assert.Equal((1_000, 700), BackSurface());
             Assert.Equal(ranScale, host.Display.Scale);
+
+            video.ShowModes();
+            Assert.False(video.FullscreenCheckBox.Checked);
+            host.Display.Fullscreen = true;
+            PushWindowModeEvent(SDL_EventType.SDL_EVENT_WINDOW_ENTER_FULLSCREEN);
+            Frames(2);
+            Assert.True(video.FullscreenCheckBox.Checked);
+            host.Display.Fullscreen = false;
+            PushWindowModeEvent(SDL_EventType.SDL_EVENT_WINDOW_LEAVE_FULLSCREEN);
+            Frames(2);
+            Assert.False(video.FullscreenCheckBox.Checked);
             Assert.Empty(dialogs.Texts);
             guard.Verify();
         }

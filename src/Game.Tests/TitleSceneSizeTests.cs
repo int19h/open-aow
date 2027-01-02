@@ -1,5 +1,6 @@
 using Aow.Game.Draw.Images;
 using Aow.Game.Host;
+using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Platform;
 using Aow.Rtl.Localize;
@@ -11,13 +12,13 @@ namespace Aow.Game.Tests;
 public sealed class TitleSceneSizeTests
 {
     [InstalledFact]
-    public void FullScreenTitleUsesTheWideRuleWithEitherOldSwitchValue()
+    public void FullScreenTitleFollowsTheLegacySwitchWhenTheNewKeyIsAbsent()
     {
         foreach (bool allowSwitches in new[] { true, false })
         {
             Boot(fullscreen: true, 1_920, 1_080, allowSwitches: allowSwitches, body: (form, host) =>
             {
-                AssertSurface(form, 960, 480);
+                AssertSurface(form, allowSwitches ? 960 : 1_920, allowSwitches ? 480 : 1_080);
                 Step(form);
                 AssertTitleHit(form);
                 Assert.Equal(1_920, host.Presented[^1].OutputWidth);
@@ -38,6 +39,131 @@ public sealed class TitleSceneSizeTests
             PresentedView view = host.Presented[^1];
             Assert.Equal((1, 0, -40), (view.Scale, view.Left, view.Top));
         });
+
+    [InstalledFact]
+    public void DialogOpenResetsSelectionAndUntouchedApplyDoesNothing()
+        => Boot(fullscreen: false, 3_840, 2_160, windowWidth: 640, windowHeight: 480, storedScale: 2, body: (form, host) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            Assert.Equal((2, 1, 4), (host.Scale, video.CurrentMode(), video.DisplayModesList.Items.Count));
+            Assert.Equal(1, video.DisplayModesList.Selected);
+            video.DisplayModesList.Selected = 3;
+            video.CloseButClick();
+            video.ShowModes();
+            Assert.Equal(1, video.DisplayModesList.Selected);
+            int resets = form.UI.General.LayoutResetCount;
+            video.ApplyBtnClick();
+            Assert.Equal(2, host.RequestedScale);
+            Assert.Equal(2, host.Scale);
+            Assert.Equal(resets, form.UI.General.LayoutResetCount);
+
+            video.DisplayModesList.Selected = 3;
+            host.OutputSize = (2_560, 1_920);
+            form.DesktopChanged();
+            Assert.Equal(3, video.DisplayModesList.Selected);
+            video.CloseButClick();
+            video.ShowModes();
+            Assert.Equal(1, video.DisplayModesList.Selected);
+            Assert.Equal(1, video.CurrentMode());
+        });
+
+    [InstalledFact]
+    public void CappedScaleStaysListedAndCurrentFollowsTheFittedScale()
+        => Boot(fullscreen: false, 2_402, 1_280, outputSize: (1_201, 640), storedScale: 1,
+            minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight), capability: FullscreenCapability.ReadOnly,
+            body: (form, host) =>
+            {
+                VideoSettingsTests.SystemWindowDouble systemWindow = new() { ScreenPixels = (2_402, 1_280) };
+                host.SystemWindow = systemWindow;
+                VideoDialog video = form.UI.VideoDialog;
+                video.ShowModes();
+                Assert.Equal(1, host.Scale);
+                Assert.Equal(0, video.CurrentMode());
+                Assert.Equal(0, video.DisplayModesList.Selected);
+
+                systemWindow.Resize = size => host.OutputSize = size;
+                host.Scale = 4;
+                form.DesktopChanged();
+                Assert.Equal(3, host.Scale);
+                Assert.Equal(4, host.RequestedScale);
+                Assert.Equal(2, video.CurrentMode());
+                Assert.Equal(0, video.DisplayModesList.Selected);
+                Assert.EndsWith("(Current)", Entry(video, index: 2), comparisonType: StringComparison.Ordinal);
+            });
+
+    [InstalledFact]
+    public void LargeTitleOffUsesTheChosenScaleOnBothDesktops()
+    {
+        AssertOff(1_920, 1_080, scale: 1, expectedWidth: 1_920, expectedHeight: 1_080);
+        AssertOff(3_840, 2_160, scale: 2, expectedWidth: 1_920, expectedHeight: 1_080);
+
+        static void AssertOff(int desktopWidth, int desktopHeight, int scale, int expectedWidth, int expectedHeight)
+            => Boot(fullscreen: true, desktopWidth, desktopHeight, storedScale: scale, fitOutput: true,
+                prepare: (_, settings) => settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen", value: false),
+                body: (form, _) => AssertSurface(form, expectedWidth, expectedHeight));
+    }
+
+    [InstalledFact]
+    public void LargeTitleOffFollowsDesktopChange()
+        => Boot(fullscreen: true, 1_920, 1_080, fitOutput: true,
+            prepare: (_, settings) => settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen", value: false),
+            body: (form, host) =>
+            {
+                AssertSurface(form, 1_920, 1_080);
+                host.DesktopSize = (3_840, 2_160);
+                host.OutputSize = (3_840, 2_160);
+                form.DesktopChanged();
+                Step(form);
+                Step(form);
+                AssertSurface(form, 3_840, 2_160);
+            });
+
+    [InstalledFact]
+    public void LargeTitleOffSurvivesAltEnterInBothDirections()
+        => Boot(fullscreen: false, 1_920, 1_080, windowWidth: 800, windowHeight: 600,
+            prepare: (_, settings) => settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen", value: false),
+            body: (form, host) =>
+            {
+                form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
+                Step(form);
+                Assert.True(host.Fullscreen);
+                AssertSurface(form, 1_920, 1_080);
+                form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
+                form.Display.ResizeBackSurfaces(800, 600);
+                Step(form);
+                Assert.False(host.Fullscreen);
+                AssertSurface(form, 800, 600);
+            });
+
+    [InstalledFact]
+    public void LargeTitleOffOnTinyDesktopUsesTheGameScale()
+        => Boot(fullscreen: true, 600, 400,
+            prepare: (_, settings) => settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen", value: false),
+            body: (form, _) => AssertSurface(form, 600, 400));
+
+    [InstalledFact]
+    public void LargeTitleChoiceAppliesToTheCurrentTitleAndKeepsStateWhenDisabled()
+        => Boot(fullscreen: true, 1_920, 1_080,
+            prepare: (_, settings) => settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen", value: false),
+            body: (form, _) =>
+            {
+                VideoDialog video = form.UI.VideoDialog;
+                AssertSurface(form, 1_920, 1_080);
+                video.ShowModes();
+                video.LargeTitleCheckBox.Checked = true;
+                video.LargeTitleCBChange(video.LargeTitleCheckBox);
+                Step(form);
+                AssertSurface(form, 960, 480);
+                video.FullscreenCheckBox.Checked = false;
+                video.FullscreenCBChange(video.FullscreenCheckBox);
+                Assert.False(video.LargeTitleCheckBox.Valid);
+                Assert.True(video.LargeTitleCheckBox.Checked);
+                video.LargeTitleCheckBox.Checked = false;
+                video.LargeTitleCBChange(video.LargeTitleCheckBox);
+                Step(form);
+                AssertSurface(form, 1_920, 1_080);
+            });
 
     [InstalledFact]
     public void WindowedTitleFollowsTheWindow()
@@ -132,6 +258,8 @@ public sealed class TitleSceneSizeTests
                 video.ShowModes();
                 Assert.False(video.FullscreenCheckBox.Visible);
                 Assert.False(video.FullscreenLabel.Visible);
+                Assert.False(video.LargeTitleCheckBox.Visible);
+                Assert.False(video.LargeTitleLabel.Visible);
                 Assert.Equal(248, video.Window.WinHeight);
                 Assert.Equal(50, video.ScalesPanel.Alignment.BottomOffset);
                 Assert.Equal(3, video.DisplayModesList.Items.Count);
@@ -150,8 +278,33 @@ public sealed class TitleSceneSizeTests
                 Assert.True(video.FullscreenCheckBox.Checked);
                 Assert.False(video.FullscreenCheckBox.Valid);
                 Assert.True(video.FullscreenLabel.Visible);
+                Assert.False(video.LargeTitleCheckBox.Visible);
+                Assert.False(video.LargeTitleLabel.Visible);
+                Assert.Equal(280, video.Window.WinHeight);
                 Assert.Equal(4, video.DisplayModesList.Items.Count);
                 Assert.StartsWith("4x (688x516)", Entry(video, index: 3), comparisonType: StringComparison.Ordinal);
+            });
+
+    [InstalledFact]
+    public void SystemWindowStateAndOrientationRefreshAnOpenDialog()
+        => Boot(fullscreen: false, 2_752, 2_064, outputSize: (2_752, 2_064), storedScale: 2,
+            minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight), capability: FullscreenCapability.ReadOnly,
+            body: (form, host) =>
+            {
+                VideoSettingsTests.SystemWindowDouble systemWindow = new() { ScreenPixels = (2_752, 2_064) };
+                host.SystemWindow = systemWindow;
+                VideoDialog video = form.UI.VideoDialog;
+                video.ShowModes();
+                Assert.False(video.FullscreenCheckBox.Checked);
+                Assert.Equal(4, video.DisplayModesList.Items.Count);
+
+                systemWindow.FillsScreen = true;
+                form.DesktopChanged();
+                Assert.True(video.FullscreenCheckBox.Checked);
+                systemWindow.ScreenPixels = (2_064, 2_752);
+                form.DesktopChanged();
+                Assert.Equal(3, video.DisplayModesList.Items.Count);
+                Assert.StartsWith("3x (688x917)", Entry(video, index: 2), comparisonType: StringComparison.Ordinal);
             });
 
     [InstalledFact]

@@ -458,9 +458,12 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         Abilities = [];
     }
 
+    internal int LayoutResetCount { get; private set; }
+
     // AoWWinMan.pas:231
     public void ResetLayout()
     {
+        LayoutResetCount++;
         BeginLayoutReset();
         // Every window that keeps space free for the panels takes their width.
         SidePanelSizes sizes = FirstSidePanelSizes(Manager.WinHeight);

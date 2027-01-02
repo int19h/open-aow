@@ -176,6 +176,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             // A phone's window always fills the screen, so the scale is taken as asked.
             RequestedScale = scale;
             AppliedScale = IsMobile ? scale : FittingScale(scale);
+            _minimumScale = AppliedScale;
             if (Scale != scale)
             {
                 HostLog.Information(RtlHost.Logger, text: $"SDL: scale {scale} puts {width} by {height} past the desktop, the run uses scale {Scale}");
@@ -186,7 +187,6 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 int pointWidth = ToPoints(checked(width * Scale));
                 int pointHeight = ToPoints(checked(height * Scale));
                 Check(SDL_SetWindowSize(_window, w: pointWidth, h: pointHeight));
-                SetMinimumWindowSize();
                 PlaceWindow(pointWidth, pointHeight);
             }
 
@@ -203,6 +203,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             }
 
             Check(SDL_SetRenderDrawColor(_renderer, r: 0, g: 0, b: 0, a: 255));
+            SetMinimumWindowSize();
             CreateTexture();
             if (HasFocus && !IsMobile)
             {
@@ -292,9 +293,10 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     // another display) changes it in points.
     private void SetMinimumWindowSize()
     {
+        SystemWindow?.SetSmallest(checked(_minimumWidth * _minimumScale), checked(_minimumHeight * _minimumScale));
         if (!IsMobile)
         {
-            Check(SDL_SetWindowMinimumSize(_window, min_w: ToPoints(checked(_minimumWidth * Scale)), min_h: ToPoints(checked(_minimumHeight * Scale))));
+            Check(SDL_SetWindowMinimumSize(_window, min_w: ToPoints(checked(_minimumWidth * _minimumScale)), min_h: ToPoints(checked(_minimumHeight * _minimumScale))));
         }
     }
 
@@ -520,6 +522,24 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     public (int Width, int Height) MinimumImage => (_minimumWidth, _minimumHeight);
 
     private int AppliedScale { get; set; }
+    private int _minimumScale;
+
+    public ISystemWindow? SystemWindow
+    {
+        get;
+        set
+        {
+            OnThread();
+            field = value;
+            _minimumScale = IsMobile
+                ? VideoScale.Fit(RequestedScale, DesktopSize.Width, DesktopSize.Height, _minimumWidth, _minimumHeight)
+                : FittingScale(RequestedScale);
+            SetMinimumWindowSize();
+            ApplyScale(growWindow: false);
+        }
+    }
+
+    public bool FullscreenForDialog => SystemWindow?.FillsScreen ?? Fullscreen;
 
     /// <summary>Window pixels per game pixel. The setter keeps the request when the current output has to fit it.</summary>
     public int Scale
@@ -544,6 +564,17 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
     private void ApplyScale(bool growWindow)
     {
+        (int desktopWidth, int desktopHeight) = DesktopSize;
+        int desiredScale = IsMobile
+            ? VideoScale.Fit(RequestedScale, desktopWidth, desktopHeight, _minimumWidth, _minimumHeight)
+            : FittingScale(RequestedScale);
+        bool minimumChanged = desiredScale != _minimumScale;
+        _minimumScale = desiredScale;
+        if (minimumChanged || !IsMobile)
+        {
+            SetMinimumWindowSize();
+        }
+
         (int outputWidth, int outputHeight) = OutputSize;
         int fitted = IsMobile
             ? VideoScale.Fit(RequestedScale, outputWidth, outputHeight, _minimumWidth, _minimumHeight)
@@ -555,12 +586,11 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
         bool changed = fitted != AppliedScale;
         AppliedScale = fitted;
-        SetMinimumWindowSize();
         if (growWindow && !IsMobile && !Fullscreen)
         {
             (int pixelWidth, int pixelHeight) = WindowPixelSize();
-            int targetWidth = Math.Max(pixelWidth, _minimumWidth * AppliedScale);
-            int targetHeight = Math.Max(pixelHeight, _minimumHeight * AppliedScale);
+            int targetWidth = Math.Max(pixelWidth, _minimumWidth * _minimumScale);
+            int targetHeight = Math.Max(pixelHeight, _minimumHeight * _minimumScale);
             if (targetWidth != pixelWidth || targetHeight != pixelHeight)
             {
                 Check(SDL_SetWindowSize(_window, w: ToPoints(targetWidth), h: ToPoints(targetHeight)));
@@ -578,6 +608,11 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         get
         {
             OnThread();
+            if (SystemWindow is { } systemWindow)
+            {
+                return systemWindow.ScreenPixels;
+            }
+
             SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(_window));
             return mode is null
                 ? throw Error()
@@ -643,7 +678,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         get
         {
             OnThread();
-            return !OperatingSystem.IsAndroid() && (SDL_GetWindowFlags(_window) & SDL_WindowFlags.SDL_WINDOW_FULLSCREEN) != 0;
+            return !IsMobile && (SDL_GetWindowFlags(_window) & SDL_WindowFlags.SDL_WINDOW_FULLSCREEN) != 0;
         }
         set
         {
@@ -1499,8 +1534,10 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 case SDL_EVENT_WINDOW_OCCLUDED:
                     break;
                 case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
+                    CallHandler(sink.DesktopChanged);
                     break;
                 case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
+                    CallHandler(sink.DesktopChanged);
                     break;
                 case SDL_EVENT_WINDOW_DESTROYED:
                     break;
