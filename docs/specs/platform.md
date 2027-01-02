@@ -779,8 +779,9 @@ preferred whole scale of issue 815. Legacy width and height migrate to it as `gr
 mode forced by `--fullscreen` or
 `--windowed`, and a scale forced by `--scale` or `--target-device`, apply to that run. A forced value
 that the player does not touch is not written at exit. Alt+Enter writes the mode. Apply in the video
-options writes both mode and scale. A run without those switches writes both at exit. The dialogs
-write their values when the player confirms them. The volumes, the sound quality, the sound switches,
+options writes changed values only, and untouched Apply records nothing. Large Title Screen waits
+for that Apply, while closing the dialog discards its pick. A run without those switches writes both
+at exit. The dialogs write their values when the player confirms them. The volumes, the sound quality, the sound switches,
 the window layout, the main window state, the multiplayer name and address, and the mode and scale
 of the display wait for the exit. `MainForm.SaveSettings` writes them all. The exit calls it, and so does the way to
 the background, because a phone ends an application there without an exit (`deviations.md`

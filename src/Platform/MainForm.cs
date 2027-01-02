@@ -159,7 +159,6 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             AudioPlayback.SetMusicVolume(UI.SoundDialog.MusicVolumeSlider.Position);
             AudioPlayback.SetSfxVolume(UI.SoundDialog.EffectsVolumeSlider.Position);
         }
-        VideoDialog.SetVideoScale(UI.VideoDialog, scale: _host.RequestedScale);
         UI.VideoDialog.LargeTitleScreen = UI.Engine.Registry.ReadLargeTitleScreen();
         VideoDialog.SetVideoMode(UI.VideoDialog, fullScreen: _host.Fullscreen ? VideoDialog.ScreenMode.Game : VideoDialog.ScreenMode.Windowed);
         if (_host.Fullscreen)
@@ -839,8 +838,8 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         registry.WriteMainWindowState(_windowState);
         registry.WriteString(0, value: UI.MultiWindow.TcpNameEdit.Text);
         registry.WriteString(1, value: UI.MultiWindow.IPAddressEdit.Text);
-        // Command-line values apply to this run. Applying the dialog saves both choices. Alt+Enter
-        // saves the mode, and leaves a forced scale for this run only.
+        // Command-line values apply to this run. Applying a real change in the dialog saves the
+        // changed choices. Alt+Enter saves the mode and leaves a forced scale for this run only.
         bool modeForcedAndUntouched = _host is SdlDisplayHost display && display.DisplayModeForced && !display.DisplayModeChosenByPlayer;
         bool scaleForcedAndUntouched = _host is SdlDisplayHost scaleDisplay && scaleDisplay.ScaleForced && !scaleDisplay.ScaleChosenByPlayer;
         if (!modeForcedAndUntouched)
@@ -850,7 +849,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
         if (!scaleForcedAndUntouched)
         {
-            registry.WriteDisplayScale(UI.VideoDialog.Scale);
+            registry.WriteDisplayScale(_host.RequestedScale);
         }
         registry.WriteLargeTitleScreen(UI.VideoDialog.LargeTitleScreen);
         registry.WriteUseDirectSound(UI.SoundDialog.Settings.UseDirectSound);

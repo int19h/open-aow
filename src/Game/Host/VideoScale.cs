@@ -27,19 +27,30 @@ public static class VideoScale
         return choices;
     }
 
-    public static VideoSettings FromLegacySize(int width, int height, int desktopWidth, int desktopHeight, int minimumWidth, int minimumHeight, bool fullscreen)
+    public static (int Width, int Height) NormalizeLegacySize(int? width, int? height, int minimumWidth, int minimumHeight, bool fullscreen)
     {
-        if (width <= 0 || height <= 0)
+        (int normalizedWidth, int normalizedHeight) = width is int validWidth && height is int validHeight && validWidth > 0 && validHeight > 0
+            ? (validWidth, validHeight)
+            : (640, 480);
+        return fullscreen
+            ? (normalizedWidth, normalizedHeight)
+            : (Math.Max(minimumWidth, normalizedWidth), Math.Max(minimumHeight, normalizedHeight));
+    }
+
+    public static VideoSettings FromLegacySize(int? width, int? height, int desktopWidth, int desktopHeight, int minimumWidth, int minimumHeight, bool fullscreen)
+    {
+        (int normalizedWidth, int normalizedHeight) = NormalizeLegacySize(width, height, minimumWidth, minimumHeight, fullscreen);
+        if (!fullscreen)
         {
-            (width, height) = (640, 480);
+            return new VideoSettings(Scale: 1, Fullscreen: false);
         }
 
         IReadOnlyList<VideoScaleChoice> choices = Choices(desktopWidth, desktopHeight, desktopWidth, desktopHeight, minimumWidth, minimumHeight, fullscreen: true);
         VideoScaleChoice nearest = choices[0];
-        long nearestDistance = Distance(width, height, choice: nearest);
+        long nearestDistance = Distance(normalizedWidth, normalizedHeight, choice: nearest);
         foreach (VideoScaleChoice choice in choices.Skip(1))
         {
-            long distance = Distance(width, height, choice);
+            long distance = Distance(normalizedWidth, normalizedHeight, choice);
             if (distance < nearestDistance)
             {
                 nearest = choice;

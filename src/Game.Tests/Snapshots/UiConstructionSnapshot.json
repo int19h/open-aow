@@ -13071,7 +13071,6 @@
             "VideoDialog.LargeTitleLabel": null,
             "VideoDialog.LargeTitleScreen": true,
             "VideoDialog.ModeChanged": false,
-            "VideoDialog.Scale": 1,
             "VideoDialog.ScalesLabel": null,
             "VideoDialog.ScalesPanel": null,
             "VideoDialog.Window": null,
@@ -13079,9 +13078,12 @@
             "VideoDialog._fullScreen": 0,
             "VideoDialog._isTitleScene": false,
             "VideoDialog._lastFullscreenMode": 0,
-            "VideoDialog._pendingFullscreen": false,
+            "VideoDialog._largeTitlePick": null,
+            "VideoDialog._pendingFullscreen": null,
+            "VideoDialog._pickedScale": null,
             "VideoDialog._sceneHeight": 0,
-            "VideoDialog._sceneWidth": 0
+            "VideoDialog._sceneWidth": 0,
+            "VideoDialog._shownScale": null
           }
         }
       },

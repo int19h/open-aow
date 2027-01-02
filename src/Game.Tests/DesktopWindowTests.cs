@@ -993,7 +993,7 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
             Assert.True(host.Display.Fullscreen);
             (int Width, int Height) mode = (host.Display.OutputSize.Width / ranScale, host.Display.OutputSize.Height / ranScale);
             Assert.Equal(mode, BackSurface());
-            Assert.Equal(ranScale, video.Scale);
+            Assert.Equal(ranScale, host.Display.RequestedScale);
             Assert.Equal(ranScale - 1, video.CurrentMode());
 
             // Clearing the box switches back, and the window returns at its size.

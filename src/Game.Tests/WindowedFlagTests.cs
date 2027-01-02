@@ -167,6 +167,44 @@ public sealed class WindowedFlagRunTests
         }
     }
 
+    [InstalledSdlWindowFact]
+    public void LegacyWindowedSizesKeepTheirWindowAndScaleOne()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(WindowedFlagRunTests), methodName: nameof(LegacyWindowedSizesKeepTheirWindowAndScaleOne), output: null))
+        {
+            return;
+        }
+
+        LegacyWindow(800, 600, expectedWidth: 800, expectedHeight: 600);
+        LegacyWindow(500, 400, expectedWidth: 640, expectedHeight: 480);
+        LegacyWindow(1_920, null, expectedWidth: 640, expectedHeight: 480);
+        LegacyWindow(null, 600, expectedWidth: 640, expectedHeight: 480);
+        LegacyWindow(1_920, 0, expectedWidth: 640, expectedHeight: 480);
+        LegacyWindow(800, 600, expectedWidth: 800, expectedHeight: 600, damagedScale: true);
+    }
+
+    private static void LegacyWindow(int? width, int? height, int expectedWidth, int expectedHeight, bool damagedScale = false)
+    {
+        DirectoryInfo user = Directory.CreateTempSubdirectory("openaow-815-window-legacy-");
+        try
+        {
+            Seed(user.FullName, displayMode: 0, width: width, height: height);
+            if (damagedScale)
+            {
+                new JsonSettingsStore(user.FullName).Write(@"\Software\Triumph Studios\Age of Wonders\Video\Scale", value: "damaged");
+            }
+
+            using SdlHost host = new(InstalledSave.Root, userDirectory: user.FullName, scale: 1, fullscreen: null, hidden: true, dialogs: new QuietDialogs(), vsync: false);
+            Assert.False(host.Display.Fullscreen);
+            Assert.Equal(1, host.Display.RequestedScale);
+            Assert.Equal((expectedWidth, expectedHeight), host.Display.ClientSize);
+        }
+        finally
+        {
+            user.Delete(recursive: true);
+        }
+    }
+
     [InstalledManifestWindowFact]
     public async Task AForcedModeStaysUnlessThePlayerSwitches()
         => await Isolate(nameof(AForcedModeStaysUnlessThePlayerSwitches), () =>
@@ -212,13 +250,14 @@ public sealed class WindowedFlagRunTests
             }));
 
     [InstalledManifestWindowFact]
-    public async Task ApplyOfTheCurrentWindowSavesThatMode()
-    {
-        int applied = 0;
-        await Isolate(nameof(ApplyOfTheCurrentWindowSavesThatMode), () => RunFold(
-            name: "apply-window",
+    public async Task UntouchedApplyDoesNotPersistForcedValues()
+        => await Isolate(nameof(UntouchedApplyDoesNotPersistForcedValues), () => RunFold(
+            name: "untouched-apply",
             fullscreen: false,
             displayModeForced: true,
+            scale: 2,
+            scaleForced: true,
+            savedScale: 3,
             savedMode: 1,
             width: 1_024,
             height: 768,
@@ -231,20 +270,18 @@ public sealed class WindowedFlagRunTests
                 video.ApplyBtnClick();
                 form.Run((int)form.Display.PresentedFrames + 2);
                 Assert.False(host.Display.Fullscreen);
-                applied = video.Scale;
             },
             check: directory =>
             {
-                Assert.Equal(0, ReadDisplayMode(directory));
-                Assert.Equal(applied, Assert.IsType<int>(ReadSetting(directory, key: "Video/Scale")));
+                Assert.Equal(1, ReadDisplayMode(directory));
+                Assert.Equal(3, ReadSetting(directory, key: "Video/Scale"));
             }));
-    }
 
     [InstalledManifestWindowFact]
-    public async Task ApplyOfAFullScreenSizeSavesThatMode()
+    public async Task ApplyOfAFullScreenScaleDoesNotSaveAnUnchangedMode()
     {
         int applied = 0;
-        await Isolate(nameof(ApplyOfAFullScreenSizeSavesThatMode), () => RunFold(
+        await Isolate(nameof(ApplyOfAFullScreenScaleDoesNotSaveAnUnchangedMode), () => RunFold(
             name: "apply-size",
             fullscreen: true,
             displayModeForced: true,
@@ -254,7 +291,7 @@ public sealed class WindowedFlagRunTests
             play: (form, host) => applied = ApplyDifferentFullScreenSize(form, host),
             check: directory =>
             {
-                Assert.Equal(1, ReadDisplayMode(directory));
+                Assert.Equal(0, ReadDisplayMode(directory));
                 Assert.Equal(applied, Assert.IsType<int>(ReadSetting(directory, key: "Video/Scale")));
             }));
     }
@@ -431,8 +468,8 @@ public sealed class WindowedFlagRunTests
         video.ApplyBtnClick();
         form.Run((int)form.Display.PresentedFrames + 2);
         Assert.True(host.Display.Fullscreen);
-        Assert.Equal(selected + 1, video.Scale);
-        return video.Scale;
+        Assert.Equal(selected + 1, host.Display.RequestedScale);
+        return host.Display.RequestedScale;
     }
 
     private static void SwitchWithAltEnter(MainForm form, SdlHost host)

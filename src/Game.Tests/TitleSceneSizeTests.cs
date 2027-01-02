@@ -89,7 +89,7 @@ public sealed class TitleSceneSizeTests
                 Assert.Equal(4, host.RequestedScale);
                 Assert.Equal(2, video.CurrentMode());
                 Assert.Equal(2, video.DisplayModesList.Selected);
-                Assert.EndsWith("(Current)", Entry(video, index: 2), comparisonType: StringComparison.Ordinal);
+                Assert.EndsWith("(current)", Entry(video, index: 2), comparisonType: StringComparison.Ordinal);
             });
 
     [InstalledFact]
@@ -143,6 +143,32 @@ public sealed class TitleSceneSizeTests
             body: (form, _) => AssertSurface(form, 600, 400));
 
     [InstalledFact]
+    public void LargeTitleWaitsForApplyAndCloseForgetsThePick()
+    {
+        MemorySettingsStore settings = new();
+        Boot(fullscreen: true, 1_920, 1_080, settings: settings, body: (form, _) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            video.LargeTitleCheckBox.Checked = false;
+            video.LargeTitleCBChange(video.LargeTitleCheckBox);
+            Assert.True(video.LargeTitleScreen);
+            Step(form);
+            AssertSurface(form, 960, 480);
+            video.CloseButClick();
+            video.ShowModes();
+            Assert.True(video.LargeTitleCheckBox.Checked);
+            video.LargeTitleCheckBox.Checked = false;
+            video.LargeTitleCBChange(video.LargeTitleCheckBox);
+            video.ApplyBtnClick();
+            Step(form);
+            Assert.False(video.LargeTitleScreen);
+            AssertSurface(form, 1_920, 1_080);
+        });
+        Assert.Equal(false, settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen"));
+    }
+
+    [InstalledFact]
     public void LargeTitleChoiceAppliesToTheCurrentTitleAndKeepsStateWhenDisabled()
         => Boot(fullscreen: true, 1_920, 1_080,
             prepare: (_, settings) => settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen", value: false),
@@ -153,6 +179,7 @@ public sealed class TitleSceneSizeTests
                 video.ShowModes();
                 video.LargeTitleCheckBox.Checked = true;
                 video.LargeTitleCBChange(video.LargeTitleCheckBox);
+                video.ApplyBtnClick();
                 Step(form);
                 AssertSurface(form, 960, 480);
                 video.FullscreenCheckBox.Checked = false;
@@ -161,6 +188,9 @@ public sealed class TitleSceneSizeTests
                 Assert.True(video.LargeTitleCheckBox.Checked);
                 video.LargeTitleCheckBox.Checked = false;
                 video.LargeTitleCBChange(video.LargeTitleCheckBox);
+                video.FullscreenCheckBox.Checked = true;
+                video.FullscreenCBChange(video.FullscreenCheckBox);
+                video.ApplyBtnClick();
                 Step(form);
                 AssertSurface(form, 1_920, 1_080);
             });
@@ -179,7 +209,7 @@ public sealed class TitleSceneSizeTests
         => Boot(fullscreen: true, 3_840, 2_160, displayWidth: 1_920, displayHeight: 1_080, body: (form, host) =>
         {
             Assert.Equal(2, host.Scale);
-            Assert.Equal(2, form.UI.VideoDialog.Scale);
+            Assert.Equal(2, host.RequestedScale);
             form.UI.VideoDialog.SetPlayScene();
             VideoDialog.SetVideoMode(form.UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Game);
             Step(form);
@@ -196,7 +226,7 @@ public sealed class TitleSceneSizeTests
             Step(form);
             Assert.Equal(1, host.Scale);
             Assert.Equal(3, host.RequestedScale);
-            Assert.Equal(3, video.Scale);
+            Assert.Equal(3, host.RequestedScale);
             AssertSurface(form, 1_280, 720);
 
             host.DesktopSize = (3_840, 2_160);
@@ -205,7 +235,7 @@ public sealed class TitleSceneSizeTests
             Step(form);
             Step(form);
             Assert.Equal(3, host.Scale);
-            Assert.Equal(3, video.Scale);
+            Assert.Equal(3, host.RequestedScale);
             AssertSurface(form, 1_280, 720);
         });
 
@@ -218,7 +248,7 @@ public sealed class TitleSceneSizeTests
             Assert.Equal(2, video.DisplayModesList.Items.Count);
             Assert.StartsWith("1x (800x600)", Entry(video, index: 0), comparisonType: StringComparison.Ordinal);
             Assert.StartsWith("2x (640x480)", Entry(video, index: 1), comparisonType: StringComparison.Ordinal);
-            Assert.EndsWith("(Current)", Entry(video, index: 0), comparisonType: StringComparison.Ordinal);
+            Assert.EndsWith("(current)", Entry(video, index: 0), comparisonType: StringComparison.Ordinal);
 
             video.FullscreenCheckBox.Checked = true;
             video.FullscreenCBChange(video.FullscreenCheckBox);
