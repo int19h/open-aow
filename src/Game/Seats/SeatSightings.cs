@@ -223,7 +223,8 @@ public sealed record SeatContact
 }
 
 /// <summary>A unit with the values that its window shows.</summary>
-public sealed record SeatContactUnit(string Name, bool IsHero, int HitPoints, int Attack, int Defense, int Moves, MoveTypes MoveTypes)
+/// <param name="Id">The number of the unit in the game, which finds it in a battle. No text shows it. The record of an older build has none.</param>
+public sealed record SeatContactUnit(string Name, bool IsHero, int HitPoints, int Attack, int Defense, int Moves, MoveTypes MoveTypes, int? Id = null)
 {
     // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
     public override int GetHashCode()
