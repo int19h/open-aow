@@ -385,6 +385,15 @@ public sealed class FormListLanguage780Tests
                 5 => "Muestra los elementos siguientes en el suelo.",
                 _ => source,
             },
+            // The queue copied the sentence of the ability list. English shows the repair too.
+            ("TCityScreen" or "TProductionScreen", "QueueLB", "Lists unit's abilities") => column switch
+            {
+                2 => "Zeigt die Produktionswarteschlange.",
+                3 => "Affiche la file de production.",
+                4 => "Mostra la coda di produzione.",
+                5 => "Muestra la cola de producción.",
+                _ => "Shows the production queue.",
+            },
             _ => null,
         };
 

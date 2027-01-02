@@ -8,3 +8,8 @@ msgstr ""
 #: ResStr
 msgid "Undead(plural)"
 msgstr "Undead"
+
+#. not checked by a native speaker
+#: AoW/TCityScreen/QueueLB AoW/TProductionScreen/QueueLB
+msgid "Lists unit's abilities"
+msgstr "Shows the production queue."

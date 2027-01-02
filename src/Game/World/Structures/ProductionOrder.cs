@@ -4,7 +4,7 @@ using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
-using static Aow.Rtl.DelphiTextCompare;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.World.Structures;
 
@@ -100,7 +100,7 @@ public abstract record ProductionOrder
     // first and continues with the costs, so an order that can start keeps it and a missing cost replaces it.
     private static string? WaitingNote(ProductionControl control)
         => control.Status == ProductionControlStatus.Waiting
-            ? $"({LowerCase(AbilityRules.TranslateResourceString(control.Engine, text: s_waitingText))})"
+            ? $"({ShownCase.Lower(AbilityRules.TranslateResourceString(control.Engine, text: s_waitingText))})"
             : null;
 
     // The answer for an order that Control can pay.

@@ -4247,3 +4247,15 @@ A message that goes into the logbook or a save is a finished sentence as before,
 | product tests | `PluralTextTests` checks the rules, a language with three forms in the running game, the sentences in the five languages, and their width |
 | oracle, scenarios, frames | unaffected in English |
 | persistence | unaffected |
+
+## 375. Capitals, a first start, and the production queue (issue 536)
+
+**Original.** The code folds a translated word to small letters, so a German noun loses the capital its translator wrote. A settings value for the language is read and then forced to English. The production queue of the city screen and of the production screen carries the tooltip "Lists unit's abilities", the sentence of the ability list (`data/forms/AoW/CityScreen.txt` and `ProductionScreen.txt`, control `QueueLB`).
+
+**Port.** English still folds those words, so an English game matches the original. Another language keeps the case of its translation. A start with no saved language, including a settings file that was damaged and not adopted, uses the language of the device, or a folder of that language in the installed game, and otherwise English. The message about the damaged file stays. A saved number keeps its old meaning, and 0 stays English. The queue says what it shows, in the five languages. The ability list and the lists in the leader setup keep the text of the original. An empty English cell of the dictionary is the source, so a repair written for one control does not replace the same sentence on another control. Each dictionary place keeps one entry. The repair of the queue is its own entry, and it names both places of the queue. An English game shows the new queue sentence, so this one text differs from the original.
+
+| layer | handling |
+|---|---|
+| product tests | `ShownCaseSourceTests` keeps the fold in English and the written case in the other languages. `FirstStartLanguageTests` starts a missing file and a damaged file in the device language, and a language folder of the install. `ProductionQueueTextTests` reads the queue sentence in the five languages, keeps the ability list on the dictionary text, and keeps one export entry for the queue repair |
+| oracle, scenarios, frames | unaffected in English, apart from the queue tooltip, which those layers do not picture |
+| persistence | unaffected |

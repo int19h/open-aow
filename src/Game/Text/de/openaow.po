@@ -879,3 +879,8 @@ msgstr[1] "%s Minuten"
 #: ResStr
 msgid "Next Player: %s"
 msgstr "Nächster Spieler: %s"
+
+#. not checked by a native speaker
+#: AoW/TCityScreen/QueueLB AoW/TProductionScreen/QueueLB
+msgid "Lists unit's abilities"
+msgstr "Zeigt die Produktionswarteschlange."

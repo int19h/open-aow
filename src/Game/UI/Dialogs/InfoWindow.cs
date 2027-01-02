@@ -10,8 +10,8 @@ using Aow.Game.UI.Windows;
 using Aow.Game.Units;
 using Aow.Game.World.Structures;
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiRounding;
-using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -474,7 +474,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
                 else
                 {
                     string unlimited = dialog.UI.Engine.TranslateResourceString(MapEvents.UnlimitedText);
-                    _ = dialog.ActiveCityActionMemo.Items.Add(LowerCase(unlimited));
+                    _ = dialog.ActiveCityActionMemo.Items.Add(ShownCase.Lower(unlimited));
                 }
             }
             else
@@ -555,7 +555,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
                 {
                     // { Original writes the city memo in this branch. }
                     string unlimited = dialog.UI.Engine.TranslateResourceString(MapEvents.UnlimitedText);
-                    _ = dialog.ActiveCityActionMemo.Items.Add(LowerCase(unlimited));
+                    _ = dialog.ActiveCityActionMemo.Items.Add(ShownCase.Lower(unlimited));
                 }
             }
             else

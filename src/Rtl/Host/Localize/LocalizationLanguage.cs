@@ -75,8 +75,56 @@ public static class LocalizationLanguage
         => tag.Length is > 0 and <= 35 && char.IsAsciiLetter(tag[0]) && char.IsAsciiLetterOrDigit(tag[^1])
             && tag.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
 
+    /// <summary>The language a test uses as the language of the device. Empty reads the system.</summary>
+    internal static string? DeviceTagForTests { get; set; }
+
+    private static readonly string[] s_shipped = ["en", "de", "fr", "es", "it"];
+
+    /// <summary>Whether the port ships this language itself. A region such as <c>de-DE</c> is not one of them.</summary>
+    internal static bool IsShipped(string tag) => s_shipped.Contains(tag, comparer: TagComparer);
+
+    /// <summary>The language of the device, as a tag. A test that set <see cref="DeviceTagForTests"/> wins.</summary>
+    internal static string DeviceTag()
+    {
+        if (DeviceTagForTests is { Length: > 0 } forced)
+        {
+            return forced;
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            return (GetUserDefaultUILanguage() & 0b11_1111_1111) switch
+            {
+                7 => "de",
+                12 => "fr",
+                10 => "es",
+                16 => "it",
+                _ => CultureInfo.CurrentUICulture.Name,
+            };
+        }
+
+        string? tag = Environment.GetEnvironmentVariable("LC_ALL");
+        if (string.IsNullOrEmpty(tag))
+        {
+            tag = Environment.GetEnvironmentVariable("LC_MESSAGES");
+        }
+
+        if (string.IsNullOrEmpty(tag))
+        {
+            tag = Environment.GetEnvironmentVariable("LANG");
+        }
+
+        return tag ?? CultureInfo.CurrentUICulture.Name;
+    }
+
     public static int Automatic()
     {
+        // A test names the device. The game itself reads the system.
+        if (DeviceTagForTests is { Length: > 0 } forced)
+        {
+            return Column(FromTag(forced));
+        }
+
         int setting;
         if (OperatingSystem.IsWindows())
         {

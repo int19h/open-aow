@@ -309,15 +309,16 @@ public sealed class MldDictionary
         => source.Length == 0 ? source : Lookup(source, place: new("", Form: form, Component: component)) ?? source;
 
     // A dictionary answer equal to the source still takes precedence over the English fallback.
+    // Column 1 is English. An empty cell there is the source, so a repair of one control stays on that control.
     internal string? Lookup(string source, TextPlace place)
     {
-        if (ContextCode == 0 || place.Form is null)
-        {
-            return Translation(Find(source));
-        }
-
-        string key = $"{source}\u007F{(ContextCode is 1 or 3 ? place.Form : "")}{(ContextCode is 1 or 2 ? place.Component : "")}";
-        return Translation(Search(_contextual, key: key, selector: Key) ?? Find(source));
+        MldEntry? entry = ContextCode == 0 || place.Form is null
+            ? Find(source)
+            : Search(_contextual, key: $"{source}\u007F{(ContextCode is 1 or 3 ? place.Form : "")}{(ContextCode is 1 or 2 ? place.Component : "")}", selector: Key) ?? Find(source);
+        string? translated = Translation(entry);
+        return translated is null && entry is not null && Language == 1 && entry.Translations.Count > 0 && entry.Translations[0].Length == 0
+            ? source
+            : translated;
     }
 
     private sealed class Reader(byte[] data)

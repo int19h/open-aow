@@ -10,6 +10,7 @@ using Aow.Game.UI.Windows;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Platform;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Tests;
 
@@ -38,21 +39,20 @@ public sealed class SmallUnitWindowTests
                 WindowLayoutCheck.Resize(form, 640, 480);
                 form.UI.General.SelectedUnit = troop;
                 dialog.ShowUnit();
-                CheckTabs(form, name: name, expectedTabs: hasItems ? ["Abilities", "Info", "Items"] : ["Abilities", "Info"], fullFaults: fullFaults);
+                CheckTabs(form, name: name, expectedTabs: UnitTabs(form, hasItems: hasItems, withDetails: false), fullFaults: fullFaults);
                 string[] full = SortedLayout(dialog);
                 Assert.Equal((FullWidth, FullHeight), (dialog.MainWindow.WinWidth, dialog.MainWindow.WinHeight));
                 foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
                 {
                     WindowLayoutCheck.Resize(form, width, height);
                     dialog.ShowUnit();
-                    string details = troop is Hero ? "Spheres" : "Description";
-                    CheckTabs(form, name: name, expectedTabs: hasItems ? ["Abilities", "Info", details, "Items"] : ["Abilities", "Info", details], fullFaults: fullFaults);
+                    CheckTabs(form, name: name, expectedTabs: UnitTabs(form, hasItems: hasItems, withDetails: true), fullFaults: fullFaults);
                     Assert.Equal((Math.Min(SmallWidth, val2: width), height), (dialog.MainWindow.WinWidth, dialog.MainWindow.WinHeight));
                 }
 
                 WindowLayoutCheck.Resize(form, 640, 480);
                 dialog.ShowUnit();
-                CheckTabs(form, name: name, expectedTabs: hasItems ? ["Abilities", "Info", "Items"] : ["Abilities", "Info"], fullFaults: fullFaults);
+                CheckTabs(form, name: name, expectedTabs: UnitTabs(form, hasItems: hasItems, withDetails: false), fullFaults: fullFaults);
                 WindowLayoutCheck.AssertSameLayout(full, actual: SortedLayout(dialog));
                 Assert.Equal(5, GroundSlots(dialog).Count(static slot => slot.Visible));
                 dialog.MainWindow.Visible = false;
@@ -67,36 +67,36 @@ public sealed class SmallUnitWindowTests
             (Troop unit, Hero hero, _) = Subjects(map);
             _ = PutItemsOnTheGround(map, hero: hero, count: ItemCount);
             UnitWindow dialog = OpenItems(form, hero: hero);
-            AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            AssertOpen(form, page: dialog.InventoryPanel, tab: Resource(form, text: "Items"));
             // A window that was never on a small image has only the parts of the original.
             Assert.Equal((5, 3), (GroundSlots(dialog).Length, dialog.UnitTabs.Panels.Count));
             // ShowUnit comes before the window follows the new image.
             WindowLayoutCheck.Resize(form, 734, 372);
             _ = OpenItems(form, hero: hero);
-            AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            AssertOpen(form, page: dialog.InventoryPanel, tab: Resource(form, text: "Items"));
             Assert.Equal((9, 4), (GroundSlots(dialog).Count(static slot => slot.Visible && slot.Tag != -1), dialog.UnitTabs.Panels.Count));
             Resize(form, 640, 480);
-            AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            AssertOpen(form, page: dialog.InventoryPanel, tab: Resource(form, text: "Items"));
             Assert.Equal(5, GroundSlots(dialog).Count(static slot => slot.Visible && slot.Tag != -1));
             Resize(form, 734, 372);
-            AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            AssertOpen(form, page: dialog.InventoryPanel, tab: Resource(form, text: "Items"));
             // The game opens the items itself after an exchange.
             dialog.SelectTab(UnitWindow.UnitTab.Abilities);
             dialog.ShowUnit();
             dialog.SelectTab(UnitWindow.UnitTab.Items);
-            AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            AssertOpen(form, page: dialog.InventoryPanel, tab: Resource(form, text: "Items"));
             // A unit has no items.
             form.UI.General.SelectedUnit = unit;
             dialog.ShowUnit();
-            Assert.Equal("Abilities", dialog.UnitTabs.Items[dialog.UnitTabs.Selected]);
+            Assert.Equal(Resource(form, text: "Abilities"), dialog.UnitTabs.Items[dialog.UnitTabs.Selected]);
 
             dialog.SelectTab(UnitWindow.UnitTab.Details);
-            AssertOpen(form, page: (Panel)dialog.InfoTextPanel.OwnerComponent!, tab: "Description");
+            AssertOpen(form, page: (Panel)dialog.InfoTextPanel.OwnerComponent!, tab: PortMessage.Translate(PortText.Description));
             form.UI.General.SelectedUnit = hero;
             dialog.ShowUnit();
-            AssertOpen(form, page: (Panel)dialog.InfoLeaderPanel.OwnerComponent!, tab: "Spheres");
+            AssertOpen(form, page: (Panel)dialog.InfoLeaderPanel.OwnerComponent!, tab: PortMessage.Translate(PortText.Spheres));
             Resize(form, 640, 480);
-            AssertOpen(form, page: (Panel)dialog.InfoLeaderPanel.OwnerComponent!, tab: "Info");
+            AssertOpen(form, page: (Panel)dialog.InfoLeaderPanel.OwnerComponent!, tab: Resource(form, text: "Info"));
             Assert.True(dialog.InfoLeaderPanel.Visible);
         });
 
@@ -481,6 +481,21 @@ public sealed class SmallUnitWindowTests
         Assert.False(form.UI.UnitWindow.MainWindow.Visible);
         form.UI.UnitWindow.MainWindow.Visible = true;
         TitleSceneSizeTests.Step(form);
+    }
+
+    private static string Resource(MainForm form, string text) => form.UI.Engine.TranslateResourceString(text);
+
+    private static string[] UnitTabs(MainForm form, bool hasItems, bool withDetails)
+    {
+        string abilities = Resource(form, text: "Abilities");
+        string info = Resource(form, text: "Info");
+        if (!withDetails)
+        {
+            return hasItems ? [abilities, info, Resource(form, text: "Items")] : [abilities, info];
+        }
+
+        string details = PortMessage.Translate(form.UI.General.SelectedUnit is Hero ? PortText.Spheres : PortText.Description);
+        return hasItems ? [abilities, info, details, Resource(form, text: "Items")] : [abilities, info, details];
     }
 
     private static void CheckTabs(MainForm form, string name, string[] expectedTabs, HashSet<string> fullFaults)

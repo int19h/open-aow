@@ -877,3 +877,8 @@ msgstr "Type de partie : %s"
 #: ResStr
 msgid "Summoning %s"
 msgstr "Invocation : %s"
+
+#. not checked by a native speaker
+#: AoW/TCityScreen/QueueLB AoW/TProductionScreen/QueueLB
+msgid "Lists unit's abilities"
+msgstr "Affiche la file de production."

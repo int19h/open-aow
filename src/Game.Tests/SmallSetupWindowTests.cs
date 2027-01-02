@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Aow.Game.Events;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
@@ -9,6 +10,7 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Platform;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Tests;
 
@@ -369,7 +371,7 @@ public sealed class SmallSetupWindowTests
         Tap(form, control: row);
         Assert.NotEqual(texture, row.ImageLibraryIndexTexture);
         Assert.Equal((-1, -1), (selection.SelectedList.Selected, selection.AvailableList.Selected));
-        Assert.Equal(("Decrease", "Increase"), (selection.RemoveButton.Text, selection.AddButton.Text));
+        Assert.Equal((PortMessage.Translate(PortText.Decrease), PortMessage.Translate(PortText.Increase)), (selection.RemoveButton.Text, selection.AddButton.Text));
         int raisedCount = Press(form, selection, statistic, button: selection.AddButton, arrow: "Up", step: 1);
         int loweredCount = Press(form, selection, statistic, button: selection.RemoveButton, arrow: "Dn", step: -1);
         Assert.True(loweredCount >= raisedCount);

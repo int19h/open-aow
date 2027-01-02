@@ -5,7 +5,7 @@ using Aow.Game.Host;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Rtl;
-using static Aow.Rtl.DelphiTextCompare;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.UI.Dialogs;
@@ -130,7 +130,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         if (DisplayModesList.Selected != -1)
         {
             string modeText = DisplayModesList.Items[DisplayModesList.Selected];
-            modeText = $"{modeText} ({LowerCase(UI.Engine.TranslateResourceString(s_currentText))})";
+            modeText = $"{modeText} ({ShownCase.Lower(UI.Engine.TranslateResourceString(s_currentText))})";
             DisplayModesList.Items[DisplayModesList.Selected] = modeText;
         }
     }

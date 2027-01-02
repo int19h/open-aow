@@ -161,7 +161,9 @@ the folders in the order of their names. A language of the settings whose folder
 game shows English for it.
 
 The settings keep the tag in `Language Tag` and the number of the original in `Language` (`platform.md` section 8). The
-tag is the stronger one. A settings file with the number alone keeps its meaning.
+tag is the stronger one. A settings file with the number alone keeps its meaning. A start with no settings file, or with
+a file that was not adopted, uses the language of the device. A device language the port does not ship uses a folder of
+that language in the installed game, and otherwise English.
 
 ## 6. What the log says
 

@@ -81,7 +81,8 @@ internal static class GameTexts
             JoinForms(texts, plural);
         }
 
-        PlacedText[] portTexts = [.. PortTexts()];
+        List<PlacedText> portTexts = [.. PortTexts()];
+        FoldPlaceRepairs(texts, portTexts);
 
         // The text of a form that the port added is asked for too. Its entry has the translations of the port.
         HashSet<(string Text, string Reference)> ofPort = [.. portTexts.SelectMany(text => text.References, resultSelector: (text, reference) => (text.Text, reference))];
@@ -146,6 +147,41 @@ internal static class GameTexts
         }
 
         IEnumerable<string> Padded(ImmutableArray<string> official) => official.Concat(Enumerable.Repeat("", count: officialCount - official.Length));
+    }
+
+    // A repair of one control names the same English text as the dictionary row of that control. The export keeps the
+    // row and shows the repair. A second entry would name the place twice.
+    private static void FoldPlaceRepairs(List<PlacedText> texts, List<PlacedText> portTexts)
+    {
+        HashSet<(string Text, string Reference)> places = [.. texts.SelectMany(text => text.References, (text, reference) => (text.Text, reference))];
+        for (int portIndex = portTexts.Count - 1; portIndex >= 0; portIndex--)
+        {
+            PlacedText port = portTexts[portIndex];
+            if (port.Plural is not null || port.References.IsEmpty || port.Official.Any(string.IsNullOrEmpty)
+                || !port.References.All(reference => places.Contains((port.Text, reference))))
+            {
+                continue;
+            }
+
+            portTexts.RemoveAt(portIndex);
+            for (int rowIndex = 0; rowIndex < texts.Count; rowIndex++)
+            {
+                PlacedText row = texts[rowIndex];
+                if (row.Text != port.Text || row.Plural is not null || !row.References.Any(port.References.Contains))
+                {
+                    continue;
+                }
+
+                if (row.References.All(port.References.Contains))
+                {
+                    texts[rowIndex] = row with { Official = port.Official };
+                    continue;
+                }
+
+                texts[rowIndex] = row with { References = [.. row.References.Where(reference => !port.References.Contains(reference))] };
+                texts.Add(row with { References = [.. row.References.Where(port.References.Contains)], Official = port.Official });
+            }
+        }
     }
 
     // The port repairs single translations of the original. The game shows its text, so the translator sees that one.

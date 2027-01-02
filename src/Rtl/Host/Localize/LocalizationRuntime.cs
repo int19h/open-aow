@@ -44,10 +44,52 @@ public static class LocalizationRuntime
     public static string TextFolder
         => DelphiPaths.Combine(StartupDirectory.Length == 0 ? RtlHost.Files.CurrentDirectory : StartupDirectory, name: "Text");
 
+    /// <summary>
+    /// A test or the host says whether a language folder of the installed game holds text files. Empty means there is no folder.
+    /// </summary>
+    internal static Func<string, bool>? TextFolderHasFiles { get; set; }
+
     /// <summary>The language of the settings. The tag comes first, and a settings file without one still has the number.</summary>
     public static string ReadTag(ISettingsStore? settings)
-        => settings?.Read(LanguageTagKey) is string tag && LocalizationLanguage.IsTag(tag) ? tag
-            : LocalizationLanguage.Tag(settings?.Read(LanguageKey) is int languageNumber ? languageNumber : 1);
+        => settings?.Read(LanguageTagKey) is string tag && LocalizationLanguage.IsTag(tag)
+            ? tag
+            : settings?.Read(LanguageKey) is int languageNumber
+                ? LocalizationLanguage.Tag(languageNumber)
+                : settings is { HasNoSavedLanguage: true }
+                    ? FirstStartTag()
+                    : LocalizationLanguage.Tag(1);
+
+    /// <summary>
+    /// The language of a start that saved none. It is the language of the device when the port ships it or the installed game
+    /// has its folder, and English otherwise.
+    /// </summary>
+    internal static string FirstStartTag()
+    {
+        string? tag = DeviceLanguage(LocalizationLanguage.DeviceTag());
+        for (; tag is not null; tag = LocalizationLanguage.Next(tag))
+        {
+            if (LocalizationLanguage.IsShipped(tag) || (LocalizationLanguage.IsTag(tag) && TextFolderHasFiles?.Invoke(tag) == true))
+            {
+                return tag;
+            }
+        }
+
+        return LocalizationLanguage.English;
+    }
+
+    // A code such as de_DE.UTF-8 names the language in front of the dot.
+    private static string? DeviceLanguage(string raw)
+    {
+        int cut = raw.IndexOfAny(['.', '@']);
+        string tag = cut > 0 ? raw[..cut] : raw;
+        if (LocalizationLanguage.IsTag(tag))
+        {
+            return tag;
+        }
+
+        string primary = tag.Split('-', '_')[0];
+        return LocalizationLanguage.IsTag(primary) ? primary : null;
+    }
 
     /// <summary>
     /// The language of the running game. It is the language of the settings until the player picks another one, and

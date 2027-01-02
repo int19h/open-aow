@@ -23,7 +23,11 @@ internal sealed class LanguageFiles : ITextSource
 
     // Installed before any form loads. A language is read on its first use, once the host has installed its logger.
     [ModuleInitializer]
-    internal static void Install() => LocalizationRuntime.Install(new LanguageFiles());
+    internal static void Install()
+    {
+        LocalizationRuntime.Install(new LanguageFiles());
+        LocalizationRuntime.TextFolderHasFiles = static tag => Paths(tag, folder: LocalizationRuntime.TextFolder).Count != 0;
+    }
 
     /// <summary>
     /// The language for what a phone shows before the settings are read. It is the one of the device when the port ships its
