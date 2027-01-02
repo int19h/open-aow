@@ -80,7 +80,7 @@ public sealed class CheckedTemplate790Tests
             WithLog(log, () =>
             {
                 OpenPreview(form, city);
-                string template = Assert.Single(log).Path;
+                string template = RtlHost.Files.HostPath(Assert.Single(log).Path);
                 string shadow = Shadow(template);
                 File.WriteAllBytes(shadow, bytes: File.ReadAllBytes(template));
                 OpenPreview(form, city);
@@ -161,7 +161,7 @@ public sealed class CheckedTemplate790Tests
                 WithLog(log, () =>
                 {
                     OpenPreview(form, city);
-                    string template = Assert.Single(log).Path;
+                    string template = RtlHost.Files.HostPath(Assert.Single(log).Path);
                     File.WriteAllBytes(Shadow(template), bytes: [1, 2, 3, 4]);
                     log.Clear();
                     messages.Clear();
