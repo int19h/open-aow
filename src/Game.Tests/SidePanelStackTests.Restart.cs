@@ -110,7 +110,7 @@ public sealed class SidePanelRestartTests : SidePanelTestBase
                     form.UI.NewTurnDialog.Window.Visible = false;
                     TitleSceneSizeTests.Step(form);
                     TitleSceneSizeTests.Step(form);
-                    Assert.Equal((1_024, 768), (form.UI.General.Manager.WinWidth, form.UI.General.Manager.WinHeight));
+                    Assert.Equal((1_920, 1_080), (form.UI.General.Manager.WinWidth, form.UI.General.Manager.WinHeight));
                     if (moved.Length == 0)
                     {
                         _ = MoveEventsAndMinimizeWorldMap(form);

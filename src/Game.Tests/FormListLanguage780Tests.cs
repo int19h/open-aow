@@ -394,6 +394,46 @@ public sealed class FormListLanguage780Tests
                 5 => "Muestra la cola de producción.",
                 _ => "Shows the production queue.",
             },
+            ("TVideoDialog", "ResSwLbl", "Full Screen") => column switch
+            {
+                2 => "Vollbild",
+                3 => "Plein écran",
+                4 => "Schermo intero",
+                5 => "Pantalla completa",
+                _ => source,
+            },
+            ("TVideoDialog", "LargeTitleLbl", "Large Title Screen") => column switch
+            {
+                2 => "Großer Titelbildschirm",
+                3 => "Grand écran de titre",
+                4 => "Schermata del titolo grande",
+                5 => "Pantalla de título grande",
+                _ => source,
+            },
+            ("TVideoDialog", "LargeTitleCB", "In full screen, the title screen is as large as it fits. Otherwise it has the same scale as the game.") => column switch
+            {
+                2 => "Im Vollbild ist der Titelbildschirm so groß wie möglich. Andernfalls hat er dieselbe Skalierung wie das Spiel.",
+                3 => "En plein écran, l’écran de titre est aussi grand que possible. Sinon, il utilise la même échelle que le jeu.",
+                4 => "A schermo intero, la schermata del titolo è più grande possibile. Altrimenti usa la stessa scala del gioco.",
+                5 => "A pantalla completa, la pantalla de título es tan grande como cabe. En caso contrario, usa la misma escala que el juego.",
+                _ => source,
+            },
+            ("TVideoDialog", "VideoLbl", "Scaling") => column switch
+            {
+                2 => "Skalierung",
+                3 => "Mise à l’échelle",
+                4 => "Ridimensionamento",
+                5 => "Escalado",
+                _ => source,
+            },
+            ("TVideoDialog", "ResCB", "Shows the game on the whole desktop instead of in a window.") => column switch
+            {
+                2 => "Zeigt das Spiel auf dem gesamten Desktop statt in einem Fenster.",
+                3 => "Affiche le jeu sur tout le bureau au lieu d’une fenêtre.",
+                4 => "Mostra il gioco sull’intero desktop invece che in una finestra.",
+                5 => "Muestra el juego en todo el escritorio en lugar de en una ventana.",
+                _ => source,
+            },
             _ => null,
         };
 

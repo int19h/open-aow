@@ -14,10 +14,10 @@ directory. Without either (unless `--single-directory PATH` is given), the host 
 
 Files and typed JSON settings go to the user data directory. `--user-data PATH`
 selects that directory. `--single-directory PATH` selects one directory for both
-layers. `--fullscreen` and `--windowed` each override the saved display mode for that
-run. A forced run that the player does not touch writes neither the mode nor the
-size. Alt+Enter and Apply in the video options still save the mode and the size.
-Passing `--fullscreen` and `--windowed` together is refused.
+layers. `--fullscreen`, `--windowed` and `--scale N` override the saved display mode and scale for
+that run. A forced value that the player does not touch is not written. Alt+Enter saves the mode,
+and Apply in the video options saves both mode and scale. Passing `--fullscreen` and `--windowed`
+together is refused.
 
 On a touch screen a tap is a left click and a finger that stays down is the right button. One finger
 scrolls the map or a list, and drags with the left button elsewhere. Two fingers zoom the whole
@@ -51,7 +51,8 @@ hide the system bars.
 The windows are 2202 by 1116, 2266 by 1488, 2752 by 2064 and 2160 by 1080 pixels. On a desktop without room for
 them the game takes the largest scale that fits, as for `--scale`, and the image keeps its size
 in game pixels. An unknown name ends the game with the
-list of the known names. The mode of the device applies to that run only, as `--windowed` does.
+list of the known names. The mode and scale of the device apply to that run only, as `--windowed`
+and `--scale` do.
 
 `--no-vsync` presents without waiting for the vertical blank, which the `Video/VSync`
 setting 0 also does. Vsync is on by default.

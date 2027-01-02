@@ -892,3 +892,38 @@ msgstr "Modalità turno: %s"
 #: AoW/TCityScreen/QueueLB AoW/TProductionScreen/QueueLB
 msgid "Lists unit's abilities"
 msgstr "Mostra la coda di produzione."
+
+#. not checked by a native speaker
+#: AoW/TVideoDialog/VideoLbl
+msgid "Scaling"
+msgstr "Ridimensionamento"
+
+#. not checked by a native speaker
+#: AoW/TVideoDialog/ResCB
+msgid "Shows the game on the whole desktop instead of in a window."
+msgstr "Mostra il gioco sull’intero desktop invece che in una finestra."
+
+#. not checked by a native speaker
+#: AoW/TVideoDialog/ResSwLbl
+msgid "Full Screen"
+msgstr "Schermo intero"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.VideoScale
+msgid "%0:dx (%1:dx%2:d)"
+msgstr "%0:dx (%1:dx%2:d)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.VideoScaleCurrent
+msgid "%0:dx (%1:dx%2:d) (%3:s)"
+msgstr "%0:dx (%1:dx%2:d) (%3:s)"
+
+#. not checked by a native speaker
+#: AoW/TVideoDialog/LargeTitleLbl
+msgid "Large Title Screen"
+msgstr "Schermata del titolo grande"
+
+#. not checked by a native speaker
+#: AoW/TVideoDialog/LargeTitleCB
+msgid "In full screen, the title screen is as large as it fits. Otherwise it has the same scale as the game."
+msgstr "A schermo intero, la schermata del titolo è più grande possibile. Altrimenti usa la stessa scala del gioco."

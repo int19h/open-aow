@@ -1,3 +1,4 @@
+using Aow.Game.Host;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using Microsoft.Extensions.Logging;
@@ -7,8 +8,8 @@ namespace Aow.Platform;
 
 public sealed class SdlHost : IRtlHost, IDisposable
 {
-    public SdlHost(string gameRoot, string? userDirectory = null, int scale = 1, bool? fullscreen = null, bool hidden = false, IDialogService? dialogs = null, bool? vsync = null, ILoggerFactory? loggerFactory = null, bool displayModeForced = false, (int Width, int Height)? minimumImage = null, string? settingsDirectory = null)
-        : this(gameRoot, userDirectory: userDirectory, scale: scale, fullscreen: fullscreen, hidden: hidden, dialogs: dialogs, vsync: vsync, loggerFactory: loggerFactory, displayModeForced: displayModeForced, reportInputExceptions: false, minimumImage: minimumImage, settingsDirectory: settingsDirectory, playerSeesFiles: true)
+    public SdlHost(string gameRoot, string? userDirectory = null, int scale = 1, bool? fullscreen = null, bool hidden = false, IDialogService? dialogs = null, bool? vsync = null, ILoggerFactory? loggerFactory = null, bool displayModeForced = false, (int Width, int Height)? minimumImage = null, string? settingsDirectory = null, bool scaleForced = false, FullscreenCapability? fullscreenCapability = null)
+        : this(gameRoot, userDirectory: userDirectory, scale: scale, fullscreen: fullscreen, hidden: hidden, dialogs: dialogs, vsync: vsync, loggerFactory: loggerFactory, displayModeForced: displayModeForced, reportInputExceptions: false, minimumImage: minimumImage, settingsDirectory: settingsDirectory, playerSeesFiles: true, scaleForced: scaleForced, fullscreenCapability: fullscreenCapability)
     {
     }
 
@@ -16,10 +17,10 @@ public sealed class SdlHost : IRtlHost, IDisposable
     /// The host a player runs. An input or drawing error is reported and the game continues.
     /// A test host and the headless host use the constructor, and the error leaves the run.
     /// </summary>
-    public static SdlHost ForPlayer(string gameRoot, string? userDirectory = null, int scale = 1, bool? fullscreen = null, bool hidden = false, IDialogService? dialogs = null, bool? vsync = null, ILoggerFactory? loggerFactory = null, bool displayModeForced = false, (int Width, int Height)? minimumImage = null, string? settingsDirectory = null, bool playerSeesFiles = true)
-        => new(gameRoot, userDirectory: userDirectory, scale: scale, fullscreen: fullscreen, hidden: hidden, dialogs: dialogs, vsync: vsync, loggerFactory: loggerFactory, displayModeForced: displayModeForced, reportInputExceptions: true, minimumImage: minimumImage, settingsDirectory: settingsDirectory, playerSeesFiles: playerSeesFiles);
+    public static SdlHost ForPlayer(string gameRoot, string? userDirectory = null, int scale = 1, bool? fullscreen = null, bool hidden = false, IDialogService? dialogs = null, bool? vsync = null, ILoggerFactory? loggerFactory = null, bool displayModeForced = false, (int Width, int Height)? minimumImage = null, string? settingsDirectory = null, bool playerSeesFiles = true, bool scaleForced = false, FullscreenCapability? fullscreenCapability = null)
+        => new(gameRoot, userDirectory: userDirectory, scale: scale, fullscreen: fullscreen, hidden: hidden, dialogs: dialogs, vsync: vsync, loggerFactory: loggerFactory, displayModeForced: displayModeForced, reportInputExceptions: true, minimumImage: minimumImage, settingsDirectory: settingsDirectory, playerSeesFiles: playerSeesFiles, scaleForced: scaleForced, fullscreenCapability: fullscreenCapability);
 
-    private SdlHost(string gameRoot, string? userDirectory, int scale, bool? fullscreen, bool hidden, IDialogService? dialogs, bool? vsync, ILoggerFactory? loggerFactory, bool displayModeForced, bool reportInputExceptions, (int Width, int Height)? minimumImage, string? settingsDirectory, bool playerSeesFiles)
+    private SdlHost(string gameRoot, string? userDirectory, int scale, bool? fullscreen, bool hidden, IDialogService? dialogs, bool? vsync, ILoggerFactory? loggerFactory, bool displayModeForced, bool reportInputExceptions, (int Width, int Height)? minimumImage, string? settingsDirectory, bool playerSeesFiles, bool scaleForced, FullscreenCapability? fullscreenCapability)
     {
         PlayerSeesFiles = playerSeesFiles;
         LoggerFactory = loggerFactory ?? NullLoggerFactory.Instance;
@@ -32,11 +33,28 @@ public sealed class SdlHost : IRtlHost, IDisposable
         Display = new SdlDisplayHost("OpenAoW", width: minimumWidth, height: minimumHeight, scale: scale, hidden: true)
         {
             DisplayModeForced = displayModeForced,
+            ScaleForced = scaleForced,
+            FullscreenCapability = fullscreenCapability ?? SdlDisplayHost.DefaultFullscreenCapability,
             ReportInputExceptions = reportInputExceptions,
             CanRevealWhenAsked = !hidden,
         };
         try
         {
+            if (!scaleForced)
+            {
+                if (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Scale") is int storedScale && storedScale > 0)
+                {
+                    Display.Scale = storedScale;
+                }
+                else if (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width") is int || Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Height") is int)
+                {
+                    int legacyWidth = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width") is int width ? width : 640;
+                    int legacyHeight = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Height") is int height ? height : 480;
+                    (int desktopWidth, int desktopHeight) = Display.DesktopSize;
+                    Display.Scale = VideoScale.FromLegacySize(legacyWidth, legacyHeight, desktopWidth, desktopHeight, minimumWidth, minimumHeight, fullscreen: true).Scale;
+                }
+            }
+
             Display.Fullscreen = fullscreen ?? (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Mode") is not int mode || mode != 0);
             // The port's own setting, absent from the original: on unless it reads 0.
             Display.VSync = vsync ?? (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\VSync") is not int interval || interval != 0);

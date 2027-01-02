@@ -76,6 +76,16 @@ The app compresses its saves (`docs/specs/own-formats.md`, section 2.1). The gam
 them as they are, and the app loads the open saves of a computer. `aowconv decompress` makes an open
 JSON file of one.
 
+## Windows on an iPad
+
+iPadOS decides the size, the place and the direction of the game's window, and the player changes them
+with the window controls. The picture follows the window in every shape. Video Settings shows whether
+the window fills the screen, and the player cannot change it there.
+
+The smallest window holds 640x320 game pixels at the chosen scale. iPadOS enlarges a smaller window
+when a larger scale is chosen, but not to every width. The game then takes the largest scale that
+fits the window. On an iPhone the game always fills the screen in landscape.
+
 ## Touch
 
 | gesture | effect |

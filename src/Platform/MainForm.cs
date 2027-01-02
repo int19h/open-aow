@@ -60,8 +60,6 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     /// on the title scene, whatever the settings say.</param>
     public static MainForm Create(IDisplayHost host, string argument = "", bool mute = true, bool audioOutput = false, bool playIntro = false, Action<GameEngine>? engineCreated = null)
     {
-        VideoDialog.DesktopSize = () => host.DesktopSize;
-        VideoDialog.FullscreenSizes = () => host.FullscreenSizes;
         Startup.InitializeAll();
         // The engine takes the input before the context exists, and the input reads the context at each choice.
         UIContext? ui = null;
@@ -161,16 +159,8 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             AudioPlayback.SetMusicVolume(UI.SoundDialog.MusicVolumeSlider.Position);
             AudioPlayback.SetSfxVolume(UI.SoundDialog.EffectsVolumeSlider.Position);
         }
-        int displayWidth = UI.Engine.Registry.ReadDisplayWidth();
-        int displayHeight = UI.Engine.Registry.ReadDisplayHeight();
-        if (displayWidth <= 0 || displayHeight <= 0)
-        {
-            // A non-positive stored size takes the original's absent-setting default (AoWReg.pas:353,
-            // 364). Every reader of the chosen size then sees a valid pair.
-            displayWidth = 640;
-            displayHeight = 480;
-        }
-        VideoDialog.SetVideoSize(UI.VideoDialog, displayWidth, displayHeight);
+        VideoDialog.SetVideoScale(UI.VideoDialog, scale: _host.RequestedScale);
+        UI.VideoDialog.LargeTitleScreen = UI.Engine.Registry.ReadLargeTitleScreen();
         VideoDialog.SetVideoMode(UI.VideoDialog, fullScreen: _host.Fullscreen ? VideoDialog.ScreenMode.Game : VideoDialog.ScreenMode.Windowed);
         if (_host.Fullscreen)
         {
@@ -263,12 +253,18 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         {
             VideoDialog.SetVideoMode(UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Windowed);
         }
+
+        if (UI.VideoDialog.Window.Visible)
+        {
+            UI.VideoDialog.ShowModes();
+        }
     }
 
     public void DisplayResizeBackSurface(int width, int height)
     {
-        // The host's minimum image is the window's. The full screen image comes from the video settings.
-        (int minimumWidth, int minimumHeight) = _host.Fullscreen ? (640, 480) : _host.MinimumImage;
+        // Desktop full screen keeps 640 by 480. Phones and tablets use their shared minimum in
+        // every system mode, including the read-only full screen of an iPad.
+        (int minimumWidth, int minimumHeight) = _host.FullscreenCapability == FullscreenCapability.Changeable && _host.Fullscreen ? (640, 480) : _host.MinimumImage;
         UI.General.Manager.WinWidth = Math.Max(minimumWidth, Display.BackSurfaceWidth);
         UI.General.Manager.WinHeight = Math.Max(minimumHeight, Display.BackSurfaceHeight);
         UI.General.ResetLayout();
@@ -774,7 +770,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             }
         }
 
-        // A pixel-size change, including a density change. Full screen reads the desktop again.
+        // A pixel-size change, including a density change. Full screen reads the real output again.
         UI.VideoDialog.DesktopChanged();
     }
 
@@ -843,15 +839,20 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         registry.WriteMainWindowState(_windowState);
         registry.WriteString(0, value: UI.MultiWindow.TcpNameEdit.Text);
         registry.WriteString(1, value: UI.MultiWindow.IPAddressEdit.Text);
-        // A mode from --fullscreen or --windowed applies to this run. The write keeps the saved mode
-        // and size unless the player chose a mode.
-        bool forcedAndUntouched = _host is SdlDisplayHost display && display.DisplayModeForced && !display.DisplayModeChosenByPlayer;
-        if (!forcedAndUntouched)
+        // Command-line values apply to this run. Applying the dialog saves both choices. Alt+Enter
+        // saves the mode, and leaves a forced scale for this run only.
+        bool modeForcedAndUntouched = _host is SdlDisplayHost display && display.DisplayModeForced && !display.DisplayModeChosenByPlayer;
+        bool scaleForcedAndUntouched = _host is SdlDisplayHost scaleDisplay && scaleDisplay.ScaleForced && !scaleDisplay.ScaleChosenByPlayer;
+        if (!modeForcedAndUntouched)
         {
-            registry.WriteDisplayWidth(UI.VideoDialog.DisplayWidth);
-            registry.WriteDisplayHeight(UI.VideoDialog.DisplayHeight);
             registry.WriteDisplayMode(_host.Fullscreen ? 1 : 0);
         }
+
+        if (!scaleForcedAndUntouched)
+        {
+            registry.WriteDisplayScale(UI.VideoDialog.Scale);
+        }
+        registry.WriteLargeTitleScreen(UI.VideoDialog.LargeTitleScreen);
         registry.WriteUseDirectSound(UI.SoundDialog.Settings.UseDirectSound);
         registry.WriteSfxEnabled(UI.SoundDialog.Settings.SfxEnabled);
         registry.WriteMusicEnabled(UI.SoundDialog.Settings.MusicEnabled);

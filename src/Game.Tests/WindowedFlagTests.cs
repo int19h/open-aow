@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
+using Aow.Game.Host;
 using Aow.Game.UI.Dialogs;
 using Aow.Platform;
 using SDL;
@@ -142,6 +143,30 @@ public sealed class WindowedFlagRunTests
         }
     }
 
+    [InstalledSdlWindowFact]
+    public void LegacyDisplaySizeMigratesAtStartup()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(WindowedFlagRunTests), methodName: nameof(LegacyDisplaySizeMigratesAtStartup), output: null))
+        {
+            return;
+        }
+
+        DirectoryInfo user = Directory.CreateTempSubdirectory("openaow-815-legacy-");
+        try
+        {
+            Seed(user.FullName, displayMode: 1, width: 1_920, height: 1_080);
+            using SdlHost host = new(InstalledSave.Root, userDirectory: user.FullName, scale: 1, fullscreen: null, hidden: true, dialogs: new QuietDialogs(), vsync: false);
+            (int desktopWidth, int desktopHeight) = host.Display.DesktopSize;
+            int expected = VideoScale.FromLegacySize(1_920, 1_080, desktopWidth, desktopHeight, 640, 480, fullscreen: true).Scale;
+            Assert.Equal(expected, host.Display.Scale);
+            Assert.True(host.Display.Fullscreen);
+        }
+        finally
+        {
+            user.Delete(recursive: true);
+        }
+    }
+
     [InstalledManifestWindowFact]
     public async Task AForcedModeStaysUnlessThePlayerSwitches()
         => await Isolate(nameof(AForcedModeStaysUnlessThePlayerSwitches), () =>
@@ -150,6 +175,25 @@ public sealed class WindowedFlagRunTests
             RunCase(savedMode: 0, fullscreen: true, play: null, expectedMode: 0);
             RunCase(savedMode: 1, fullscreen: true, play: SwitchWithAltEnter, expectedMode: 0);
             RunCase(savedMode: 0, fullscreen: false, play: SwitchWithTheVideoDialog, expectedMode: 1);
+        });
+
+    [InstalledManifestWindowFact]
+    public async Task AForcedScaleStaysUnlessThePlayerApplies()
+        => await Isolate(nameof(AForcedScaleStaysUnlessThePlayerApplies), () =>
+        {
+            RunFold(name: "forced-scale", fullscreen: false, savedMode: 0, width: null, height: null, play: null,
+                check: directory => Assert.Equal(3, Assert.IsType<int>(ReadSetting(directory, key: "Video/Scale"))),
+                displayModeForced: true, scale: 2, scaleForced: true, savedScale: 3);
+            RunFold(name: "chosen-scale", fullscreen: false, savedMode: 0, width: null, height: null,
+                play: (form, _) =>
+                {
+                    VideoDialog video = form.UI.VideoDialog;
+                    video.ShowModes();
+                    video.DisplayModesList.Selected = 0;
+                    video.ApplyBtnClick();
+                },
+                check: directory => Assert.Equal(1, Assert.IsType<int>(ReadSetting(directory, key: "Video/Scale"))),
+                displayModeForced: true, scale: 2, scaleForced: true, savedScale: 3);
         });
 
     [InstalledManifestWindowFact]
@@ -164,13 +208,14 @@ public sealed class WindowedFlagRunTests
             check: directory =>
             {
                 Assert.Equal(0, ReadDisplayMode(directory));
-                Assert.Equal(640, Assert.IsType<int>(ReadSetting(directory, key: "Video/Display Width")));
-                Assert.Equal(480, Assert.IsType<int>(ReadSetting(directory, key: "Video/Display Height")));
+                Assert.Equal(1, Assert.IsType<int>(ReadSetting(directory, key: "Video/Scale")));
             }));
 
     [InstalledManifestWindowFact]
     public async Task ApplyOfTheCurrentWindowSavesThatMode()
-        => await Isolate(nameof(ApplyOfTheCurrentWindowSavesThatMode), () => RunFold(
+    {
+        int applied = 0;
+        await Isolate(nameof(ApplyOfTheCurrentWindowSavesThatMode), () => RunFold(
             name: "apply-window",
             fullscreen: false,
             displayModeForced: true,
@@ -181,23 +226,24 @@ public sealed class WindowedFlagRunTests
             {
                 VideoDialog video = form.UI.VideoDialog;
                 video.ShowModes();
-                Assert.Equal(0, video.CurrentMode());
-                Assert.Equal(0, video.DisplayModesList.Selected);
+                Assert.Equal(host.Display.Scale - 1, video.CurrentMode());
+                Assert.Equal(host.Display.Scale - 1, video.DisplayModesList.Selected);
                 video.ApplyBtnClick();
                 form.Run((int)form.Display.PresentedFrames + 2);
                 Assert.False(host.Display.Fullscreen);
+                applied = video.Scale;
             },
             check: directory =>
             {
                 Assert.Equal(0, ReadDisplayMode(directory));
-                Assert.Equal(1_024, Assert.IsType<int>(ReadSetting(directory, key: "Video/Display Width")));
-                Assert.Equal(768, Assert.IsType<int>(ReadSetting(directory, key: "Video/Display Height")));
+                Assert.Equal(applied, Assert.IsType<int>(ReadSetting(directory, key: "Video/Scale")));
             }));
+    }
 
     [InstalledManifestWindowFact]
     public async Task ApplyOfAFullScreenSizeSavesThatMode()
     {
-        (int Width, int Height) applied = default;
+        int applied = 0;
         await Isolate(nameof(ApplyOfAFullScreenSizeSavesThatMode), () => RunFold(
             name: "apply-size",
             fullscreen: true,
@@ -205,12 +251,11 @@ public sealed class WindowedFlagRunTests
             savedMode: 0,
             width: 640,
             height: 480,
-            play: (form, host) => applied = ApplyDifferentFullScreenSize(form, host, avoidWidth: 640, avoidHeight: 480),
+            play: (form, host) => applied = ApplyDifferentFullScreenSize(form, host),
             check: directory =>
             {
                 Assert.Equal(1, ReadDisplayMode(directory));
-                Assert.Equal(applied.Width, Assert.IsType<int>(ReadSetting(directory, key: "Video/Display Width")));
-                Assert.Equal(applied.Height, Assert.IsType<int>(ReadSetting(directory, key: "Video/Display Height")));
+                Assert.Equal(applied, Assert.IsType<int>(ReadSetting(directory, key: "Video/Scale")));
             }));
     }
 
@@ -353,14 +398,14 @@ public sealed class WindowedFlagRunTests
         guard.Verify();
     }
 
-    private static void RunFold(string name, bool? fullscreen, int savedMode, int? width, int? height, Action<MainForm, SdlHost>? play, Action<string> check, bool displayModeForced = false)
+    private static void RunFold(string name, bool? fullscreen, int savedMode, int? width, int? height, Action<MainForm, SdlHost>? play, Action<string> check, bool displayModeForced = false, int scale = 1, bool scaleForced = false, int? savedScale = null)
     {
         DirectoryInfo user = Directory.CreateTempSubdirectory($"openaow-537-{name}-");
         QuietDialogs dialogs = new();
         try
         {
-            Seed(user.FullName, displayMode: savedMode, width: width, height: height);
-            using (SdlHost host = new(InstalledSave.Root, userDirectory: user.FullName, scale: 1, fullscreen: fullscreen, hidden: true, dialogs: dialogs, vsync: false, displayModeForced: displayModeForced))
+            Seed(user.FullName, displayMode: savedMode, width: width, height: height, scale: savedScale);
+            using (SdlHost host = new(InstalledSave.Root, userDirectory: user.FullName, scale: scale, fullscreen: fullscreen, hidden: true, dialogs: dialogs, vsync: false, displayModeForced: displayModeForced, scaleForced: scaleForced))
             {
                 RtlHost.InstallHost(host);
                 using MainForm form = MainForm.Create(host.Display);
@@ -377,28 +422,17 @@ public sealed class WindowedFlagRunTests
         }
     }
 
-    private static (int Width, int Height) ApplyDifferentFullScreenSize(MainForm form, SdlHost host, int avoidWidth, int avoidHeight)
+    private static int ApplyDifferentFullScreenSize(MainForm form, SdlHost host)
     {
         VideoDialog video = form.UI.VideoDialog;
         video.ShowModes();
-        IReadOnlyList<(int Width, int Height)> sizes = host.Display.FullscreenSizes;
-        int sizeIndex = -1;
-        for (int i = 0; i < sizes.Count; i++)
-        {
-            if (sizes[i].Width != avoidWidth || sizes[i].Height != avoidHeight)
-            {
-                sizeIndex = i;
-                break;
-            }
-        }
-
-        Assert.True(sizeIndex >= 0, userMessage: "no full screen size differs from the saved size");
-        video.DisplayModesList.Selected = sizeIndex + 1;
+        int selected = video.DisplayModesList.Items.Count > 1 ? 1 : 0;
+        video.DisplayModesList.Selected = selected;
         video.ApplyBtnClick();
         form.Run((int)form.Display.PresentedFrames + 2);
         Assert.True(host.Display.Fullscreen);
-        Assert.Equal(sizes[sizeIndex], (video.DisplayWidth, video.DisplayHeight));
-        return sizes[sizeIndex];
+        Assert.Equal(selected + 1, video.Scale);
+        return video.Scale;
     }
 
     private static void SwitchWithAltEnter(MainForm form, SdlHost host)
@@ -414,17 +448,22 @@ public sealed class WindowedFlagRunTests
         Assert.False(host.Display.Fullscreen);
         VideoDialog video = form.UI.VideoDialog;
         video.ShowModes();
-        Assert.True(video.DisplayModesList.Items.Count > 1);
-        video.DisplayModesList.Selected = 1;
+        Assert.True(video.DisplayModesList.Items.Count > 0);
+        video.FullscreenCheckBox.Checked = true;
+        video.FullscreenCBChange(video.FullscreenCheckBox);
         video.ApplyBtnClick();
         form.Run((int)form.Display.PresentedFrames + 2);
         Assert.True(host.Display.Fullscreen);
     }
 
-    private static void Seed(string directory, int displayMode, int? width = null, int? height = null)
+    private static void Seed(string directory, int displayMode, int? width = null, int? height = null, int? scale = null)
     {
         JsonSettingsStore store = new(directory);
         store.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Display Mode", value: displayMode);
+        if (scale is int storedScale)
+        {
+            store.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Scale", value: storedScale);
+        }
         if (width is int seededWidth)
         {
             store.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width", value: seededWidth);

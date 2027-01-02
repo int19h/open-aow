@@ -527,13 +527,13 @@ public abstract class EventWindowGameOver689TestBase(ITestOutputHelper output) :
         HeadlessDisplayHost host = (HeadlessDisplayHost)form.Display.Host;
         host.DesktopSize = (1_280, 960);
         host.Fullscreen = true;
-        ui.Engine.Registry.WriteAllowResolutionSwitches(true);
-        VideoDialog.SetVideoSize(ui.VideoDialog, width: 1_280, height: 960);
+        ui.Engine.Registry.WriteLargeTitleScreen(true);
+        VideoDialog.SetVideoScale(ui.VideoDialog, scale: 1);
         VideoDialog.SetVideoMode(ui.VideoDialog, fullScreen: VideoDialog.ScreenMode.Windowed);
         VideoDialog.SetVideoMode(ui.VideoDialog, fullScreen: VideoDialog.ScreenMode.Game);
         Run(form, count: 5);
         Assert.Equal((1_280, 960), (form.Display.BackSurfaceWidth, form.Display.BackSurfaceHeight));
-        FieldInfo modes = typeof(VideoDialog).GetField("_displayModes", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!;
+        FieldInfo modes = typeof(VideoDialog).GetField("_choices", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!;
         object? kept = modes.GetValue(ui.VideoDialog);
         modes.SetValue(ui.VideoDialog, value: null);
         DuringPlay(map, () => map.PlayerControl.GameOver(human, status: GameOverStatus.Lost));

@@ -825,6 +825,34 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
         Assert.True(nextWidth > width && nextHeight > height);
     }
 
+    [SdlWindowFact]
+    public unsafe void ChangingScaleMapsTheNextMouseEventWithTheNewScale()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopWindowTests), methodName: nameof(ChangingScaleMapsTheNextMouseEventWithTheNewScale), output: _output))
+        {
+            return;
+        }
+
+        using Window window = new(scale: 1);
+        window.Host.Scale = 2;
+        window.Pump();
+        Assert.Equal(2, window.Host.Scale);
+        Assert.Equal(2, window.Host.RequestedScale);
+        float density = SDL_GetWindowPixelDensity(SdlWindow());
+        SDL_WindowID id = SDL_GetWindowID(SdlWindow());
+        SDL_Event motion = new() { motion = new SDL_MouseMotionEvent { type = SDL_EventType.SDL_EVENT_MOUSE_MOTION, windowID = id, x = 100 / density, y = 80 / density } };
+        Assert.True(SDL_PushEvent(&motion), userMessage: SDL_GetError());
+        window.Pump();
+        Assert.Equal((50, 40), window.Sink.Moves[^1]);
+
+        window.Host.Scale = 1;
+        window.Pump();
+        SDL_Event secondMotion = new() { motion = new SDL_MouseMotionEvent { type = SDL_EventType.SDL_EVENT_MOUSE_MOTION, windowID = id, x = 400 / density, y = 400 / density } };
+        Assert.True(SDL_PushEvent(&secondMotion), userMessage: SDL_GetError());
+        window.Pump();
+        Assert.Equal((80, 160), window.Sink.Moves[^1]);
+    }
+
     private sealed class Dialogs : IDialogService
     {
         public List<string> Texts { get; } = [];
@@ -834,6 +862,12 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
             Texts.Add(request.Text);
             return request.DefaultResult;
         }
+    }
+
+    private static unsafe void PushWindowModeEvent(SDL_EventType type)
+    {
+        SDL_Event sdlEvent = new() { window = new SDL_WindowEvent { type = type, windowID = SDL_GetWindowID(SdlWindow()) } };
+        Assert.True(SDL_PushEvent(&sdlEvent), userMessage: SDL_GetError());
     }
 
     // Alt+Return as SDL delivers it, through the host's event pump and input mapper.
@@ -948,25 +982,28 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
             Assert.Equal((1_000, 700), BackSurface());
             Assert.Equal((1_000, 700), (form.UI.General.Manager.WinWidth, form.UI.General.Manager.WinHeight));
 
-            // A full screen entry of the video dialog switches to full screen at its size.
+            // The full screen box switches modes, and the scale list keeps the running scale.
             video.ShowModes();
-            Assert.True(video.DisplayModesList.Items.Count > 1);
-            (int Width, int Height) mode = host.Display.FullscreenSizes[0];
-            video.DisplayModesList.Selected = 1;
+            Assert.True(video.DisplayModesList.Items.Count > 0);
+            video.DisplayModesList.Selected = ranScale - 1;
+            video.FullscreenCheckBox.Checked = true;
+            video.FullscreenCBChange(video.FullscreenCheckBox);
             video.ApplyBtnClick();
             Frames(2);
             Assert.True(host.Display.Fullscreen);
+            (int Width, int Height) mode = (host.Display.OutputSize.Width / ranScale, host.Display.OutputSize.Height / ranScale);
             Assert.Equal(mode, BackSurface());
-            Assert.Equal(mode, (video.DisplayWidth, video.DisplayHeight));
-            Assert.Equal(1, video.CurrentMode());
+            Assert.Equal(ranScale, video.Scale);
+            Assert.Equal(ranScale - 1, video.CurrentMode());
 
-            // The desktop window entry switches back, and the window returns at its size.
-            video.DisplayModesList.Selected = 0;
+            // Clearing the box switches back, and the window returns at its size.
+            video.FullscreenCheckBox.Checked = false;
+            video.FullscreenCBChange(video.FullscreenCheckBox);
             video.ApplyBtnClick();
             Frames(2);
             Assert.False(host.Display.Fullscreen);
             Assert.Equal((1_000, 700), BackSurface());
-            Assert.Equal(0, video.CurrentMode());
+            Assert.Equal(ranScale - 1, video.CurrentMode());
 
             // Alt+Return swaps to the chosen full screen size and back to the window.
             PushAltReturn();
@@ -978,6 +1015,17 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
             Assert.False(host.Display.Fullscreen);
             Assert.Equal((1_000, 700), BackSurface());
             Assert.Equal(ranScale, host.Display.Scale);
+
+            video.ShowModes();
+            Assert.False(video.FullscreenCheckBox.Checked);
+            host.Display.Fullscreen = true;
+            PushWindowModeEvent(SDL_EventType.SDL_EVENT_WINDOW_ENTER_FULLSCREEN);
+            Frames(2);
+            Assert.True(video.FullscreenCheckBox.Checked);
+            host.Display.Fullscreen = false;
+            PushWindowModeEvent(SDL_EventType.SDL_EVENT_WINDOW_LEAVE_FULLSCREEN);
+            Frames(2);
+            Assert.False(video.FullscreenCheckBox.Checked);
             Assert.Empty(dialogs.Texts);
             guard.Verify();
         }
