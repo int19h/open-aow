@@ -216,7 +216,7 @@ public sealed class RandomBattleMapGenerator
         string fullName = FileBoundary.ReadName(Creator.Engine.StartupDirectory + fileName);
         if (combat is null)
         {
-            (GameMap? map, FileLogRecord? record) = Creator.Engine.LoadHsmMap(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap);
+            (GameMap? map, FileLogRecord? record) = Creator.Engine.LoadCheckedPreview(fullName, profile: GameProfile.TacticalMap);
             if (map is null)
             {
                 FileDialogWindow.PresentRecordedFailure(fullName, recorded: record);

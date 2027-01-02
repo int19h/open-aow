@@ -87,9 +87,14 @@ JSON file of one.
 | drag elsewhere, such as on a scroll bar | drag with the left button |
 | pinch | zoom the whole screen, up to four times |
 | drag with two fingers | move the zoomed view, and the map when the view is at its end |
+| Pencil squeeze | right button while squeezed, when the system setting is not Off |
+| Pencil double tap | one right click, when the system setting is not Off |
+| Pencil hover | game cursor and tooltips, without scrolling at the map edge |
 
-No cursor shows for a finger or a pencil. A mouse or a trackpad has the game's cursor from its first
-movement until the next touch, and the system's pointer stays hidden.
+No cursor shows for a finger. A mouse, a trackpad or a hovering Pencil has the game's cursor until
+the next touch, and the system's pointer stays hidden. A squeeze during contact cancels that contact.
+The action uses the hover place, or the last tip place when there is no hover. Pressure, tilt and
+rotation do nothing.
 
 A tap in a text field opens the on-screen keyboard, and SDL moves the view up when the keyboard
 covers the field.

@@ -4,29 +4,50 @@ using KeyCode = Aow.Game.UI.Controls.VirtualKey;
 
 namespace Aow.Platform;
 
+public enum PointerSource
+{
+    Mouse,
+    Finger,
+    Pen,
+}
+
 /// <summary>SDL keycodes and USB scancodes translated to the VCL event vocabulary.</summary>
 public sealed class InputMapper
 {
     private const int AndroidBackScancode = 282;
+    private const byte RightButton = 3;
 
     private int _modifiers;
-    private uint _buttons;
     private bool _inside;
     private (byte Button, ulong Time, float X, float Y)? _firstPress;
     private byte _doubleButton;
     private float _wheelY;
 
+    internal bool PenRightHeld { get; private set; }
+    internal bool MouseRightHeld { get; private set; }
+    internal bool FingerRightHeld { get; private set; }
+
+    private (int X, int Y)? _squeezePoint;
+
     public void Reset()
     {
         _modifiers = 0;
-        _buttons = 0;
+        ButtonState = 0;
         _firstPress = null;
         _doubleButton = 0;
         _inside = false;
         _wheelY = 0;
+        PenRightHeld = false;
+        MouseRightHeld = false;
+        FingerRightHeld = false;
+        _squeezePoint = null;
     }
 
     public void SetModifiers(int modifiers) => _modifiers = modifiers;
+
+    internal uint ButtonState { get; private set; }
+
+    internal bool RightButtonHeld => (ButtonState & 0b100) != 0;
 
     internal static bool IsCommandV(int keycode, int scancode, int modifiers, bool macOS)
         => macOS && VirtualKey(keycode, scancode) == 'V' && (modifiers & 0b1100_0000_0000) != 0;
@@ -49,12 +70,12 @@ public sealed class InputMapper
             state |= ShiftStates.Alt;
         }
 
-        if ((_buttons & 1) != 0)
+        if ((ButtonState & 1) != 0)
         {
             state |= ShiftStates.Left;
         }
 
-        if ((_buttons & 0b100) != 0)
+        if ((ButtonState & 0b100) != 0)
         {
             state |= ShiftStates.Right;
         }
@@ -62,9 +83,18 @@ public sealed class InputMapper
         return twice ? state | ShiftStates.Double : state;
     }
 
-    public void Motion(float x, float y, uint state, DisplayViewport viewport, IDisplayEvents sink)
+    public void Motion(float x, float y, uint state, DisplayViewport viewport, IDisplayEvents sink, PointerSource source = PointerSource.Mouse)
     {
-        _buttons = state & 0b101;
+        if (source == PointerSource.Mouse)
+        {
+            MouseRightHeld = (state & 0b100) != 0;
+        }
+        else if (source == PointerSource.Finger)
+        {
+            FingerRightHeld = (state & 0b100) != 0;
+        }
+
+        ButtonState = (state & 0b101) | ((PenRightHeld || MouseRightHeld || FingerRightHeld) ? 0b100u : 0u);
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
         bool wasInside = _inside;
         _inside = inside;
@@ -88,15 +118,29 @@ public sealed class InputMapper
         }
     }
 
+    /// <summary>Forgets the mouse that disappeared without sending a release. No button event is synthesized.</summary>
+    public void MouseRemoved()
+    {
+        MouseRightHeld = false;
+        if (!PenRightHeld && !FingerRightHeld)
+        {
+            ButtonState &= ~0b100u;
+        }
+    }
+
     /// <summary>Releases what the mouse or a finger holds, for a window that loses the focus. The real release
     /// goes elsewhere or never comes. The point is outside the image, so nothing is clicked.</summary>
     public void ReleaseButtons(IDisplayEvents sink)
     {
+        PenRightHeld = false;
+        MouseRightHeld = false;
+        FingerRightHeld = false;
+        _squeezePoint = null;
         foreach ((uint mask, MouseButton button) in ((uint, MouseButton)[])[(1, MouseButton.Left), (4, MouseButton.Right)])
         {
-            if ((_buttons & mask) != 0)
+            if ((ButtonState & mask) != 0)
             {
-                _buttons &= ~mask;
+                ButtonState &= ~mask;
                 sink.MouseUp(button, shift: Shift(), x: -1, y: -1);
             }
         }
@@ -136,22 +180,73 @@ public sealed class InputMapper
     // The finger has already matched the taps. A drag press must not form a double click with a tap.
     internal void FingerPress(byte button, float x, float y, DisplayViewport viewport, IDisplayEvents sink, bool tap = false, bool twice = false)
     {
+        if (button == RightButton && (PenRightHeld || MouseRightHeld))
+        {
+            FingerRightHeld = true;
+            return;
+        }
+
+        if (button == RightButton)
+        {
+            FingerRightHeld = true;
+        }
+
         _firstPress = null;
-        _buttons |= 1u << (button - 1);
+        ButtonState |= 1u << (button - 1);
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
         ShiftStates gesture = tap ? ShiftStates.Finger | ShiftStates.Tap : ShiftStates.Finger;
         Press(button, twice: twice && inside, gesture: gesture, mappedX, mappedY, sink: sink);
     }
 
-    public void Button(byte button, bool down, ulong milliseconds, float x, float y, DisplayViewport viewport, IDisplayEvents sink)
+    public void Button(byte button, bool down, ulong milliseconds, float x, float y, DisplayViewport viewport, IDisplayEvents sink, bool finger = false)
     {
         if (button is not (1 or 3))
         {
             return;
         }
 
+        if (button == RightButton)
+        {
+            if (down)
+            {
+                bool otherHeld = finger ? PenRightHeld || MouseRightHeld : PenRightHeld || FingerRightHeld;
+                if (finger)
+                {
+                    FingerRightHeld = true;
+                }
+                else
+                {
+                    MouseRightHeld = true;
+                }
+
+                if (otherHeld)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                if (finger)
+                {
+                    FingerRightHeld = false;
+                    if (PenRightHeld || MouseRightHeld)
+                    {
+                        return;
+                    }
+                }
+                else
+                {
+                    MouseRightHeld = false;
+                    if (PenRightHeld || FingerRightHeld)
+                    {
+                        return;
+                    }
+                }
+            }
+        }
+
         uint mask = 1u << (button - 1);
-        _buttons = down ? _buttons | mask : _buttons & ~mask;
+        ButtonState = down ? ButtonState | mask : ButtonState & ~mask;
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
         if (!down)
         {
@@ -168,6 +263,40 @@ public sealed class InputMapper
             && Math.Abs(x - first.X) <= 4 && Math.Abs(y - first.Y) <= 4;
         _firstPress = inside && !twice ? (button, milliseconds, x, y) : null;
         Press(button, twice: twice, gesture: ShiftStates.None, mappedX, mappedY, sink: sink);
+    }
+
+    internal bool PenButton(bool down, int x, int y, IDisplayEvents sink)
+    {
+        if (down)
+        {
+            _squeezePoint = (x, y);
+            PenRightHeld = true;
+            if (RightButtonHeld)
+            {
+                return true;
+            }
+
+            ButtonState |= 0b100;
+            sink.MouseDown(MouseButton.Right, shift: Shift(), x, y);
+            return true;
+        }
+
+        if (!PenRightHeld)
+        {
+            return false;
+        }
+
+        PenRightHeld = false;
+        if (MouseRightHeld || FingerRightHeld)
+        {
+            return true;
+        }
+
+        ButtonState &= ~0b100u;
+        (int upX, int upY) = _squeezePoint ?? (-1, -1);
+        _squeezePoint = null;
+        sink.MouseUp(MouseButton.Right, shift: Shift(), x: upX, y: upY);
+        return true;
     }
 
     private void Press(byte button, bool twice, ShiftStates gesture, int x, int y, IDisplayEvents sink)
