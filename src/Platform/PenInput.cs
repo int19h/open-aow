@@ -14,7 +14,7 @@ public sealed class PenInput(InputMapper input, TouchGestures touch)
 {
     private (float X, float Y)? _hoverPoint;
     private (float X, float Y)? _lastTipPoint;
-    private (int X, int Y)? _squeezePoint;
+    private uint? _penId;
     private bool _tipDown;
     private ulong? _penFinger;
     private bool _restoreTouchAfterHover;
@@ -40,7 +40,7 @@ public sealed class PenInput(InputMapper input, TouchGestures touch)
         _hoverPoint = (x, y);
         IsHovering = true;
         touch.MouseUsed();
-        input.Motion(x, y, state: input.ButtonState, viewport, sink);
+        input.Motion(x, y, state: input.ButtonState, viewport, sink, source: PointerSource.Pen);
     }
 
     public void Motion(bool tipDown, float x, float y, DisplayViewport viewport, IDisplayEvents sink)
@@ -127,26 +127,15 @@ public sealed class PenInput(InputMapper input, TouchGestures touch)
         CancelPenContact(milliseconds, viewport, sink);
         MoveTo(point, viewport, sink);
         (int x, int y, _) = viewport.Map(point.X, point.Y);
-        if (input.PenButton(down: true, x, y, sink))
-        {
-            _squeezePoint = (x, y);
-        }
+        _ = input.PenButton(down: true, x, y, sink);
     }
 
     public void SqueezeEnd(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
-    {
-        if (_squeezePoint is not { } point)
-        {
-            return;
-        }
-
-        _squeezePoint = null;
-        _ = input.PenButton(down: false, point.X, point.Y, sink);
-    }
+        => _ = input.PenButton(down: false, x: -1, y: -1, sink);
 
     public void DoubleTap(bool enabled, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
     {
-        if (_squeezePoint.HasValue)
+        if (input.PenRightHeld)
         {
             SqueezeEnd(milliseconds, viewport, sink);
             return;
@@ -172,6 +161,17 @@ public sealed class PenInput(InputMapper input, TouchGestures touch)
         HoverEnd(sink);
     }
 
+    public bool AdmitPen(uint pen)
+    {
+        if (_penId is null || _penId == pen)
+        {
+            _penId = pen;
+            return true;
+        }
+
+        return false;
+    }
+
     public void Away(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink) => Cancel(milliseconds, viewport, sink);
 
     public void Cancel(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
@@ -180,13 +180,14 @@ public sealed class PenInput(InputMapper input, TouchGestures touch)
         SqueezeEnd(milliseconds, viewport, sink);
         _tipDown = false;
         _penFinger = null;
+        _penId = null;
         HoverEnd(sink);
     }
 
     private (float X, float Y)? Point() => IsHovering ? _hoverPoint : _lastTipPoint;
 
     private void MoveTo((float X, float Y) point, DisplayViewport viewport, IDisplayEvents sink)
-        => input.Motion(point.X, point.Y, state: input.ButtonState, viewport, sink);
+        => input.Motion(point.X, point.Y, state: input.ButtonState, viewport, sink, source: PointerSource.Pen);
 
     private void CancelPenContact(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
     {

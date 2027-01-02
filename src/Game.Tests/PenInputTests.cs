@@ -378,6 +378,74 @@ public sealed class PenInputTests
     }
 
     [Fact]
+    public void ThrowingPressStillReleasesAtTheStoredPlace()
+    {
+        _pen.Hover(20, 30, s_viewport, sink: _recorder);
+        _recorder.ThrowOnRightDown = true;
+        _ = Assert.Throws<InvalidOperationException>(() => _pen.SqueezeBegin(enabled: true, milliseconds: 1_000, s_viewport, sink: _recorder));
+        _recorder.ThrowOnRightDown = false;
+
+        _pen.SqueezeEnd(milliseconds: 1_100, s_viewport, sink: _recorder);
+
+        Assert.Equal("move 20,30|move 20,30|down Right 20,30|up Right 20,30", _recorder.Take());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MouseAndFingerKeepIndependentReleaseMemory(bool mouseFirst)
+    {
+        InputMapper input = new();
+        TouchGestures touch = new(input);
+        PenInput pen = new(input, touch);
+        Recorder recorder = new();
+        pen.Hover(20, 30, s_viewport, sink: recorder);
+        pen.SqueezeBegin(enabled: true, milliseconds: 1_000, s_viewport, sink: recorder);
+        if (mouseFirst)
+        {
+            input.Button(RightButton, down: true, milliseconds: 1_100, 20, 30, s_viewport, sink: recorder);
+        }
+        else
+        {
+            touch.Down(RealFinger, milliseconds: 1_100, x: 40, y: 50, s_viewport, sink: recorder);
+            touch.SettleHold(milliseconds: 1_550, s_viewport, sink: recorder);
+        }
+
+        pen.SqueezeEnd(milliseconds: 1_200, s_viewport, sink: recorder);
+        if (mouseFirst)
+        {
+            touch.Down(RealFinger, milliseconds: 1_300, x: 40, y: 50, s_viewport, sink: recorder);
+            touch.SettleHold(milliseconds: 1_750, s_viewport, sink: recorder);
+            input.Button(RightButton, down: false, milliseconds: 1_400, 20, 30, s_viewport, sink: recorder);
+            touch.Up(RealFinger, milliseconds: 1_800, s_viewport, sink: recorder);
+        }
+        else
+        {
+            input.Button(RightButton, down: true, milliseconds: 1_300, 20, 30, s_viewport, sink: recorder);
+            touch.Up(RealFinger, milliseconds: 1_400, s_viewport, sink: recorder);
+            input.Button(RightButton, down: false, milliseconds: 1_500, 20, 30, s_viewport, sink: recorder);
+        }
+
+        Assert.Equal(2, recorder.DownStates.Count);
+        Assert.Equal(2, recorder.UpStates.Count);
+        Assert.False(input.MouseRightHeld);
+        Assert.False(input.FingerRightHeld);
+        Assert.False(input.PenRightHeld);
+    }
+
+    [Fact]
+    public void PenMotionDoesNotWriteMouseMemory()
+    {
+        _pen.Hover(20, 30, s_viewport, sink: _recorder);
+        _pen.SqueezeBegin(enabled: true, milliseconds: 1_000, s_viewport, sink: _recorder);
+
+        _pen.Hover(40, 50, s_viewport, sink: _recorder);
+
+        Assert.False(_input.MouseRightHeld);
+        Assert.False(_input.FingerRightHeld);
+    }
+
+    [Fact]
     public void PenActionsDoNotEraseMouseDoubleClickHistory()
     {
         _input.Button(RightButton, down: true, milliseconds: 1_000, 20, 30, s_viewport, sink: _recorder);
@@ -407,11 +475,16 @@ public sealed class PenInputTests
         public List<ShiftStates> DownStates { get; } = [];
         public List<ShiftStates> UpStates { get; } = [];
         public List<ShiftStates> MoveStates { get; } = [];
+        public bool ThrowOnRightDown { get; set; }
 
         public void MouseDown(MouseButton button, ShiftStates shift, int x, int y)
         {
             DownStates.Add(shift);
             _calls.Add($"down {button} {x},{y}");
+            if (button == MouseButton.Right && ThrowOnRightDown)
+            {
+                throw new InvalidOperationException("pen press");
+            }
         }
 
         public void MouseUp(MouseButton button, ShiftStates shift, int x, int y)

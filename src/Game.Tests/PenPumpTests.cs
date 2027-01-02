@@ -358,6 +358,86 @@ public sealed class PenPumpTests
         Assert.Equal([(30, 40)], session.Sink.Moves);
     }
 
+    [SdlWindowFact]
+    public void ZeroTimestampLiftDoesNotBlockLaterHover()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(ZeroTimestampLiftDoesNotBlockLaterHover), output: null))
+        {
+            return;
+        }
+
+        using Session session = new(touchIsPhone: true);
+        session.PushPenTip(down: true, 50, 60, timestamp: 0);
+        session.PushPenTip(down: false, 50, 60, timestamp: 0);
+        session.PushPenMotion(30, 40, timestamp: 0);
+        session.Pump();
+
+        Assert.Equal((30, 40, true), session.Host.PointerPosition());
+        Assert.Equal([(30, 40)], session.Sink.Moves);
+    }
+
+    [SdlWindowFact]
+    public void NonzeroLiftSuppressesOnlyOneMotion()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(NonzeroLiftSuppressesOnlyOneMotion), output: null))
+        {
+            return;
+        }
+
+        const ulong lift = 1_000_000_000;
+        using Session session = new(touchIsPhone: true);
+        session.PushPenTip(down: true, 50, 60, timestamp: lift);
+        session.PushPenTip(down: false, 50, 60, timestamp: lift);
+        session.PushPenMotion(50, 60, timestamp: lift);
+        session.PushPenMotion(30, 40, timestamp: lift);
+        session.PushPenMotion(35, 45, timestamp: lift + 1);
+        session.Pump();
+
+        Assert.Equal([(30, 40), (35, 45)], session.Sink.Moves);
+    }
+
+    [SdlWindowFact]
+    public void QueuedFocusLossDropsBeginBeforeItCanPress()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(QueuedFocusLossDropsBeginBeforeItCanPress), output: null))
+        {
+            return;
+        }
+
+        using Session session = new();
+        session.PushPenTip(down: true, 40, 50);
+        session.PushPenTip(down: false, 40, 50);
+        session.Pump();
+        session.Host.PencilSqueeze(PencilSqueezeAction.Begin, enabled: true);
+        session.PushWindow(SDL_EventType.SDL_EVENT_WINDOW_FOCUS_LOST);
+
+        session.Pump();
+
+        Assert.Empty(session.Sink.Downs);
+    }
+
+    [SdlWindowFact]
+    public void OnlyTheActivePenControlsHoverAndSqueeze()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(OnlyTheActivePenControlsHoverAndSqueeze), output: null))
+        {
+            return;
+        }
+
+        using Session session = new(touchIsPhone: true);
+        session.PushPenMotion(30, 40, pen: 1);
+        session.PushPenMotion(80, 90, pen: 2);
+        session.Pump();
+        Assert.Equal((30, 40, true), session.Host.PointerPosition());
+
+        session.PushProximityOut(pen: 2);
+        session.Pump();
+        Assert.Equal((30, 40, true), session.Host.PointerPosition());
+        session.PushProximityOut(pen: 1);
+        session.Pump();
+        Assert.Equal((-1, -1, false), session.Host.PointerPosition());
+    }
+
     private enum HoverExit
     {
         PencilHoverEnd,
@@ -401,7 +481,7 @@ public sealed class PenPumpTests
         public Session(bool touchIsPhone = false)
         {
             SdlDisplayHost.TouchIsPhoneForTests = touchIsPhone;
-            Host = new SdlDisplayHost("OpenAoW test", hidden: true) { VSync = false };
+            Host = new SdlDisplayHost("OpenAoW test", hidden: true) { VSync = false, HasFocusForTests = true };
             int count;
             SDL_Window** windows = SDL_GetWindows(&count);
             try
@@ -426,7 +506,7 @@ public sealed class PenPumpTests
 
         public void Push(SDL_Event sdlEvent) => Assert.True(SDL_PushEvent(&sdlEvent), userMessage: SDL_GetError());
 
-        public void PushPenMotion(float x, float y, ulong? timestamp = null)
+        public void PushPenMotion(float x, float y, ulong? timestamp = null, uint pen = 0)
         {
             Push(new SDL_Event
             {
@@ -435,6 +515,7 @@ public sealed class PenPumpTests
                     type = SDL_EventType.SDL_EVENT_PEN_MOTION,
                     timestamp = timestamp ?? SDL_GetTicksNS(),
                     windowID = WindowId,
+                    which = (SDL_PenID)pen,
                     x = x,
                     y = y,
                 },
@@ -506,7 +587,7 @@ public sealed class PenPumpTests
             });
         }
 
-        public void PushProximityOut()
+        public void PushProximityOut(uint pen = 0)
         {
             Push(new SDL_Event
             {
@@ -515,6 +596,7 @@ public sealed class PenPumpTests
                     type = SDL_EventType.SDL_EVENT_PEN_PROXIMITY_OUT,
                     timestamp = SDL_GetTicksNS(),
                     windowID = WindowId,
+                    which = (SDL_PenID)pen,
                 },
             });
         }

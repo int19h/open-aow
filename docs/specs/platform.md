@@ -187,7 +187,9 @@ State-free pen-generated mouse motion is dropped because the pen event already c
 A squeeze or double tap before any touch or hover does nothing. The system setting `Ignore` turns its
 action off. Every other setting gives the right button. Another source holding the right button blocks
 both actions. During a squeeze, mouse motion and presses preserve that button, and squeeze end releases
-it once. Hover end never releases a squeeze. UIKit reports a lost squeeze as Cancelled.
+it once at the point stored by `InputMapper` before the press callback. Mouse and finger each have their
+own physical-button memory, and pen motion changes neither. One pen owns pen state until proximity out.
+Hover end never releases a squeeze. UIKit reports a lost squeeze as Cancelled.
 
 An enabled squeeze cancels only the matching Pencil contact, identified by `SDL_PEN_TOUCHID` on the
 finger event. A real finger contact keeps its owner. The rest of the cancelled contact sends no tap,
@@ -195,15 +197,18 @@ hold or drag. A finger touch, pen proximity out, mouse leave or focus loss ends 
 orientation and display scale changes release a squeeze at its stored place and clear both cached
 points. `PenInput` holds this state without SDL or UIKit. Every hover exit restores the pointer owner
 from before the hover: touch when no real mouse was active, else the real mouse. Pen motion with the
-same pen id and timestamp as the tip up belongs to the lift and never starts hover. SDL emits that
-motion immediately after the tip up.
+same pen id and a nonzero timestamp as the tip up belongs to the lift and never starts hover. SDL
+emits that motion immediately after the tip up. The stored pair clears after one match, so zero
+timestamps never block later hover.
 
 The iOS host attaches `UIPencilInteraction` to SDL's view and sets its delegate as a property because
 the delegate constructor needs iOS 17.5. It owns a Pencil hover recognizer that recognizes alongside
 SDL's recognizer. Any attach failure logs one line and leaves the game running. Hover end includes
 Ended, Cancelled and Failed. Squeeze APIs are guarded for iOS 17.5, which includes the newer tap callback.
-Actions wait in the host until the next `PumpEvents`. Opening a message box drops pending actions and
-releases a held squeeze at once. While the box is open, new actions are dropped except squeeze release.
+Actions wait in the host until the next `PumpEvents`. Begin, double tap and hover end need focus at the
+drain, including a focus loss already queued in SDL. Squeeze end always runs. Opening a message box drops
+pending actions and releases a held squeeze at once. While the box is open, new actions are dropped
+except squeeze release.
 
 ## 4. Clock and pacing
 

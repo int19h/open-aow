@@ -98,7 +98,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         (_startX, _startY, _x, _y) = (x, y, x, y);
         IsActive = true;
         Pointer = (x, y);
-        input.Motion(x, y, state: 0, viewport, sink);
+        input.Motion(x, y, state: 0, viewport, sink, source: PointerSource.Finger);
     }
 
     public void Move(ulong finger, float x, float y, DisplayViewport viewport, IDisplayEvents sink)
@@ -141,7 +141,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
 
         (_x, _y) = (x, y);
         Pointer = (x, y);
-        input.Motion(x, y, state: _phase == Phase.Dragging ? 1u : 4u, viewport, sink);
+        input.Motion(x, y, state: _phase == Phase.Dragging ? 1u : 4u, viewport, sink, source: PointerSource.Finger);
     }
 
     public void Up(ulong finger, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
@@ -169,7 +169,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
                     _lastTap = null;
                     (_x, _y) = (tap.X, tap.Y);
                     Pointer = (tap.X, tap.Y);
-                    input.Motion(_x, _y, state: 0, viewport, sink);
+                    input.Motion(_x, _y, state: 0, viewport, sink, source: PointerSource.Finger);
                 }
                 else
                 {
@@ -291,7 +291,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
     private void Release(byte button, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
     {
         _phase = Phase.Idle;
-        input.Button(button, down: false, milliseconds: milliseconds, _x, _y, viewport, sink);
+        input.Button(button, down: false, milliseconds: milliseconds, _x, _y, viewport, sink, finger: true);
         LeaveEdge(viewport, sink);
     }
 

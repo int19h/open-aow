@@ -693,7 +693,10 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         }
     }
 
-    private void DrainPencilActions(IDisplayEvents sink)
+    private static bool FocusLossPending()
+        => SDL_PeepEvents(null, numevents: 0, action: SDL_EventAction.SDL_PEEKEVENT, minType: (uint)SDL_EVENT_WINDOW_FOCUS_LOST, maxType: (uint)SDL_EVENT_WINDOW_FOCUS_LOST) > 0;
+
+    private void DrainPencilActions(IDisplayEvents sink, bool focusLost = false)
     {
         if (_pendingPencil.Count == 0)
         {
@@ -704,8 +707,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         _pendingPencil.Clear();
         foreach (PencilAction action in actions)
         {
-            if ((_messageBoxDepth > 0 && action.Kind != PencilActionKind.SqueezeEnd)
-                || (action.Kind == PencilActionKind.DoubleTap && !HasFocus))
+            if (action.Kind != PencilActionKind.SqueezeEnd && (focusLost || !HasFocus || _messageBoxDepth > 0))
             {
                 continue;
             }
@@ -1184,7 +1186,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         OnThread();
         _events = sink;
         _reportedInputThisDrain = false;
-        DrainPencilActions(sink);
+        DrainPencilActions(sink, focusLost: FocusLossPending());
         SDL_Event sdlEvent;
         bool closeRequested = false;
         // A queued event is judged by its own time. A finger still down after the drain is judged by the present time.
@@ -1531,12 +1533,22 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 case SDL_EVENT_SENSOR_UPDATE:
                     break;
                 case SDL_EVENT_PEN_PROXIMITY_IN:
+                    _ = _pen.AdmitPen((uint)sdlEvent.pproximity.which);
                     break;
                 case SDL_EVENT_PEN_PROXIMITY_OUT:
-                    CallHandler(() => _pen.Away(queuedMilliseconds, Viewport, sink));
+                    if (_pen.AdmitPen((uint)sdlEvent.pproximity.which))
+                    {
+                        CallHandler(() => _pen.Away(queuedMilliseconds, Viewport, sink));
+                    }
+
                     break;
                 case SDL_EVENT_PEN_DOWN:
                 case SDL_EVENT_PEN_UP:
+                    if (!_pen.AdmitPen((uint)sdlEvent.ptouch.which))
+                    {
+                        break;
+                    }
+
                     if (type == SDL_EVENT_PEN_DOWN)
                     {
                         _lastPenUpId = 0;
@@ -1557,8 +1569,15 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 case SDL_EVENT_PEN_BUTTON_UP:
                     break;
                 case SDL_EVENT_PEN_MOTION:
-                    if (sdlEvent.pmotion.which == _lastPenUpId && sdlEvent.pmotion.timestamp == _lastPenUpTimestamp)
+                    if (!_pen.AdmitPen((uint)sdlEvent.pmotion.which))
                     {
+                        break;
+                    }
+
+                    if (_lastPenUpTimestamp != 0 && sdlEvent.pmotion.which == _lastPenUpId && sdlEvent.pmotion.timestamp == _lastPenUpTimestamp)
+                    {
+                        _lastPenUpId = 0;
+                        _lastPenUpTimestamp = 0;
                         break;
                     }
 
