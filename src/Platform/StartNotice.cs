@@ -57,7 +57,7 @@ internal readonly record struct StartSurroundings(bool HasReader, bool HasDispla
 /// </summary>
 public sealed class StartNotice
 {
-    private readonly bool _showsBox;
+    private bool _showsBox;
 
     internal StartNotice(IReadOnlyList<string> arguments, StartSurroundings surroundings)
     {
@@ -77,9 +77,17 @@ public sealed class StartNotice
     public static bool IsToolRun(IReadOnlyList<string> arguments)
         => arguments.Contains("--fixture") || arguments.Contains("--smoke-test") || arguments.Any(static argument => argument.StartsWith("--verify", comparisonType: StringComparison.Ordinal));
 
-    /// <summary>Shows the text in a box, or writes it to the error output.</summary>
+    /// <summary>
+    /// Shows the text in a box, or writes it to the error output. A start has one reason to end, so a later text has no box.
+    /// </summary>
     /// <param name="text">A finished text for the player.</param>
-    public void Tell(string text) => Tell(text, showBox: ShowBox);
+    public void Tell(string text) => Tell(text, showBox: static text => ShowBox(text, tryShow: HostErrorBox.TryShow, showOfSystem: ShowBoxOfSystem));
+
+    /// <summary>
+    /// The outcome of the run is settled, and only the cleaning up is left. An error of that is no message for the player, so it
+    /// has no box.
+    /// </summary>
+    public void End() => _showsBox = false;
 
     internal void Tell(string text, Action<string> showBox)
     {
@@ -89,6 +97,7 @@ public sealed class StartNotice
             return;
         }
 
+        End();
         HostLog.Information(RtlHost.Logger, text: $"Message: {text}");
         showBox(text);
     }
@@ -97,12 +106,15 @@ public sealed class StartNotice
     internal static bool IsMissingLibrary(Exception? error)
         => error is not null && (error is DllNotFoundException or BadImageFormatException or EntryPointNotFoundException || IsMissingLibrary(error.InnerException));
 
-    // SDL itself can be the library that is missing.
-    private static void ShowBox(string text)
+    /// <summary>Shows the box of SDL, or the one of the system when SDL is missing or has no place for it.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="tryShow">The box of SDL. The result is false when it did not show.</param>
+    /// <param name="showOfSystem">The box of the system. It can fail without a word.</param>
+    internal static void ShowBox(string text, Func<string, bool> tryShow, Action<string> showOfSystem)
     {
         try
         {
-            if (HostErrorBox.TryShow(text))
+            if (tryShow(text))
             {
                 return;
             }
@@ -112,6 +124,14 @@ public sealed class StartNotice
             HostLog.HostError(RtlHost.Logger, error: error, location: nameof(StartNotice));
         }
 
+        // A system without a program for messages shows nothing, and a program that starts can fail too. The journal of the
+        // desktop then has the text. It comes first, because a box waits for the player.
+        Console.Error.WriteLine(text);
+        showOfSystem(text);
+    }
+
+    private static void ShowBoxOfSystem(string text)
+    {
         if (OperatingSystem.IsWindows())
         {
             WindowsConsole.ShowError(ApplicationIdentity.Name, text: text);

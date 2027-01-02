@@ -25,21 +25,48 @@ public sealed class StartNoticeTests
         string[] words = arguments.Split(' ', options: StringSplitOptions.RemoveEmptyEntries);
         StartNotice notice = new(words, surroundings: new(HasReader: hasReader, HasDisplay: hasDisplay));
         List<string> boxes = [];
-        TextWriter error = Console.Error;
-        using StringWriter output = new();
-        Console.SetError(output);
-        try
-        {
-            notice.Tell("why", showBox: boxes.Add);
-        }
-        finally
-        {
-            Console.SetError(error);
-        }
-
+        string output = ErrorOutput(() => notice.Tell("why", showBox: boxes.Add));
         Assert.Equal(isBox ? ["why"] : [], boxes);
-        Assert.Equal(isBox ? "" : "why" + Environment.NewLine, output.ToString());
+        Assert.Equal(isBox ? "" : "why" + Environment.NewLine, output);
         Assert.Equal(words.Length == 0 || words[0] == "--windowed", actual: notice.HasPlayer);
+    }
+
+    /// <summary>A box of SDL that does not show leaves the text in the error output, because the system can have no program for messages.</summary>
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void ATextWithoutABoxOfSdlIsInTheOutput(bool isShown, bool isMissing)
+    {
+        List<string> ofSystem = [];
+        string output = ErrorOutput(() => StartNotice.ShowBox("why", tryShow: _ => isMissing ? throw new DllNotFoundException("SDL3") : isShown, showOfSystem: ofSystem.Add));
+        Assert.Equal(isShown ? "" : "why" + Environment.NewLine, output);
+        Assert.Equal(isShown ? [] : ["why"], ofSystem);
+    }
+
+    /// <summary>After a finished game, or after the reason of an early end, an error of the cleaning up has no box.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnErrorAfterTheEndHasNoBox(bool hasReason)
+    {
+        StartNotice notice = new([], surroundings: new(HasReader: false, HasDisplay: true));
+        List<string> boxes = [];
+        string output = ErrorOutput(() =>
+        {
+            if (hasReason)
+            {
+                notice.Tell("why", showBox: boxes.Add);
+            }
+            else
+            {
+                notice.End();
+            }
+
+            notice.Tell("The log does not close.", showBox: boxes.Add);
+        });
+        Assert.Equal(hasReason ? ["why"] : [], boxes);
+        Assert.Equal("The log does not close." + Environment.NewLine, output);
     }
 
     /// <summary>Each early end, in a process with an output that a program reads. Nothing waits for a player.</summary>
@@ -77,5 +104,22 @@ public sealed class StartNoticeTests
         Assert.Null(ImportScreenText.DesktopOuterMessage(starting: false, error: error));
         ArgumentException noDisplay = new("No place.", innerException: new InvalidOperationException("SDL: No available video device"));
         Assert.Equal("The game did not start.\n\nNo place.\n\nSDL: No available video device", ImportScreenText.DesktopOuterMessage(starting: true, error: noDisplay));
+    }
+
+    private static string ErrorOutput(Action action)
+    {
+        TextWriter error = Console.Error;
+        using StringWriter output = new();
+        Console.SetError(output);
+        try
+        {
+            action();
+        }
+        finally
+        {
+            Console.SetError(error);
+        }
+
+        return output.ToString();
     }
 }

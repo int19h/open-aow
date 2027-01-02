@@ -740,7 +740,11 @@ message of a start goes through it:
   `--frames` the boxes of the game do not show either. They go to the log and get their default answer.
 
 The box is the one of SDL. Without SDL it is the one of Windows, `osascript` on macOS, and `zenity`, `kdialog`, `xmessage` or
-`notify-send` on Linux.
+`notify-send` on Linux. In that case the error output has the sentence too, because none of them is certain to show it, and the
+journal of the desktop keeps it.
+
+A run has one box at most. When its outcome is settled, such as after a finished game, an error while it cleans up goes to the
+error output alone.
 
 **Windows.** The program is a console program, so a start from a console writes to it. Its manifest (`src/Aow/app.manifest`) has
 `consoleAllocationPolicy` = `detached`, and Windows 11 24H2 and later open no console for a double click. On an older Windows
