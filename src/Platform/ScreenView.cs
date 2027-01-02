@@ -3,7 +3,8 @@ using Aow.Game.Host;
 namespace Aow.Platform;
 
 /// <summary>
-/// The magnifier between the image and the glass. Two fingers zoom about their midpoint and pan.
+/// The magnifier between the image and the glass. Two fingers zoom about their midpoint and pan, and
+/// a pinch on a trackpad zooms about the pointer.
 /// The game knows nothing of it: the image is drawn through it, and every point goes back through it.
 /// Glass points are output pixels. Image points are output pixels of the unmagnified view.
 /// </summary>
@@ -20,6 +21,9 @@ public sealed class ScreenView
     private bool _pinching;
 
     public float Zoom { get; private set; } = 1;
+
+    /// <summary>True while a finger is on the glass.</summary>
+    public bool HasFingers => _fingers.Count > 0;
 
     /// <summary>Takes a finger. True when it belongs to the pinch, and nothing else uses it then.</summary>
     public bool Down(ulong finger, float x, float y, bool mayPinch)
@@ -65,18 +69,46 @@ public sealed class ScreenView
         _applied = Pair();
         (float newX, float newY, float newSpan) = _applied;
 
-        float zoom = Math.Clamp(Zoom * (newSpan / Math.Max(oldSpan, 1)), 1, MaximumZoom);
-        // The image point under the midpoint stays under it.
-        _offsetX = oldX - ((oldX - _offsetX) * (zoom / Zoom));
-        _offsetY = oldY + _lift - ((oldY + _lift - _offsetY) * (zoom / Zoom));
+        Magnify(newSpan / Math.Max(oldSpan, 1), oldX, oldY, viewport);
+        float pixel = Zoom * viewport.Scale;
+        (float restX, float restY) = Scroll((newX - oldX) / pixel, (newY - oldY) / pixel, viewport);
+        _panX += restX;
+        _panY += restY;
+    }
+
+    /// <summary>Makes the image larger by a factor, or smaller. The image point at the place on the glass stays there.</summary>
+    public void Magnify(float factor, float x, float y, DisplayViewport viewport)
+    {
+        float zoom = Math.Clamp(Zoom * factor, 1, MaximumZoom);
+        _offsetX = x - ((x - _offsetX) * (zoom / Zoom));
+        _offsetY = y + _lift - ((y + _lift - _offsetY) * (zoom / Zoom));
         Zoom = zoom;
         Clamp(viewport);
+    }
 
-        float wantedX = _offsetX + newX - oldX, wantedY = _offsetY + newY - oldY;
+    /// <summary>The gesture that magnified has ended. A view close to the whole image shows the whole image.</summary>
+    public void EndMagnify()
+    {
+        if (Zoom < SnapZoom)
+        {
+            (Zoom, _offsetX, _offsetY) = (1, 0, 0);
+        }
+    }
+
+    /// <summary>Moves the view over the image, as far as the image goes. The way is in image pixels.</summary>
+    /// <returns>The way that is left at the end of the image.</returns>
+    public (float X, float Y) Scroll(float x, float y, DisplayViewport viewport)
+    {
+        if (Zoom == 1)
+        {
+            return (x, y);
+        }
+
+        float pixel = Zoom * viewport.Scale;
+        float wantedX = _offsetX + (x * pixel), wantedY = _offsetY + (y * pixel);
         (_offsetX, _offsetY) = (wantedX, wantedY);
         Clamp(viewport);
-        _panX += (wantedX - _offsetX) / (Zoom * viewport.Scale);
-        _panY += (wantedY - _offsetY) / (Zoom * viewport.Scale);
+        return ((wantedX - _offsetX) / pixel, (wantedY - _offsetY) / pixel);
     }
 
     /// <summary>True when the finger belonged to a pinch. The pinch lasts until both fingers lift.</summary>
@@ -89,9 +121,9 @@ public sealed class ScreenView
             _pinching = false;
         }
 
-        if (pinched && _fingers.Count < 2 && Zoom < SnapZoom)
+        if (pinched && _fingers.Count < 2)
         {
-            (Zoom, _offsetX, _offsetY) = (1, 0, 0);
+            EndMagnify();
         }
 
         return pinched;

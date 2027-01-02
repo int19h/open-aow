@@ -33,6 +33,15 @@ public partial class UIComponent
     // nothing. A finger that drags a list takes its steps from it.
     public virtual int WheelStepHeight(int x, int y) => 0;
 
+    /// <summary>True where a movement to the side turns a page of this window. A scroll bar keeps the movement for its grip.</summary>
+    public virtual bool TurnsPagesAt(int x, int y) => false;
+
+    /// <summary>Turns one page of this window, if there is one on that side.</summary>
+    public virtual void TurnPage(bool isForward) { }
+
+    // True where a drag moves a grip, in this component or in a child of it.
+    protected virtual bool HasGripAt(int x, int y) => TopWheelChild(x, y) is { } child && child.HasGripAt(x, y);
+
     // The height for a bar that moves an area of the given height.
     protected static int BarStepHeight(VerticalScrollBar? bar, int areaHeight)
         => bar is null || !bar.HasWheelRange() ? 0 : Math.Max(1, areaHeight * bar.SmallChange / Math.Max(1, bar.NumberVisible));

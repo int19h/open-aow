@@ -13,5 +13,8 @@ public enum FingerDragTarget
     List,
 }
 
-/// <summary>The target of a finger, and for a list the height in pixels of one wheel step.</summary>
-public readonly record struct FingerDrag(FingerDragTarget Target, int StepHeight = 0);
+/// <summary>The target of a finger or a wheel.</summary>
+/// <param name="Target">What moves.</param>
+/// <param name="StepHeight">For a list the height in pixels of one wheel step.</param>
+/// <param name="TurnsPages">A movement to the side turns a page of the book there (<see cref="IDisplayEvents.TurnPage"/>).</param>
+public readonly record struct FingerDrag(FingerDragTarget Target, int StepHeight = 0, bool TurnsPages = false);

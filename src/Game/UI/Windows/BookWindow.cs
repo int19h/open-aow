@@ -76,11 +76,16 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
         {
             if (x > WinLeft - 1 && x < WinLeft + WinWidth && y > WinTop - 1 && y < WinTop + WinHeight)
             {
-                SurfaceValid = false;
-                Animating = false;
-                AnimationEnded?.Invoke(this, e: EventArgs.Empty);
+                EndAnimation();
             }
         }
+    }
+
+    private void EndAnimation()
+    {
+        SurfaceValid = false;
+        Animating = false;
+        AnimationEnded?.Invoke(this, e: EventArgs.Empty);
     }
 
     // AoWBookWindow.pas:199

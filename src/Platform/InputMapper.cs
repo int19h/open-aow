@@ -47,6 +47,8 @@ public sealed class InputMapper
 
     internal uint ButtonState { get; private set; }
 
+    internal bool ShiftHeld => (_modifiers & 0b11) != 0;
+
     internal bool RightButtonHeld => (ButtonState & 0b100) != 0;
 
     internal static bool IsCommandV(int keycode, int scancode, int modifiers, bool macOS)
@@ -55,7 +57,7 @@ public sealed class InputMapper
     private ShiftStates Shift(bool twice = false)
     {
         ShiftStates state = default;
-        if ((_modifiers & 0b11) != 0)
+        if (ShiftHeld)
         {
             state |= ShiftStates.Shift;
         }
@@ -146,17 +148,13 @@ public sealed class InputMapper
         }
     }
 
-    // direction 1 is SDL_MOUSEWHEEL_FLIPPED. Positive y, after that correction, is away from the user.
+    // The wheel for lists, texts and pages. WheelScroll sends the turns here that do not move the map.
+    // Positive y is away from the user, or the other way where the player set natural scrolling.
     // Fractional y accumulates until it makes a whole step. A roll whose sign differs from the
     // remainder clears the remainder first. A point outside the output is ignored and does not add
     // to the remainder.
-    public void Wheel(float y, int direction, float x, float yPosition, DisplayViewport viewport, IDisplayEvents sink)
+    public void Wheel(float y, float x, float yPosition, DisplayViewport viewport, IDisplayEvents sink)
     {
-        if (direction == 1)
-        {
-            y = -y;
-        }
-
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, yPosition);
         if (!inside)
         {

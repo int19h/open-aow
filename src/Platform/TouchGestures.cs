@@ -5,8 +5,8 @@ namespace Aow.Platform;
 
 /// <summary>
 /// One finger as a two-button mouse. A tap is a left click, a finger that stays down is the right
-/// button until it lifts. A finger that moves first scrolls the map or the list under it, and drags
-/// with the left button elsewhere. The press waits until the gesture is known, so a hold never clicks
+/// button until it lifts. A finger that moves first scrolls the map or the list under it, turns the
+/// page of a book when it goes to the side, and drags with the left button elsewhere. The press waits until the gesture is known, so a hold never clicks
 /// left. Coordinates are output pixels. On a phone the finger is the pointer from the start, until a
 /// mouse moves.
 /// </summary>
@@ -33,6 +33,9 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         Undecided,
         Dragging,
         Scrolling,
+        // The finger swipes over the pages of a book. One finger turns one page.
+        Paging,
+        PageTurned,
         Holding,
         // The left button is down since the last pump. The next one releases it, so the game draws the press.
         Tapped,
@@ -42,7 +45,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
     public float Magnification { get; set; } = 1;
 
     /// <summary>True while no button is down, so a second finger can start a pinch.</summary>
-    public bool CanYield => _phase is Phase.Idle or Phase.Undecided or Phase.Scrolling;
+    public bool CanYield => _phase is Phase.Idle or Phase.Undecided or Phase.Scrolling or Phase.Paging or Phase.PageTurned;
 
     /// <summary>True after a finger was the last pointer. A mouse event ends it. No cursor shows meanwhile.</summary>
     public bool IsActive { get; private set; } = isPhone;
@@ -118,19 +121,33 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
             _lastTap = null;
             (_dragX, _dragY, bool inside) = viewport.Map(_startX, _startY);
             _drag = inside ? sink.DragAt(_dragX, _dragY) : default;
-            if (_drag.Target != FingerDragTarget.Mouse)
+            bool isSwipe = _drag.TurnsPages && Math.Abs(x - _startX) > Math.Abs(y - _startY);
+            if (isSwipe || _drag.Target != FingerDragTarget.Mouse)
             {
-                _phase = Phase.Scrolling;
+                _phase = isSwipe ? Phase.Paging : Phase.Scrolling;
                 (_restX, _restY) = (0, 0);
                 // The finger points at nothing while it scrolls, and does not scroll the map at the edge too.
                 Pointer = null;
                 input.Leave(sink);
-                Scroll(x, y, viewport, sink);
-                return;
+            }
+            else
+            {
+                _phase = Phase.Dragging;
+                input.FingerPress(LeftButton, _startX, _startY, viewport: viewport, sink: sink);
+            }
+        }
+
+        if (_phase is Phase.Paging or Phase.PageTurned)
+        {
+            float way = (x - _startX) / viewport.Scale;
+            if (_phase == Phase.Paging && Math.Abs(way) >= PageScroll.PageDistance)
+            {
+                _phase = Phase.PageTurned;
+                // The page goes with the finger.
+                sink.TurnPage(isForward: way < 0, _dragX, _dragY);
             }
 
-            _phase = Phase.Dragging;
-            input.FingerPress(LeftButton, _startX, _startY, viewport: viewport, sink: sink);
+            return;
         }
 
         if (_phase == Phase.Scrolling)
@@ -183,6 +200,8 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
                 Release(LeftButton, milliseconds, viewport, sink);
                 break;
             case Phase.Scrolling:
+            case Phase.Paging:
+            case Phase.PageTurned:
                 _phase = Phase.Idle;
                 break;
             case Phase.Holding:
@@ -232,7 +251,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
             _lastTap = null;
             LeaveEdge(viewport, sink);
         }
-        else if (_phase == Phase.Scrolling)
+        else if (_phase is Phase.Scrolling or Phase.Paging or Phase.PageTurned)
         {
             _phase = Phase.Idle;
         }

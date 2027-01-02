@@ -6,6 +6,8 @@ public partial class ScrollBar
     // The highest position is above FMin when a step can move the bar.
     internal bool HasWheelRange() => _max + 1 - _numberVisible > _min;
 
+    protected override bool HasGripAt(int x, int y) => true;
+
     // One arrow step. The wheel, the arrow buttons and a held arrow all come through here.
     protected void ApplySmallStep(bool isUp)
     {

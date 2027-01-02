@@ -66,6 +66,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     private readonly InputMapper _input;
     private readonly TouchGestures _touch;
     private readonly PenInput _pen;
+    private readonly WheelScroll _wheel;
+    private readonly TrackpadPinch _pinch;
     private SDL_PenID _lastPenUpId;
     private ulong _lastPenUpTimestamp;
     private readonly ScreenView _view = new();
@@ -137,6 +139,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             _ = SDL_SetHint("SDL_TOUCH_MOUSE_EVENTS", "0");
             // A phone or a tablet also gets a finger from SDL for each left click of a mouse or a trackpad.
             // The click is enough, or it counts twice: a check box changes and changes back.
+            // macOS reports the fingers on a trackpad as such a finger too, and this keeps them out.
             _ = SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
             if (IsMobile)
             {
@@ -145,6 +148,9 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             }
 
             Check(SDL_Init(SDL_InitFlags.SDL_INIT_VIDEO));
+            string? videoDriver = SDL_GetCurrentVideoDriver();
+            _wheel = new WheelScroll(_input, unit: WheelUnit.Of(videoDriver), view: _view);
+            _pinch = new TrackpadPinch(videoDriver);
             _watchHandle = GCHandle.Alloc(this);
             Check(SDL_AddEventWatch(&WatchEvent, userdata: GCHandle.ToIntPtr(_watchHandle)));
             if (IsMobile)
@@ -469,6 +475,9 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         Check(SDL_RenderCoordinatesFromWindow(_renderer, x, y, &outputX, &outputY));
         return _view.ToImage(outputX, outputY);
     }
+
+    // The output pixels of a point of the display. The zoom of a phone's view makes each pixel of the image larger.
+    private float PixelsPerPoint => (SDL_GetWindowDisplayScale(_window) is > 0 and var scale ? scale : 1) / _view.Zoom;
 
     private (int X, int Y, bool Inside) Map(float x, float y)
     {
@@ -1117,6 +1126,67 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         }
     }
 
+    /// <summary>
+    /// Magnifies the picture about a place, as two fingers on the glass do. This is for a pinch on a trackpad.
+    /// The part of iOS calls it from a recognizer of its own. While a finger is on the glass or a button is
+    /// held it does nothing. Call <see cref="EndMagnify"/> when the pinch ends.
+    /// </summary>
+    /// <param name="factor">How much larger the picture gets by this step. It is below 1 for a smaller picture.</param>
+    /// <param name="x">The place that stays where it is, in pixels of the output.</param>
+    /// <param name="y">The row of that place.</param>
+    public void Magnify(float factor, float x, float y)
+    {
+        OnThread();
+        if (factor > 0 && float.IsFinite(factor) && !_view.HasFingers && _input.ButtonState == 0)
+        {
+            _view.Magnify(factor, x, y, Viewport);
+        }
+    }
+
+    /// <summary>The pinch ended. A picture close to its whole size shows whole again.</summary>
+    public void EndMagnify()
+    {
+        OnThread();
+        if (!_view.HasFingers)
+        {
+            _view.EndMagnify();
+        }
+    }
+
+    private void Pinch(SDL_EventType type, SDL_PinchFingerEvent pinch)
+    {
+        // macOS names no window.
+        if (pinch.windowID != 0 && pinch.windowID != SDL_GetWindowID(_window))
+        {
+            return;
+        }
+
+        if (type == SDL_EVENT_PINCH_BEGIN)
+        {
+            _pinch.Begin(_view.HasFingers);
+        }
+        else if (type == SDL_EVENT_PINCH_UPDATE)
+        {
+            if (_pinch.Update(pinch.scale) is { } factor)
+            {
+                // A desktop gives no place, so the pointer is it.
+                float x = pinch.focus_x, y = pinch.focus_y;
+                if (x < 0 || y < 0)
+                {
+                    _ = SDL_GetMouseState(&x, &y);
+                }
+
+                float outputX, outputY;
+                Check(SDL_RenderCoordinatesFromWindow(_renderer, x, y, &outputX, &outputY));
+                Magnify(factor, outputX, outputY);
+            }
+        }
+        else if (_pinch.End())
+        {
+            EndMagnify();
+        }
+    }
+
     private void Finger(SDL_EventType type, SDL_TouchFingerEvent fingerEvent, IDisplayEvents sink)
     {
         // A finger's place is a fraction of the window.
@@ -1272,6 +1342,12 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     CallHandler(() => _input.ReleaseButtons(sink));
                     _input.Reset();
                     _touch.Reset();
+                    _wheel.Reset();
+                    if (_pinch.End())
+                    {
+                        EndMagnify();
+                    }
+
                     _view.ReleaseFingers();
                     ShowSystemCursor(true);
                     CallHandler(() => sink.FocusChanged(false));
@@ -1328,9 +1404,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     MouseUsed(sdlEvent.wheel.which, sink);
                     _input.SetModifiers((int)SDL_GetModState());
                     (float wheelX, float wheelY) = ToOutput(sdlEvent.wheel.mouse_x, sdlEvent.wheel.mouse_y);
-                    float wheelSteps = sdlEvent.wheel.y;
-                    int direction = (int)sdlEvent.wheel.direction;
-                    CallHandler(() => _input.Wheel(wheelSteps, direction: direction, wheelX, wheelY, Viewport, sink));
+                    WheelTurn turn = new(sdlEvent.wheel.x, sdlEvent.wheel.y, wheelX, wheelY, Milliseconds: queuedMilliseconds);
+                    CallHandler(() => _wheel.Turn(turn, pixelsPerPoint: PixelsPerPoint, Viewport, sink));
                     break;
                 case SDL_EVENT_KEY_DOWN:
                 case SDL_EVENT_KEY_UP:
@@ -1510,10 +1585,9 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     Finger(type, fingerEvent: sdlEvent.tfinger, sink);
                     break;
                 case SDL_EVENT_PINCH_BEGIN:
-                    break;
                 case SDL_EVENT_PINCH_UPDATE:
-                    break;
                 case SDL_EVENT_PINCH_END:
+                    Pinch(type, sdlEvent.pinch);
                     break;
                 case SDL_EVENT_CLIPBOARD_UPDATE:
                     break;

@@ -289,7 +289,7 @@ public sealed class TextEditingModel533Tests
         mapper.SetModifiers(1_024);
         mapper.Button(1, down: true, milliseconds: 0, 10, 10, viewport, sink);
         mapper.Motion(10, 10, state: 1, viewport, sink);
-        mapper.Wheel(1, direction: 0, 10, 10, viewport, sink);
+        mapper.Wheel(1, 10, 10, viewport, sink);
         mapper.Key('x', scancode: 0, keyModifiers: 1_024, down: true, repeat: false, sink);
 
         Assert.DoesNotContain(ShiftStates.Control, collection: sink.Shifts);

@@ -634,15 +634,21 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
     private bool MapFollowsFingers => UI.Engine.StrategicMapOrNull is not null && !General.HasModalWindow(UI.General);
 
-    /// <summary>One finger moves the map or the list under it. Elsewhere it is the left button of a mouse.</summary>
+    /// <summary>One finger, two fingers on a trackpad and a wheel move the map or the list under them. Elsewhere a finger is the left button of a mouse.</summary>
     public FingerDrag DragAt(int x, int y)
+        => TargetAt(x, y) with { TurnsPages = UI.General.Manager.TurnsPagesAt(x, y) };
+
+    /// <summary>A swipe to the side turns the page of a book. The first and the last page stay.</summary>
+    public void TurnPage(bool isForward, int x, int y) => UI.General.Manager.WindowUnder(x, y)?.TurnPage(isForward);
+
+    private FingerDrag TargetAt(int x, int y)
         => UI.General.Manager.WheelStepHeight(x, y) is > 0 and var stepHeight
             ? new FingerDrag(FingerDragTarget.List, stepHeight)
             : MapFollowsFingers && ReferenceEquals(UI.General.Manager.WindowUnder(x, y), objB: UI.MapWindow.MainWindow)
                 ? new FingerDrag(FingerDragTarget.Map)
                 : default;
 
-    /// <summary>The map follows the fingers, where no dialog is above it.</summary>
+    /// <summary>The map follows the fingers and the wheel, where no dialog is above it.</summary>
     public void Pan(int x, int y)
     {
         if (!MapFollowsFingers)

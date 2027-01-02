@@ -38,6 +38,8 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
     public bool CursorShown { get; set; } = true;
 
     private readonly InputMapper _input = new();
+    private WheelScroll? _wheel;
+    private ulong _wheelTime;
 
     public (int X, int Y, bool Inside) PointerPosition() => HasFocus && Mouse.X >= 0 && Mouse.Y >= 0 && Mouse.X < ClientSize.Width && Mouse.Y < ClientSize.Height ? (Mouse.X, Mouse.Y, true) : (-1, -1, false);
 
@@ -52,12 +54,22 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
 
     public void PumpEvents(IDisplayEvents sink) { }
 
-    // The same mapper entry the SDL host uses, over a 1:1 view of the client, so a test can roll the wheel.
-    public void Wheel(float y, int direction, float x, float yPosition, IDisplayEvents sink)
+    /// <summary>What a unit of <see cref="Wheel"/> means. It is the same on every system that runs the tests.</summary>
+    public WheelUnit WheelUnit { get; init; } = new(Points: 10, NotchParts: 1);
+
+    /// <summary>The modifier keys of SDL that <see cref="Wheel"/> finds held.</summary>
+    public int Modifiers { get; set; }
+
+    // The same wheel entry the SDL host uses, over a 1:1 view of the client, so a test can roll the wheel.
+    // Without a time each call is a gesture of its own.
+    public void Wheel(float y, float x, float yPosition, IDisplayEvents sink, float sideways = 0, ulong? milliseconds = null)
     {
         (int clientWidth, int clientHeight) = ClientSize;
         DisplayViewport viewport = new(clientWidth, clientHeight, Scale: 1, 0, 0, clientWidth, clientHeight);
-        _input.Wheel(y, direction, x, yPosition, viewport, sink);
+        _wheelTime = milliseconds ?? (_wheelTime + WheelScroll.GestureMilliseconds + 1);
+        _wheel ??= new WheelScroll(_input, unit: WheelUnit, view: new ScreenView());
+        _input.SetModifiers(Modifiers);
+        _wheel.Turn(new WheelTurn(sideways, y, x, yPosition, Milliseconds: _wheelTime), pixelsPerPoint: 1, viewport, sink);
     }
 
     public void Present(in LockedSurface surface)

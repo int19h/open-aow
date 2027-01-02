@@ -158,7 +158,7 @@ The headless host (section 10) has no renderer and is unaffected.
 | mouse button down | `DisplayMouseDown(Sender, Button, Shift, X, Y)` with `mbLeft` or `mbRight` (the game tests both, 32 sites each; the middle button is ignored as the original ignored it), `Shift` with `ssLeft` or `ssRight` plus `ssShift`, `ssCtrl`, `ssAlt` from the modifier state, and `ssDouble` on the second press of a double click. A double click is a second press of the same button within the system double-click time (500 ms) and 4 pixels of the first; the VCL then sent `DblClick` before the second `MouseDown`, so the host calls `DisplayDblClick` and then `DisplayMouseDown` with `ssDouble` |
 | mouse button up | `DisplayMouseUp` with the same conventions |
 | mouse motion | `DisplayMouseMove(Sender, Shift, X, Y)`; when the pointer leaves the image, one `MouseMove([], -1, -1)` as the display control did |
-| mouse wheel | `MouseWheel(steps, shift, x, y)` on `IDisplayEvents` at the pointer mapped through the viewport. Positive steps is a roll away from the user. A flipped wheel is corrected before the steps are counted. Fractional y accumulates until it reaches a whole step. A roll whose sign differs from the remainder clears the remainder first. A point outside the output is ignored and does not add to the remainder. This is a port addition the original does not have. `HeadlessDisplayHost.Wheel` uses the same mapper. Section 7 of `ui-layout.md` says where the wheel goes |
+| mouse wheel, two fingers on a trackpad | `Pan(x, y)` on `IDisplayEvents` when the gesture starts over the map, see "The wheel and the trackpad" below. Elsewhere `MouseWheel(steps, shift, x, y)` at the pointer mapped through the viewport. Positive steps is a roll away from the user. The mark for a flipped wheel is not read, see below. Fractional y accumulates until it reaches a whole step. A roll whose sign differs from the remainder clears the remainder first. A point outside the output is ignored and does not add to the remainder. This is a port addition the original does not have. `HeadlessDisplayHost.Wheel` uses the same code. Section 7 of `ui-layout.md` says where the wheel goes |
 | key down | `DisplayKeyDown(Sender, Key, Shift)` with a Windows virtual key code. The game tests `VK_ESCAPE` (23 sites), the arrows, `VK_SPACE`, `VK_RETURN`, `VK_DELETE`, `VK_PRIOR`, `VK_NEXT` and `VK_F1`, `F3` to `F8`, `F11`, `F12`, and compares letter keys against `Ord('A')` style constants, so the mapping covers the full virtual key set: letters and digits from the SDL keycode (upper-cased ASCII), the rest from a table of SDL scancodes to `VK_*` values. Key repeat is delivered as the original received `WM_KEYDOWN` repeats |
 | text input | `DisplayKeyPress(Sender, Key)` with the character converted from UTF-8 to code page 1252; a character outside the code page is dropped. The control characters the VCL delivered through `WM_CHAR` are synthesized from key down: `#13` for Return, `#8` for Backspace, `#27` for Escape, `#9` for Tab |
 | window resize, focus gained or lost, close requested | `CustomDisplay.Resize` (Delphi `TCustomDisplay`), `Application.Active`, `FormCloseQuery` |
@@ -166,6 +166,85 @@ The headless host (section 10) has no renderer and is unaffected.
 
 `ScrollMap` scrolls when the pointer is at the window edge and `Application.Active`; the host's
 focus flag is that value. Text input is enabled while the window has focus.
+
+The wheel and the trackpad. This is a port addition (issue 814). SDL sends one kind of event for the
+wheel of a mouse and for two fingers on a trackpad, with fractions on both axes. `WheelScroll` decides
+at the start of a gesture who takes it, with the question that a finger asks (`DragAt`):
+
+| place where the gesture starts | effect |
+|---|---|
+| the world map or a battle | both axes move the map, through `Pan`, with its limits: no movement under a dialog, steps of two pixels, no scroll past the edge |
+| the pages of a book | the horizontal axis turns a page, see below. The vertical axis rolls the wheel there |
+| a list, a text, a slider | the vertical axis rolls the wheel there (`InputMapper.Wheel`), and the horizontal axis does nothing |
+| the small map, a button, any other panel | nothing |
+| anywhere, while a button is held | a list under the pointer scrolls, and the map stays still |
+| outside of the output | nothing |
+
+The gesture stays with its first place while the pointer or a window moves. It ends after 300 ms
+without an event, and at once for an event of zeros, which SDL sends on X11 and Wayland when the
+fingers leave the trackpad. No system reports a start. A lost focus and a held button end it too.
+
+With Shift the whole turn moves the map sideways, and a turn toward the user shows what is to the
+right. macOS turns the axis for Shift itself, and that turn is not turned back. A tilted wheel moves
+the map sideways on every system.
+
+The direction is the one that the player set in the system, for the map, a list and a page alike. With
+natural scrolling the content goes with the fingers. The numbers of SDL already have that direction on
+every system: macOS, Windows, X11 and Wayland turn them before SDL reads them, and SDL turns those of
+`GCMouse` on iOS itself. `SDL_MOUSEWHEEL_FLIPPED` says only that natural scrolling is on, so the host
+does not read it. Before issue 814 the host turned y back for it, and lists went against the fingers on
+macOS, iOS and Linux.
+
+An event does not say which device it is from. A wheel gives whole parts of a notch, so a fraction
+that no wheel gives makes the whole gesture one of a trackpad. A notch moves the map by 96 pixels of
+the image (`WheelUnit.NotchDistance`), three hexes. A trackpad moves it by the way of the fingers in
+points, times the output pixels of a point, divided by the scale of the image. `WheelUnit.Of` has the
+points for each video driver, from the source of SDL 3.5.0:
+
+| driver | one unit of a trackpad | one notch of a wheel | points | parts of a notch |
+|---|---|---|---|---|
+| `cocoa` | 10 points (`scrollingDelta` times 0.1) | whole lines, one or more with acceleration | 10 | 1 |
+| `uikit` | the number of `GCMouse`, whose unit Apple does not name | the same number | 10 | none, every event counts as a trackpad |
+| `wayland` | 10 points (`WAYLAND_WHEEL_AXIS_UNIT`) | 1, in parts of 120 | 10 | 120 |
+| `x11` | the scroll increment of the device, 15 points with libinput | 1, in parts of 120 | 15 | 120 |
+| `windows` | `WHEEL_DELTA`, for which a program scrolls three lines, about 100 points | 1 | 100 | 1 |
+| `android` | `AXIS_VSCROLL`, 64 points for the views of Android | 1 | 64 | 1 |
+
+`Pan` adds to two numbers and draws nothing, so all events of a pump cost one drawing of the map.
+
+A pinch on a trackpad magnifies the picture about the pointer, as two fingers on the glass do about
+their midpoint (`ScreenView`), up to four times. A pinch the other way goes back to the whole picture,
+and a picture below 1.08 at the end of a pinch shows whole. While the picture is magnified, two fingers
+over the map move the picture first, and the map takes the way that is left at the end of the picture.
+A held button or a finger on the glass stops the pinch.
+
+| system | events of SDL 3.5.0 | scale of an event |
+|---|---|---|
+| macOS | `SDL_EVENT_PINCH_*` without a window and a place | the change since the last event |
+| X11, Wayland | `SDL_EVENT_PINCH_*` without a place | the size since the start of the pinch, against the comment in the header of SDL. `TrackpadPinch` makes steps of it |
+| Android | `SDL_EVENT_PINCH_*` of the points of a touch, which come as fingers too | not read while the fingers are down, or the picture grows twice |
+| Windows | none. Windows gives a pinch to a program without touch input as Ctrl with the wheel, and the game reads that as a wheel | |
+| iOS | the recognizer of SDL stops the game for a trackpad (issue 813). The part of iOS calls `SdlDisplayHost.Magnify` and `EndMagnify` | the step that the caller gives |
+
+The pages of a book. A scroll to the side with a trackpad, a tilted wheel, Shift with the wheel and a
+swipe of a finger to the side turn a page (`TurnPage`), after 40 pixels of the image
+(`PageScroll.PageDistance`). The page goes with the fingers, so a swipe to the left shows the next one.
+This holds for each window with buttons for its pages (`Window.PageBack`, `Window.PageForward`): the
+spell book and the briefing of a campaign. The third book, the transfer between two scenarios of a
+campaign, has one page. `TurnPage` calls the handler of the button, so at the first and the last page
+nothing happens and no sound plays. While the page before it still turns, the next one ends that
+animation, as a click does.
+
+- One gesture turns one page. A trackpad sends events after the fingers left it, and they get weaker.
+  They belong to the gesture, which ends by the rule above. A new swipe in the middle of them shows by
+  its strength: the way in 50 ms falls to a third of its highest value or the events rest for 150 ms,
+  and then it rises again to three times the lowest value and at least 20 pixels (`PageScroll`).
+- The longer axis counts. A text in the book scrolls with a way up or down, and its scroll bar keeps
+  every movement. Where there is no text, a way up or down on a trackpad also turns one page for each
+  gesture. Each notch of a wheel turns one, and the animation holds back the ones that come during it.
+- A finger decides when it leaves the place of its press. To the side it turns the page, also from a
+  spell or a bookmark, and presses nothing. Up or down it scrolls or drags as before. A tap and a hold
+  stay as they are.
 
 Pen input. SDL 3.5.0 sends both pen events and a companion finger contact for an Apple Pencil. The
 host takes the contact from the finger stream and hover from the pen stream. Pen contact on Windows,

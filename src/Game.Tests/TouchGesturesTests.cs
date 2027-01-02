@@ -12,6 +12,43 @@ public sealed class TouchGesturesTests
     private readonly Recorder _recorder = new();
     private readonly TouchGestures _touch = new(new InputMapper());
 
+    // Issue 814. The page goes with the finger, and one finger turns one page.
+    [Theory]
+    [InlineData(-1, "forward", FingerDragTarget.Mouse)]
+    [InlineData(1, "back", FingerDragTarget.Mouse)]
+    [InlineData(-1, "forward", FingerDragTarget.List)]
+    public void ASwipeToTheSideTurnsOnePageOfABook(int side, string page, FingerDragTarget target)
+    {
+        _recorder.Drag = new FingerDrag(target, StepHeight: 20, TurnsPages: true);
+        _touch.Down(finger: 7, milliseconds: 1_000, x: 401, y: 261, s_viewport, sink: _recorder);
+        // 30 pixels of the image are not enough yet.
+        _touch.Move(finger: 7, x: 401 + (side * 60), y: 271, s_viewport, sink: _recorder);
+        Assert.Equal("move 200,100|at 200,100|move -1,-1", _recorder.Take());
+        _touch.Move(finger: 7, x: 401 + (side * 80), y: 281, s_viewport, sink: _recorder);
+        _touch.Move(finger: 7, x: 401 + (side * 300), y: 281, s_viewport, sink: _recorder);
+        _touch.Move(finger: 7, x: 401 - (side * 100), y: 281, s_viewport, sink: _recorder);
+        Pump(_touch, milliseconds: 3_000, s_viewport, sink: _recorder);
+        _touch.Up(finger: 7, milliseconds: 3_100, s_viewport, sink: _recorder);
+        Assert.Equal($"page {page} 200,100", _recorder.Take());
+        Assert.False(_touch.ContactActive);
+    }
+
+    [Fact]
+    public void AFingerThatGoesDownOverABookDragsAndScrollsAsBefore()
+    {
+        _recorder.Drag = new FingerDrag(FingerDragTarget.Mouse, TurnsPages: true);
+        _touch.Down(finger: 7, milliseconds: 1_000, x: 401, y: 261, s_viewport, sink: _recorder);
+        _touch.Move(finger: 7, x: 421, y: 361, s_viewport, sink: _recorder);
+        _touch.Up(finger: 7, milliseconds: 1_100, s_viewport, sink: _recorder);
+        Assert.Equal("move 200,100|at 200,100|down Left 200,100|move 210,150|up Left 210,150", _recorder.Take());
+
+        _recorder.Drag = new FingerDrag(FingerDragTarget.List, StepHeight: 20, TurnsPages: true);
+        _touch.Down(finger: 7, milliseconds: 2_000, x: 401, y: 261, s_viewport, sink: _recorder);
+        _touch.Move(finger: 7, x: 421, y: 361, s_viewport, sink: _recorder);
+        _touch.Up(finger: 7, milliseconds: 2_100, s_viewport, sink: _recorder);
+        Assert.Equal("move 200,100|at 200,100|move -1,-1|wheel 2 200,100", _recorder.Take());
+    }
+
     [Fact]
     public void TapClicksLeftAndReleasesAtTheNextPump()
     {
@@ -362,7 +399,7 @@ public sealed class TouchGesturesTests
 
         public FingerDrag DragAt(int x, int y)
         {
-            if (Drag.Target != FingerDragTarget.Mouse)
+            if (Drag != default)
             {
                 _calls.Add($"at {x},{y}");
             }
@@ -371,6 +408,8 @@ public sealed class TouchGesturesTests
         }
 
         public void Pan(int x, int y) => _calls.Add($"pan {x},{y}");
+
+        public void TurnPage(bool isForward, int x, int y) => _calls.Add($"page {(isForward ? "forward" : "back")} {x},{y}");
 
         public void MouseWheel(int steps, ShiftStates shift, int x, int y) => _calls.Add($"wheel {steps} {x},{y}");
 
