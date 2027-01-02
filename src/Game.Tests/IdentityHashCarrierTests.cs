@@ -71,7 +71,7 @@ public sealed class IdentityHashCarrierTests
     public void TheWalkFindsEveryProductProject()
     {
         IReadOnlyList<string> names = ProductAssemblyNames();
-        Assert.Equal(["Aow.AppIcon", "Aow.Formats", "Aow.Game", "Aow.Graphics", "Aow.Headless", "Aow.IconTool", "Aow.Platform", "Aow.Rtl", "OpenAoW", "aowconv", "aowmod"], names);
+        Assert.Equal(["Aow.AppIcon", "Aow.Formats", "Aow.Game", "Aow.Graphics", "Aow.Headless", "Aow.IconTool", "Aow.Platform", "Aow.Rtl", "Aow.TestSupport", "OpenAoW", "aowconv", "aowmod"], names);
         Assert.Equal(names.Count, ProductAssemblies().Count());
     }
 
