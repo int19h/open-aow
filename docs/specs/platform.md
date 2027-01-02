@@ -167,6 +167,54 @@ The headless host (section 10) has no renderer and is unaffected.
 `ScrollMap` scrolls when the pointer is at the window edge and `Application.Active`; the host's
 focus flag is that value. Text input is enabled while the window has focus.
 
+Pen input. SDL 3.5.0 sends both pen events and a companion finger contact for an Apple Pencil. The
+host takes the contact from the finger stream and hover from the pen stream. Pen contact on Windows,
+Linux and Android keeps its existing mouse or touch behavior. Hover shows the game cursor where SDL
+reports it. Pen side buttons keep their existing behavior. Pressure, tilt and rotation are ignored.
+State-free pen-generated mouse motion is dropped because the pen event already carries it.
+
+| Apple Pencil input | game input |
+|---|---|
+| squeeze began | right button down at the hover place, else at the last tip place |
+| squeeze changed | no event |
+| a new squeeze during a held squeeze | release the old button, then press at the new place |
+| squeeze ended or cancelled | right button up at the stored press place |
+| double tap | one right button down and up at the same chosen place |
+| double tap during a squeeze | release the squeeze without another click |
+| hover motion | mouse motion and the game cursor, without edge scrolling |
+| proximity out or focus lost | end hover and release the squeeze button |
+
+A squeeze or double tap before any touch or hover does nothing. The system setting `Ignore` turns its
+action off. Every other setting gives the right button. Another source holding the right button blocks
+both actions. During a squeeze, mouse motion and presses preserve that button. Every right-button
+source has its own physical-button memory. The first holder presses once and the last holder releases
+once, at the stored point when that holder is the Pencil. Pen motion changes no other source's memory.
+A tip down from another pen id cancels the silent pen before taking over. Every mouse motion first
+updates the source's holder memory, then combines the event's left bits with the right-button holders.
+Pen motion changes no memory. A press is not blocked by its own memory. A removed mouse loses its holder
+state without a synthesized button release, leaving left-button behavior unchanged. Hover end never
+releases a squeeze. UIKit reports a lost squeeze as Cancelled.
+
+An enabled squeeze cancels only the matching Pencil contact, identified by `SDL_PEN_TOUCHID` on the
+finger event. A real finger contact keeps its owner. The rest of the cancelled contact sends no tap,
+hold or drag. A finger touch, pen proximity out, mouse leave or focus loss ends hover. Pixel size,
+orientation and display scale changes release a squeeze at its stored place and clear both cached
+points. `PenInput` holds this state without SDL or UIKit. Every hover exit restores the pointer owner
+from before the hover: touch when no real mouse was active, else the real mouse. Pen motion with the
+same pen id and a nonzero timestamp as the tip up belongs to the lift and never starts hover. SDL
+emits that motion immediately after the tip up. The stored pair clears after one match, so zero
+timestamps never block later hover.
+
+The iOS host attaches `UIPencilInteraction` to SDL's view and sets its delegate as a property because
+the delegate constructor needs iOS 17.5. It owns a Pencil hover recognizer that recognizes alongside
+SDL's recognizer. Any attach failure logs one line and leaves the game running. Hover end includes
+Ended, Cancelled and Failed. Squeeze APIs are guarded for iOS 17.5, which includes the newer tap callback.
+Actions wait in the host until the next `PumpEvents`. Begin and double tap need focus at the drain,
+including a focus loss already queued in SDL. Hover end and squeeze end always run, even while a message
+box is open. Opening a message box drops pending actions and releases a held squeeze at once. While the
+box is open, new actions are dropped except those ends. `SDL_EVENT_DISPLAY_ORIENTATION` calls
+`DisplayChanged`, which releases a squeeze and clears cached points even when the pixel size is unchanged.
+
 ## 4. Clock and pacing
 
 `IClock.ElapsedMilliseconds` is `SDL_GetTicksNS` divided down (the original's

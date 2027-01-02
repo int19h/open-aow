@@ -47,6 +47,11 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
     /// <summary>True after a finger was the last pointer. A mouse event ends it. No cursor shows meanwhile.</summary>
     public bool IsActive { get; private set; } = isPhone;
 
+    /// <summary>True until a contact lifts and its tap release reaches the next pump.</summary>
+    public bool ContactActive => _phase != Phase.Idle;
+
+    internal ulong? ActiveFinger => _phase == Phase.Idle ? null : _finger;
+
     /// <summary>The finger's place, or null when it left the image's edge, where the map scrolls.</summary>
     public (float X, float Y)? Pointer { get; private set; }
 
@@ -93,7 +98,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         (_startX, _startY, _x, _y) = (x, y, x, y);
         IsActive = true;
         Pointer = (x, y);
-        input.Motion(x, y, state: 0, viewport, sink);
+        input.Motion(x, y, state: 0, viewport, sink, source: PointerSource.Finger);
     }
 
     public void Move(ulong finger, float x, float y, DisplayViewport viewport, IDisplayEvents sink)
@@ -136,7 +141,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
 
         (_x, _y) = (x, y);
         Pointer = (x, y);
-        input.Motion(x, y, state: _phase == Phase.Dragging ? 1u : 4u, viewport, sink);
+        input.Motion(x, y, state: _phase == Phase.Dragging ? 1u : 4u, viewport, sink, source: PointerSource.Finger);
     }
 
     public void Up(ulong finger, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
@@ -164,7 +169,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
                     _lastTap = null;
                     (_x, _y) = (tap.X, tap.Y);
                     Pointer = (tap.X, tap.Y);
-                    input.Motion(_x, _y, state: 0, viewport, sink);
+                    input.Motion(_x, _y, state: 0, viewport, sink, source: PointerSource.Finger);
                 }
                 else
                 {
@@ -207,6 +212,15 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         }
 
         Up(finger, milliseconds, viewport, sink);
+    }
+
+    /// <summary>A pen action takes over its own contact. The rest of that contact clicks nothing.</summary>
+    public void CancelActive(ulong finger, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
+    {
+        if (_phase != Phase.Idle && finger == _finger)
+        {
+            Cancel(finger, milliseconds, viewport, sink);
+        }
     }
 
     /// <summary>The finger became part of a pinch, so it clicks nothing.</summary>
@@ -277,7 +291,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
     private void Release(byte button, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
     {
         _phase = Phase.Idle;
-        input.Button(button, down: false, milliseconds: milliseconds, _x, _y, viewport, sink);
+        input.Button(button, down: false, milliseconds: milliseconds, _x, _y, viewport, sink, finger: true);
         LeaveEdge(viewport, sink);
     }
 
