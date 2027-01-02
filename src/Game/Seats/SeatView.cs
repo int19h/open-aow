@@ -4,7 +4,6 @@ using System.Text;
 using Aow.Game.Session;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
-using Aow.Game.World.Structures;
 using Aow.Rtl;
 
 namespace Aow.Game.Seats;
@@ -18,7 +17,6 @@ public sealed class SeatView
     private const int RequestHashLength = 8;
     private const int LongestDescription = 400;
     private const int LongestArmyList = 16;
-    private const int LongestPlaceList = 16;
     private const int LongestBagList = 6;
 
     /// <summary>The limit of a view in tokens, by <see cref="CountTokens"/>. Lists get shorter for it in the order of <see cref="FitPage"/>, and what always stays can go past it.</summary>
@@ -30,12 +28,13 @@ public sealed class SeatView
     // How much the own armies tell, the most first. A later one is for a view that is too long with every other list at its shortest.
     private static readonly SeatArmyDetail[] s_details =
     [
-        new SeatArmyDetail(ShortensBusyArmies: false, LongestWayList: int.MaxValue, HasSteps: true, HasFactsOfPlayers: true),
-        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: int.MaxValue, HasSteps: true, HasFactsOfPlayers: true),
-        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 2, HasSteps: true, HasFactsOfPlayers: false),
-        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 2, HasSteps: false, HasFactsOfPlayers: false),
-        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 1, HasSteps: false, HasFactsOfPlayers: false),
-        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 0, HasSteps: false, HasFactsOfPlayers: false),
+        new SeatArmyDetail(ShortensBusyArmies: false, LongestWayList: int.MaxValue, HasSteps: true, HasFactsOfPlayers: true, HasFactsOfPlaces: true, HasRareWorks: true, SharesBuildLists: false),
+        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: int.MaxValue, HasSteps: true, HasFactsOfPlayers: true, HasFactsOfPlaces: true, HasRareWorks: true, SharesBuildLists: true),
+        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 2, HasSteps: true, HasFactsOfPlayers: false, HasFactsOfPlaces: true, HasRareWorks: false, SharesBuildLists: true),
+        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 2, HasSteps: false, HasFactsOfPlayers: false, HasFactsOfPlaces: true, HasRareWorks: false, SharesBuildLists: true),
+        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 1, HasSteps: false, HasFactsOfPlayers: false, HasFactsOfPlaces: true, HasRareWorks: false, SharesBuildLists: true),
+        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 0, HasSteps: false, HasFactsOfPlayers: false, HasFactsOfPlaces: true, HasRareWorks: false, SharesBuildLists: true),
+        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 0, HasSteps: false, HasFactsOfPlayers: false, HasFactsOfPlaces: false, HasRareWorks: false, SharesBuildLists: true),
     ];
 
     private SeatView(string id, int day, IReadOnlyList<string> lines, IReadOnlyList<SeatOffer> offers, SeatNews news)
@@ -95,7 +94,7 @@ public sealed class SeatView
     // armies that are far, and then the lines of own armies that do what they were told and have no news. Their room
     // takes far places again. Questions, proposals, other players, stops, towns and the line of an army without an order always stay.
     // When nothing else is left, the lines of other players keep only the relation and the plain offers, and such an army
-    // names fewer of its ways and steps. Its goals stay.
+    // names fewer of its ways and steps. Its goals stay. At last the places keep only their owner and what they pay.
     private static (IReadOnlyList<string> Lines, IReadOnlyList<SeatOffer> Offers) FitPage(SeatScout scout, IReadOnlyList<string> head, IReadOnlyList<SeatOffer> headOffers)
     {
         SeatLand land = new(scout);
@@ -107,6 +106,8 @@ public sealed class SeatView
         questionLines.Add(SeatStudies.Read(scout, offers: questionOffers));
         SeatSpells spells = new(scout, land: land, dangers: dangers);
         spells.Read();
+        SeatPlaces knownPlaces = new(scout, land: land);
+        SeatTowns ownTowns = new(scout, places: knownPlaces);
         questionLines.AddRange(spells.Lines);
         questionOffers.AddRange(spells.Offers);
         List<string> lines = [];
@@ -117,10 +118,12 @@ public sealed class SeatView
             lines = [];
             offers = [];
             lines.AddRange(dangers.SumLines());
-            AddTowns(scout, dangers: dangers, lines: lines, offers: offers);
+            ownTowns.Read(dangers, detail: detail, lines: lines, offers: offers);
             SeatArmies armies = new(scout, land: land, dangers: dangers, detail: detail);
             armies.Read();
-            SeatTailList places = PlaceLines(scout, named: new SortedSet<int>(armies.NamedSites.Concat(spells.NamedSites)));
+            SortedSet<int> namedSites = [.. armies.NamedSites, .. spells.NamedSites];
+            SeatTailList towns = knownPlaces.ReadTowns(namedSites, hasFacts: detail.HasFactsOfPlaces);
+            SeatTailList places = knownPlaces.ReadOthers(namedSites, hasFacts: detail.HasFactsOfPlaces);
             SeatTailList bags = BagLines(scout, named: armies.NamedBags);
             SeatTailList contacts = ArmyLines(scout, dangers: dangers, named: new SortedSet<int>(armies.NamedContacts.Concat(dangers.NamedContacts).Concat(spells.NamedContacts)));
             List<string> playerLines = [];
@@ -130,19 +133,22 @@ public sealed class SeatView
             string[] lastLines =
             [
                 .. armies.Lines,
+                .. armies.Lines.Concat(spells.Lines).Any(static line => line.Contains(SeatText.MagicIceWord)) ? [SeatText.IceLegend] : Array.Empty<string>(),
+                .. SeatNeeds.Read([.. offers, .. proposalOffers, .. questionOffers, .. armies.Offers], readyCasts: spells.ReadyCasts, idleArmies: armies.IdleArmies) is { } needs ? [needs] : Array.Empty<string>(),
                 $"{SeatSurrenderOffer.SurrenderHandle} {SeatText.SurrenderNote}",
                 $"{SeatEndOffer.EndHandle} {SeatText.EndDescription}",
             ];
             offers = [.. headOffers, .. offers, .. proposalOffers, .. playerOffers, .. questionOffers, .. armies.Offers, new SeatSurrenderOffer(), new SeatEndOffer(scout.Map.Day)];
             int spareCount = LongestView - CountTokens(firstLines.Concat(lastLines));
-            foreach (SeatTailList list in new[] { places, bags, contacts })
+            foreach (SeatTailList list in new[] { places, bags, towns, contacts })
             {
-                while (CountTokens([.. contacts.Lines, .. places.Lines, .. bags.Lines]) > spareCount && list.Shorten())
+                while (CountTokens([.. contacts.Lines, .. towns.Lines, .. places.Lines, .. bags.Lines]) > spareCount && list.Shorten())
                 {
                 }
             }
 
-            string[] middleLines = [.. contacts.Lines, .. places.Lines, .. bags.Lines];
+            string[] middleLines = [.. contacts.Lines, .. towns.Lines, .. places.Lines, .. bags.Lines];
+            offers = [.. offers.Concat(towns.Offers).DistinctBy(static offer => offer.Handle)];
             lines = [.. firstLines, .. middleLines, .. lastLines];
             if (CountTokens(lines) <= LongestView)
             {
@@ -158,7 +164,7 @@ public sealed class SeatView
     internal static string PlaceText(MapCoordinate place) => Line($"{place.X},{place.Y},{place.MapLevel}");
 
     // Whether the seat sees it now, or the day of its last look.
-    private static string SightingText(bool isSeen, int? seenDay, bool hasLeft)
+    internal static string SightingText(bool isSeen, int? seenDay, bool hasLeft)
         => isSeen ? "seen now" : seenDay is not { } day ? "only on the explored map" : Line($"{(hasLeft ? "went away, " : "")}last seen day {day}");
 
     // The words of the scenario window that the player opens, with the amount that the window leaves out.
@@ -200,75 +206,15 @@ public sealed class SeatView
         return Line($"Map {container.Width}x{container.Height}x{container.LevelCount} seen now {seenCount} explored {exploredCount} of {fieldCount} cells including borders.");
     }
 
-    private static void AddTowns(SeatScout scout, SeatDangers dangers, List<string> lines, List<SeatOffer> offers)
-    {
-        Player player = scout.Player;
-        List<string> otherSites = [];
-        for (int i = 0; i < player.Structures.Count; i++)
-        {
-            // The seat sees every field around its own sites, so the record has them.
-            PlayerStructure structure = player.Structures[i];
-            MapCoordinate place = new(structure.HexX, Y: structure.HexY, MapLevel: structure.HexLevel);
-            int number = scout.FindSite(place)!.Number;
-            if (structure is not City city)
-            {
-                otherSites.Add(Line($"P{number} {structure.GetName()} {PlaceText(place)}{(structure.IsRazed ? ", razed" : "")}{dangers.ReachText(place)}"));
-                continue;
-            }
-
-            string subject = Line($"S{number}");
-            ProductionControl production = city.Production;
-            List<string> builds = [];
-            for (int slot = 0; production.Queue.Count == 0 && slot < production.UnitProductions.Count; slot++)
-            {
-                if (!SeatBuildOffer.CanBuild(city, slot: slot).IsAllowed)
-                {
-                    continue;
-                }
-
-                int unitIndex = production.UnitProductions[slot].UnitIndex;
-                string unitName = player.Engine.GamePack.UnitResources[unitIndex].GetUnitName();
-                string handle = Line($"{subject}.{slot}");
-                builds.Add(Line($"{handle} {unitName} {production.UnitProductionGold(slot)}/{production.UnitProductionGoldUpkeep(slot)}/{production.UnitProductionTime(slot)}"));
-                offers.Add(new SeatBuildOffer(
-                    handle,
-                    subject: subject,
-                    city: place,
-                    cityName: city.GetName(),
-                    slot: slot,
-                    unitIndex: unitIndex,
-                    unitName: unitName));
-            }
-
-            string garrison = SeatUnits.FindArmy(scout.Map, location: place) is null ? ", no army inside" : "";
-            string offered = builds.Count == 0 ? IdleText(city) : $": {string.Join("; ", values: builds)}";
-            lines.Add(Line($"{subject} City {city.GetName()} {PlaceText(place)} {production.Status} {city.ActiveAction} queued {production.Queue.Count}{(city.IsRazed ? ", razed" : "")}{garrison}{dangers.Text(place)}{offered}"));
-        }
-
-        // A town whose list of units is empty says why, so that nobody takes it for a town that works.
-        string IdleText(City city)
-        {
-            ProductionControl production = city.Production;
-            int[] prices = [.. Enumerable.Range(0, count: production.Queue.Count == 0 ? production.UnitProductions.Count : 0).Where(slot => production.UnitProductions[slot].Researched).Select(production.UnitProductionGold)];
-            return prices.Length != 0 && prices.Min() is var price && price > player.Gems ? Line($", stands idle, its cheapest unit costs {price} gold") : "";
-        }
-
-        if (otherSites.Count != 0)
-        {
-            lines.Add($"Your other sites: {string.Join("; ", values: otherSites)}");
-        }
-    }
-
     // What an offer names comes first, then the nearest ones.
     private static SeatTailList ArmyLines(SeatScout scout, SeatDangers dangers, IReadOnlySet<int> named)
     {
         SeatContact[] contacts = [.. scout.Contacts.OrderByDescending(contact => named.Contains(contact.Number))
             .ThenBy(static contact => contact.HasLeft)
-            .ThenBy(contact => NearestDistance(scout, place: contact.Place))
+            .ThenBy(contact => SeatPlaces.NearestDistance(scout, place: contact.Place))
             .ThenBy(static contact => contact.Number)];
         return new SeatTailList(
-            [.. contacts.Take(Math.Max(named.Count, val2: LongestArmyList)).Select(contact => ContactLine(scout, contact: contact, newer: dangers.FindNewerSighting(contact)))],
-            neededCount: named.Count,
+            contacts.Take(Math.Max(named.Count, val2: LongestArmyList)).Select(contact => new SeatListLine(ContactLine(scout, contact: contact, newer: dangers.FindNewerSighting(contact)), isNeeded: named.Contains(contact.Number), offers: [])),
             totalCount: contacts.Length,
             rest: "more foreign armies further away");
     }
@@ -276,10 +222,14 @@ public sealed class SeatView
     private static string ContactLine(SeatScout scout, SeatContact contact, int? newer)
     {
         string sighting = SightingText(contact.IsSeen, seenDay: contact.SeenDay, hasLeft: contact.HasLeft);
-        return Line($"E{contact.Number} {OwnerText(scout, owner: contact.Player)} {PlaceText(contact.Place)} {sighting}{TalkText(contact.WouldTalk, isSeen: contact.IsSeen, terms: scout.FindTerms(contact))}{(newer is { } number ? Line($", perhaps the same army as E{number}") : "")}: {UnitsText(contact)}");
+        return Line($"E{contact.Number} {OwnerText(scout, owner: contact.Player)} {PlaceText(contact.Place)}{IceText(scout, place: contact.Place)} {sighting}{TalkText(contact.WouldTalk, isSeen: contact.IsSeen, terms: scout.FindTerms(contact))}{(newer is { } number ? Line($", perhaps the same army as E{number}") : "")}: {UnitsText(contact)}");
     }
 
-    private static string TalkText(bool wouldTalk, bool isSeen, SeatTerms? terms)
+    // A player sees the glitter of magic ice and not its days. Only the maker knows when it is sure.
+    private static string IceText(SeatScout scout, MapCoordinate place)
+        => scout.GroundAt(place) is not { IsIce: true } ground ? "" : !ground.IsMagicIce ? $" {SeatText.NaturalIce}," : $" {SeatText.MagicIce}{(scout.FindIceMeltDay(place) is null ? "" : SeatIceRules.MeltText(scout, place: place))},";
+
+    internal static string TalkText(bool wouldTalk, bool isSeen, SeatTerms? terms)
         => !wouldTalk ? "" : terms is { Gold: var gold } ? Line($", ready to talk for {gold} gold") : isSeen ? ", refused to talk today" : ", ready to talk then";
 
     private static string UnitsText(SeatContact contact)
@@ -289,91 +239,65 @@ public sealed class SeatView
         return Line($"{string.Join(", ", values: units)}. HP {contact.Units.Sum(static unit => unit.HitPoints)} attack {contact.Units.Sum(static unit => unit.Attack)} defense {contact.Units.Sum(static unit => unit.Defense)}");
     }
 
-    private static SeatTailList PlaceLines(SeatScout scout, IReadOnlySet<int> named)
-    {
-        SeatSite[] sites = [.. scout.Sites.Where(site => SeatArmies.IsInteresting(scout, site: site) || site.IsVictorySite || named.Contains(site.Number))
-            .Where(site => site.Owner != scout.Seat.Index || site.IsVictorySite)
-            .OrderByDescending(site => named.Contains(site.Number) || site.IsVictorySite)
-            .ThenBy(static site => site.Kind != SeatSiteKind.Town)
-            .ThenBy(site => NearestDistance(scout, place: site.Place))
-            .ThenBy(static site => site.Number)];
-        int neededCount = sites.Count(site => named.Contains(site.Number) || site.IsVictorySite);
-        return new SeatTailList(
-            [.. sites.Take(Math.Max(neededCount, val2: LongestPlaceList)).Select(site => PlaceLine(scout, site: site))],
-            neededCount: neededCount,
-            totalCount: sites.Length,
-            rest: "more places further away");
-    }
-
-    private static string PlaceLine(SeatScout scout, SeatSite site)
-    {
-        string marks = string.Concat(
-            site is { HasWalls: true, IsGuarded: true } && site.Owner != scout.Seat.Index ? ", walls" : "",
-            TalkText(site.WouldTalk, isSeen: site.IsSeen, terms: scout.FindTerms(site)),
-            site.IsRazed ? ", razed" : "",
-            site.IsSearched ? ", searched" : "");
-        return Line($"P{site.Number} {(site.Kind == SeatSiteKind.Town && site.SeenDay is not null ? "Town " : "")}{site.Name} {PlaceText(site.Place)} {StateText(scout, site: site)}{marks}{(site.IsVictorySite ? ", you need it to win" : "")}");
-    }
-
     private static SeatTailList BagLines(SeatScout scout, IReadOnlySet<int> named)
     {
-        SeatBag[] bags = [.. scout.Bags.OrderByDescending(bag => named.Contains(bag.Number)).ThenBy(bag => NearestDistance(scout, place: bag.Place)).ThenBy(static bag => bag.Number)];
+        SeatBag[] bags = [.. scout.Bags.OrderByDescending(bag => named.Contains(bag.Number)).ThenBy(bag => SeatPlaces.NearestDistance(scout, place: bag.Place)).ThenBy(static bag => bag.Number)];
         return new SeatTailList(
-            [.. bags.Take(Math.Max(named.Count, val2: LongestBagList)).Select(static bag => Line($"I{bag.Number} {PlaceText(bag.Place)} {SightingText(bag.IsSeen, seenDay: bag.SeenDay, hasLeft: false)}: {(bag.Items is { } items ? string.Join(", ", values: items.Select(static item => item.Name)) : SeatText.UnknownItems)}"))],
-            neededCount: named.Count,
+            bags.Take(Math.Max(named.Count, val2: LongestBagList)).Select(bag => new SeatListLine(Line($"I{bag.Number} {PlaceText(bag.Place)} {SightingText(bag.IsSeen, seenDay: bag.SeenDay, hasLeft: false)}: {(bag.Items is { } items ? string.Join(", ", values: items.Select(static item => item.Name)) : SeatText.UnknownItems)}"), isNeeded: named.Contains(bag.Number), offers: [])),
             totalCount: bags.Length,
             rest: "more places with items further away");
     }
 
-    // Who owns a site and who is in it, as far as the seat knows.
-    private static string StateText(SeatScout scout, SeatSite site)
-    {
-        if (site.Owner == scout.Seat.Index)
-        {
-            return "yours";
-        }
-
-        string owner = site.LostDay is { } day ? Line($"you lost it on day {day}, owner unknown") : site.SeenDay is null ? "owner unknown" : site.Owner is { } known ? OwnerText(scout, owner: known) : "without an owner";
-        string army = !SeatLand.IsClosed(site, seat: scout.Seat.Index)
-            ? ""
-            : scout.FindGarrison(site) is { } garrison
-            ? Line($", E{garrison.Number} inside{(garrison.IsSeen ? "" : Line($" on day {garrison.SeenDay}"))}")
-            : scout.SeesEmpty(site) ? ", no army seen inside" : ", army unknown";
-        return $"{owner}, {SightingText(site.IsSeen, seenDay: site.SeenDay, hasLeft: false)}{army}";
-    }
-
-    private static string OwnerText(SeatScout scout, int owner)
+    internal static string OwnerText(SeatScout scout, int owner)
         => scout.RelationTo(owner) is { } relation ? $"{scout.NameOf(owner)} ({SeatText.RelationName(relation)})" : scout.NameOf(owner);
+}
 
-    private static int NearestDistance(SeatScout scout, MapCoordinate place)
-        => scout.Player.Armies.Select(static army => army.Location)
-            .Concat(scout.Player.Structures.Select(static structure => new MapCoordinate(structure.HexX, Y: structure.HexY, MapLevel: structure.HexLevel)))
-            .Select(own => SeatScout.Distance(own, second: place))
-            .DefaultIfEmpty(int.MaxValue)
-            .Min();
+/// <summary>One line of a list of a view.</summary>
+/// <param name="isNeeded">Whether the line stays in any case, because something else in the view names it.</param>
+/// <param name="offers">The orders that only this line names. They are there as long as it is.</param>
+/// <param name="count">How many entries of the list the line has.</param>
+internal sealed class SeatListLine(string text, bool isNeeded, IReadOnlyList<SeatOffer> offers, int count = 1)
+{
+    public string Text => text;
+
+    public bool IsNeeded => isNeeded;
+
+    public IReadOnlyList<SeatOffer> Offers => offers;
+
+    public int Count => count;
 }
 
 /// <summary>A list of a view whose last lines are the ones that matter least. What is not in it, its last line counts.</summary>
 /// <param name="lines">The lines that the list has with enough room.</param>
-/// <param name="neededCount">How many lines stay in any case, because something else in the view names them.</param>
-/// <param name="totalCount">How many lines the whole list has.</param>
-/// <param name="rest">What the lines that are left out are.</param>
-internal sealed class SeatTailList(IReadOnlyList<string> lines, int neededCount, int totalCount, string rest)
+/// <param name="totalCount">How many entries the whole list has.</param>
+/// <param name="rest">What the entries that are left out are.</param>
+internal sealed class SeatTailList(IEnumerable<SeatListLine> lines, int totalCount, string rest)
 {
-    private int _shownCount = lines.Count;
+    private readonly List<SeatListLine> _lines = [.. lines];
 
-    public IEnumerable<string> Lines => _shownCount == totalCount ? lines : lines.Take(_shownCount).Append(SeatView.Line($"And {totalCount - _shownCount} {rest}."));
+    public IEnumerable<string> Lines
+    {
+        get
+        {
+            int restCount = totalCount - _lines.Sum(static line => line.Count);
+            IEnumerable<string> texts = _lines.Select(static line => line.Text);
+            return restCount == 0 ? texts : texts.Append(SeatView.Line($"And {restCount} {rest}."));
+        }
+    }
+
+    public IEnumerable<SeatOffer> Offers => _lines.SelectMany(static line => line.Offers);
 
     /// <summary>Leaves out one more line.</summary>
     /// <returns>False when the others have to stay.</returns>
     public bool Shorten()
     {
-        if (_shownCount <= neededCount)
+        int last = _lines.FindLastIndex(static line => !line.IsNeeded);
+        if (last < 0)
         {
             return false;
         }
 
-        _shownCount--;
+        _lines.RemoveAt(last);
         return true;
     }
 }

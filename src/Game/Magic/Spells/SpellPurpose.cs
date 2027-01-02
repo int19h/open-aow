@@ -27,6 +27,9 @@ public enum SpellPurpose
     /// <summary>Shows the land around the caster.</summary>
     Scout,
 
+    /// <summary>Makes a way for own units over water.</summary>
+    Bridge,
+
     /// <summary>Brings a unit or a hero to the caster.</summary>
     Summon,
 

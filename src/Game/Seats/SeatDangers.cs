@@ -1,5 +1,6 @@
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 
@@ -108,7 +109,9 @@ internal sealed class SeatDangers
     /// </summary>
     public IReadOnlyList<string> SumLines()
     {
-        List<string> lines = [];
+        List<string> lines = [.. FindLeader(_scout) is { ArmyOwner: { } army } && _scout.GroundAt(army.Location).IsMagicIce && SeatIceRules.LostUnits(army, group: TroopSelection.All(army)).Any(index => army.Units[index] == _scout.Player.Leader)
+            ? [$"Danger for your leader:{SeatIceRules.StandText(_scout, army: army)}."]
+            : Array.Empty<string>()];
         List<string> quietPlaces = [];
         foreach ((string name, MapCoordinate place) in GuardedPlaces())
         {
@@ -142,7 +145,7 @@ internal sealed class SeatDangers
 
     private string SumText(string start, IReadOnlyList<SeatContact> contacts, MapCoordinate place)
     {
-        (int hitPoints, int attack) = StrengthOf(contacts);
+        (int hitPoints, int attack) = SumsOf(contacts);
         return contacts.Count == 0 ? "" : SeatView.Line($" {start}{(start.Length == 0 ? "" : " ")}{NamesOf(contacts)} together HP {hitPoints} attack {attack}, {WordFor(RatioAt(place, contacts: contacts))}.");
     }
 
@@ -171,15 +174,32 @@ internal sealed class SeatDangers
         _ => "weaker than you",
     };
 
+    /// <summary>The same for an own army against others, seen from the own army.</summary>
+    public static string WordForOwn(double ratio) => ratio switch
+    {
+        >= MuchStrongerRatio => "much stronger",
+        >= StrongerRatio => "stronger",
+        > 1 / StrongerRatio => "about as strong",
+        > 1 / MuchStrongerRatio => "weaker",
+        _ => "much weaker",
+    };
+
+    /// <summary>One number for the strength of armies together, to compare it with another one.</summary>
+    public static double StrengthOf(IReadOnlyList<SeatContact> contacts)
+    {
+        (int hitPoints, int attack) = SumsOf(contacts);
+        return (double)hitPoints * attack;
+    }
+
     // Hit points and attack count both, so the product compares two armies better than one of them.
     private double RatioAt(MapCoordinate place, IReadOnlyList<SeatContact> contacts)
     {
-        (int hitPoints, int attack) = StrengthOf(contacts);
+        (int hitPoints, int attack) = SumsOf(contacts);
         (int ownHitPoints, int ownAttack) = OwnStrengthAt(place);
         return (double)hitPoints * attack / Math.Max((double)ownHitPoints * ownAttack, val2: 1);
     }
 
-    private static (int HitPoints, int Attack) StrengthOf(IReadOnlyList<SeatContact> contacts)
+    private static (int HitPoints, int Attack) SumsOf(IReadOnlyList<SeatContact> contacts)
         => (contacts.Sum(static contact => contact.Units.Sum(static unit => unit.HitPoints)), contacts.Sum(static contact => contact.Units.Sum(static unit => unit.Attack)));
 
     private (int HitPoints, int Attack) OwnStrengthAt(MapCoordinate place)

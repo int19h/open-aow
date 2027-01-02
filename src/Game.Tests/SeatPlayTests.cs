@@ -37,7 +37,7 @@ public sealed class SeatPlayTests(ITestOutputHelper output) : SeatPlayTestBase(o
         string[] windows = [ViewOf(await RunChild()), ViewOf(await RunChild())];
         string[] headless = [await RunHeadless(), await RunHeadless()];
         Assert.Contains("Day 2 gold 238 income 17 upkeep 14 mana 15", windows[0]);
-        Assert.Contains("queued 1", windows[0]);
+        Assert.Contains(" days left, pays ", windows[0]);
         Assert.Contains("A92 98,100,0 0 Leader Lundar/10/36, 1 Battering Ram/10/20, 2 Elf Archer/5/26", windows[0]);
         Assert.Contains("A94 97,99,0 0 Elven Scout/7/36", windows[0]);
         Assert.Equal(windows[0], actual: windows[1]);

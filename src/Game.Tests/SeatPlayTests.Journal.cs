@@ -33,7 +33,7 @@ public sealed class SeatPlayOrderSaveTests(ITestOutputHelper output) : SeatPlayT
             string request = rival.WaitForRequest(form);
             if (doneCount >= 0)
             {
-                rival.Send(form, reply: RecordedReply.Replace("1-1-b2585c22", newValue: request, comparisonType: StringComparison.Ordinal));
+                rival.Send(form, reply: RecordedReply.Replace("1-1-d05ed171", newValue: request, comparisonType: StringComparison.Ordinal));
             }
 
             for (int i = 0; i < doneCount; i++)
@@ -68,7 +68,7 @@ public sealed class SeatPlayOrderSaveTests(ITestOutputHelper output) : SeatPlayT
                 Assert.Equal((open, "waiting"), actual: (rival.Status.Request, rival.Status.State));
                 if (doneCount == -1)
                 {
-                    rival.Send(form, reply: RecordedReply.Replace("1-1-b2585c22", newValue: open, comparisonType: StringComparison.Ordinal));
+                    rival.Send(form, reply: RecordedReply.Replace("1-1-d05ed171", newValue: open, comparisonType: StringComparison.Ordinal));
                 }
             }
             else
@@ -300,7 +300,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
         {
             Load(form, save: rival.SavePath(TestData.PlayedSaveName));
             string open = rival.WaitForRequest(form);
-            rival.Send(form, reply: RecordedReply.Replace("1-1-b2585c22", newValue: open, comparisonType: StringComparison.Ordinal));
+            rival.Send(form, reply: RecordedReply.Replace("1-1-d05ed171", newValue: open, comparisonType: StringComparison.Ordinal));
             for (int i = 0; i < doneCount; i++)
             {
                 Press(form, button: StepButton);
@@ -370,7 +370,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
                 .. File.ReadLines(journal).Where(static line => line.Contains("\"request\":\"1-1-", comparisonType: StringComparison.Ordinal))
                     .Select(static line => line.Replace("\"1-1-", newValue: "\"1-9-", comparisonType: StringComparison.Ordinal).Replace("\"decision\":1,", newValue: "\"decision\":9,", comparisonType: StringComparison.Ordinal)),
             ]);
-            Assert.Contains("The record has a reply for request 1-9-b2585c22 on day 1, and this run never asked for it.", await Replay(Path.Combine(folder.FullName, "other"), source: longer, isComplete: false));
+            Assert.Contains("The record has a reply for request 1-9-d05ed171 on day 1, and this run never asked for it.", await Replay(Path.Combine(folder.FullName, "other"), source: longer, isComplete: false));
         }
         finally
         {
@@ -401,7 +401,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
             new SeatJournalEntry.Refused("2-7-00c0ffee", Reason: "No.", Usage: new SeatUsage(1, Cost: 0.5m), IsUnused: true),
             new SeatJournalEntry.Replied("2-7-00c0ffee", IsDefault: false, Why: "Go \u2192 north.", Orders:
             [
-                new SeatJournalEntry.PlannedOrder { Offer = new SeatBuildOffer("S3.1", subject: "S3", city: new MapCoordinate(1, Y: 2, MapLevel: 0), cityName: "Toadwood", slot: 1, unitIndex: 5, unitName: "Elf Swordsman") },
+                new SeatJournalEntry.PlannedOrder { Offer = new SeatBuildOffer("S3.1", subject: "S3", place: new MapCoordinate(1, Y: 2, MapLevel: 0), placeName: "Toadwood", slot: 1, unitIndex: 5, unitName: "Elf Swordsman") },
                 new SeatJournalEntry.PlannedOrder { Offer = new SeatStepOffer("A92.6", subject: "A92", source: new MapCoordinate(3, Y: 4, MapLevel: 1), target: new MapCoordinate(3, Y: 3, MapLevel: 1), units: [new SeatUnit(7, Name: "Lundar"), scout]), Units = [scout] },
                 new SeatJournalEntry.PlannedOrder { Offer = new SeatEndOffer(3) },
             ]),
@@ -458,6 +458,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
             : type == typeof(SeatParley) ? new SeatParley($"E{number}", Place: new MapCoordinate(number, Y: 3, MapLevel: 0), Contact: number, Site: null, Gold: 90, Joiners: [new SeatUnit(number, Name: $"unit {number}")])
             : type == typeof(SeatSpellTarget) ? new SeatSpellTarget($"E{number}", Name: $"E{number}", Place: new MapCoordinate(number, Y: 3, MapLevel: 0), Unit: 5, Contact: number)
             : type == typeof(MapCoordinate) ? new MapCoordinate(number, Y: number + 1, MapLevel: 1)
+            : type == typeof(SeatUnit) ? new SeatUnit(number, Name: $"unit {number}")
             : type == typeof(IReadOnlyList<SeatUnit>) ? new SeatUnit[] { new(number, Name: $"unit {number}") }
             : type == typeof(IReadOnlyList<SeatSkill>) ? new SeatSkill[] { new("attack +1", Cost: 5, Kind: SeatSkillKind.Attack), new("Archery", Cost: 10, Kind: SeatSkillKind.Ability, Ability: 7) }
             : type == typeof(IReadOnlyList<int>) ? new[] { 1, 0, 0 }

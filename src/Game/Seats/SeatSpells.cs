@@ -1,4 +1,3 @@
-using System.Globalization;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
@@ -55,6 +54,9 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
     /// <summary>The view of a scouting spell, and the share of it that the seat does not know yet.</summary>
     private const int ScoutRadius = 14, ScoutShare = 4;
 
+    /// <summary>An army this far from the caster has a shore inside the range of the spell. Another way of this many days makes a bridge needless, and land with fewer fields is not worth one.</summary>
+    private const int BridgeReach = 16, LongestDetour = 4, SmallestLand = 15;
+
     /// <summary>How far from the caster a summoned unit arrives.</summary>
     private const int ArrivalRadius = 2;
 
@@ -66,12 +68,19 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
     private readonly SeatDangers _dangers = dangers;
     private readonly List<string> _lines = [];
     private readonly List<SeatOffer> _offers = [];
+    private readonly List<string> _readyCasts = [];
     private readonly SortedSet<int> _namedContacts = [];
     private readonly SortedSet<int> _namedSites = [];
+
+    // The place to go behind the water that a spell can freeze.
+    private readonly Dictionary<MapCoordinate, int> _bridgeGoals = [];
 
     public IReadOnlyList<string> Lines => _lines;
 
     public IReadOnlyList<SeatOffer> Offers => _offers;
+
+    /// <summary>The orders that the heroes with a ready spell wait for.</summary>
+    public IReadOnlyList<string> ReadyCasts => _readyCasts;
 
     /// <summary>The foreign armies that the casts name.</summary>
     public IReadOnlySet<int> NamedContacts => _namedContacts;
@@ -115,13 +124,14 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
         string shares = string.Join(' ', values: SeatPowerOffer.Steps.Where(step => step != magic.ResearchPercentage).Select(SeatPowerOffer.HandleOf));
         _lines.Add(SeatView.Line($"Magic: mana {magic.Mana}, income {magic.GetManaIncome()} and upkeep {magic.GetManaUpkeep()} a day. {shares} set how many percent of the power go to research, now {magic.ResearchPercentage}. {RunningText(magic)}{(casters.Length == 0 ? $" {SeatText.NoCaster}" : "")}{DearText(usefulCasts)}"));
         _offers.AddRange(SeatPowerOffer.Steps.Where(step => step != magic.ResearchPercentage).Select(static step => new SeatPowerOffer(SeatPowerOffer.HandleOf(step), percent: step)));
-        List<Cast> casts = [.. usefulCasts.Where(static cast => !cast.IsDear)
-            .OrderBy(static cast => !cast.Caster.Casting()).ThenBy(static cast => cast.Spell.Purpose).ThenBy(static cast => cast.DayCount).ThenByDescending(static cast => cast.Spell.SpellLevel)
+        List<Cast> casts = [.. usefulCasts.Where(static cast => !cast.IsDear && !cast.Caster.Casting())
+            .OrderBy(static cast => cast.Spell.Purpose).ThenBy(static cast => cast.DayCount).ThenByDescending(static cast => cast.Spell.SpellLevel)
             .DistinctBy(static cast => cast.Spell.SpellId)
             .GroupBy(static cast => cast.Spell.Purpose).SelectMany(static group => group.Take(LongestPurposeList)).Take(LongestCastList)];
         foreach (Hero caster in casters)
         {
-            AddCaster(caster, casts: [.. casts.Where(cast => cast.Caster == caster)]);
+            // A spell that is ready waits for its second order, so the list for the other heroes never takes its place.
+            AddCaster(caster, casts: [.. (caster.Casting() ? usefulCasts : [.. casts]).Where(cast => cast.Caster == caster)]);
         }
     }
 
@@ -135,8 +145,18 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
         if (caster.CastingSpellId is { } prepared)
         {
             string handle = $"{subject}.{SeatStopCastOffer.Word}", spellName = _scout.Map.Engine.GamePack.SpellControl[prepared].SpellName;
-            string state = caster.CastingReady() ? casts.Count == 0 ? "is ready with {0}, no good target now" : "is ready with {0}" : SeatView.Line($"prepares {{0}}, ready in {caster.CastingTurnsLeft()} days");
-            _lines.Add($"{name} {string.Format(CultureInfo.InvariantCulture, format: state, arg0: spellName)}. {handle} gives that up and brings the mana back");
+            string castHandle = casts.Count == 0 ? SeatView.Line($"{subject}.{prepared.Value}") : HandleOf(casts[0]);
+            string state = !caster.CastingReady()
+                ? SeatView.Line($"prepares {spellName}, ready in {caster.CastingTurnsLeft()} days. Then it waits for a second order, {castHandle}")
+                : casts.Count == 0
+                ? SeatView.Line($"is ready with {spellName} and waits. No good target now, {castHandle} comes back with one")
+                : SeatView.Line($"is ready with {spellName} and waits for your order {castHandle}");
+            _lines.Add($"{name} {state}. {handle} gives the spell up and brings the mana back");
+            if (caster.CastingReady())
+            {
+                _readyCasts.Add(casts.Count == 0 ? $"{handle} or wait for a target for {spellName}" : $"{castHandle} or {handle}");
+            }
+
             _offers.Add(new SeatStopCastOffer(handle, subject: subject, caster: caster.UnitId, spell: prepared.Value, spellName: spellName));
         }
         else
@@ -148,11 +168,11 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
         {
             Spell spell = cast.Spell;
             bool isNow = cast.DayCount == 0;
-            string handle = SeatView.Line($"{subject}.{spell.SpellId.Value}{(isNow && cast.Target is { } aim ? $".{aim.Handle}" : "")}");
+            string handle = HandleOf(cast);
             string target = cast.Target is { } known ? $" {(isNow ? "on" : "for example on")} {known.Name}" : "";
             string price = caster.Casting() ? "already paid" : SeatView.Line($"{caster.CastingMana(spell)} mana");
             string upkeep = spell.ManaUpkeep > 0 ? SeatView.Line($" and {spell.ManaUpkeep} a day") : "";
-            _lines.Add($"{handle} {spell.SpellName}{target}, {price}{upkeep}{(isNow ? "" : SeatView.Line($", ready in {cast.DayCount} days"))}: {EffectOf(spell)}");
+            _lines.Add($"{handle} {spell.SpellName}{target}, {price}{upkeep}{(isNow ? "" : SeatView.Line($", ready in {cast.DayCount} days"))}{NoteOf(cast)}: {EffectOf(spell)}");
             _offers.Add(isNow
                 ? new SeatCastOffer(handle, subject: subject, caster: caster.UnitId, spell: spell.SpellId.Value, spellName: spell.SpellName, target: cast.Target)
                 : new SeatPrepareOffer(handle, subject: subject, caster: caster.UnitId, spell: spell.SpellId.Value, spellName: spell.SpellName));
@@ -160,11 +180,35 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
         }
     }
 
+    // What the cast does to the ice and the water at its target.
+    private string NoteOf(Cast cast)
+    {
+        if (cast is { Spell.Purpose: SpellPurpose.Bridge, DayCount: var days })
+        {
+            return days == 0 ? SeatView.Line($", a sure way to the end of day {_scout.Map.Day + 1}") : ", a sure way on the day of the cast and the next one";
+        }
+
+        if (cast.Spell is not FireStormSpell || cast.Target is not { Contact: { } number, Place: { MapLevel: 0 } place } || !_scout.GroundAt(place).IsIce || _scout.FindContact(number) is not { } contact)
+        {
+            return "";
+        }
+
+        int lostCount = contact.Units.Count(static unit => MovementTables.MovePointTables[(int)unit.MoveTypes].CostOf(TerrainType.Water.ToOriginal(), overlayIndex: 0) == MovePoints.Impassable);
+        return SeatView.Line($", the ice there melts and {lostCount} of {contact.Units.Count} units drown unless another one carries them");
+    }
+
+    private static string HandleOf(Cast cast)
+        => SeatView.Line($"C{cast.Caster.UnitId}.{cast.Spell.SpellId.Value}{(cast is { DayCount: 0, Target: { } aim } ? $".{aim.Handle}" : "")}");
+
     private void NameTarget(SeatSpellTarget? target)
     {
         if (target?.Contact is { } contact)
         {
             _ = _namedContacts.Add(contact);
+        }
+        else if (target is { Place: var water } && _bridgeGoals.TryGetValue(water, out int goal))
+        {
+            _ = _namedSites.Add(goal);
         }
         else if (target is { Unit: null, Place: var place } && _scout.FindSite(place) is { } site && site.Owner != _scout.Seat.Index)
         {
@@ -208,6 +252,7 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
                 .OrderByDescending(static entry => entry.Loss).ThenBy(static entry => SeatGroup.Of(entry.Army).Number).Select(static entry => new SeatSpellTarget(SeatGroup.Of(entry.Army).Name, Name: SeatGroup.Of(entry.Army).Name, Place: entry.Army.Location))),
             SpellPurpose.Prosper => First(OwnTowns()),
             SpellPurpose.Scout => (HasUnknownLand(home), null),
+            SpellPurpose.Bridge => First(Bridges(home)),
             SpellPurpose.Summon => (spell is not SummonSpell summon || summon.UnitIndices.Items.All(unit => HasRoom(home, unit: unit.Resolve(_scout.Map.Engine.GamePack.UnitResources).Resource!)), null),
             SpellPurpose.Rule => (true, null),
             SpellPurpose.Strengthen => First(OwnUnits().OrderByDescending(troop => troop == _scout.Player.Leader).ThenByDescending(static troop => troop.UnitLevel).ThenByDescending(static troop => troop.GetHitPoints()).Select(AimAt)),
@@ -295,6 +340,78 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
         }
 
         return unknownCount * ScoutShare >= fieldCount;
+    }
+
+    // The water beside an own army that parts it from land without another way. The army stands at the shore today and has to
+    // be over on the next day, because that is as long as the ice is sure. The land with the nearest place to go comes first.
+    private IEnumerable<SeatSpellTarget> Bridges(MapCoordinate home)
+    {
+        List<(SeatSpellTarget Target, int Cost)> bridges = [];
+        foreach (Army army in _scout.Player.Armies.Where(army => army.FindArmyHexSprite() is not null && army.Location.MapLevel == home.MapLevel && SeatScout.Distance(army.Location, second: home) <= BridgeReach).OrderBy(static army => SeatGroup.Of(army).Number))
+        {
+            SeatWalker walker = SeatWalker.Of(army, units: TroopSelection.All(army));
+            if (walker.PointsEachDay <= 0 || walker.IsSafeOnIce)
+            {
+                continue;
+            }
+
+            HashSet<MapCoordinate> reached = [];
+            List<MapCoordinate> shore = [];
+            _land.Search(army.Location, walker: walker, maximumCost: walker.PointsEachDay * LongestDetour, ignoresArmies: false, visit: (field, cost) =>
+            {
+                _ = reached.Add(field);
+                if (cost <= walker.PointsToday && (cost == 0 || _land.IsFree(field)))
+                {
+                    shore.Add(field);
+                }
+
+                return true;
+            });
+
+            // The spell freezes the field and the six around it.
+            HashSet<MapCoordinate> judged = [];
+            foreach ((MapCoordinate center, MapCoordinate far) in from field in shore
+                                                                  from center in _land.NeighborsOf(field).Where(Freezes)
+                                                                  from ice in _land.NeighborsOf(center).Where(Freezes).Append(center)
+                                                                  from far in _land.NeighborsOf(ice)
+                                                                  where !reached.Contains(far) && _land.IsFree(far) && !_scout.GroundAt(far).IsIce && _land.EntryCost(walker, field: far) != MovePoints.Impassable && Cost(center) + (ice == center ? 0 : Cost(ice)) + _land.EntryCost(walker, field: far) <= walker.PointsEachDay
+                                                                  select (center, far))
+            {
+                if (judged.Contains(far) || FindPlaceBehind(far, walker: walker, judged: judged) is not { } goal)
+                {
+                    continue;
+                }
+
+                string name = SeatGroup.Of(army).Name, place = goal.Site is { } site ? SeatView.Line($" and P{site.Number} {site.Name} behind it") : "";
+                if (goal.Site is not null)
+                {
+                    _bridgeGoals[center] = goal.Site.Number;
+                }
+
+                bridges.Add((new SeatSpellTarget(name, Name: $"the water at {SeatView.PlaceText(center)}, so that {name} gets to the land at {SeatView.PlaceText(far)}{place}", Place: center), goal.Cost));
+            }
+
+            int Cost(MapCoordinate field) => walker.CostOf(_scout.GroundAt(field).Frozen!.Value);
+        }
+
+        return bridges.OrderBy(static bridge => bridge.Cost).Select(static bridge => bridge.Target);
+
+        bool Freezes(MapCoordinate field) => _scout.GroundAt(field).Frozen is not null && _land.IsFree(field);
+    }
+
+    // The nearest place to go in the land behind a bridge, or the land alone when it is large. Null for land that is not worth it.
+    private (SeatSite? Site, int Cost)? FindPlaceBehind(MapCoordinate far, SeatWalker walker, HashSet<MapCoordinate> judged)
+    {
+        (SeatSite? Site, int Cost)? found = null;
+        int fieldCount = 0, longest = walker.PointsEachDay * LongestDetour;
+        _land.Search(far, walker: walker, maximumCost: longest, ignoresArmies: false, visit: (field, cost) =>
+        {
+            _ = judged.Add(field);
+            fieldCount++;
+            found ??= _scout.Sites.FirstOrDefault(site => SeatArmies.IsInteresting(_scout, site: site) && site.Fields.Any(part => SeatScout.Distance(part, second: field) <= 1)) is { } site ? (site, cost) : null;
+            return true;
+        });
+        return found ?? (fieldCount >= SmallestLand ? (null, longest) : null);
     }
 
     // The own enchantments with their price, and what everybody knows about the ones of the realm.
@@ -437,7 +554,7 @@ internal sealed class SeatPrepareOffer(string handle, string subject, int caster
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units) => Started(SeatSpells.FindCaster(scout, hero: caster)!.CastSpell(SpellId.FromInt32(spell)).IsAllowed);
 
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units)
-        => SeatSpells.FindCaster(scout, hero: caster) is { } hero && hero.CastingSpellId?.Value == spell ? SeatProgress.Done(Format(SeatText.SpellIsPrepared, hero.CastingTurnsLeft() ?? 0)) : null;
+        => SeatSpells.FindCaster(scout, hero: caster) is { } hero && hero.CastingSpellId?.Value == spell ? SeatProgress.Done(Format(SeatText.SpellIsPrepared, hero.CastingTurnsLeft() ?? 0, Handle)) : null;
 }
 
 /// <summary>Gives up the spell that a hero prepares. Its mana comes back.</summary>

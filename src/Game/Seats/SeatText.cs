@@ -63,10 +63,29 @@ public static class SeatText
     public const string CancelledByLeaving = "The player left this game.";
     public const string CancelledByTurn = "The turn ended before it.";
     public const string CancelledByEnd = "The match ended.";
-    public const string CityIsGone = "The city is not yours anymore.";
-    public const string CityIsBusy = "The city already builds something.";
-    public const string UnitIsNotOffered = "The city does not offer this unit anymore.";
-    public const string CityRefuses = "The city refuses this unit.";
+    public const string NaturalIce = "on natural ice";
+    public const string MagicIceWord = "magic ice";
+    public const string MagicIce = $"on {MagicIceWord}";
+    public const string IceLegend = "magic ice: it melts again at the start of a turn, and the units on it that neither swim nor fly drown. Your own ice holds for the night after you made it. The day here is the first one that can melt it, so leave the ice on the day before. An order with .risk ends a day of its way on ice that can melt.";
+    public const string HarmlessIce = ", nobody of it drowns when it melts";
+    public const string DeepIce = ", it does not melt under an army down here";
+    public const string FrostIce = ", safe while {0} lives, else it can melt {1}";
+    public const string IceMelts = " that can melt {0}";
+    public const string IceMeltDay = "on day {0}";
+    public const string IceOfUnknownAge = " of unknown age that can melt tonight";
+    public const string Tonight = "tonight";
+    public const string NightOnIce = "a night on ice that can melt";
+    public const string AllDrown = "All units drown then";
+    public const string UnitsDrown = "Units {0} drown then";
+    public const string WayEndsOnIce = "The way ends day {0} at {1} on magic ice{2}. {3}.";
+    public const string CityIsGone = "The place is not yours anymore.";
+    public const string CityIsBusy = "The place already works.";
+    public const string UnitIsNotOffered = "The place does not offer this unit anymore.";
+    public const string CityRefuses = "The rules do not allow this work now.";
+    public const string UnitIsNotInstalled = "The place has not installed this unit.";
+    public const string NothingToStop = "Nothing is at work there.";
+    public const string PlaceDoesNotBurn = "This place does not burn.";
+    public const string NothingToRebuild = "No razed place is there that waits for a builder.";
     public const string UnitsAreGone = "The units are not together in one army anymore.";
     public const string TargetIsHidden = "The target is out of sight.";
     public const string TargetIsTaken = "Somebody holds the target, and a step does not attack or negotiate.";
@@ -132,6 +151,14 @@ public static class SeatText
     public const string PassengersNeedCarrier = "Unit {0} {1} carries the units that stay, so it does not go without them.";
 
     public const string BuildDescription = "Build {0} in {1}";
+    public const string InstallDescription = "Let {0} install {1}";
+    public const string WallDescription = "Build a wall around {0}";
+    public const string UpgradeDescription = "Upgrade {0}";
+    public const string MigrateDescription = "Bring {1} into {0}";
+    public const string LootDescription = "Plunder {0}";
+    public const string RazeDescription = "Burn {0} down";
+    public const string RebuildDescription = "{0} builds {1} again";
+    public const string StopWorkDescription = "Stop the work of {0}";
     public const string StepDescription = "Move {0} to {1},{2}";
     public const string GoDescription = "Send {0} to {1}";
     public const string AttackDescription = "Attack {0} with {1}";
@@ -154,10 +181,8 @@ public static class SeatText
     public const string NoDescription = "Say no to {0}: {1}";
     public const string ProposalIsOver = "This proposal has an answer already, or it is over.";
     public const string OvertureIsOver = "The diplomacy window does not have this for this player anymore.";
+    public const string NobodyPassesWalls = "no unit for its walls";
     public const string OneOfferEachDay = "You made an offer today, and a player takes one each day";
-    public const string PeaceWaits = "No new offer of peace works before day";
-    public const string AllianceWaits = "No alliance works before day";
-    public const string WarNeverEnds = "This war is part of the scenario, and no offer ends it";
     public const string AnswerComes = "The answer comes before your next turn.";
     public const string TakeDescription = "Pick up the items at {0},{1}";
     public const string HireDescription = "Take {0} for {1} gold";
@@ -175,7 +200,7 @@ public static class SeatText
     public const string OwnUnitsAreNear = "Your own units stand too near to the target, and the spell harms them too.";
     public const string NoSuchPreparation = "The hero does not prepare this spell.";
     public const string ManaLeft = "{0} mana left.";
-    public const string SpellIsPrepared = "Ready in {0} days.";
+    public const string SpellIsPrepared = "Ready in {0} days. Nobody casts it by itself. Then a second order does, {1}.";
     public const string DismissNote = "To dismiss a unit for good: {0} gold a day.";
     public const string DismissDescription = "Dismiss {0}";
     public const string UnitStays = "The unit is not yours anymore, or it cannot leave you now.";
@@ -204,7 +229,7 @@ public static class SeatText
     public const string NoWarYet = "no war with {0} yet";
 
     public const string LeaderMark = "Leader ";
-    public const string Legend = "Offset x,y,level. News: what the game told you since your last view. S your towns, numbered like the places P: builds unit gold/upkeep/days. E foreign armies: unit/HP, sums of HP, attack and defense. An old sighting and an army seen now can be the same army. ready to talk: independents that join without a fight for that gold. talk: pays and takes them, offered when you can pay. search: a second order once the army stands on a ruin. A hero of the army with a free place takes the items, the others stay on the ground. Prisoners join. H heroes: hire takes one for that gold, level spends its points, both today. R your research. Magic: M splits your power between mana and research from the next day on. C your heroes who cast: the best casts on the map now, with target, price and effect. A cast takes the points of the hero for today, also for his battles. ready in days: the hero prepares it, pays the mana at once and casts nothing else until it is cast. A fast battle casts by itself. P places. I items on the ground, pick picks them up. D proposals of other players: yes or no, both today. L the other players that you met. An offer with G or M adds that gold or mana. You pay it at once, and a refusal gives it back. They answer before your next turn. One offer to a player each day. war starts at once, and a player with a treaty can only be attacked after it. goals to choose: none of them runs before you order it. A group works on its goal with each END until stop or another order for it. take goes to the place and attacks who is in it, hold goes there and stays, explore goes from edge to edge. A goal keeps the turn open once a day when an enemy comes near or more units are in the place than your last view showed. It ends when it is reached, when waiting does not help, or when the same thing stops it on 3 days in a row, and the next view says so. U edges of the land that you never saw. A your armies, numbered after their oldest unit: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. harms: what takes HP of these units on the field. go: arrival and field tonight. reach: armies without a treaty, seen in the last 3 days, that can walk over known land to your field of tonight or your town, d with the day of an old sighting. No reach means only that none of these can. Older sightings, hidden units and enemies that you never saw are not in it. unseen: fields within 10 steps of it, about the walk of one day, that you do not see now, left out for none. An army that you never saw can come from there. Danger: the armies that can arrive there within 2 days, seen now or in the last 3 days, and their sums against yours. dismiss: the unit leaves you for good and can stand against you. Only a name with a point, such as A7.1, A7.go.P2 or S3.0, takes an order.";
+    public const string Legend = "Offset x,y,level. News: what the game told you since your last view. S your towns, numbered like the places P: builds unit gold/upkeep/days. pays: gold or power for you each day, at a place of somebody else once it is yours. Power becomes mana and research. A town pays 5 for each part of its size and 2 for each crop field, a farm 2 for each field, and a town or a guild without work a quarter more. Walls: an army gets into the town only with a unit that flies, climbs or walks through walls, with one that breaks them, such as a ram, a catapult or a cannon, or with one that shoots or casts over them. E foreign armies: unit/HP, sums of HP, attack and defense. ready to talk: independents that join without a fight for that gold. talk: pays and takes them, offered when you can pay. search: a second order once the army stands on a ruin. A hero of the army with a free place takes the items, the others stay on the ground. Prisoners join. H heroes: hire takes one for that gold, level spends its points, both today. R your research. Magic: M splits your power between mana and research from the next day on. C your heroes who cast: the best casts on the map now, with target, price and effect. A cast takes the points of the hero for today, also for his battles. ready in days: the hero prepares it, pays the mana at once and casts nothing else until it is cast. A fast battle casts by itself. P places. I items on the ground, pick picks them up. D proposals of other players: yes or no, both today. L the other players that you met. An offer with G or M adds that gold or mana. You pay at once, and a refusal gives it back. They answer before your next turn. One offer to a player each day. war starts at once, and a player with a treaty can only be attacked after it. goals to choose: none of them runs before you order it. A group works on its goal with each END until stop or another order for it. take goes to the place and attacks who is in it, hold goes there and stays, explore goes from edge to edge. A goal keeps the turn open once a day when an enemy comes near or more units are in the place than your last view showed. It ends when it is reached, when waiting does not help, or when the same thing stops it on 3 days in a row, and the next view says so. U edges of the land that you never saw. A your armies, numbered after their oldest unit: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. harms: what takes HP of these units on the field. go: arrival and field tonight. reach: armies without a treaty, seen in the last 3 days, that can walk over known land to your field of tonight or your town, d with the day of an old sighting. Older sightings, hidden units and enemies that you never saw are not in it. unseen: fields within 10 steps of it, about the walk of one day, that you do not see now, left out for none. An army that you never saw can come from there. Danger: the armies that can arrive there within 2 days, seen now or in the last 3 days, and their sums against yours. dismiss: the unit leaves you for good and can stand against you. Only a name with a point, such as A7.1, A7.go.P2 or S3.0, takes an order.";
 
     /// <summary>The relation of the seat to another player. The screen calls the last one unknown.</summary>
     public static string RelationName(DiplomaticRelation relation) => relation switch

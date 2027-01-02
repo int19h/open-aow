@@ -1022,7 +1022,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         if (!IsRazed && ActiveAction != CityAction.Migrate && !Building)
         {
-            SetIncome(CountDomain.FitByte(checked((GetCropCount() * 2) + (Size * 5))));
+            SetIncome(CountDomain.FitByte(checked((GetCropCount() * CropIncome) + BasePay)));
             if (ProducesMerchandise)
             {
                 SetIncome(CountDomain.FitByte(checked(Income + Round(Income * 0.25))));
@@ -1439,6 +1439,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
     // City.pas:1256
     public int Size => GetResource<Resource>().Size;
+
+    public override int BasePay => Size * 5;
 
     // City.pas:1348
     public int UpgradeCost()

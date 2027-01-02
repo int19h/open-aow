@@ -1,0 +1,332 @@
+using Aow.Game.Combat;
+using Aow.Game.Magic.Abilities;
+using Aow.Game.Session;
+using Aow.Game.Units;
+using Aow.Game.World.Map;
+using Aow.Game.World.Structures;
+
+namespace Aow.Game.Seats;
+
+/// <summary>
+/// The part of a view about the own places: each town with its work and the units that it can build, the other places with
+/// what they pay, and the works of the production window, one line for each kind of work.
+/// </summary>
+internal sealed class SeatTowns
+{
+    private readonly SeatScout _scout;
+    private readonly SeatPlaces _places;
+    private readonly List<SeatOffer> _offers = [];
+    private readonly List<SeatOffer> _rareOffers = [];
+    private readonly List<string> _works = [];
+    private readonly List<string> _rareWorks = [];
+    private readonly Dictionary<int, (string Text, string List)> _builds = [];
+
+    public SeatTowns(SeatScout scout, SeatPlaces places)
+    {
+        _scout = scout;
+        _places = places;
+        (PlayerStructure Structure, SeatSite Site)[] own = [.. OwnStructures()];
+        (City City, SeatSite Site)[] idle = [.. own.Where(static entry => entry.Structure is City && SeatWorkOffer.ProductionOf(entry.Structure) is { Queue.Count: 0 }).Select(static entry => ((City)entry.Structure, entry.Site))];
+        foreach ((PlayerStructure structure, SeatSite site) in own)
+        {
+            _builds.Add(site.Number, value: ReadBuilds(structure, site: site));
+        }
+
+        AddWalls(idle);
+        AddUpgrades(idle);
+        AddInstallations(own);
+        AddStops(own);
+        AddRebuilds();
+        AddMigrations(idle);
+        AddLoots(idle);
+        AddRazes(own);
+    }
+
+    /// <summary>Adds the lines and the offers.</summary>
+    public void Read(SeatDangers dangers, SeatArmyDetail detail, List<string> lines, List<SeatOffer> offers)
+    {
+        List<string> otherSites = [], poorSites = [];
+        Dictionary<string, string> sharedLists = [];
+        foreach ((PlayerStructure structure, SeatSite site) in OwnStructures())
+        {
+            string place = SeatView.PlaceText(site.Place), builds = BuildsOf(site);
+            if (structure is City city)
+            {
+                string garrison = SeatUnits.FindArmy(_scout.Map, location: site.Place) is null ? ", no army inside" : "";
+                lines.Add($"{SubjectOf(site)} City {city.GetName()} {place} {WorkText(city.Production)}{_places.PayText(site)}{garrison}{dangers.Text(site.Place)}{(builds.Length == 0 ? IdleText(city) : builds)}");
+                continue;
+            }
+
+            string work = SeatWorkOffer.ProductionOf(structure) is { } production ? $" {WorkText(production)}" : structure.Building ? " not ready yet" : "";
+            (_places.IsPaying(site) ? otherSites : poorSites).Add($"{SubjectOf(site)} {structure.GetName()} {place}{work}{(_places.IsPaying(site) ? _places.PayText(site) : "")}{dangers.ReachText(site.Place)}{builds}");
+        }
+
+        AddList("Your other sites", texts: otherSites, lines: lines);
+        AddList("Your sites that pay nothing", texts: poorSites, lines: lines);
+        lines.AddRange(_works);
+        offers.AddRange(_offers);
+        if (detail.HasRareWorks)
+        {
+            lines.AddRange(_rareWorks);
+            offers.AddRange(_rareOffers);
+        }
+
+        // Towns of one race and level build the same units for the same prices.
+        string BuildsOf(SeatSite site)
+        {
+            (string text, string list) = _builds[site.Number];
+            string subject = SubjectOf(site);
+            return !detail.SharesBuildLists || list.Length == 0 || sharedLists.TryAdd(list, value: subject) ? text : $": {subject}.N builds the same as {sharedLists[list]}.N";
+        }
+    }
+
+    private static string SubjectOf(SeatSite site) => SeatView.Line($"{(site.Kind == SeatSiteKind.Town ? "S" : "P")}{site.Number}");
+
+    private static string WorkText(ProductionControl production)
+        => production.Queue.Count == 0 ? "idle" : production.Status == ProductionControlStatus.Producing ? SeatView.Line($"{production.Queue[0].GetNameProgressive()}, {production.Settings.TurnsLeft} days left") : "waits for gold";
+
+    private static void AddList(string title, IReadOnlyList<string> texts, List<string> lines)
+    {
+        if (texts.Count != 0)
+        {
+            lines.Add($"{title}: {string.Join("; ", values: texts)}");
+        }
+    }
+
+    // The seat sees every field around its own sites, so the record has them.
+    private IEnumerable<(PlayerStructure Structure, SeatSite Site)> OwnStructures()
+    {
+        Player player = _scout.Player;
+        for (int i = 0; i < player.Structures.Count; i++)
+        {
+            PlayerStructure structure = player.Structures[i];
+            yield return (structure, _scout.FindSite(new MapCoordinate(structure.HexX, Y: structure.HexY, MapLevel: structure.HexLevel))!);
+        }
+    }
+
+    // The units that the place starts to build now.
+    private (string Text, string List) ReadBuilds(PlayerStructure structure, SeatSite site)
+    {
+        List<string> builds = [], units = [];
+        if (SeatWorkOffer.ProductionOf(structure) is { Queue.Count: 0 } production)
+        {
+            string subject = SubjectOf(site);
+            for (int slot = 0; slot < production.UnitProductions.Count; slot++)
+            {
+                if (SeatBuildOffer.CanBuild(production, slot: slot).IsAllowed)
+                {
+                    int unitIndex = production.UnitProductions[slot].UnitIndex;
+                    string unitName = NameOfUnit(unitIndex), handle = SeatView.Line($"{subject}.{slot}");
+                    units.Add(SeatView.Line($"{slot} {unitName} {production.UnitProductionGold(slot)}/{production.UnitProductionGoldUpkeep(slot)}/{production.UnitProductionTime(slot)}"));
+                    builds.Add($"{subject}.{units[^1]}");
+                    _offers.Add(new SeatBuildOffer(handle, subject: subject, place: site.Place, placeName: structure.GetName(), slot: slot, unitIndex: unitIndex, unitName: unitName));
+                }
+            }
+        }
+
+        return (builds.Count == 0 ? "" : $": {string.Join("; ", values: builds)}", List: string.Join("; ", values: units));
+    }
+
+    // A town whose list of units is empty says why, so that nobody takes it for a town that works.
+    private string IdleText(City city)
+    {
+        ProductionControl production = city.Production;
+        int[] prices = [.. Enumerable.Range(0, count: production.Queue.Count == 0 ? production.UnitProductions.Count : 0).Where(slot => production.UnitProductions[slot].Researched).Select(production.UnitProductionGold)];
+        return prices.Length != 0 && prices.Min() is var price && price > _scout.Player.Gems ? SeatView.Line($", its cheapest unit costs {price} gold") : "";
+    }
+
+    private void AddWalls(IReadOnlyList<(City City, SeatSite Site)> towns)
+    {
+        List<string> texts = [], dearTexts = [];
+        foreach ((City city, SeatSite site) in towns)
+        {
+            if (city.FortifyCost() is not { } cost || !city.CanFortify(queue: false).IsAllowed)
+            {
+                continue;
+            }
+
+            string subject = SubjectOf(site), handle = $"{subject}.wall", kind = city.WallType == (int)WallType.None ? "wood" : "stone";
+            SeatWallOffer offer = new(handle, subject: subject, place: site.Place, placeName: city.GetName());
+            AddPriced(offer, text: SeatView.Line($"{handle} {cost} {kind}"), dearText: SeatView.Line($"{subject} {cost} {kind}"), texts: texts, dearTexts: dearTexts);
+        }
+
+        AddWork(SeatView.Line($"Walls, in {towns.Select(static town => town.City.FortifyTime()).FirstOrDefault()} days, for gold"), texts: texts, dearTexts: dearTexts);
+    }
+
+    private void AddUpgrades(IReadOnlyList<(City City, SeatSite Site)> towns)
+    {
+        List<string> texts = [], dearTexts = [];
+        foreach ((City city, SeatSite site) in towns.Where(static town => town.City.CanUpgrade(queue: false).IsAllowed))
+        {
+            string subject = SubjectOf(site), handle = $"{subject}.up";
+            SeatUpgradeOffer offer = new(handle, subject: subject, place: site.Place, placeName: city.GetName());
+            string facts = SeatView.Line($"{city.UpgradeCost()} to level {city.UpgradeLevel + 1}");
+            AddPriced(offer, text: $"{handle} {facts}", dearText: $"{subject} {facts}", texts: texts, dearTexts: dearTexts);
+        }
+
+        AddWork(SeatView.Line($"Upgrade of a town, in {towns.Select(static town => town.City.UpgradeTime()).FirstOrDefault()} days, for gold. Then it can install the units of that level"), texts: texts, dearTexts: dearTexts);
+    }
+
+    private void AddInstallations(IReadOnlyList<(PlayerStructure Structure, SeatSite Site)> places)
+    {
+        List<string> texts = [], dearTexts = [];
+        foreach ((PlayerStructure structure, SeatSite site) in places)
+        {
+            if (SeatWorkOffer.ProductionOf(structure) is not { Queue.Count: 0 } production)
+            {
+                continue;
+            }
+
+            string subject = SubjectOf(site);
+            for (int slot = 0; slot < production.UnitProductions.Count; slot++)
+            {
+                if (production.UnitProductions[slot].Researched || !production.CanResearchUnit(slot, isQueued: false).IsAllowed)
+                {
+                    continue;
+                }
+
+                int unitIndex = production.UnitProductions[slot].UnitIndex;
+                string name = NameOfUnit(unitIndex), handle = SeatView.Line($"{subject}.install.{slot}");
+                string facts = SeatView.Line($"{name} {production.UnitResearchGold(slot)}/{production.UnitResearchTime(slot)}");
+                SeatInstallOffer offer = new(handle, subject: subject, place: site.Place, placeName: structure.GetName(), slot: slot, unitIndex: unitIndex, unitName: name);
+                AddPriced(offer, text: $"{handle} {facts}", dearText: $"{subject} {facts}", texts: texts, dearTexts: dearTexts);
+            }
+        }
+
+        AddWork("Install a unit for gold/days, so that the place can build it", texts: texts, dearTexts: dearTexts);
+    }
+
+    private void AddStops(IReadOnlyList<(PlayerStructure Structure, SeatSite Site)> places)
+    {
+        List<string> texts = [];
+        foreach ((PlayerStructure structure, SeatSite site) in places)
+        {
+            if (SeatWorkOffer.ProductionOf(structure) is { Queue.Count: not 0 } production)
+            {
+                string subject = SubjectOf(site), handle = $"{subject}.stop";
+                texts.Add(SeatView.Line($"{handle} {production.CancelProductionReturnGold()}"));
+                _offers.Add(new SeatStopWorkOffer(handle, subject: subject, place: site.Place, placeName: structure.GetName()));
+            }
+        }
+
+        AddWork("Stop the work and get this gold back", texts: texts, dearTexts: []);
+    }
+
+    private void AddRebuilds()
+    {
+        List<string> texts = [], dearTexts = [];
+        foreach (Army army in _scout.Player.Armies)
+        {
+            if (SeatRebuildOffer.FindRuin(_scout.Map, place: army.Location) is not { } ruin
+                || _scout.FindSite(new MapCoordinate(ruin.HexX, Y: ruin.HexY, MapLevel: ruin.HexLevel)) is not { } site
+                || SeatRebuildOffer.FindBuilder(army, leader: _scout.Player.Leader) is not { } builder)
+            {
+                continue;
+            }
+
+            (int cost, int days) = ruin.RebuildInfo;
+            string subject = SeatGroup.Of(army).Name, handle = SeatView.Line($"{subject}.rebuild.P{site.Number}");
+            SeatRebuildOffer offer = new(handle, subject: subject, place: army.Location, placeName: ruin.GetName(), builder: new SeatUnit(builder.UnitId, Name: builder.GetName()));
+            string facts = SeatView.Line($"{ruin.GetName()} {cost}/{days} by unit {army.Units.IndexOf(builder)}");
+            AddPriced(offer, text: $"{handle} {facts}", dearText: $"{subject} {facts}", texts: texts, dearTexts: dearTexts);
+        }
+
+        AddWork("Rebuild a razed place for gold/days, the unit that does it is used up", texts: texts, dearTexts: dearTexts);
+    }
+
+    private void AddMigrations(IReadOnlyList<(City City, SeatSite Site)> towns)
+    {
+        SortedDictionary<int, string> races = [];
+        List<string> texts = [];
+        foreach ((City city, SeatSite site) in towns)
+        {
+            string subject = SubjectOf(site);
+            List<string> days = [];
+            MigrationList migrations = city.CreateMigrationSelection();
+            for (int i = 0; i < migrations.Count; i++)
+            {
+                (int race, int time) = (migrations[i].Race, migrations[i].Time);
+                string handle = SeatView.Line($"{subject}.migrate.{race}"), name = NameOfRace(race);
+                races[race] = SeatView.Line($"{race} {name}");
+                days.Add(SeatView.Line($"{race} in {time}"));
+                _rareOffers.Add(new SeatMigrateOffer(handle, subject: subject, place: site.Place, placeName: city.GetName(), race: race, raceName: name));
+            }
+
+            migrations.Dispose();
+            if (days.Count != 0)
+            {
+                texts.Add($"{subject} {NameOfRace(city.Race)} {string.Join(", ", values: days)}");
+            }
+        }
+
+        if (texts.Count != 0)
+        {
+            _rareWorks.Add($"Bring another race into a town, S1.migrate.N with N {string.Join(", ", values: races.Values)}. No gold, the race that leaves likes you 15 less. Races and days: {string.Join("; ", values: texts)}");
+        }
+    }
+
+    private void AddLoots(IReadOnlyList<(City City, SeatSite Site)> towns)
+    {
+        List<string> texts = [];
+        foreach ((City city, SeatSite site) in towns.Where(static town => town.City.CanLoot().IsAllowed))
+        {
+            string subject = SubjectOf(site), handle = $"{subject}.loot";
+            texts.Add(SeatView.Line($"{handle} {city.Income * Loot.GoldIncomes}/{city.LootTime()}"));
+            _rareOffers.Add(new SeatLootOffer(handle, subject: subject, place: site.Place, placeName: city.GetName()));
+        }
+
+        if (texts.Count != 0)
+        {
+            _rareWorks.Add($"Plunder a town, it pays gold after days and is a ruin then, its race likes you 30 less: {string.Join("; ", values: texts)}");
+        }
+    }
+
+    private void AddRazes(IReadOnlyList<(PlayerStructure Structure, SeatSite Site)> places)
+    {
+        List<string> texts = [];
+        foreach ((PlayerStructure structure, SeatSite site) in places)
+        {
+            // Only units inside burn a place, so a place without one asks no rule.
+            if (!site.Fields.Any(field => SeatUnits.FindArmy(_scout.Map, location: field) is { } sprite && sprite.Army.Player == _scout.Seat) || !structure.CanRaze(_scout.Seat).IsAllowed)
+            {
+                continue;
+            }
+
+            string subject = SubjectOf(site), handle = $"{subject}.raze";
+            texts.Add(handle);
+            _rareOffers.Add(new SeatRazeOffer(handle, subject: subject, place: site.Place, placeName: structure.GetName()));
+        }
+
+        if (texts.Count != 0)
+        {
+            _rareWorks.Add($"Burn a place down today for no gold, the race of a town likes you 30 less: {string.Join(", ", values: texts)}");
+        }
+    }
+
+    // An order that the seat cannot pay has its price and no handle.
+    private void AddPriced(SeatOffer offer, string text, string dearText, List<string> texts, List<string> dearTexts)
+    {
+        if (offer.Refusal(_scout, units: []) is null)
+        {
+            texts.Add(text);
+            _offers.Add(offer);
+        }
+        else
+        {
+            dearTexts.Add(dearText);
+        }
+    }
+
+    private void AddWork(string title, IReadOnlyList<string> texts, IReadOnlyList<string> dearTexts)
+    {
+        if (texts.Count + dearTexts.Count != 0)
+        {
+            string offered = texts.Count == 0 ? "" : $" {string.Join("; ", values: texts)}", dear = dearTexts.Count == 0 ? "" : $"{(texts.Count == 0 ? "" : ".")} Too dear now: {string.Join("; ", values: dearTexts)}";
+            _works.Add($"{title}:{offered}{dear}");
+        }
+    }
+
+    private string NameOfUnit(int unitIndex) => _scout.Player.Engine.GamePack.UnitResources[unitIndex].GetUnitName();
+
+    private string NameOfRace(int race) => AbilityRules.TranslateResourceString(_scout.Player.Engine, text: GameTables.RaceNamesPluralTexts[race]);
+}

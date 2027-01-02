@@ -166,7 +166,11 @@ public partial class PowerNode : PlayerStructure
     }
 
     // PowerNode.pas:67
-    public override int GetPower() => !IsRazed && !Building ? 10 : 0;
+    public override int GetPower() => !IsRazed && !Building ? NodePower : 0;
+
+    public override int PowerFor(PlayerId player) => NodePower;
+
+    private const int NodePower = 10;
 
     // PowerNode.pas:145
     public override string GetCombatEventText(Battle combat)

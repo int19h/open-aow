@@ -369,19 +369,14 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     private const int PowerPerSpherePick = 5;
 
     // PrdPlace.pas:358
-    public override int GetPower()
+    public override int GetPower() => Player is { } owner && PlayerIdExtensions.ToOriginal(owner) > 0 && !IsRazed && !Building ? PowerFor(owner) : 0;
+
+    public override int PowerFor(PlayerId player)
     {
         // { The original tests msCosmos, rather than msNone, here. }
-        if (PlayerIdExtensions.ToOriginal(Player) > 0 && MagicSphere != MagicSphere.Cosmos && !IsRazed && !Building)
-        {
-            MagicSphere magicSphere = MagicSphere;
-            int result = Engine.StrategicMap.Players[Player].GetSpherePicks(magicSphere);
-            return result != 0 ? (result * PowerPerSpherePick) + BaseNodePower : 0;
-        }
-        else
-        {
-            return 0;
-        }
+        MagicSphere magicSphere = MagicSphere;
+        int picks = magicSphere == MagicSphere.Cosmos ? 0 : Engine.StrategicMap.Players[player].GetSpherePicks(magicSphere);
+        return picks != 0 ? (picks * PowerPerSpherePick) + BaseNodePower : 0;
     }
 
     // PrdPlace.pas:543
@@ -448,7 +443,11 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     }
 
     // PrdPlace.pas:369
-    public virtual int BaseIncome => RazedState != 1 && !Building ? 10 : 0;
+    public virtual int BaseIncome => RazedState != 1 && !Building ? WorkingIncome : 0;
+
+    private const int WorkingIncome = 10;
+
+    public override int BasePay => MagicSphere == MagicSphere.None ? WorkingIncome : 0;
 
     // PrdPlace.pas:303
     public virtual MagicSphere MagicSphere => MagicSphere.None;

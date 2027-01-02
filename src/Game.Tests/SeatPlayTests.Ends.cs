@@ -339,8 +339,11 @@ public sealed class SeatPlayLongViewTests(ITestOutputHelper output) : SeatPlayTe
             }
 
             Assert.Equal(TownCount, actual: view.Lines.Count(static line => line.StartsWith('S') && line.Contains(" City ", comparisonType: StringComparison.Ordinal)));
-            Assert.All(view.Offers, offer => Assert.Contains(offer.Handle, text));
-            Assert.Contains(view.Lines, static line => line.StartsWith("And ", comparisonType: StringComparison.Ordinal) && line.EndsWith(" more places further away.", comparisonType: StringComparison.Ordinal));
+
+            // A town with the units of an earlier town names that town in the place of its list.
+            Assert.All(view.Offers, offer => Assert.True(text.Contains(offer.Handle, comparisonType: StringComparison.Ordinal)
+                || (offer is SeatBuildOffer && text.Contains($" {offer.Handle[..offer.Handle.IndexOf('.')]}.N builds the same as S", comparisonType: StringComparison.Ordinal)), userMessage: offer.Handle));
+            Assert.Contains(view.Lines, static line => line.StartsWith("And ", comparisonType: StringComparison.Ordinal) && line.EndsWith(" more places with less pay or a longer way.", comparisonType: StringComparison.Ordinal));
             Assert.Contains(view.Lines, static line => line.StartsWith("And ", comparisonType: StringComparison.Ordinal) && line.EndsWith(" more places with items further away.", comparisonType: StringComparison.Ordinal));
 
             // Each place that the text names for an order has its line.
@@ -382,12 +385,15 @@ public sealed class SeatPlayLongViewTests(ITestOutputHelper output) : SeatPlayTe
     [Fact]
     public void AListSaysHowManyLinesItLeavesOut()
     {
-        SeatTailList list = new(["a", "b", "c"], neededCount: 2, totalCount: 5, rest: "more letters");
+        // What something names stays wherever it stands, and a line can hold several entries.
+        SeatTailList list = new([new SeatListLine("a", isNeeded: false, offers: []), new SeatListLine("b", isNeeded: true, offers: []), new SeatListLine("c", isNeeded: false, offers: [], count: 2)], totalCount: 6, rest: "more letters");
         Assert.Equal(["a", "b", "c", "And 2 more letters."], list.Lines);
         Assert.True(list.Shorten());
-        Assert.Equal(["a", "b", "And 3 more letters."], list.Lines);
+        Assert.Equal(["a", "b", "And 4 more letters."], list.Lines);
+        Assert.True(list.Shorten());
+        Assert.Equal(["b", "And 5 more letters."], list.Lines);
         Assert.False(list.Shorten());
-        Assert.Equal(["a"], new SeatTailList(["a"], neededCount: 0, totalCount: 1, rest: "more letters").Lines);
+        Assert.Equal(["a"], new SeatTailList([new SeatListLine("a", isNeeded: false, offers: [])], totalCount: 1, rest: "more letters").Lines);
     }
 }
 

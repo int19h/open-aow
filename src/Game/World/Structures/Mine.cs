@@ -181,7 +181,9 @@ public partial class Mine : PlayerStructure
     }
 
     // Mine.pas:85
-    public override int GetIncome() => !IsRazed && !Building ? 10 : 0;
+    public override int GetIncome() => !IsRazed && !Building ? BasePay : 0;
+
+    public override int BasePay => 10;
 
     // Mine.pas:178
     public override string GetCombatEventText(Battle combat)

@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using Aow.Game.AI;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -33,8 +32,8 @@ public sealed record SeatProposal(int Player, bool IsOwn, int Kind, int Gold, in
 
 /// <summary>
 /// The other players whom the seat met, with what the diplomacy window shows of them, and what the seat can offer them.
-/// A seat makes one offer to a player each day at most. After a refusal it waits until the rules of a computer player
-/// (<see cref="OfferPeace.AnswerAI"/>, <see cref="AIPlayerControl.CanProposeAlliance"/>) can give another answer.
+/// A seat makes one offer to a player each day at most. The days that a computer player waits after a refusal close no
+/// offer and stand in no line, because the window shows them nowhere.
 /// </summary>
 internal static class SeatDiplomacy
 {
@@ -95,33 +94,7 @@ internal static class SeatDiplomacy
         }
 
         int index = PlayerIdExtensions.ToOriginal(other.PlayerIndex), today = scout.Map.Day;
-        SeatProposal[] own = [.. ReadProposals(scout).Where(proposal => proposal.IsOwn && proposal.Player == index)];
-        if (own.Any(proposal => proposal.Day == today))
-        {
-            return SeatText.OneOfferEachDay;
-        }
-
-        bool isComputer = other.PlayerType.Rules.IsComputerPlayer;
-        DiplomaticRelationHistoryList history = scout.Player.DiplomaticRelations.GetHistory(other.PlayerIndex);
-        int refusedDay = own.Where(proposal => proposal.Kind == KindOf(overture) && proposal.Answer != DiplomaticActionReaction.Accept).Max(static proposal => (int?)proposal.Day) ?? -LongestMemory;
-        switch (overture)
-        {
-            case SeatOverture.Peace:
-                return isComputer && history.GetRelationOnDay(0) == DiplomaticRelation.War
-                    ? SeatText.WarNeverEnds
-                    : WaitFor(refusedDay + OfferPeace.RejectionCooldownDays + 1, text: SeatText.PeaceWaits);
-            case SeatOverture.Alliance:
-                // The roll of a computer player changes with every fourth day (ProposeAlliance.AnswerAI).
-                int firstDay = isComputer ? Math.Max(AIPlayerControl.AllianceProposalStartDayLimit + 1, val2: history.LastModifiedOnDay + AIPlayerControl.AllianceProposalCooldownDays) : 0;
-                return WaitFor(Math.Max(firstDay, val2: refusedDay + ProposeAlliance.DaysOfARoll), text: SeatText.AllianceWaits);
-            case SeatOverture.Gift:
-            case SeatOverture.War:
-            case SeatOverture.Break:
-            default:
-                return null;
-        }
-
-        string? WaitFor(int day, string text) => day > today ? SeatView.Line($"{text} {day}") : null;
+        return ReadProposals(scout).Any(proposal => proposal.IsOwn && proposal.Player == index && proposal.Day == today) ? SeatText.OneOfferEachDay : null;
     }
 
     /// <summary>Whether the diplomacy window has the action for this player now. The seat has met him then, and he still plays.</summary>

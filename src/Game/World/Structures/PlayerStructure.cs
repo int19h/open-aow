@@ -445,6 +445,12 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     // Structur.PAS:2177
     public virtual int GetPower() => 0;
 
+    /// <summary>The power of this place each day for the player, when the player owns it and it works.</summary>
+    public virtual int PowerFor(PlayerId player) => 0;
+
+    /// <summary>The gold of this place each day when it works, without its crop fields and without what its production changes.</summary>
+    public virtual int BasePay => 0;
+
     // Structur.PAS:2159
     public virtual void UpdateFlagId()
     {

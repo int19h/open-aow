@@ -42,7 +42,8 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
         Assert.Equal("92 mana left.", actual: rival.Status.LastOrders[0].Reason);
         Assert.True(player.Leader.GetAbilityEnabled(AbilityId.StoneSkin));
         Assert.Equal((67, SpellId.SummonBoar), (player.MagicControl.Mana, player.Leader.CastingSpellId));
-        Assert.Contains(rival.Status.View, line => line.StartsWith($"C{leader} ", comparisonType: StringComparison.Ordinal) && line.Contains(" prepares Summon Boar, ready in ", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(rival.Status.View, line => line.StartsWith($"C{leader} ", comparisonType: StringComparison.Ordinal) && line.Contains(" prepares Summon Boar, ready in ", comparisonType: StringComparison.Ordinal) && line.Contains($" Then it waits for a second order, {summon}. ", comparisonType: StringComparison.Ordinal));
+        Assert.EndsWith($" Then a second order does, {summon}.", rival.Status.LastOrders[1].Reason);
         Assert.Contains(rival.Status.View, static line => line.Contains("Running, with the upkeep: Stone Skin on ", comparisonType: StringComparison.Ordinal));
         Assert.Equal([$"C{leader}.stop"], rival.Status.Offers.Where(static offer => offer.StartsWith('C')));
 
@@ -61,12 +62,23 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
         }
 
         Assert.Contains(rival.Status.View, line => line.StartsWith($"{summon} Summon Boar, already paid and 4 a day: ", comparisonType: StringComparison.Ordinal));
+
+        // It stands in the list of what waits until the hero casts it or gives it up, on each day.
+        for (int day = 0; day < 2; day++)
+        {
+            Assert.Contains(rival.Status.View, line => line.Contains($" is ready with Summon Boar and waits for your order {summon}. C{leader}.stop gives the spell up", comparisonType: StringComparison.Ordinal));
+            Assert.StartsWith($"Waits for your order: {summon} or C{leader}.stop", rival.Status.View[^3]);
+            rival.Send(form, reply: Reply(request, orders: EndReply));
+            request = WaitForNext(form, rival: rival, previous: request);
+        }
+
         int unitCount = player.Armies.Sum(static army => army.Units.Count);
         rival.Send(form, reply: Reply(request, orders: $$"""{"offer":"{{summon}}"}"""));
         _ = WaitForNext(form, rival: rival, previous: request);
         Assert.Equal([SeatOrderState.Done], rival.States);
         Assert.Equal(unitCount + 1, actual: player.Armies.Sum(static army => army.Units.Count));
         Assert.DoesNotContain(cast, collection: rival.Status.Offers);
+        Assert.DoesNotContain("Summon Boar", string.Join('\n', values: rival.Status.View.TakeLast(3)));
     });
 
     [InstalledCreateFact]
@@ -98,7 +110,7 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
         Assert.Equal("", string.Join(", ", values: failed));
 
         // No water is in reach.
-        Assert.Equal("Vortex, Summon Mermaid", string.Join(", ", values: idle));
+        Assert.Equal("Freeze Water, Vortex, Summon Mermaid", string.Join(", ", values: idle));
 
         // A hurt leader, a strong enemy in sight, and a price that the hero pays today.
         void Try(Spell spell, int distance)
@@ -379,16 +391,6 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
     {
         RunUntilQuiet(form, () => rival.Status.Request is { } next && next != previous);
         return rival.Status.Request!;
-    }
-
-    // Gives one order while the player plays the seat.
-    private static SeatProgress Carry(MainForm form, SeatScout scout, SeatOffer offer)
-    {
-        Assert.Null(offer.Refusal(scout, units: offer.Units));
-        scout.MarkOrder();
-        SeatProgress progress = offer.Start(scout, units: offer.Units);
-        RunUntilQuiet(form, () => !scout.Player.IsBusy);
-        return progress.State == SeatOrderState.Running ? offer.Continue(scout, units: offer.Units, isWanted: true) : progress;
     }
 
     private static ArmyHexSprite PutEnemy(StrategicMap map, int unitCount, int distance, bool isConcealed, PlayerId? player = null)

@@ -24,8 +24,8 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     private const int SkirmishFallbackGroupCount = 2;
     private const int SkirmishPriorityFactor = -10;
     private const int IdealPeaceWarDayLimit = 30;
-    internal const int AllianceProposalStartDayLimit = 10;
-    internal const int AllianceProposalCooldownDays = 8;
+    private const int AllianceProposalStartDayLimit = 10;
+    private const int AllianceProposalCooldownDays = 8;
 
     // AI.pas:84
     public AIPlayerControl(CustomNode? owner) : base(owner)

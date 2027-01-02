@@ -73,6 +73,12 @@ public sealed record SeatSightings
 
     public int NextBagNumber { get; init; } = 1;
 
+    /// <summary>The magic ice that the seat made.</summary>
+    public IReadOnlyList<SeatIce> Ice { get; init; } = [];
+
+    /// <summary>The own turn of the newest observation, or null in the record of an older build.</summary>
+    public int? Turn { get; init; }
+
     /// <summary>The bridges that a ship can go under.</summary>
     public required IReadOnlyList<SeatBridge> Bridges { get; init; }
 
@@ -154,6 +160,9 @@ public sealed record SeatSite
     /// <summary>Whether the seat has to hold it to win.</summary>
     public bool IsVictorySite { get; init; }
 
+    /// <summary>How many crop fields of a town or a farm the seat saw at its last look.</summary>
+    public int CropCount { get; init; }
+
     /// <summary>Where the site leads to. The seat uses a link when it knows the ground at both ends.</summary>
     public IReadOnlyList<FieldLink> Links { get; init; } = [];
 
@@ -211,6 +220,9 @@ public sealed record SeatJourney
 
     /// <summary>The field where the units stand, whoever moved them. Units that are not in one army anymore stop the journey, and it keeps their last field. A goal goes on with the largest part of them.</summary>
     public required MapCoordinate Place { get; init; }
+
+    /// <summary>Whether the seat said that the units end a day on magic ice that can melt under them.</summary>
+    public bool TakesIceRisk { get; init; }
 
     /// <summary>Whether the units walk at this moment. The order that moves them looks out for enemies itself, and it goes on after a load.</summary>
     public bool IsUnderWay { get; init; }

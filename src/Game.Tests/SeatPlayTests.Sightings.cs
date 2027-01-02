@@ -368,6 +368,16 @@ public abstract partial class SeatPlayTestBase
     private protected static string LongestWay(IEnumerable<string> view) => view.Last(static line => line.StartsWith("A92.go.U", comparisonType: StringComparison.Ordinal)).Split(' ')[0];
 
     // Changes the owner without the message of a capture, which only a running event writes.
+    // Gives one order while the player plays the seat.
+    private protected static SeatProgress Carry(MainForm form, SeatScout scout, SeatOffer offer)
+    {
+        Assert.Null(offer.Refusal(scout, units: offer.Units));
+        scout.MarkOrder();
+        SeatProgress progress = offer.Start(scout, units: offer.Units);
+        RunUntilQuiet(form, () => !scout.Player.IsBusy);
+        return progress.State == SeatOrderState.Running ? offer.Continue(scout, units: offer.Units, isWanted: true) : progress;
+    }
+
     private protected static void GiveSite(StrategicMap map, PlayerStructure site, PlayerId player)
     {
         int day = map.Day;

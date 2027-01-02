@@ -1,6 +1,8 @@
 using System.Globalization;
+using Aow.Game.Events;
 using Aow.Game.Seats;
 using Aow.Game.Session;
+using Aow.Game.UI.Controls;
 using Aow.Game.World.Map;
 using Aow.Platform;
 using Xunit.Abstractions;
@@ -15,7 +17,7 @@ public sealed class SeatPlayDiplomacyTests(ITestOutputHelper output) : SeatPlayT
     private static readonly PlayerId s_other = PlayerId.Player12;
 
     [InstalledCreateFact]
-    public Task AnOfferOfPeaceGetsAnAnswerAndARefusalCountsForEightDays() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    public Task AnOfferOfPeaceGetsAnAnswerAndTheRecordKeepsIt() => RunAlone(isSmallMap: true, play: static (form, rival) =>
     {
         string first = rival.WaitForRequest(form);
         StrategicMap map = form.UI.Engine.StrategicMap;
@@ -47,7 +49,7 @@ public sealed class SeatPlayDiplomacyTests(ITestOutputHelper output) : SeatPlayT
         string request = WaitForNext(form, rival: rival, previous: third);
         Assert.Equal((2, DiplomaticRelation.War), (map.Day, map.Players.GetDiplomaticRelation(s_seat, otherPlayer: s_enemy)));
         line = LineOf(rival.Status.View);
-        Assert.Contains("Day 1 you offered peace with 100 gold: refused. No new offer of peace works before day 10. L10.give.G100 ", line);
+        Assert.Contains("Day 1 you offered peace with 100 gold: refused. L10.peace, L10.peace.G100, L10.peace.G200 offers peace; L10.give.G100 ", line);
 
         // The event list of the game forgets the answer after three days, and the record and a load keep it.
         for (int day = 2; day < 6; day++)
@@ -62,7 +64,7 @@ public sealed class SeatPlayDiplomacyTests(ITestOutputHelper output) : SeatPlayT
         form.SeatWatch!.Play!.Resume();
         RunUntil(form, () => rival.Status.Request is not null);
         Assert.Equal(before, actual: rival.Status.View);
-        Assert.Contains("Day 1 you offered peace with 100 gold: refused. No new offer of peace works before day 10.", LineOf(rival.Status.View));
+        Assert.Contains("Day 1 you offered peace with 100 gold: refused. L10.peace, ", LineOf(rival.Status.View));
     });
 
     [InstalledCreateFact]
@@ -84,7 +86,7 @@ public sealed class SeatPlayDiplomacyTests(ITestOutputHelper output) : SeatPlayT
         Assert.Equal((DiplomaticRelation.Peace, DiplomaticRelation.War), (map.Players.GetDiplomaticRelation(s_seat, otherPlayer: s_enemy), map.Players.GetDiplomaticRelation(s_seat, otherPlayer: s_other)));
         string line = LineOf(rival.Status.View);
         Assert.Contains(", peace since day 1. What the ", line);
-        Assert.Contains(". Day 1 you offered peace: accepted. No alliance works before day 11. L10.give.G100 ", line);
+        Assert.Contains(". Day 1 you offered peace: accepted. L10.alliance", line);
     });
 
     [InstalledCreateFact]
@@ -99,16 +101,13 @@ public sealed class SeatPlayDiplomacyTests(ITestOutputHelper output) : SeatPlayT
         Meet(map, first: s_seat, second: s_enemy, relation: DiplomaticRelation.Unknown);
         Assert.Equal(["L10.peace", "L10.peace.M100", "L10.give.M100", "L10.war"], HandlesOf(map));
 
-        // An alliance needs the day 11 and eight days of peace.
+        // The days that a computer player waits stand nowhere in the window, so they close no offer and no line tells them.
         map.Players.SetDiplomaticRelation(s_seat, otherPlayer: s_enemy, relation: DiplomaticRelation.Peace);
-        Assert.Equal(["L10.give.M100", "L10.war"], HandlesOf(map));
-        Assert.Contains("No alliance works before day 11.", LineOf(Facts(Watch(map))));
-        map.Day = 11;
         Assert.Equal(["L10.alliance", "L10.alliance.M100", "L10.give.M100", "L10.war"], HandlesOf(map));
         map.Players.SetDiplomaticRelation(s_seat, otherPlayer: s_enemy, relation: DiplomaticRelation.Alliance);
         Assert.Equal(["L10.give.M100", "L10.break"], HandlesOf(map));
         map.Players.SetDiplomaticRelation(s_seat, otherPlayer: s_enemy, relation: DiplomaticRelation.Peace);
-        Assert.Contains("No alliance works before day 19.", LineOf(Facts(Watch(map))));
+        Assert.DoesNotContain("before day", LineOf(Facts(Watch(map))));
 
         // A player who is out is not there, and an offer to him is refused.
         SeatScout scout = Watch(map);
@@ -154,6 +153,104 @@ public sealed class SeatPlayDiplomacyTests(ITestOutputHelper output) : SeatPlayT
         Meet(map, first: s_seat, second: s_other, relation: DiplomaticRelation.Peace);
         Assert.Contains($". Has war with {map.Players[s_other].GetName()}. ", LineOf(Facts(Watch(map))));
     });
+
+    [InstalledCreateFact]
+    public Task APersonRefusesOnDayOneAndAcceptsOnDayTwo() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        (StrategicMap map, string request) = MeetPerson(form, rival: rival);
+        request = Send(form, rival: rival, request: request, orders: """{"offer":"L10.peace"}""");
+
+        // A load between the offer and its answer keeps the offer.
+        string line = LineOf(rival.Status.View);
+        Assert.Contains("Day 1 you offered peace: no answer yet. You made an offer today", line);
+        string save = SaveAs(form, rival: rival, name: "open.oasg");
+        Load(form, save: save);
+        form.SeatWatch!.Play!.Resume();
+        RunUntil(form, () => rival.Status.Request is not null);
+        Assert.Equal(line, actual: LineOf(rival.Status.View));
+        map = form.UI.Engine.StrategicMap;
+        request = EndTurn(form, rival: rival, request: rival.Status.Request!, answer: static action => action.Reject());
+        Assert.Equal((2, DiplomaticRelation.War), (map.Day, map.Players.GetDiplomaticRelation(s_seat, otherPlayer: s_enemy)));
+        Assert.Contains("Day 1 you offered peace: refused. L10.peace", LineOf(rival.Status.View));
+        request = Send(form, rival: rival, request: request, orders: """{"offer":"L10.peace"}""");
+        Assert.Equal([SeatOrderState.Done], rival.States);
+        _ = EndTurn(form, rival: rival, request: request, answer: static action => action.Accept());
+        Assert.Equal((3, DiplomaticRelation.Peace), (map.Day, map.Players.GetDiplomaticRelation(s_seat, otherPlayer: s_enemy)));
+        Assert.Contains("Day 1 you offered peace: refused. Day 2 you offered peace: accepted. L10.alliance", LineOf(rival.Status.View));
+    });
+
+    [InstalledCreateFact]
+    public Task AnOfferWithoutAnAnswerIsNoRefusal() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        (StrategicMap map, string request) = MeetPerson(form, rival: rival);
+        map.Players[s_seat].SetGems(250);
+        request = Send(form, rival: rival, request: request, orders: """{"offer":"L10.peace.G100"}""");
+        int gold = map.Players[s_seat].Gems;
+        request = EndTurn(form, rival: rival, request: request, answer: null);
+        Assert.Equal(2, actual: map.Day);
+        Assert.InRange(map.Players[s_seat].Gems, low: gold + 50, high: gold + 150);
+        Assert.Contains("Day 1 you offered peace with 100 gold: no answer. L10.peace", LineOf(rival.Status.View));
+        _ = Send(form, rival: rival, request: request, orders: """{"offer":"L10.peace"}""");
+        Assert.Equal([SeatOrderState.Done], rival.States);
+    });
+
+    // A war with a player whom a person plays, and the first view after the seat met him.
+    private static (StrategicMap Map, string Request) MeetPerson(MainForm form, Rival rival)
+    {
+        string first = rival.WaitForRequest(form);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        map.Players[s_enemy].PlayerType = PlayerType.Human;
+        Meet(map, first: s_seat, second: s_enemy, relation: DiplomaticRelation.War);
+        Press(form, button: ResumeButton);
+        _ = Send(form, rival: rival, request: first, orders: """{"offer":"S1.0"}""");
+
+        // The game gives a person a chair at the screen when a map starts.
+        string save = SaveAs(form, rival: rival, name: "person.oasg");
+        Load(form, save: save);
+        form.SeatWatch!.Play!.Resume();
+        RunUntil(form, () => rival.Status.Request is not null);
+        return (form.UI.Engine.StrategicMap, rival.Status.Request!);
+    }
+
+    private static string Send(MainForm form, Rival rival, string request, string orders)
+    {
+        rival.Send(form, reply: Reply(request, orders: orders));
+        return WaitForNext(form, rival: rival, previous: request);
+    }
+
+    // Ends the turn of the seat. The person answers the open offer in his turn, or leaves it, and ends his turn.
+    private static string EndTurn(MainForm form, Rival rival, string request, Func<DiplomaticAction, Verdict>? answer)
+    {
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        bool isAnswered = answer is null, isOver = false;
+        rival.Send(form, reply: Reply(request, orders: EndReply));
+        RunUntilQuiet(form, () =>
+        {
+            CloseNotices(form);
+            if (!isOver && map.CurrentPlayer == s_enemy && !map.Players[s_enemy].IsBusy)
+            {
+                // A new turn shows its events in a window of their own, and the turn does not end below it.
+                foreach (WindowControl window in form.UI.General.Manager.Children.OfType<WindowControl>().Where(static window => window.Visible && window.Modal).ToArray())
+                {
+                    window.Visible = false;
+                }
+
+                if (!isAnswered)
+                {
+                    isAnswered = true;
+                    EventLogbook logbook = map.Players[s_enemy].EventLogbook;
+                    Assert.True(answer!(Enumerable.Range(0, count: logbook.Count).Select(index => logbook[index]).OfType<DiplomaticActionEventLog>().Last().Action).IsAllowed);
+                }
+                else
+                {
+                    isOver = map.EndTurn();
+                }
+            }
+
+            return rival.Status.Request is { } next && next != request;
+        });
+        return rival.Status.Request!;
+    }
 
     private static string WaitForNext(MainForm form, Rival rival, string previous)
     {

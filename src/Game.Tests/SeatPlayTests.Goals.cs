@@ -27,11 +27,11 @@ public sealed class SeatPlayGoalTests(ITestOutputHelper output) : SeatPlayTestBa
         SeatScout scout = Watch(map);
         string[] before = Facts(scout);
         Assert.Contains(before, static line => line.StartsWith("goals to choose A", comparisonType: StringComparison.Ordinal));
-        Assert.Contains(before, line => line.StartsWith($"{SeatGroup.Of(army).Name} ", comparisonType: StringComparison.Ordinal) && line.EndsWith(", no order, stays here", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(before, line => line.StartsWith($"{SeatGroup.Of(army).Name} ", comparisonType: StringComparison.Ordinal) && line.EndsWith(", no order", comparisonType: StringComparison.Ordinal));
         SeatGoalOffer explore = Assert.Single(SeatView.Read(scout, play: 1, decision: 1).Offers.OfType<SeatGoalOffer>(), static offer => offer.Goal == SeatGoalKind.Explore);
         Assert.Equal(SeatProgress.Done(SeatText.GoalStands), actual: explore.Start(scout, units: units));
         string name = new SeatGroup(units).Name;
-        Assert.DoesNotContain(Facts(scout), static line => line.Contains("stays here", comparisonType: StringComparison.Ordinal));
+        Assert.DoesNotContain(Facts(scout), static line => line.Contains(", no order", comparisonType: StringComparison.Ordinal));
         Assert.Contains(Facts(scout), line => line.EndsWith($" with the goal explore goes on with each END, {name}.stop ends that", comparisonType: StringComparison.Ordinal));
 
         // An order for one of them leaves the goal with the others, and an order for most of them ends it.
