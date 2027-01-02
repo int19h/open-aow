@@ -460,17 +460,17 @@ public sealed class MobileImportTests : IDisposable
         try
         {
             IOException disk = new("The disk is full.");
-            Assert.Null(ImportScreenText.DesktopOuterMessage(playing: false, error: disk));
+            Assert.Null(ImportScreenText.DesktopOuterMessage(starting: false, error: disk));
             GameReadFailures.Note(@"Dict\ResStr.mld", reason: "cut");
-            Assert.Null(ImportScreenText.DesktopOuterMessage(playing: false, error: disk));
-            string text = ImportScreenText.DesktopOuterMessage(playing: true, error: disk) ?? throw new InvalidOperationException("The start has no text.");
+            Assert.Null(ImportScreenText.DesktopOuterMessage(starting: false, error: disk));
+            string text = ImportScreenText.DesktopOuterMessage(starting: true, error: disk) ?? throw new InvalidOperationException("The start has no text.");
             Assert.Contains("ResStr.mld", text, comparisonType: StringComparison.OrdinalIgnoreCase);
             Assert.Contains("damaged or incomplete", text, comparisonType: StringComparison.Ordinal);
             Assert.DoesNotContain("The disk is full.", text, comparisonType: StringComparison.Ordinal);
             GameReadFailures.Clear();
             GameReadFailures.HandOver(_ => { });
             GameReadFailures.Note(@"Images\TargHex.ILB", reason: "cut");
-            string late = ImportScreenText.DesktopOuterMessage(playing: true, error: disk) ?? throw new InvalidOperationException("The start has no text.");
+            string late = ImportScreenText.DesktopOuterMessage(starting: true, error: disk) ?? throw new InvalidOperationException("The start has no text.");
             Assert.Contains("The game did not start.", late, comparisonType: StringComparison.Ordinal);
             Assert.Contains("The disk is full.", late, comparisonType: StringComparison.Ordinal);
             Assert.DoesNotContain("TargHex", late, comparisonType: StringComparison.OrdinalIgnoreCase);
@@ -494,10 +494,10 @@ public sealed class MobileImportTests : IDisposable
                 Profile = GameProfile.WorldMap,
                 Error = new FormatDiagnostic(Codes.Checksum, Message: "The scenario set checksum does not match its contents.") { Value = "ab" },
             }));
-        Assert.Null(ImportScreenText.DesktopOuterMessage(playing: false, error: checksum));
+        Assert.Null(ImportScreenText.DesktopOuterMessage(starting: false, error: checksum));
         Assert.Equal(
             "The game did not start.\n\nThe scenario set checksum does not match its contents. Value: ab. Release.hss",
-            ImportScreenText.DesktopOuterMessage(playing: true, error: checksum));
+            ImportScreenText.DesktopOuterMessage(starting: true, error: checksum));
         string phone = ImportScreenText.FailedStartMessage(checksum);
         Assert.StartsWith("The game did not start.\n\nThe scenario set checksum does not match its contents. Value: ab. Release.hss", phone, comparisonType: StringComparison.Ordinal);
         Assert.Contains("The game files can be added again at the next start if they are the cause.", phone, comparisonType: StringComparison.Ordinal);

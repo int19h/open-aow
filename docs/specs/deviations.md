@@ -4308,3 +4308,17 @@ The changed form declares the new label, box tooltip and handler. The checked fr
 | product tests | `WheelScrollTests` checks the gesture and the unit of each system. `WheelMapTests` turns the wheel over the world map, a battle, a list, a dialog and the small map. `BookSwipeTests` and `TouchGesturesTests` turn the pages. `ScreenViewTests` and `TrackpadPinchTests` magnify. `DesktopWindowTests` sends the events of SDL |
 | oracle, scenarios, frames | unaffected, they have no wheel |
 | persistence | unaffected |
+
+## 378. A start on a desktop finds the game files or asks for them (issue 821)
+
+**Original.** The program starts from its own folder, so its files are always there. Its setup writes the folder into the registry.
+
+**Port.** A start without `--game-root` and without `AOW_GAME_ROOT` uses the folder that the player chose before, then the files that the port unpacked before, then an installed copy that GOG, Steam or the original game names. Without any of them a screen asks for the folder of an installed game, for the installer of GOG or for a zip file. `--choose-game` shows it again. `platform.md` section 7.1 has the order, the places and the rules. Before, such a start ended with an error that names `--game-root`. A system without a display still gets that error.
+
+The texts of the screen that are new have translations of the port that no native speaker checked.
+
+| layer | handling |
+|---|---|
+| product tests | `DesktopGameFilesTests` removes one place after the other, and it has stand-ins for the registry and for Steam. `DesktopImportScreenTests` presses the buttons with stand-ins for the dialogs, and it measures every sentence in five languages. `DesktopImportWindowTests` has the window of SDL. `StartNoticeTests` has the rule for the boxes of a start (`platform.md` section 7.2) and the early ends |
+| oracle, scenarios, frames | unaffected, they name the game folder |
+| persistence | unaffected, `General/Game Folder` is a new value in the settings |

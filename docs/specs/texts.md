@@ -253,7 +253,7 @@ language of the running game. So a save opens in every language.
 | the texts of the port in the five languages | `src/Game/Text` |
 | the sentences of the hosts at the start and the stop | `src/Platform/HostText.cs` |
 | the sentences for a file that was not read or written | `src/Game/Text/FileErrorText.cs` |
-| the screen of a phone that asks for the game files | `src/Platform/Import/ImportText.cs` |
+| the screen that asks for the game files, on a phone and on a desktop | `src/Platform/Import/ImportText.cs` |
 | the code of an English text | `src/Rtl/Host/Localize/TextCode.cs` |
 | the writer of PO files | `src/Formats/Texts/PoDocument.cs` |
 | the tool `aowmod` | `src/ModTool` |

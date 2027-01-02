@@ -162,34 +162,41 @@ Publish the game, then run that build:
 
 ```sh
 dotnet publish src/Aow -c Release
-dotnet artifacts/publish/Aow/release/OpenAoW.dll --game-root <install directory>
+dotnet artifacts/publish/Aow/release/OpenAoW.dll
 ```
 
 ```sh
-dotnet run -c Release --project src/Aow -- --game-root "<install directory>"
+dotnet run -c Release --project src/Aow
 ```
+
+The game looks for an installed Age of Wonders from GOG or Steam and uses it in place. When it finds
+none, a screen asks for the folder of an installed game, for the Windows installer from GOG or for a
+zip file of an installed game. OpenAoW keeps that choice. `--choose-game` asks again, and
+`--game-root "<install directory>"` names a folder for one run.
 
 `play.sh` and `play.cmd` run that command and pass every argument through. They change to the
 repository root first. Run them by their path. From the repository root that path is `./play.sh`
 or `.\play.cmd`.
 
 ```sh
-./play.sh --game-root "<install directory>"
+./play.sh
 ```
 
 ```bat
-.\play.cmd --game-root "<install directory>"
+.\play.cmd
 ```
 
 From another directory, use the full path to the script. The prefix stands for your own clone
 location:
 
 ```sh
-"<clone directory>/play.sh" --game-root "<install directory>"
+"<clone directory>/play.sh"
 ```
 
 Flags, one per line:
 
+- `--game-root "<install directory>"`
+- `--choose-game`
 - `--scale 2`
 - `--fullscreen`
 - `--windowed`
@@ -209,7 +216,8 @@ install both work.
 Saves and settings go to a separate user directory, never into the install:
 `%LOCALAPPDATA%\OpenAoW` on Windows, `$XDG_DATA_HOME/openaow` (by default
 `~/.local/share/openaow`) on Linux, and `~/Library/Application Support/OpenAoW` on macOS.
-`--user-data "<directory>"` picks another one.
+`--user-data "<directory>"` picks another one. The game files from an installer or a zip file go to a
+folder beside it with `-GameData` at the end of its name.
 
 ## Play by e-mail
 
@@ -240,11 +248,12 @@ A translation of the game into another language is a folder of PO files in the u
 
 The game ships as a Windows installer. On GOG, the game page has "Download offline backup game
 installers", which gives `setup_age_of_wonders_1.36.0053_(22161).exe` (version 1.36.0053,
-185 MB).
+185 MB). Start the game and choose this file, and OpenAoW unpacks it. A copy that Steam installed is
+found without a question.
 
-Install the `innoextract` package (Debian, Ubuntu, Fedora and Arch). Unpack the installer with
-the file name quoted. The parentheses are shell syntax. If the build number in parentheses on
-your download differs from 22161, use the downloaded file name.
+To unpack the installer yourself instead, install the `innoextract` package (Debian, Ubuntu, Fedora
+and Arch). Unpack the installer with the file name quoted. The parentheses are shell syntax. If the
+build number in parentheses on your download differs from 22161, use the downloaded file name.
 
 ```sh
 innoextract --exclude-temp -d ~/Games/AgeOfWonders "$HOME/Downloads/setup_age_of_wonders_1.36.0053_(22161).exe"
@@ -296,9 +305,10 @@ does not appear yet (#54).
 
 The game ships as the same Windows installer. On GOG, the game page has "Download offline backup
 game installers", which gives `setup_age_of_wonders_1.36.0053_(22161).exe` (version 1.36.0053,
-185 MB).
+185 MB). Start the game and choose this file, and OpenAoW unpacks it.
 
-Homebrew is a prerequisite. Install it with the command from <https://brew.sh>:
+To unpack the installer yourself instead, use innoextract from Homebrew. Install Homebrew with the
+command from <https://brew.sh>:
 
 ```sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"

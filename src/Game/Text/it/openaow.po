@@ -323,6 +323,11 @@ msgid "The game did not start."
 msgstr "Il gioco non si è avviato."
 
 #. not checked by a native speaker
+#: OpenAoW/HostText.LibraryIsMissing
+msgid "A part of OpenAoW is missing or does not fit this computer. Download OpenAoW again."
+msgstr "Una parte di OpenAoW manca o non è adatta a questo computer. Scaricate di nuovo OpenAoW."
+
+#. not checked by a native speaker
 #: OpenAoW/HostText.FilesCanBeAddedAgain
 msgid "The game files can be added again at the next start if they are the cause."
 msgstr "Se la causa sono i file del gioco, sarà possibile aggiungerli di nuovo al prossimo avvio."
@@ -626,6 +631,81 @@ msgstr "%0:s non apre questo file."
 #: OpenAoW/ImportText.Failed
 msgid "The import failed."
 msgstr "L'importazione non è riuscita."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.InstalledFolder
+msgid "the folder of an installed game"
+msgstr "la cartella di un gioco installato"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FolderStays
+msgid "OpenAoW uses a folder where it is and never writes to it."
+msgstr "OpenAoW usa una cartella dove si trova e non vi scrive mai."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.ChooseFolder
+msgid "Choose Folder…"
+msgstr "Scegli una cartella…"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.TryAgain
+msgid "Try Again"
+msgstr "Riprova"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.Cancel
+msgid "Cancel"
+msgstr "Annulla"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.NoDialog
+msgid "The system cannot show its window for choosing files. Start OpenAoW with --game-root and the folder of the game."
+msgstr "Il sistema non può mostrare la sua finestra per scegliere i file. Avviate OpenAoW con --game-root e la cartella del gioco."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FolderIsGone
+msgid "The folder with the game files is not there: %0:s. Connect its drive and try again, or choose the game files again."
+msgstr "La cartella con i file del gioco non c'è: %0:s. Collegate la sua unità e riprovate, oppure scegliete di nuovo i file del gioco."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FolderWithoutGame
+msgid "This folder holds no installed Age of Wonders. Choose the whole game folder, the one with the folders Release, Images and Scenario."
+msgstr "Questa cartella non contiene un Age of Wonders installato. Scegliete tutta la cartella del gioco, quella con le cartelle Release, Images e Scenario."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.SeveralGames
+msgid "This folder holds more than one Age of Wonders. Choose the folder of one of them."
+msgstr "Questa cartella contiene più di un Age of Wonders. Scegliete la cartella di uno di essi."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.IncompleteFolder
+msgid "This copy of the game is not complete. Missing: %0:s."
+msgstr "Questa copia del gioco non è completa. Manca: %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FolderOfPlayer
+msgid "The folder of the game and the folder with your saved games have to be separate: %0:s."
+msgstr "La cartella del gioco e la cartella delle partite salvate devono essere separate: %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.ImportRuns
+msgid "Another OpenAoW unpacks the game files at this moment."
+msgstr "Un altro OpenAoW sta estraendo i file del gioco."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.StartsAfterImport
+msgid "This one starts when they are ready."
+msgstr "Questo si avvia quando sono pronti."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FilesInUse
+msgid "Another OpenAoW plays with the game files. Close it and choose the file again."
+msgstr "Un altro OpenAoW sta usando i file del gioco. Chiudetelo e scegliete di nuovo il file."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.NotUnpacked
+msgid "OpenAoW cannot unpack the game files."
+msgstr "OpenAoW non può estrarre i file del gioco."
 
 #. not checked by a native speaker
 #: OpenAoW/HostText.SettingsUnreadClosed

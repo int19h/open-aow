@@ -100,7 +100,7 @@ public sealed class WindowedFlagTests
     }
 
     // The built game, next to its runtime config. The test output copies the assembly without that file.
-    private static string GameAssembly()
+    internal static string GameAssembly()
     {
         DirectoryInfo configuration = new(AppContext.BaseDirectory);
         DirectoryInfo? bin = configuration.Parent?.Parent;

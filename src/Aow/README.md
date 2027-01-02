@@ -6,11 +6,18 @@ playlist plays Songs/TITLE.IT through libopenmpt and SDL audio. The SDL window p
 integer scaling. Alt+Enter toggles desktop fullscreen.
 
 ```
-dotnet run --no-build --project src/Aow -- --game-root "<path to Age of Wonders install>" --scale 1
+dotnet run --no-build --project src/Aow -- --scale 1
 ```
 
-Pass `--game-root PATH` or set the `AOW_GAME_ROOT` environment variable to the installed game
-directory. Without either (unless `--single-directory PATH` is given), the host exits with an error.
+The game files come from `--game-root PATH`, then from the `AOW_GAME_ROOT` environment variable, then from
+the folder or the file that the player chose before, then from an installed copy of GOG or Steam. Without any
+of them a screen asks for the game files. `--choose-game` shows that screen again. A wrong `--game-root` or
+`AOW_GAME_ROOT` ends with an error, and so does a start without game files on a system without a display.
+`docs/specs/platform.md` section 7.1 has the details. The modes for automated checks below never ask and
+need one of the first two, or `--single-directory PATH`.
+
+On Windows a double click opens no console. A start that ends early gives its reason in a box, or in the output when a console,
+a file or a program reads it (`docs/specs/platform.md` section 7.2).
 
 Files and typed JSON settings go to the user data directory. `--user-data PATH`
 selects that directory. `--single-directory PATH` selects one directory for both

@@ -233,7 +233,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         }
     }
 
-    private static void ApplyWindowIcon(SDL_Window* window)
+    internal static void ApplyWindowIcon(SDL_Window* window)
     {
         if (OperatingSystem.IsMacOS() && RunningInMacBundle())
         {
