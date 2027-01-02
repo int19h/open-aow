@@ -26,30 +26,50 @@ internal sealed class LanguageFiles : ITextSource
     internal static void Install()
     {
         LocalizationRuntime.Install(new LanguageFiles());
-        LocalizationRuntime.TextFolderHasFiles = static tag => Paths(tag, folder: LocalizationRuntime.TextFolder).Count != 0;
+        LocalizationRuntime.TextFolderHasFiles = static tag => FolderHasFiles(tag);
     }
 
     /// <summary>
-    /// The language for what a phone shows before the settings are read. It is the one of the device when the port ships its
-    /// texts, and English otherwise. The settings take its place when the host installs them.
+    /// The language for what a phone shows before the settings are read. It asks <see cref="LocalizationRuntime.FirstStartTag"/>,
+    /// the same answer as the game. The settings take its place when the host installs them.
     /// </summary>
     internal static void UseDeviceLanguage(string? tag)
     {
-        if (RtlHost.Settings is not null || tag is null || !LocalizationLanguage.IsTag(tag))
+        if (RtlHost.Settings is not null || tag is null)
         {
             return;
         }
 
         // The initializer of the module has not run yet when nothing else of the game did.
         Install();
-        for (string? next = tag; next is not null; next = LocalizationLanguage.Next(next))
+        LocalizationRuntime.UseUntilSettings(LocalizationRuntime.FirstStartTag(device: tag));
+    }
+
+    // A folder counts when the stored name is the tag. The listing returns that name, and a different capital is another folder.
+    private static bool FolderHasFiles(string tag)
+    {
+        string folder = LocalizationRuntime.TextFolder;
+        try
         {
-            if (!EmbeddedTexts.Entries(next).IsEmpty)
+            foreach (RtlFileEntry entry in RtlHost.Files.FindEntries(DelphiPaths.Combine(folder, name: "*.*"), attributes: DelphiFiles.FileAttributeDirectory))
             {
-                LocalizationRuntime.UseUntilSettings(next);
-                return;
+                if ((entry.Attribute & DelphiFiles.FileAttributeDirectory) == 0 || entry.Name is "." or "..")
+                {
+                    continue;
+                }
+
+                if (OrdinalTextComparer.Instance.Equals(entry.Name, tag))
+                {
+                    return Paths(tag, folder: folder).Count != 0;
+                }
             }
         }
+        catch (Exception error) when (IsFileFailure(error))
+        {
+            NoteUnreadFolder(folder, error);
+        }
+
+        return false;
     }
 
     public TextFiles Read(string tag, string folder)

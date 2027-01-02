@@ -31,17 +31,25 @@ public sealed partial class GamePlayDialog
 
     private void SaveLanguage()
     {
-        if (LanguageComboBox is { Selected: >= 0 and var selected } && selected < _languages.Count
-            && !LocalizationLanguage.TagComparer.Equals(_languages[selected].Tag, UI.Engine.Registry.ReadLanguageTag()))
+        if (LanguageComboBox is not { Selected: >= 0 and var selected } || selected >= _languages.Count)
         {
-            UI.Engine.Registry.WriteLanguageTag(_languages[selected].Tag);
-            // The player can go back to the language that runs, and then nothing waits for the next start.
-            if (!LocalizationLanguage.TagComparer.Equals(_languages[selected].Tag, LocalizationRuntime.RunningTag))
-            {
-                // The same OK can have shown that the password did not change. Both lines stay.
-                string[] shown = UI.MessageDialog.Window.Visible ? [.. UI.MessageDialog.MessageMemo.Items] : [""];
-                MessageDialog.ShowNotice(UI.MessageDialog, lines: [.. shown, PortMessage.Translate(PortText.LanguageNextStart)]);
-            }
+            return;
+        }
+
+        string chosen = _languages[selected].Tag;
+        string? saved = UI.Engine.Registry.ReadSavedLanguageTag();
+        if (saved is not null && LocalizationLanguage.TagComparer.Equals(chosen, saved))
+        {
+            return;
+        }
+
+        UI.Engine.Registry.WriteLanguageTag(chosen);
+        // The player can go back to the language that runs, and then nothing waits for the next start.
+        if (!LocalizationLanguage.TagComparer.Equals(chosen, LocalizationRuntime.RunningTag))
+        {
+            // The same OK can have shown that the password did not change. Both lines stay.
+            string[] shown = UI.MessageDialog.Window.Visible ? [.. UI.MessageDialog.MessageMemo.Items] : [""];
+            MessageDialog.ShowNotice(UI.MessageDialog, lines: [.. shown, PortMessage.Translate(PortText.LanguageNextStart)]);
         }
     }
 }

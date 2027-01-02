@@ -87,6 +87,28 @@ public sealed class ProductionQueueTextTests
         Assert.DoesNotContain("AoW/TProductionScreen/QueueLB", collection: ability.Text.References);
     }
 
+    [Fact]
+    public void APluralRowKeepsTheEntryOfThePort()
+    {
+        PlacedText plural = new("One unit", References: ["ResStr"], Official: ["ein", "un", "uno", "uno"], Plural: "Many units", OfficialPlural: ["viele", "plusieurs", "molti", "muchos"]);
+        List<PlacedText> texts = [plural];
+        List<PlacedText> portTexts = [new("One unit", References: ["ResStr"], Official: ["EINS", "UN", "UNO", "UNO"])];
+        GameTexts.FoldPlaceRepairs(texts, portTexts);
+        PlacedText kept = Assert.Single(portTexts);
+        Assert.Equal("EINS", actual: kept.Official[0]);
+        Assert.Equal("ein", actual: texts[0].Official[0]);
+    }
+
+    [Fact]
+    public void ASingleRowTakesTheEntryOfThePort()
+    {
+        List<PlacedText> texts = [new("One unit", References: ["ResStr"], Official: ["ein", "un", "uno", "uno"])];
+        List<PlacedText> portTexts = [new("One unit", References: ["ResStr"], Official: ["EINS", "UN", "UNO", "UNO"])];
+        GameTexts.FoldPlaceRepairs(texts, portTexts);
+        Assert.Empty(portTexts);
+        Assert.Equal("EINS", actual: texts[0].Official[0]);
+    }
+
     // English is an empty cell. German is the sentence of the ability list.
     private static MldDictionary Dictionary()
     {

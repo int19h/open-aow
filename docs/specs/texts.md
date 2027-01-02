@@ -162,8 +162,13 @@ game shows English for it.
 
 The settings keep the tag in `Language Tag` and the number of the original in `Language` (`platform.md` section 8). The
 tag is the stronger one. A settings file with the number alone keeps its meaning. A start with no settings file, or with
-a file that was not adopted, uses the language of the device. A device language the port does not ship uses a folder of
-that language in the installed game, and otherwise English.
+a file that was not adopted, uses one answer for the import screen, for the texts shown before the settings are read, and
+for the game. That answer is the language of the device. A locale of POSIX becomes a tag in that one place, so
+`pt_BR.UTF-8` is `pt-BR`, `zh_TW` is `zh-TW` and `de_DE@euro` is `de-DE`. A device language the port does not ship uses a
+folder of that language in the installed game, and otherwise English. The stored name of the folder is the tag, and a
+different capital is another folder. Before the game files are installed there is no `Text` folder, so the answer there
+can differ only for a language that the port does not ship. OK in the language row saves the language the row shows when
+no language is saved yet, also when the player did not change the row. Cancel saves nothing.
 
 ## 6. What the log says
 

@@ -8,7 +8,7 @@ public static class ShownCase
 {
     public static string Lower(string text)
     {
-        string primary = LocalizationRuntime.RunningTag.Split('-', '_')[0];
+        string primary = LocalizationLanguage.Primary(LocalizationRuntime.RunningTag);
         return LocalizationLanguage.TagComparer.Equals(primary, LocalizationLanguage.English)
             ? DelphiTextCompare.LowerCase(text)
             : text;

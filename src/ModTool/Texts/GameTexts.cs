@@ -150,8 +150,9 @@ internal static class GameTexts
     }
 
     // A repair of one control names the same English text as the dictionary row of that control. The export keeps the
-    // row and shows the repair. A second entry would name the place twice.
-    private static void FoldPlaceRepairs(List<PlacedText> texts, List<PlacedText> portTexts)
+    // row and shows the repair. A second entry names the place twice. A plural row is another text, so the entry of the
+    // port stays until a row that is not plural takes it.
+    internal static void FoldPlaceRepairs(List<PlacedText> texts, List<PlacedText> portTexts)
     {
         HashSet<(string Text, string Reference)> places = [.. texts.SelectMany(text => text.References, (text, reference) => (text.Text, reference))];
         for (int portIndex = portTexts.Count - 1; portIndex >= 0; portIndex--)
@@ -163,7 +164,7 @@ internal static class GameTexts
                 continue;
             }
 
-            portTexts.RemoveAt(portIndex);
+            bool taken = false;
             for (int rowIndex = 0; rowIndex < texts.Count; rowIndex++)
             {
                 PlacedText row = texts[rowIndex];
@@ -172,6 +173,7 @@ internal static class GameTexts
                     continue;
                 }
 
+                taken = true;
                 if (row.References.All(port.References.Contains))
                 {
                     texts[rowIndex] = row with { Official = port.Official };
@@ -180,6 +182,11 @@ internal static class GameTexts
 
                 texts[rowIndex] = row with { References = [.. row.References.Where(reference => !port.References.Contains(reference))] };
                 texts.Add(row with { References = [.. row.References.Where(port.References.Contains)], Official = port.Official });
+            }
+
+            if (taken)
+            {
+                portTexts.RemoveAt(portIndex);
             }
         }
     }
