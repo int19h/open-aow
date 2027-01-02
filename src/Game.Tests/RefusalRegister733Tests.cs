@@ -65,6 +65,9 @@ public sealed class RefusalRegister733Tests
     private static readonly (string File, string Member, string Reason)[] s_computed =
     [
         ("src/Game/Magic/Spells/HeroArrival.cs", "Allows", "NoRoomText always gives a sentence."),
+        ("src/Game/Seats/SeatWorks.cs", "CanBuild", "The text is a constant of SeatText."),
+        ("src/Game/Seats/SeatWorks.cs", "Check", "The text is a constant of SeatText."),
+        ("src/Game/Seats/SeatWorks.cs", "Check", "The text is a constant of SeatText."),
         ("src/Game/World/Structures/ProductionOrder.cs", "CanExecute", "The waiting note is empty while the control does not wait. The base order is never the head of a queue with a city."),
     ];
 
@@ -156,8 +159,10 @@ public sealed class RefusalRegister733Tests
         ("src/Game/UI/Dialogs/InfoWindow.cs", 2, "Two labels of the info window. An empty label is no window."),
         ("src/Game/UI/Dialogs/SpellBook.cs", 1, "The line of a grey battle entry adds the reason only when there is one."),
         ("src/Game/Seats/SeatTalk.cs", 1, "The receipt of a talk of another program. A refusal without a text gets one of SeatText."),
-        ("src/Game/Seats/SeatOffer.cs", 1, "The receipt of an order of another program. A refusal without a text gets one of SeatText."),
+        ("src/Game/Seats/SeatWorks.cs", 3, "The receipt of a work at a place that another program orders. A refusal without a text gets one of SeatText."),
         ("src/Game/Seats/SeatHeroes.cs", 1, "The receipt of a hero that another program hires. A refusal without a text gets one of SeatText."),
+        ("src/Game/Seats/SeatDiplomacy.cs", 1, "The receipt of an offer to another player that another program makes. A refusal without a text gets one of SeatText."),
+        ("src/Game/Seats/SeatSpells.cs", 1, "The receipt of a spell that another program casts. A refusal without a text gets one of SeatText."),
     ];
 
     [Fact]
@@ -194,6 +199,7 @@ public sealed class RefusalRegister733Tests
         "src/Game/Magic/Spells/AnimateHero.cs|CanActivate|CanActivate",
         "src/Game/Magic/Spells/CallHero.cs|CanActivate|CanActivate",
         "src/Game/Magic/Spells/ResurrectHero.cs|CanActivate|CanActivate",
+        "src/Game/Seats/SeatSpells.cs|CanCast|CanCastSpellInstantly",
         "src/Game/World/BuildRoadsControl.cs|CanConstruct|CanConstruct",
         "src/Game/World/Structures/TowerConstructionControl.cs|CanConstruct|CanConstruct",
     ];

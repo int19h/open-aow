@@ -1022,10 +1022,10 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         if (!IsRazed && ActiveAction != CityAction.Migrate && !Building)
         {
-            SetIncome(CountDomain.FitByte(checked((GetCropCount() * 2) + (Size * 5))));
+            SetIncome(CountDomain.FitByte(checked((GetCropCount() * CropIncome) + SizeIncome)));
             if (ProducesMerchandise)
             {
-                SetIncome(CountDomain.FitByte(checked(Income + Round(Income * 0.25))));
+                SetIncome(CountDomain.FitByte(WithTrade(Income)));
             }
 
             if (Enchantments.Contains(CityEnchantmentIds.GoldRush))
@@ -1439,6 +1439,10 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
     // City.pas:1256
     public int Size => GetResource<Resource>().Size;
+
+    private int SizeIncome => Size * 5;
+
+    public override int PayWithoutWork(int cropCount) => WithTrade((cropCount * CropIncome) + SizeIncome);
 
     // City.pas:1348
     public int UpgradeCost()

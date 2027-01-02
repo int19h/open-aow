@@ -137,7 +137,7 @@ public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBa
         foreach ((int gold, string end) in new[] { (160, $" mana {player.MagicControl.Mana}"), (35, " and the gold pays it for 3 more days."), (9, " units with low morale desert. The first paid day ends that.") })
         {
             player.SetGems(gold);
-            Assert.EndsWith(end, Assert.Single(Facts(scout), static line => line.StartsWith("Day 1 gold ", comparisonType: StringComparison.Ordinal)));
+            Assert.EndsWith(end, Assert.Single(Facts(scout), static line => line.StartsWith("Day 1 gold ", comparisonType: StringComparison.Ordinal)).Split(" To dismiss")[0]);
         }
 
         Assert.DoesNotContain(Facts(scout), static line => line.Contains("near desertion", comparisonType: StringComparison.Ordinal));
@@ -178,8 +178,11 @@ public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBa
         GiveSite(map, site: site, player: s_seat);
         SeatScout scout = Watch(map);
         string name = $"P{scout.FindSite(PlaceOf(site))!.Number}";
+
+        // Without the removal the old field still has the army, and it meets the new owner.
+        map.Remove(outpost);
         Put(map, sprite: outpost, place: away);
-        Assert.Contains(Facts(scout), line => line.StartsWith("Your other sites: ", comparisonType: StringComparison.Ordinal) && line.Contains($"{name} ", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(Facts(scout), line => line.StartsWith("Your sites that pay nothing: ", comparisonType: StringComparison.Ordinal) && line.Contains($"{name} ", comparisonType: StringComparison.Ordinal));
 
         map.Day = 2;
         GiveSite(map, site: site, player: s_enemy);
@@ -187,7 +190,7 @@ public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBa
         string[] lost = Facts(scout);
         string line = Assert.Single(lost, line => line.StartsWith($"{name} ", comparisonType: StringComparison.Ordinal));
         Assert.Contains("you lost it on day 2, owner unknown, last seen day 1, army unknown", line);
-        Assert.DoesNotContain(lost, static line => line.StartsWith("Your other sites: ", comparisonType: StringComparison.Ordinal));
+        Assert.DoesNotContain(lost, static line => line.StartsWith("Your sites that pay nothing: ", comparisonType: StringComparison.Ordinal));
         GiveSite(map, site: site, player: PlayerId.Player3);
         Assert.Equal(lost, actual: Facts(scout));
 

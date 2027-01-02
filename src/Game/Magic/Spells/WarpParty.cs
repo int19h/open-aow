@@ -16,6 +16,8 @@ namespace Aow.Game.Magic.Spells;
 // inherited name, ID, mana, sphere, level, spell type
 public class WarpParty : Spell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Escape;
+
     // GlobalSpells.pas:690. The same layer is searched out to this radius. Another layer stops sooner.
     private const int SameLayerWarpRadius = 20;
 

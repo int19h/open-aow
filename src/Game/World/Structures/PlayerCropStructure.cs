@@ -209,12 +209,17 @@ public class PlayerCropStructure : PlayerStructure
         }
     }
 
+    /// <summary>The gold of one crop field each day.</summary>
+    public const int CropIncome = 2;
+
+    public override int PayWithoutWork(int cropCount) => cropCount * CropIncome;
+
     // Crops.pas:326
     public virtual void UpdateIncome()
     {
         if (!IsRazed && !Building)
         {
-            SetIncome(CountDomain.FitByte(checked(GetCropCount() * 2)));
+            SetIncome(CountDomain.FitByte(checked(GetCropCount() * CropIncome)));
         }
         else
         {
@@ -288,33 +293,17 @@ public class PlayerCropStructure : PlayerStructure
     }
 
     // Crops.pas:420
-    public int GetCropCount()
-    {
-        if (Resource.CropLocationsOrNull is null)
-        {
-            return 0;
-        }
+    public int GetCropCount() => CropFields.Count();
 
-        int result = 0;
-        MapLevel mapLevel = Owner.Owner;
-        for (int i = Resource.CropLocations.Count - 1; i >= 0; i--)
-        {
-            (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: Resource.CropLocations[i]);
-            if (x >= 0 && mapLevel.Width > x && y >= 0 && mapLevel.Height > y)
-            {
-                Crop? crop = mapLevel.GetField(x, y).FindChild<Crop>(Crop.ClassId);
-                if (crop is not null)
-                {
-                    if (crop.CropOwner == this)
-                    {
-                        result += 1;
-                    }
-                }
-            }
-        }
+    /// <summary>The fields where a crop of this place grows.</summary>
+    public IEnumerable<MapCoordinate> CropFields
+        => LandForCrops.Where(place => Owner.Owner.GetField(place.X, place.Y).FindChild<Crop>(Crop.ClassId)?.CropOwner == this);
 
-        return result;
-    }
+    /// <summary>The fields where a crop of this place can grow.</summary>
+    public IEnumerable<MapCoordinate> LandForCrops
+        => (Resource.CropLocationsOrNull ?? []).Select(number => HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: number))
+            .Where(place => place.X >= 0 && place.Y >= 0 && place.X < Owner.Owner.Width && place.Y < Owner.Owner.Height)
+            .Select(place => new MapCoordinate(place.X, Y: place.Y, MapLevel: HexLevel));
 
     // Crops.pas:463
     public void SetCropCount(int cropCount)

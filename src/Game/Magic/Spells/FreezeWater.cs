@@ -14,6 +14,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class FreezeWater : GlobalTargetSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Bridge;
+
     // GlobalTargetSpells.pas:710
     public FreezeWater(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FreezeWater)
     {

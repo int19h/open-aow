@@ -17,6 +17,7 @@ namespace Aow.Game.Magic.Spells;
 // (multiple targets, range, dispel resistance, AI value)
 public class UnitSpell : Spell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Strengthen;
 
     // Spells.PAS:1210
     public UnitSpell(CustomNode? owner, EngineObject holder, SpellId spellId) : base(owner, holder: holder, spellId: spellId)
@@ -211,6 +212,19 @@ public class UnitSpell : Spell
         {
             return false;
         }
+    }
+
+    // The tests of the target selection and of the window with the units.
+    internal override bool AllowsTarget(Troop source, Troop? target, MapCoordinate place)
+        => target is { ArmyOwner: { } army } && army.FindArmyHexSprite() is { } party
+            && (TargetRange == 0 ? army == source.ArmyOwner : TargetRange == UnlimitedRange || IsInReach(source, place: army.Location, range: TargetRange))
+            && (army.Player == source.Player || !Engine.StrategicMap.MapContainer.GetField(party.HexX, party.HexY, party.HexLevel).IsMagicShieldActive())
+            && ValidTargetParty(source, party) && ValidTargetUnit(source, target);
+
+    internal override bool CastAt(Troop source, Troop? target, MapCoordinate place)
+    {
+        using UnitUserList targets = new(null) { Holder = CreationHolder() };
+        return targets.AddUnit(target!) && CastSpell(source, targets);
     }
 
     // Spells.PAS:1344

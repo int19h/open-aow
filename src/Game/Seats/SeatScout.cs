@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Text;
 using Aow.Game.Draw;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
@@ -9,6 +10,7 @@ using Aow.Game.World;
 using Aow.Game.World.Hexes;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
+using Aow.Rtl;
 
 namespace Aow.Game.Seats;
 
@@ -32,6 +34,9 @@ internal sealed class SeatScout
     /// </summary>
     private const int OldSightingDays = 14;
 
+    /// <summary>More characters of the own notes are cut off.</summary>
+    internal const int LongestNotes = 400;
+
     private readonly SeatGround[][] _ground;
     private readonly SortedDictionary<int, SeatSite> _sites = [];
     private readonly Dictionary<MapCoordinate, int> _siteNumbers = [];
@@ -42,6 +47,10 @@ internal sealed class SeatScout
     private readonly List<SeatClosedGoal> _closedGoals = [];
     private readonly List<SeatAsking> _askings = [];
     private readonly SortedDictionary<int, SeatBag> _bags = [];
+    private readonly SortedDictionary<int, SeatIce> _ice = [];
+
+    // The own turn of the newest observation. Ice that is new in the next one was made since then.
+    private int? _observedTurn;
     private int _nextBag = 1;
     private IReadOnlyList<int> _unitsBeforeJoin = [];
     private int _nextSite = 1;
@@ -61,6 +70,9 @@ internal sealed class SeatScout
         MapContainer container = map.MapContainer;
         _ground = [.. Enumerable.Range(0, count: container.LevelCount).Select(_ => new SeatGround[container.Width * container.Height])];
         _battleCount = CountBattles();
+
+        // The scout lives as long as its map, and so does this player.
+        Player.MagicControl.SpellCast += (_, cast) => Cast = Cast is { } mark && mark.Caster == cast.Caster.UnitId && mark.Spell == cast.Spell.Value ? mark with { IsDone = true } : Cast;
         if (previous is null)
         {
             return;
@@ -74,12 +86,21 @@ internal sealed class SeatScout
         ToldHealth = previous.ToldHealth;
         OrderEvent = previous.OrderEvent;
         Find = previous.Find;
+        Cast = previous.Cast;
+        Notes = previous.Notes;
         _askings.AddRange(previous.Askings);
+        Proposals = previous.Proposals;
         _unitsBeforeJoin = previous.UnitsBeforeJoin;
         _nextBag = previous.NextBagNumber;
         foreach (SeatBag bag in previous.Bags)
         {
             _bags.Add(bag.Number, value: bag);
+        }
+
+        _observedTurn = previous.Turn;
+        foreach (SeatIce ice in previous.Ice)
+        {
+            _ice.Add(IndexOf(ice.Place), value: ice);
         }
 
         // A save in the middle of a walk finds the units behind their last order.
@@ -153,6 +174,15 @@ internal sealed class SeatScout
     /// <summary>What the search of the newest order found, or null before it is won.</summary>
     public SeatFind? Find { get; set; }
 
+    /// <summary>What the seat wrote down for itself, or null. Each view has it.</summary>
+    public string? Notes { get; private set; }
+
+    /// <summary>The cast that the newest order started, or null.</summary>
+    public SeatCastMark? Cast { get; set; }
+
+    /// <summary>The offers between the seat and the other players in the last days, as the newest look found them.</summary>
+    public IReadOnlyList<SeatProposal> Proposals { get; private set; } = [];
+
     /// <summary>The multi-step order that the game carries out now.</summary>
     public SeatErrand? Errand { get; set; }
 
@@ -167,8 +197,11 @@ internal sealed class SeatScout
         ToldHealth = ToldHealth,
         OrderEvent = OrderEvent,
         Find = Find,
+        Cast = Cast,
+        Notes = Notes,
         UnitsBeforeJoin = _unitsBeforeJoin,
         Askings = [.. _askings],
+        Proposals = Proposals,
         Sites = [.. _sites.Values],
         Contacts = [.. _contacts.Values],
         Journeys = [.. _journeys],
@@ -176,6 +209,8 @@ internal sealed class SeatScout
         ClosedGoals = [.. _closedGoals],
         Bags = [.. _bags.Values],
         NextBagNumber = _nextBag,
+        Ice = [.. _ice.Values],
+        Turn = _observedTurn,
         Bridges = [.. ByPlace(_bridgeLinks, placeOf: static links => links.Key).Select(static links => new SeatBridge(links.Key, Links: links.Value))],
         Ground = [.. _ground.Select(static level => SeatGround.ToText(level))],
     };
@@ -202,6 +237,9 @@ internal sealed class SeatScout
 
     /// <summary>The ground of a level as the seat saw it last, row by row.</summary>
     public ReadOnlySpan<SeatGround> GroundOf(int level) => _ground[level];
+
+    /// <summary>The first day on which the magic ice of the field can be gone when the turn of the seat starts, or null when only its maker knows.</summary>
+    public int? FindIceMeltDay(MapCoordinate place) => _ice.TryGetValue(IndexOf(place), out SeatIce ice) ? Map.Day + ice.TurnsToMelt(Player.Day) : null;
 
     public SeatGround GroundAt(MapCoordinate place) => _ground[place.MapLevel][(place.Y * Map.MapContainer.Width) + place.X];
 
@@ -392,11 +430,23 @@ internal sealed class SeatScout
         }
     }
 
+    /// <summary>Keeps new notes of the seat in the place of the old ones. Without a word the old ones stay.</summary>
+    public void KeepNotes(string? text) => Notes = CleanNotes(text) ?? Notes;
+
+    /// <summary>The notes on one line without control signs, cut after the longest count of whole characters, or null when nothing is left.</summary>
+    internal static string? CleanNotes(string? text)
+    {
+        string plain = string.Concat((text ?? "").EnumerateRunes().Select(static character => Rune.IsControl(character) || Rune.IsWhiteSpace(character) ? " " : character.ToString()));
+        string notes = string.Join(' ', value: plain.Split(' ', options: StringSplitOptions.RemoveEmptyEntries));
+        return notes.Length == 0 ? null : DelphiStrings.TrimRight(string.Concat(notes.EnumerateRunes().Take(LongestNotes)));
+    }
+
     /// <summary>Notes that an order starts.</summary>
     public void MarkOrder()
     {
         OrderEvent = NewestEvent;
         Find = null;
+        Cast = null;
         _unitsBeforeJoin = [];
     }
 
@@ -454,9 +504,11 @@ internal sealed class SeatScout
         }
 
         ObserveGround();
+        _observedTurn = Player.Day;
         ObserveSites();
         ObserveArmies();
         ObserveBags();
+        Proposals = SeatDiplomacy.ReadProposals(this);
         PlaceJourneys();
         StopJourneys();
     }
@@ -470,6 +522,7 @@ internal sealed class SeatScout
             SeatGround[] known = _ground[level];
             foreach (MapField field in container[level].Fields)
             {
+                ObserveIce(field, ground: ref known[(field.HexY * container.Width) + field.HexX]);
                 if (Map.ExplorationEnabled && (field.FieldFlags & exploredFlag) == 0)
                 {
                     continue;
@@ -494,6 +547,38 @@ internal sealed class SeatScout
             }
         }
     }
+
+    // The seat knows what its own magic froze, also where it does not look now. A field out of sight keeps its record
+    // until no ice of that age is left, because somebody else can melt it there without a word.
+    private void ObserveIce(MapField field, ref SeatGround ground)
+    {
+        FrozenWaterHexSprite? ice = SeatIceRules.FindMagicIce(field);
+        int index = IndexOf(field.MapCoordinate);
+        if (ice is not null && ice.CasterPlayer == Seat)
+        {
+            int turn = Player.Day, passedCount = turn - (_observedTurn ?? turn);
+            if (!_ice.TryGetValue(index, out SeatIce known) || known.DaysRemaining - passedCount != ice.DaysRemaining)
+            {
+                // What changed after the last look was made since then. Without an older look nobody knows the turn, and
+                // the ice can melt at the next one.
+                _ice[index] = field.FindArmyHexSprite()?.Army is { } army && army.Player == Seat && army.Units.Any(static troop => troop.GetAbilityEnabled(AbilityId.PathOfFrost))
+                    ? SeatIce.UnderFrostWalker(field.MapCoordinate, turn: turn, daysRemaining: ice.DaysRemaining)
+                    : new SeatIce(field.MapCoordinate, MadeTurn: _observedTurn ?? (turn - 1), DaysRemaining: ice.DaysRemaining);
+                ground = ground.Frozen ?? ground;
+            }
+            else if (passedCount != 0)
+            {
+                _ice[index] = known with { DaysRemaining = ice.DaysRemaining };
+            }
+        }
+        else if (_ice.Count != 0 && _ice.TryGetValue(index, out SeatIce old) && (IsSeen(field) || old.IsOver(Player.Day)))
+        {
+            _ = _ice.Remove(index);
+            ground = ground.Thawed ?? ground;
+        }
+    }
+
+    private int IndexOf(MapCoordinate place) => (((place.MapLevel * Map.MapContainer.Height) + place.Y) * Map.MapContainer.Width) + place.X;
 
     private void ObserveSites()
     {
@@ -549,17 +634,21 @@ internal sealed class SeatScout
     private bool NeedsUpdate(SeatSite known, Structure structure, bool isSeen)
         => isSeen
             ? !known.IsSeen || known.SeenDay != Map.Day || known.Owner != OwnerOf(structure) || known.IsRazed != structure.IsRazed || known.HasWalls != HasWalls(structure)
-                || known.IsSearched != IsSearched(structure) || known.Name != structure.GetName() || known.WouldTalk != WouldTalk(structure) || !LinksOf(structure).SequenceEqual(known.Links)
+                || known.IsSearched != IsSearched(structure) || known.Name != structure.GetName() || known.WouldTalk != WouldTalk(structure) || known.CropCount != CountCrops(structure, known: known) || known.Yield != YieldOf(structure, cropCount: CountCrops(structure, known: known)) || !LinksOf(structure).SequenceEqual(known.Links)
             : known.IsSeen;
 
-    /// <summary>The sites of the map at their places, as a base for <see cref="SeatPack"/>. Nothing of it comes into a view.</summary>
+    /// <summary>
+    /// The sites of the map at their places, as a base for <see cref="SeatPack"/>. A record of an older build takes each
+    /// member that it lacks from here, so what a person does not see is left open. The pay of any other place than a town
+    /// or a farm is the one of its kind.
+    /// </summary>
     public IReadOnlyDictionary<MapCoordinate, SeatSite> SitesOfMap()
     {
         Dictionary<MapCoordinate, SeatSite> sites = [];
         for (int i = 0; i < Map.StructureControl.Count; i++)
         {
             Structure structure = Map.StructureControl[i]!;
-            _ = structure.Status.Contains(MapObjectStatuses.PlacedOnMap) && sites.TryAdd(PlaceOf(structure), value: SiteOf(structure, number: 0) with { SeenDay = null, IsSeen = false, WouldTalk = false });
+            _ = structure.Status.Contains(MapObjectStatuses.PlacedOnMap) && sites.TryAdd(PlaceOf(structure), value: SiteOf(structure, number: 0) with { SeenDay = null, IsSeen = false, WouldTalk = false, CropCount = 0, Yield = FixedYieldOf(structure) });
         }
 
         return sites;
@@ -589,7 +678,9 @@ internal sealed class SeatScout
         return ground;
     }
 
-    private SeatSite SiteOf(Structure structure, int number) => new()
+    private SeatSite SiteOf(Structure structure, int number) => SiteOf(structure, number: number, cropCount: CountCrops(structure, known: FindSite(number)));
+
+    private SeatSite SiteOf(Structure structure, int number, int cropCount) => new()
     {
         Number = number,
         Kind = KindOf(structure),
@@ -605,6 +696,8 @@ internal sealed class SeatScout
         IsSearched = IsSearched(structure),
         IsVictorySite = structure is PlayerStructure holding && holding.GetVictoryLocation(Seat),
         WouldTalk = WouldTalk(structure),
+        CropCount = cropCount,
+        Yield = YieldOf(structure, cropCount: cropCount),
         Links = LinksOf(structure),
     };
 
@@ -617,6 +710,7 @@ internal sealed class SeatScout
         Place = PlaceOf(structure),
         Fields = FieldsOf(structure),
         IsGuarded = structure is PlayerStructure,
+        Yield = FixedYieldOf(structure),
         Links = LinksOf(structure),
     };
 
@@ -634,6 +728,20 @@ internal sealed class SeatScout
 
     private static bool HasWalls(Structure structure)
         => structure is PlayerStructure && structure.Owner is var field && field.Ask<PlayerStructure, int>((holding, visit) => holding.GetWallType(field, visit: visit)) is not (null or 0);
+
+    // A crop field shows itself to everybody who sees the field. A look at a part of the fields takes none away that the seat knew.
+    private int CountCrops(Structure structure, SeatSite? known)
+        => structure is not PlayerCropStructure farm
+            ? 0
+            : farm.CropFields.Count(IsSeen) is var count && known is not null && count < known.CropCount && !farm.LandForCrops.All(IsSeen) ? known.CropCount : count;
+
+    private SeatYield YieldOf(Structure structure, int cropCount)
+        => structure is PlayerStructure { RebuildInfo: var (gold, days) } place
+            ? new SeatYield(place.PayWithoutWork(cropCount), Power: place.PowerFor(Seat), CanChange: place is PlayerCropStructure, RebuildGold: gold, RebuildDays: days)
+            : default;
+
+    // The same for a place that nobody looked at. Its kind says all of it, or it stays unknown.
+    private SeatYield? FixedYieldOf(Structure structure) => structure is PlayerCropStructure ? null : YieldOf(structure, cropCount: 0);
 
     private static bool IsSearched(Structure structure) => structure is ExplorationSite { Explored: true };
 

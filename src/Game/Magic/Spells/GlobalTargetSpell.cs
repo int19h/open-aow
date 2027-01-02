@@ -108,6 +108,14 @@ public class GlobalTargetSpell : Spell
     // GlobalTargetSpells.pas:544
     public virtual bool TargetSelected(Troop source, int x, int y, int mapLevel) => false;
 
+    internal override bool AllowsTarget(Troop source, Troop? target, MapCoordinate place)
+    {
+        _casterPlayer = source.Player;
+        return IsInReach(source, place: place, range: MapTargetRange) && ValidTargetSelectionMapField(Engine.StrategicMap.MapContainer.GetField(place.X, place.Y, place.MapLevel));
+    }
+
+    internal override bool CastAt(Troop source, Troop? target, MapCoordinate place) => TargetSelected(source, place.X, place.Y, mapLevel: place.MapLevel);
+
     // GlobalTargetSpells.pas:487
     public virtual bool ValidTargetSelection(TargetSelectionControl targetSelection) => true;
 

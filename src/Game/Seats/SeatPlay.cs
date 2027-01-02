@@ -471,6 +471,7 @@ public sealed class SeatPlay : IDisposable
         if (!reply.IsDefault)
         {
             _scout.MarkTold(_view!.News);
+            _scout.KeepNotes(reply.Notes);
         }
 
         _hasNews = true;
@@ -480,7 +481,8 @@ public sealed class SeatPlay : IDisposable
             IsDefault: reply.IsDefault,
             Why: reply.Why,
             Orders: [.. reply.Orders.Select(static order => new SeatJournalEntry.PlannedOrder { Offer = order.Offer, Units = order.Units })],
-            Usage: reply.Usage));
+            Usage: reply.Usage,
+            Notes: reply.Notes));
     }
 
     // True when the order reached the game and needs frames.
@@ -628,7 +630,7 @@ public sealed class SeatPlay : IDisposable
                     started = null;
                     break;
                 case SeatJournalEntry.Replied reply:
-                    _reply = new SeatReply(reply.Request, why: reply.Why, orders: [.. reply.Orders.Select(static order => new SeatOrder(order.Offer, units: order.Units))], isDefault: reply.IsDefault, usage: reply.Usage);
+                    _reply = new SeatReply(reply.Request, why: reply.Why, orders: [.. reply.Orders.Select(static order => new SeatOrder(order.Offer, units: order.Units))], isDefault: reply.IsDefault, usage: reply.Usage, notes: reply.Notes);
                     LastReply = _reply;
                     break;
                 case SeatJournalEntry.Receipt receipt:
@@ -711,12 +713,13 @@ public sealed class SeatPlay : IDisposable
     }
 
     // A question that the running order raised has the fixed answer of that order, in the window and without one. A
-    // question that the next view asks with an offer opens no window at the start of the turn. The player still opens
+    // question that the next view asks with an offer opens no window at the start of the turn, and neither does the
+    // answer to an offer of the seat, which comes in the turn of the other player. The player still opens
     // it from the event list, because the seat waits then.
     private void EventLogOpening(object? sender, EventLogOpeningEventArgs e)
         => e.IsAnswered |= sender == _map && (_running is { State: SeatOrderState.Running } running
             ? running.Offer.Answers(e.Log)
-            : Stage == SeatStage.Watching && !IsTakenOver && _map.CurrentPlayer == _seat && e.Log.Player == _seat && SeatQuestions.IsInView(e.Log));
+            : Stage == SeatStage.Watching && !IsTakenOver && (SeatProposals.IsAnswer(e.Log, seat: _seat) || (_map.CurrentPlayer == _seat && e.Log.Player == _seat && SeatQuestions.IsInView(e.Log))));
 
     // The receipt tells what the order did at this moment. An event or the player can change it before the seat is idle.
     // An order of several commands looks around after each of them and says itself when it is over.

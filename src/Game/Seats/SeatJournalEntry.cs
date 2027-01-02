@@ -38,7 +38,8 @@ public abstract record SeatJournalEntry
 
     /// <summary>The orders for a request: those of the other program, or the default of the game when no usable reply came.</summary>
     /// <param name="Usage">What the program paid for it, or null when it does not say.</param>
-    public sealed record Replied(string Request, bool IsDefault, string Why, IReadOnlyList<PlannedOrder> Orders, SeatUsage? Usage = null) : SeatJournalEntry;
+    /// <param name="Notes">What the seat wrote down for its next views, or null.</param>
+    public sealed record Replied(string Request, bool IsDefault, string Why, IReadOnlyList<PlannedOrder> Orders, SeatUsage? Usage = null, string? Notes = null) : SeatJournalEntry;
 
     /// <summary>An order of the reply changed its state. An order that starts a second time was interrupted by a save before it did anything.</summary>
     public sealed record Receipt(string Request, string Offer, SeatOrderState State, string? Reason) : SeatJournalEntry;

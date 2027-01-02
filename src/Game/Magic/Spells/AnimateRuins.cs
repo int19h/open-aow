@@ -17,6 +17,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class AnimateRuins : CityTargetSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Raid;
+
     // CitySpells.pas:915
     public AnimateRuins(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.AnimateRuins)
     {

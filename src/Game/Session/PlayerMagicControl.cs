@@ -7,6 +7,7 @@ using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Events;
 using Aow.Game.Magic;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Net;
 using Aow.Game.Units;
@@ -46,6 +47,11 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     }
 
     private int _nextEnchantmentId;
+
+    /// <summary>A hero of the player finished a cast, whatever it cost.</summary>
+    public event EventHandler<SpellCastEventArgs>? SpellCast;
+
+    internal void RaiseSpellCast(Hero caster, SpellId spell) => SpellCast?.Invoke(this, new SpellCastEventArgs(caster, spell: spell));
 
     public bool CheatEnabled { get; set; }
 

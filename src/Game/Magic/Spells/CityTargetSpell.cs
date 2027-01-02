@@ -193,6 +193,13 @@ public class CityTargetSpell : Spell
         return result;
     }
 
+    internal override bool AllowsTarget(Troop source, Troop? target, MapCoordinate place) => IsInReach(source, place: place, range: MapTargetRange) && IsValidTown(source, place: place);
+
+    private protected bool IsValidTown(Troop source, MapCoordinate place)
+        => Engine.StrategicMap.MapContainer.GetField(place.X, place.Y, place.MapLevel).FindNoneTransparentHexSprite<City>() is { } city && ValidTargetCity(source, targetCity: city);
+
+    internal override bool CastAt(Troop source, Troop? target, MapCoordinate place) => TargetSelected(source, place.X, place.Y, mapLevel: place.MapLevel);
+
     // CitySpells.pas:346
     public virtual CityTargetSpellTokenEvent CreateTokenEvent()
         => new(null) { Holder = CreationHolder() };

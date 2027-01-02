@@ -1,4 +1,6 @@
+using System.Reflection;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
@@ -293,6 +295,17 @@ public sealed class SeatPlayLongViewTests(ITestOutputHelper output) : SeatPlayTe
         known = known with { Sites = [.. known.Sites, .. places], NextSiteNumber = known.NextSiteNumber + PlaceCount, Bags = bags, NextBagNumber = known.NextBagNumber + BagCount + 1 };
         Assert.Equal((ArmyCount, TownCount), (seat.Armies.Count, CitiesOf(map).Count(static city => city.Player == s_seat)));
 
+        // The seat met every other player and they met each other, so each one has a line with its offers.
+        Player[] others = [.. Enumerable.Range(1, count: map.Players.Count - 1).Select(index => map.Players[index]).Where(static player => player.Status == PlayerStatus.Playing)];
+        foreach (Player first in others)
+        {
+            foreach (Player second in others.Where(second => second != first))
+            {
+                first.PlayerSeen(second.PlayerIndex);
+                map.Players.SetDiplomaticRelation(first.PlayerIndex, otherPlayer: second.PlayerIndex, relation: DiplomaticRelation.War);
+            }
+        }
+
         // Every army waits for an order. Then most of them have a goal.
         foreach (int goalCount in new[] { 0, 45 })
         {
@@ -314,6 +327,7 @@ public sealed class SeatPlayLongViewTests(ITestOutputHelper output) : SeatPlayTe
 
             Assert.InRange(size, low: SeatView.LongestView / 2, high: SeatView.LongestView);
             string text = string.Join('\n', values: view.Lines);
+            Assert.All(others.Where(player => player != seat), player => Assert.Contains(SeatView.Line($"L{player.PlayerIndex!.Value.Index}.peace"), text));
             foreach (SeatGroup group in groups.SkipLast(goalCount))
             {
                 _ = Assert.Single(view.Lines, line => line.StartsWith($"{group.Name} ", comparisonType: StringComparison.Ordinal) && line.Contains(" HP ", comparisonType: StringComparison.Ordinal));
@@ -327,8 +341,18 @@ public sealed class SeatPlayLongViewTests(ITestOutputHelper output) : SeatPlayTe
             }
 
             Assert.Equal(TownCount, actual: view.Lines.Count(static line => line.StartsWith('S') && line.Contains(" City ", comparisonType: StringComparison.Ordinal)));
+
+            // Each offer stands in the text, and each word that reads as an order is one.
             Assert.All(view.Offers, offer => Assert.Contains(offer.Handle, text));
-            Assert.Contains(view.Lines, static line => line.StartsWith("And ", comparisonType: StringComparison.Ordinal) && line.EndsWith(" more places further away.", comparisonType: StringComparison.Ordinal));
+            CheckHandles(view);
+
+            // A town with the units of an earlier town names that town in the place of its list.
+            Assert.Contains(" are the units of S", text);
+
+            // What falls out first is gone before the lists that matter more.
+            Assert.DoesNotContain(" pay nothing: ", text);
+            Assert.Contains(view.Lines, static line => line.StartsWith('P') && line.Contains(".take.P", comparisonType: StringComparison.Ordinal));
+            Assert.Contains(view.Lines, static line => line.StartsWith("And ", comparisonType: StringComparison.Ordinal) && line.Contains(" more places ", comparisonType: StringComparison.Ordinal));
             Assert.Contains(view.Lines, static line => line.StartsWith("And ", comparisonType: StringComparison.Ordinal) && line.EndsWith(" more places with items further away.", comparisonType: StringComparison.Ordinal));
 
             // Each place that the text names for an order has its line.
@@ -368,14 +392,30 @@ public sealed class SeatPlayLongViewTests(ITestOutputHelper output) : SeatPlayTe
     });
 
     [Fact]
+    public void NoFixedTextHoldsAWordThatReadsAsAnOrder()
+    {
+        string[] texts = [.. typeof(SeatText).GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Where(static field => field.IsLiteral && field.FieldType == typeof(string)).Select(static field => (string)field.GetRawConstantValue()!)];
+        Assert.True(texts.Length > 100);
+        Assert.Empty(texts.SelectMany(WordsLikeHandles));
+    }
+
+    [Fact]
     public void AListSaysHowManyLinesItLeavesOut()
     {
-        SeatTailList list = new(["a", "b", "c"], neededCount: 2, totalCount: 5, rest: "more letters");
-        Assert.Equal(["a", "b", "c", "And 2 more letters."], list.Lines);
-        Assert.True(list.Shorten());
-        Assert.Equal(["a", "b", "And 3 more letters."], list.Lines);
-        Assert.False(list.Shorten());
-        Assert.Equal(["a"], new SeatTailList(["a"], neededCount: 0, totalCount: 1, rest: "more letters").Lines);
+        // What something names stays wherever it stands, and a line can hold several entries.
+        SeatTailList list = new([new SeatListLine("a", isNeeded: false, use: SeatUse.OpenTown, offers: []), new SeatListLine("b", isNeeded: true, use: SeatUse.Items, offers: []), new SeatListLine("c", isNeeded: false, use: SeatUse.FarTown, offers: [], count: 2), new SeatListLine("d", isNeeded: false, use: SeatUse.OpenTown, offers: [])], totalCount: 7, rest: "more letters");
+        Assert.Equal(["a", "b", "c", "d", "And 2 more letters."], list.Lines);
+
+        // The least use goes out first, and of the same use the last line.
+        foreach ((SeatUse use, string[] lines) in new (SeatUse, string[])[] { (SeatUse.FarTown, ["a", "b", "d", "And 4 more letters."]), (SeatUse.OpenTown, ["a", "b", "And 5 more letters."]), (SeatUse.OpenTown, ["b", "And 6 more letters."]) })
+        {
+            Assert.Equal(use, actual: list.LeastUse);
+            list.Shorten();
+            Assert.Equal(lines, actual: list.Lines);
+        }
+
+        Assert.Null(list.LeastUse);
+        Assert.Equal(["a"], new SeatTailList([new SeatListLine("a", isNeeded: false, use: SeatUse.Items, offers: [])], totalCount: 1, rest: "more letters").Lines);
     }
 }
 
@@ -460,12 +500,38 @@ public sealed class SeatPlayFileTests(ITestOutputHelper output) : SeatPlayTestBa
         Assert.Empty(rival.States);
     });
 
+    /// <summary>
+    /// The save of day 5 and its companion come from the build of 2ba76ffa1, whose record had no notes and no cast. A new
+    /// member of the record leaves such a companion as it is.
+    /// </summary>
+    [InstalledCreateFact]
+    public Task ACompanionOfAnOlderBuildGoesOn() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        string save = SaveAs(form, rival: rival, name: "older.oasg"), old = Path.Combine(TestData.Directory!, "seats", "three-banks-day-5.oasg");
+        File.Copy(old, destFileName: save, overwrite: true);
+        File.Copy(FileSeatStore.CompanionOf(old), destFileName: FileSeatStore.CompanionOf(save), overwrite: true);
+        Load(form, save: save);
+        SeatSightings record = form.SeatWatch!.Play!.Sightings;
+        Assert.Equal((5, null, null), (record.Day, record.Notes, record.Cast));
+        Assert.Equal(3, actual: record.Sites.Count(static site => site.SeenDay is not null));
+        _ = Assert.Single(record.Journeys);
+        Assert.Contains(form.SeatWatch.Play.Journal, static entry => entry is SeatJournalEntry.Replied);
+    });
+
     private static string[] Results(Rival rival) => Directory.GetFiles(rival.Folder, searchPattern: "result-*.json");
 }
 
 public abstract partial class SeatPlayTestBase
 {
     // The army of the seat stands two fields from the middle of a town without guards and sees it.
+    private protected static void CheckHandles(SeatView view)
+        => Assert.All(view.Lines.SelectMany(static line => WordsLikeHandles(line).Select(word => (Line: line, Handle: word))),
+            word => Assert.True(view.FindOffer(word.Handle) is not null, userMessage: $"{word.Handle} in {word.Line}"));
+
+    // A letter, perhaps a number, and a point before the next word, as each order has it.
+    private protected static IEnumerable<string> WordsLikeHandles(string text) => Regex.Matches(text, pattern: @"\b[A-Z]+[0-9]*(\.[A-Za-z0-9]+)+\b").Select(static match => match.Value);
+
     private protected static City FaceTown(StrategicMap map, ArmyHexSprite? sprite = null)
     {
         Army army = sprite?.Army ?? map.Players[s_seat].Armies[0];

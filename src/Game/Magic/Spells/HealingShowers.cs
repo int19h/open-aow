@@ -12,6 +12,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class HealingShowers : GlobalTargetSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.MendArea;
+
     // GlobalTargetSpells.pas:2277
     public HealingShowers(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.HealingShowers)
     {

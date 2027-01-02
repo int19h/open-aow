@@ -47,7 +47,7 @@ public sealed class SeatPlaySightingTests(ITestOutputHelper output) : SeatPlayTe
                 .SelectMany(link => from source in land.NeighborsOf(link.Source) from goal in land.NeighborsOf(link.Target) select (source, goal))
                 .First(way => IsOpen(way.source) && IsOpen(way.goal));
             Put(map, sprite: sprite, place: source);
-            SeatRoute route = new SeatLand(scout).FindRoute(source, walker: walker, isGoal: field => field == goal)!;
+            SeatRoute route = new SeatLand(scout).FindWay(source, walker: walker, end: new SeatWayEnd(field => field == goal, entries: []))!.Route;
             Assert.InRange(route.Cost, low: 3, high: walker.PointsToday);
             int expectedPoints = sprite.Army.MovePoints(TroopSelection.All(sprite.Army)) - route.Cost;
             SeatProgress progress = Walk(form, scout: scout, errand: new SeatTravel(scout, journey: new SeatJourney { Group = new SeatGroup(UnitsOf(sprite.Army)), Target = new SeatTarget("a field", Place: goal), Place = source, KnownArmies = scout.KnownArmies() }));
@@ -84,7 +84,7 @@ public sealed class SeatPlaySightingTests(ITestOutputHelper output) : SeatPlayTe
                     continue;
                 }
 
-                SeatRoute? route = land.FindRoute(sprite.Army.Location, walker: walker, isGoal: field => field == target);
+                SeatRoute? route = land.FindWay(sprite.Army.Location, walker: walker, end: new SeatWayEnd(field => field == target, entries: []))?.Route;
                 using MoveControlSettings way = ArmyHexSprite.FindPath(sprite, units: all, target.X, target.Y, mapLevel: target.MapLevel);
                 int? cost = way.Path.Count == 0 ? null : way.Path.GetMovePoints();
                 if (route?.Cost != cost)
@@ -326,6 +326,16 @@ public sealed class SeatPlaySightingTests(ITestOutputHelper output) : SeatPlayTe
         Assert.Contains("5000", goal);
         Assert.Contains("60", goal);
         Assert.DoesNotContain("Conquer", goal);
+
+        // A scenario without leaders on the map takes the leader away on its first day.
+        Assert.Contains("Protect your leader.", rival.Status.View[0]);
+        Assert.DoesNotContain(rival.Status.View, static line => line.Contains("No unit of yours can cast", comparisonType: StringComparison.Ordinal));
+        map.Players[s_seat].Leader!.Owner = null;
+        IReadOnlyList<string> lines = SeatView.Read(Watch(map), play: 1, decision: 1).Lines;
+        Assert.Contains("no leader", lines[0]);
+        Assert.Contains("lose with your last army", lines[0]);
+        Assert.DoesNotContain(lines, static line => line.Contains("days for your leader", comparisonType: StringComparison.Ordinal));
+        Assert.Contains("No unit of yours can cast", Assert.Single(lines, static line => line.StartsWith("Magic: ", comparisonType: StringComparison.Ordinal)));
     });
 }
 
@@ -358,6 +368,16 @@ public abstract partial class SeatPlayTestBase
     private protected static string LongestWay(IEnumerable<string> view) => view.Last(static line => line.StartsWith("A92.go.U", comparisonType: StringComparison.Ordinal)).Split(' ')[0];
 
     // Changes the owner without the message of a capture, which only a running event writes.
+    // Gives one order while the player plays the seat.
+    private protected static SeatProgress Carry(MainForm form, SeatScout scout, SeatOffer offer)
+    {
+        Assert.Null(offer.Refusal(scout, units: offer.Units));
+        scout.MarkOrder();
+        SeatProgress progress = offer.Start(scout, units: offer.Units);
+        RunUntilQuiet(form, () => !scout.Player.IsBusy);
+        return progress.State == SeatOrderState.Running ? offer.Continue(scout, units: offer.Units, isWanted: true) : progress;
+    }
+
     private protected static void GiveSite(StrategicMap map, PlayerStructure site, PlayerId player)
     {
         int day = map.Day;

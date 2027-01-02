@@ -13,6 +13,7 @@ namespace Aow.Game.Magic.Spells;
 // AIBasePriority, UnitIndices
 public class SummonSpell : Spell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Summon;
 
     // The priority for a computer player, and null when it never casts the spell.
     public int? AIBasePriority { get; protected init; }

@@ -14,6 +14,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class FireBarrier : GlobalTargetSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Block;
+
     // GlobalTargetSpells.pas:882
     public FireBarrier(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FireBarrier)
     {

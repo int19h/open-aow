@@ -42,6 +42,10 @@ public enum SeatStopKind
     [JsonStringEnumMemberName("moved")]
     PreyGone,
 
+    /// <summary>A day of the way ends on magic ice that can melt under the units.</summary>
+    [JsonStringEnumMemberName("ice")]
+    Ice,
+
     /// <summary>More units stand there than the view showed.</summary>
     [JsonStringEnumMemberName("stronger")]
     Stronger,

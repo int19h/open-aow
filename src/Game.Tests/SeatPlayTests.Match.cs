@@ -41,9 +41,9 @@ public sealed class SeatPlayQuestionTests(ITestOutputHelper output) : SeatPlayTe
         Assert.Empty(SeatView.Read(scout, play: 1, decision: 1).Offers.OfType<SeatHireOffer>());
 
         // A town without work says so when the seat can pay for none of its units.
-        Assert.DoesNotContain(Facts(scout), static line => line.Contains(", stands idle, ", comparisonType: StringComparison.Ordinal));
+        Assert.DoesNotContain(Facts(scout), static line => line.Contains("its cheapest unit costs", comparisonType: StringComparison.Ordinal));
         player.SetGems(1);
-        Assert.Contains(Facts(scout), static line => line.StartsWith("S1 City ", comparisonType: StringComparison.Ordinal) && line.Contains(", stands idle, its cheapest unit costs ", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(Facts(scout), static line => line.StartsWith("S1 City ", comparisonType: StringComparison.Ordinal) && line.Contains(" idle, ", comparisonType: StringComparison.Ordinal) && line.Contains(", its cheapest unit costs ", comparisonType: StringComparison.Ordinal));
         player.SetGems(5_000);
         string line = Assert.Single(Facts(scout), line => line.StartsWith($"{handle} {hero.GetName()} offers", comparisonType: StringComparison.Ordinal));
         Assert.Contains($"Level {hero.GetLevel()}, HP {hero.GetHitPoints()}/{hero.Hits} attack {hero.GetAttack()} ", line);
@@ -148,7 +148,7 @@ public sealed class SeatPlayMatchTests(ITestOutputHelper output) : SeatPlayTestB
         string bag = Assert.Single(rival.Status.View, static line => line.StartsWith("I1 ", comparisonType: StringComparison.Ordinal));
         Assert.EndsWith($" seen now: {SeatText.UnknownItems}", bag);
         Assert.DoesNotContain(rival.Status.View, static line => line.Contains("Oak Shield", comparisonType: StringComparison.Ordinal));
-        Assert.Contains(rival.Status.View, static line => line.EndsWith(", free item places: unit 0 8, no order, stays here", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(rival.Status.View, static line => line.EndsWith(", free item places: unit 0 8, no order", comparisonType: StringComparison.Ordinal));
         Assert.Contains($"{name}.go.I1", collection: rival.Status.Offers);
 
         // Two bags that differ only in their content give the same view.
