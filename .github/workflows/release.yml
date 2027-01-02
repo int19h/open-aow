@@ -1,0 +1,353 @@
+name: Desktop release
+
+on:
+  push:
+    tags: ['v*']
+    branches: [impl/pack]
+    paths:
+      - .github/workflows/release.yml
+      - packaging/**
+      - src/**
+      - Directory.Build.props
+      - global.json
+      - vcpkg.json
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: What to build or publish
+        type: choice
+        default: 'dry run'
+        options: ['dry run', 'draft', 'rebuild the live package site']
+  release:
+    types: [published, unpublished, deleted, edited, released, prereleased]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ (github.event_name == 'release' || inputs.operation == 'rebuild the live package site') && 'pages' || format('{0}-{1}', github.ref, ((github.event_name == 'push' && github.ref_type == 'tag') || inputs.operation == 'draft') && 'draft' || 'dry') }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.event_name != 'release' && inputs.operation != 'rebuild the live package site'
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      draft: ${{ steps.version.outputs.draft }}
+      baseline: ${{ steps.version.outputs.baseline }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Read the version and verify release intent
+        id: version
+        env:
+          CREATE_DRAFT: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || inputs.operation == 'draft' }}
+        run: |
+          version=$(python3 packaging/release_version.py)
+          if [ "$CREATE_DRAFT" = true ] || [ "$GITHUB_REF_TYPE" = tag ]; then
+            if [ "$GITHUB_REF_TYPE" != tag ]; then
+              echo "::error::Choose the matching version tag to build a draft."
+              exit 1
+            fi
+            python3 packaging/release_version.py "$GITHUB_REF_NAME"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "draft=$CREATE_DRAFT" >> "$GITHUB_OUTPUT"
+          baseline=$(python3 -c 'import json; print(json.load(open("vcpkg.json"))["builtin-baseline"])')
+          echo "baseline=$baseline" >> "$GITHUB_OUTPUT"
+      - run: python3 -B -m unittest discover -s packaging/tests
+      - run: node --test packaging/tests/draft.test.cjs
+
+  build:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, rid: win-x64, arch: x64 }
+          - { runner: windows-11-arm, rid: win-arm64, arch: arm64 }
+          - { runner: macos-15, rid: osx-arm64, arch: arm64 }
+          - { runner: ubuntu-24.04, rid: linux-x64, arch: x64, appimage: x86_64 }
+          - { runner: ubuntu-24.04-arm, rid: linux-arm64, arch: arm64, appimage: aarch64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    env:
+      RID: ${{ matrix.rid }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+          architecture: ${{ matrix.arch }}
+      - name: Set package cache paths
+        run: |
+          echo "NUGET_PACKAGES=$RUNNER_TEMP/release-nuget" >> "$GITHUB_ENV"
+          echo "VCPKG_DEFAULT_BINARY_CACHE=$RUNNER_TEMP/release-vcpkg-cache" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7
+        with:
+          repository: microsoft/vcpkg
+          ref: ${{ needs.version.outputs.baseline }}
+          path: release-vcpkg
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/release-vcpkg-cache
+          key: release-vcpkg-${{ matrix.rid }}-${{ hashFiles('vcpkg.json', 'packaging/native_music.py', '.github/workflows/release.yml') }}
+      - name: Install Linux package tools
+        if: runner.os == 'Linux'
+        env:
+          APPIMAGE_ARCH: ${{ matrix.appimage }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm dpkg-dev flatpak flatpak-builder xdg-desktop-portal dbus appstream desktop-file-utils file squashfs-tools zsync libfuse2t64 nginx-light
+          test -c /dev/fuse || sudo modprobe fuse
+          curl --fail --show-error --silent --location \
+            "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-${APPIMAGE_ARCH}.AppImage" \
+            -o "$RUNNER_TEMP/appimagetool"
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          python -B packaging/appimage_runtime.py "$APPIMAGE_ARCH" "$RUNNER_TEMP/appimage-runtime"
+          docker build -t openaow-release-music - <<'DOCKERFILE'
+          FROM debian:bullseye-20260713@sha256:6cb68b1be980a0e5b19be25582b34b5cf9cb466d52d08ab4354b79051f2cd298
+          RUN printf '%s\n' 'deb [check-valid-until=no] http://archive.debian.org/debian bullseye main' \
+              'deb [check-valid-until=no] http://archive.debian.org/debian-security bullseye-security main' > /etc/apt/sources.list \
+              && apt-get update \
+              && apt-get install -y --no-install-recommends ca-certificates curl git zip unzip tar pkgconf make gcc g++ ninja-build cmake python3
+          DOCKERFILE
+      - name: Build native music and record the time
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          started=$SECONDS
+          if [ "$RUNNER_OS" = Windows ]; then
+            cmd.exe //d //c "release-vcpkg\bootstrap-vcpkg.bat -disableMetrics"
+          elif [ "$RUNNER_OS" = macOS ]; then
+            bash release-vcpkg/bootstrap-vcpkg.sh -disableMetrics
+          fi
+          if [ "$RUNNER_OS" = Linux ]; then
+            docker run --rm --user "$(id -u):$(id -g)" -e RID -v "$PWD:/source" \
+              -v "$RUNNER_TEMP:/work" -w /source \
+              -e VCPKG_DEFAULT_BINARY_CACHE=/work/release-vcpkg-cache \
+              openaow-release-music sh -ec '
+                bash release-vcpkg/bootstrap-vcpkg.sh -disableMetrics
+                python3 -B packaging/native_music.py release-vcpkg "$RID" /work/music'
+          else
+            python -B packaging/native_music.py release-vcpkg "$RID" "$RUNNER_TEMP/music"
+          fi
+          echo "vcpkg_seconds=$((SECONDS - started))" | tee "$RUNNER_TEMP/vcpkg-timing.txt"
+      - name: Build and check release packages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          if [ "$RUNNER_OS" = Linux ]; then
+            dbus-run-session -- python -B packaging/release_desktop.py "$RID" "$RUNNER_TEMP/work" \
+              "$RUNNER_TEMP/assets" "$RUNNER_TEMP/music" "$NUGET_PACKAGES" \
+              --appimagetool "$RUNNER_TEMP/appimagetool" --runtime-file "$RUNNER_TEMP/appimage-runtime"
+          else
+            python -B packaging/release_desktop.py "$RID" "$RUNNER_TEMP/work" \
+              "$RUNNER_TEMP/assets" "$RUNNER_TEMP/music" "$NUGET_PACKAGES"
+          fi
+      - name: Sign and notarize the tagged macOS app
+        if: runner.os == 'macOS' && needs.version.outputs.draft == 'true' && github.ref_type == 'tag'
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          AOW_MACOS_CERTIFICATE: ${{ secrets.AOW_MACOS_CERTIFICATE }}
+          AOW_MACOS_CERTIFICATE_PASSWORD: ${{ secrets.AOW_MACOS_CERTIFICATE_PASSWORD }}
+          AOW_MACOS_API_KEY: ${{ secrets.AOW_MACOS_API_KEY }}
+          AOW_MACOS_KEY_ID: ${{ secrets.AOW_MACOS_KEY_ID }}
+          AOW_MACOS_ISSUER_ID: ${{ secrets.AOW_MACOS_ISSUER_ID }}
+        run: python -B packaging/macos_release.py "$RUNNER_TEMP/work" "$RUNNER_TEMP/assets/OpenAoW-$VERSION-$RID.zip"
+      - name: Check and archive the dry-run macOS app
+        if: runner.os == 'macOS' && needs.version.outputs.draft != 'true'
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: python -B packaging/macos_release.py "$RUNNER_TEMP/work" "$RUNNER_TEMP/assets/OpenAoW-$VERSION-$RID.zip"
+      - name: Verify a two-version AppImage update
+        if: runner.os == 'Linux'
+        env:
+          APPIMAGE_ARCH: ${{ matrix.appimage }}
+          PACKAGE_ARCH: ${{ matrix.arch }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          work="$RUNNER_TEMP/work"
+          python -B packaging/package-linux.py appimage --arch "$PACKAGE_ARCH" --version 0.0.0 \
+            --publish "$work/folder" --notices "$work/appimage-notices" \
+            --music "$RUNNER_TEMP/music/runtime/lib" --out "$RUNNER_TEMP/old-image" \
+            --appimagetool "$RUNNER_TEMP/appimagetool" --runtime-file "$RUNNER_TEMP/appimage-runtime"
+          python -B packaging/tests/appimage_update.py "$RUNNER_TEMP/old-image/OpenAoW-0.0.0-$APPIMAGE_ARCH.AppImage" \
+            "$RUNNER_TEMP/assets/OpenAoW-$VERSION-$APPIMAGE_ARCH.AppImage" "$RUNNER_TEMP/updated.AppImage"
+      - name: Load bundled music from both portable packages on Debian 12
+        if: runner.os == 'Linux'
+        env:
+          APPIMAGE_ARCH: ${{ matrix.appimage }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          docker run --rm -v "$PWD:/source:ro" -v "$RUNNER_TEMP/assets:/assets:ro" \
+            debian:bookworm sh -ec '
+              apt-get update
+              apt-get install -y --no-install-recommends libicu72 libssl3 libstdc++6 zlib1g
+              sh /source/packaging/tests/portable_linux.sh "$@"' sh /assets "$VERSION" "$RID" "$APPIMAGE_ARCH"
+      - name: Test signed repository upgrades
+        if: runner.os == 'Linux'
+        env:
+          PACKAGE_ARCH: ${{ matrix.arch }}
+        run: |
+          work="$RUNNER_TEMP/work"
+          docker run --rm --env PACKAGE_ARCH -v "$PWD:/source:ro" -v "$work:/work:ro" debian:trixie sh -ec '
+            apt-get update
+            apt-get install -y --no-install-recommends python3 curl dpkg-dev apt-utils gnupg util-linux
+            python3 -B /source/packaging/tests/repository_upgrade.py deb /work/folder /work/notices --arch "$PACKAGE_ARCH"'
+          docker run --rm --env PACKAGE_ARCH -v "$PWD:/source:ro" -v "$work:/work:ro" registry.fedoraproject.org/fedora:44 sh -ec '
+            command -v curl || dnf -y install curl
+            dnf -y install python3 rpm-build createrepo_c gnupg2 util-linux-script diffutils
+            python3 -B /source/packaging/tests/repository_upgrade.py rpm /work/folder /work/notices --arch "$PACKAGE_ARCH"'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-build-${{ matrix.rid }}
+          path: ${{ runner.temp }}/assets/
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'macOS' && needs.version.outputs.draft == 'true'
+        with:
+          name: desktop-macos-signing
+          path: ${{ runner.temp }}/work/macos-signing.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: desktop-timing-${{ matrix.rid }}
+          path: ${{ runner.temp }}/vcpkg-timing.txt
+
+  sources:
+    needs: version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 -B packaging/source_inputs.py "$RUNNER_TEMP/source-work" source-assets
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-build-sources
+          path: source-assets/
+          compression-level: 0
+          if-no-files-found: error
+
+  assets:
+    needs: [version, build, sources]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: desktop-build-*
+          path: collected
+      - name: Install final package inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm2cpio cpio squashfs-tools flatpak ostree
+      - name: Collect release files and checksums
+        run: |
+          mkdir publish
+          for file in collected/*/*; do
+            test -f "$file"
+            if [ -e "publish/${file##*/}" ]; then
+              echo "::error::Duplicate release asset ${file##*/}"
+              exit 1
+            fi
+            cp "$file" publish/
+          done
+          python3 packaging/checksums.py publish
+          (cd publish && sha256sum --check SHA256SUMS)
+          python3 -B packaging/verify_assets.py publish
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-assets
+          path: publish/
+          compression-level: 0
+          if-no-files-found: error
+
+  draft:
+    needs: [version, assets]
+    if: needs.version.outputs.draft == 'true'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+          path: publish
+      - uses: actions/download-artifact@v8
+        with:
+          name: desktop-macos-signing
+          path: signing
+      - name: Upload to a draft for review
+        uses: actions/github-script@v9
+        env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        with:
+          script: |
+            const { uploadDraft } = require('./packaging/draft.cjs');
+            const outcome = require('node:fs').readFileSync('signing/macos-signing.txt', 'utf8').trim();
+            const url = await uploadDraft(github, context.repo, process.env.RELEASE_VERSION, 'publish', outcome);
+            core.notice('Draft ready for review: ' + url);
+
+  indexes:
+    if: github.event_name == 'release' || inputs.operation == 'rebuild the live package site'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Build signed repository indexes
+        env:
+          SIGNING_KEY: ${{ secrets.AOW_REPOSITORY_GPG_KEY }}
+          GNUPGHOME: ${{ runner.temp }}/repository-gnupg
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          trap 'echo "::error::The previous Pages deployment, if any, remains live. Fix the release assets or signing configuration, then run rebuild the live package site."' ERR
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::error::The previous Pages deployment, if any, remains live. Set AOW_REPOSITORY_GPG_KEY and run rebuild the live package site."
+            exit 1
+          fi
+          sudo apt-get update
+          sudo apt-get install -y apt-utils dpkg-dev createrepo-c gnupg
+          mkdir -m 700 "$GNUPGHOME"
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --quiet --import
+          python3 -B packaging/repository.py "$GITHUB_REPOSITORY" site "$RUNNER_TEMP/rpm-assets"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  pages:
+    needs: indexes
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy

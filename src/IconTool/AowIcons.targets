@@ -5,22 +5,27 @@
   <PropertyGroup>
     <AowIconToolProject>$(MSBuildThisFileDirectory)Aow.IconTool.csproj</AowIconToolProject>
     <AowIconWebp>$(MSBuildThisFileDirectory)../../assets/icon/openaow.webp</AowIconWebp>
+    <!-- The tool runs on the build host. In particular, a self-contained publish infers
+         a host RID again after the caller's RuntimeIdentifier has been removed. -->
+    <AowIconToolRemoveProperties>RuntimeIdentifier;RuntimeIdentifiers;AowTargetRid;SelfContained;PublishSelfContained;UseCurrentRuntimeIdentifier;PublishSingleFile;PublishTrimmed;PublishAot;PublishReadyToRun;PublishReadyToRunComposite;_IsPublishing</AowIconToolRemoveProperties>
+    <AowIconToolHostProperties>Configuration=$(Configuration);SelfContained=false;UseCurrentRuntimeIdentifier=false;$(AowIconToolProperties)</AowIconToolHostProperties>
   </PropertyGroup>
   <!-- AowIconToolProperties: more properties for the build of the tool, which the phone applications set. -->
   <ItemGroup>
     <AowIconEdge Include="16;22;24;32;48;64;128;256;512;1024;ios;icon_background;icon_foreground" />
+    <AowIconEdge Include="macos/32;macos/64;macos/128;macos/256;macos/512;macos/1024" />
   </ItemGroup>
 
   <Target Name="ResolveAowIconTool">
     <!-- The tool is not a reference of the game, so a clean publish has not restored it yet. -->
     <MSBuild Projects="$(AowIconToolProject)"
              Targets="Restore"
-             RemoveProperties="RuntimeIdentifier"
-             Properties="Configuration=$(Configuration);$(AowIconToolProperties)" />
+             RemoveProperties="$(AowIconToolRemoveProperties)"
+             Properties="$(AowIconToolHostProperties)" />
     <MSBuild Projects="$(AowIconToolProject)"
              Targets="GetAowIconToolPaths"
-             RemoveProperties="RuntimeIdentifier"
-             Properties="Configuration=$(Configuration);$(AowIconToolProperties)">
+             RemoveProperties="$(AowIconToolRemoveProperties)"
+             Properties="$(AowIconToolHostProperties)">
       <Output TaskParameter="TargetOutputs" ItemName="_AowIconToolPath" />
     </MSBuild>
     <ItemGroup>
