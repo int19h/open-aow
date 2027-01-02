@@ -215,21 +215,30 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         _ = battle.Setup(attackers[0].Player, attackerRelation: 0, attackerX: place.X, attackerY: place.Y, attackerMapLevel: place.MapLevel, defenderPlayer: PlayerId.Independent, defenderRelation: 0, x: place.X, y: place.Y, mapLevel: place.MapLevel, logActions: false);
         CombatData data = battle.CombatData;
         CombatObject[] targets = defenders is null ? [new UnknownDefender { Holder = battle.CreationHolder() }] : [.. defenders.Select(troop => battle.AddProbe(troop, side: CombatSideIndex.Defender, combatPlayer: data.DefenderPlayer))];
-        WallOutlook outlook = default;
+        int breakerCount = 0, crosserCount = 0, reacherCount = 0, heldUpCount = 0;
         foreach (Troop troop in attackers)
         {
             CombatUnit unit = battle.AddProbe(troop, side: CombatSideIndex.Attacker, combatPlayer: data.AttackerPlayer);
             WallCombatFeatures features = unit.WallCombatFeatures();
-            outlook = features.Contains(WallCombatFeatures.WallBreaching)
-                ? outlook with { BreakerCount = outlook.BreakerCount + 1 }
-                : FastBattleUnit.IsWallSiegeUnit(troop, features: features)
-                ? outlook with { CrosserCount = outlook.CrosserCount + 1 }
-                : Array.Exists(targets, target => battle.ReachesBehindWall(unit, target: target, situation: WallSituation.Target))
-                ? outlook with { ReacherCount = outlook.ReacherCount + 1 }
-                : outlook with { HeldUpCount = outlook.HeldUpCount + 1 };
+            if (features.Contains(WallCombatFeatures.WallBreaching))
+            {
+                breakerCount++;
+            }
+            else if (FastBattleUnit.IsWallSiegeUnit(troop, features: features))
+            {
+                crosserCount++;
+            }
+            else if (Array.Exists(targets, target => battle.ReachesBehindWall(unit, target: target, situation: WallSituation.Target)))
+            {
+                reacherCount++;
+            }
+            else
+            {
+                heldUpCount++;
+            }
         }
 
-        return outlook;
+        return new WallOutlook(breakerCount, CrosserCount: crosserCount, ReacherCount: reacherCount, HeldUpCount: heldUpCount);
     }
 
     // A unit that takes no part in a battle and only answers what it can do in this one.

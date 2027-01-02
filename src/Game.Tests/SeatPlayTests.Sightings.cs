@@ -250,6 +250,102 @@ public sealed class SeatPlaySightingTests(ITestOutputHelper output) : SeatPlayTe
         }
     });
 
+    // A battle proves the end of the units that fought in it. Another army of the same player at the same field proves nothing.
+    [InstalledCreateFact]
+    public Task ABattleAtTheFieldOfARememberedArmyEndsOnlyItsFighters() => RunAlone(static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        Press(form, button: "Seat10Btn");
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        map.Players.SetDiplomaticRelation(s_seat, otherPlayer: s_enemy, relation: DiplomaticRelation.War);
+        (ArmyHexSprite outpost, _, MapCoordinate post, _) = Outpost(map);
+        MapCoordinate arena = new SeatLand(Watch(map)).NeighborsOf(post).First(field => SeatScout.Distance(field, second: post) == 1);
+        Hide(outpost);
+        SeatScout scout = Watch(map);
+
+        // The riders leave out of sight, and an archer falls at their last field before the seat looks there again.
+        ArmyHexSprite riders = RaiseNamed(s_enemy, name: "Goblin Wyvern Rider", count: 3), archer = RaiseNamed(s_enemy, name: "Orc Archer", count: 1);
+        int number = Remember(riders);
+        Hide(riders);
+        FallAtArena(archer);
+        Assert.True(scout.FindContact(number) is { IsSeen: false, HasLeft: true, Units.Count: 3 });
+
+        // A part of a remembered army falls there. The rest stays a contact.
+        number = Remember(riders);
+        ArmyHexSprite part = new(null) { Holder = map };
+        part.Army.SetPlayer(s_enemy);
+        Assert.True(part.Army.AddUnit(riders.Army.Units[0]));
+        Hide(riders);
+        FallAtArena(part);
+        Assert.True(scout.FindContact(number) is { IsSeen: false, HasLeft: true, Units.Count: 2 });
+
+        // All of it falls there. The army is over, and the journey that it stopped says so. The record of a save knows the units too.
+        number = Remember(riders);
+        SeatGroup travelers = SeatGroup.Of(map.Players[s_seat].Armies[0]);
+        SeatStop alarm = SeatScout.AlarmStop(scout.FindContact(number)!);
+        scout.Keep(new SeatJourney { Group = travelers, Target = new SeatTarget("the land", Place: post), Place = scout.FindUnits(travelers.Units)!.Value, KnownArmies = [], StopReason = alarm.Text, StopContact = number });
+        scout = new SeatScout(map, seat: s_seat, previous: JsonSerializer.Deserialize<SeatSightings>(JsonSerializer.Serialize(scout.Sightings)));
+        Hide(riders);
+        FallAtArena(riders);
+        Assert.Null(scout.FindContact(number));
+        Assert.Equal($"{alarm.Text} It fell.", actual: Assert.Single(scout.Journeys).StopText);
+
+        // The seat looks at the field again and sees somebody else there. That is a new army, and the old one went away.
+        ArmyHexSprite flock = RaiseNamed(s_enemy, name: "Goblin Wyvern Rider", count: 3), guard = RaiseNamed(s_enemy, name: "Orc Archer", count: 2);
+        number = Remember(flock);
+        Hide(flock);
+        Put(map, sprite: guard, place: arena);
+        Put(map, sprite: outpost, place: post);
+        scout.Observe();
+        Assert.NotEqual(number, actual: NumberAtArena());
+        Assert.True(scout.FindContact(number) is { IsSeen: false, HasLeft: true, Units.Count: 3 });
+
+        int NumberAtArena() => Assert.Single(scout.Contacts, contact => contact.IsSeen && contact.Place == arena).Number;
+
+        void Hide(ArmyHexSprite army) => Put(map, sprite: army, place: FoggedField(map));
+
+        int Remember(ArmyHexSprite army)
+        {
+            Put(map, sprite: army, place: arena);
+            Put(map, sprite: outpost, place: post);
+            scout.Observe();
+            int number = NumberAtArena();
+            Hide(outpost);
+            scout.Observe();
+            Assert.True(scout.FindContact(number) is { IsSeen: false, HasLeft: false });
+            return number;
+        }
+
+        // Other eyes give the order, so the scout of the test sees only the field after the battle and the event list.
+        void FallAtArena(ArmyHexSprite army)
+        {
+            ArmyHexSprite avenger = RaiseNamed(s_seat, name: "Goblin Wyvern Rider", count: 4);
+            army.Army.Units.ToList().ForEach(static troop => troop.SetHitPoints(1));
+            Put(map, sprite: army, place: arena);
+            Put(map, sprite: avenger, place: post);
+            SeatScout eyes = Watch(map);
+            int target = Assert.Single(eyes.Contacts, contact => contact.Place == arena).Number;
+            string handle = $"{SeatGroup.Of(avenger.Army).Name}.attack.E{target}";
+            SeatGroup fallen = SeatGroup.Of(army.Army), winners = SeatGroup.Of(avenger.Army);
+            _ = Carry(form, scout: eyes, offer: Assert.Single(SeatView.Read(eyes, play: 1, decision: 1).Offers, offer => offer.Handle == handle));
+            Assert.DoesNotContain(map.Players[s_enemy].Armies, other => fallen.Units.Any(unit => other.Units.FindId(unit.Id) is not null));
+            scout.Observe();
+            Hide(map.Players[s_seat].Armies.First(own => winners.Units.Any(unit => own.Units.FindId(unit.Id) is not null)).FindArmyHexSprite()!);
+        }
+
+        ArmyHexSprite RaiseNamed(PlayerId player, string name, int count)
+        {
+            ArmyHexSprite army = new(null) { Holder = map };
+            army.Army.SetPlayer(player);
+            for (int i = 0; i < count; i++)
+            {
+                Assert.True(army.Army.AddUnit(NewUnit(map, player: player, isWanted: unit => unit.GetName() == name)));
+            }
+
+            return army;
+        }
+    });
+
     [InstalledCreateFact]
     public Task AUnitThatHidesChangesNoWordAndNoOffer() => RunAlone(static (form, rival) =>
     {
