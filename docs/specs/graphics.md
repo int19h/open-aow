@@ -641,17 +641,19 @@ Apply and keeps the title scene, and closing the dialog discards it. Phones and 
 `Video/Large Title Screen` stores the title choice. When that key is absent, the old
 `Allow Resolution Switches` value supplies it with the same 0 and 1 meaning. Saving writes only the new
 title key. Without a stored scale the desktop starts at 1 and a phone or tablet starts at its screen
-density. `--scale`, `--fullscreen`, `--windowed` and `--target-device` override the stored values
-for one run. Applying a real change in the dialog stores the changed choices, and untouched Apply
-records nothing. Alt+Enter stores the mode and leaves a forced scale alone.
+density. Default scale, mode and title values are not stored as player choices. Stored choices and
+migrated old choices persist. `--scale`, `--fullscreen`, `--windowed` and `--target-device` override
+the stored values for one run. Applying a real change in the dialog stores the changed choices, and
+untouched Apply records nothing. Alt+Enter stores the mode and leaves a forced scale alone.
 
 An old file without `Video/Scale` keeps its `Display Width` and `Display Height` for migration only.
 One normalization handles a missing, zero, negative or damaged pair as 640 by 480 before either
 mode is read. A windowed pair stays at scale 1 and keeps its window size, with dimensions below the
 minimum raised to 640 by 480. Full-screen migration takes the whole scale whose desktop division
 gives that size, or the nearest scale when none gives it. Thus 1920 by 1080 on 3840 by 2160 becomes
-scale 2 with the stored full-screen mode. The new writes store only the scale and mode. The old pair
-remains readable without an error and never rules a scene after the scale exists. A stored scale
+scale 2 with the stored full-screen mode. Phones and tablets ignore the old pair, while a stored
+`Video/Scale` from the player applies on every device. The new writes store only choices and migrated choices. The old pair remains
+readable without an error and never rules a scene after the scale exists. A stored scale
 that does not fit is capped for the run without rewriting the stored preference, and applies again
 when the larger output returns. An explicit scene keeps the older fit rule of deviation 79.
 

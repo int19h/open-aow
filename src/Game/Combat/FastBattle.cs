@@ -166,40 +166,11 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
     // in StrikeAbility.FastBattleGetDamageValues, and TouchAbility.CanTouch).
     private bool AttackerReachesBehindWall()
     {
-        List<Ability> abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
         foreach (CombatObject source in Sides[(int)CombatSideIndex.Attacker])
         {
-            // A locked unit takes no command in the round (ExecuteCombatRound).
-            if (source is not CombatUnit sourceUnit || !source.IsEnabled || source.IsLocked())
-            {
-                continue;
-            }
-
             foreach (CombatObject target in Sides[(int)CombatSideIndex.Defender])
             {
-                if (target is not CombatUnit || !target.IsEnabled)
-                {
-                    continue;
-                }
-
-                WallSituation situation = GetWallSituation(source, target);
-                for (int i = abilities.Count - 1; i >= 0; i--)
-                {
-                    Ability ability = abilities[i];
-                    if (source.GetAbilityEnabled(ability.AbilityId))
-                    {
-                        AbilityDamageValues values = ability.FastBattleGetDamageValues(source, defender: target, wallSituation: situation, damageValues: default);
-                        if (values.SourceDamage > 0)
-                        {
-                            return true;
-                        }
-                    }
-                }
-
-                // Spell casting is an enhancement, outside the combat list. A spell counts when the fast
-                // battle can cast it now, by the tests of its own spell commands
-                // (SpellCastingAbility.FastBattlePrefetchCombatCommands, AoWAb.PAS:4588).
-                if (source.GetAbilityEnabled(AbilityId.SpellCasting) && CanCastSpellBehindWall(sourceUnit, target, situation))
+                if (source is CombatUnit sourceUnit && target is CombatUnit { IsEnabled: true } && ReachesBehindWall(sourceUnit, target: target, situation: GetWallSituation(source, target)))
                 {
                     return true;
                 }
@@ -207,6 +178,85 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         }
 
         return false;
+    }
+
+    private bool ReachesBehindWall(CombatUnit source, CombatObject target, WallSituation situation)
+    {
+        // A locked unit takes no command in the round (ExecuteCombatRound).
+        if (!source.IsEnabled || source.IsLocked())
+        {
+            return false;
+        }
+
+        List<Ability> abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
+        for (int i = abilities.Count - 1; i >= 0; i--)
+        {
+            Ability ability = abilities[i];
+            if (source.GetAbilityEnabled(ability.AbilityId) && ability.FastBattleGetDamageValues(source, defender: target, wallSituation: situation, damageValues: default).SourceDamage > 0)
+            {
+                return true;
+            }
+        }
+
+        // Spell casting is an enhancement, outside the combat list. A spell counts when the fast
+        // battle can cast it now, by the tests of its own spell commands
+        // (SpellCastingAbility.FastBattlePrefetchCombatCommands, AoWAb.PAS:4588).
+        return source.GetAbilityEnabled(AbilityId.SpellCasting) && CanCastSpellBehindWall(source, target, situation);
+    }
+
+    /// <summary>
+    /// What these attackers can do at a standing wall around the field, by the tests of a battle there
+    /// (<see cref="ValidateWallBreaching"/>). Nobody fights, and the troops stay where they are.
+    /// </summary>
+    /// <param name="defenders">The troops behind the wall. Null stands for somebody of whom nothing is known.</param>
+    public static WallOutlook ReadWallOutlook(StrategicMap map, IReadOnlyList<Troop> attackers, IReadOnlyList<Troop>? defenders, MapCoordinate place)
+    {
+        using FastBattle battle = new(null) { Holder = map };
+        _ = battle.Setup(attackers[0].Player, attackerRelation: 0, attackerX: place.X, attackerY: place.Y, attackerMapLevel: place.MapLevel, defenderPlayer: PlayerId.Independent, defenderRelation: 0, x: place.X, y: place.Y, mapLevel: place.MapLevel, logActions: false);
+        CombatData data = battle.CombatData;
+        CombatObject[] targets = defenders is null ? [new UnknownDefender { Holder = battle.CreationHolder() }] : [.. defenders.Select(troop => battle.AddProbe(troop, side: CombatSideIndex.Defender, combatPlayer: data.DefenderPlayer))];
+        int breakerCount = 0, crosserCount = 0, reacherCount = 0, heldUpCount = 0;
+        foreach (Troop troop in attackers)
+        {
+            CombatUnit unit = battle.AddProbe(troop, side: CombatSideIndex.Attacker, combatPlayer: data.AttackerPlayer);
+            WallCombatFeatures features = unit.WallCombatFeatures();
+            if (features.Contains(WallCombatFeatures.WallBreaching))
+            {
+                breakerCount++;
+            }
+            else if (FastBattleUnit.IsWallSiegeUnit(troop, features: features))
+            {
+                crosserCount++;
+            }
+            else if (Array.Exists(targets, target => battle.ReachesBehindWall(unit, target: target, situation: WallSituation.Target)))
+            {
+                reacherCount++;
+            }
+            else
+            {
+                heldUpCount++;
+            }
+        }
+
+        return new WallOutlook(breakerCount, CrosserCount: crosserCount, ReacherCount: reacherCount, HeldUpCount: heldUpCount);
+    }
+
+    // A unit that takes no part in a battle and only answers what it can do in this one.
+    private CombatUnit AddProbe(Troop troop, CombatSideIndex side, CombatPlayerId combatPlayer)
+    {
+        CombatUnit unit = CreateCombatUnit();
+        byte id = CreateUniqueCombatObjectId();
+        unit.Setup(id, side: (int)side, troop: troop, position: id, combatPlayerIndex: combatPlayer);
+        CombatData.AddObject(unit);
+        unit.Initialize(this);
+        unit.UpdateWallCombatFeatures();
+        return unit;
+    }
+
+    // Any attack that gets to it hurts it.
+    private sealed class UnknownDefender() : CombatObject(null)
+    {
+        public override int HitPoints => 1;
     }
 
     // Whether the unit has a combat spell it can cast in this battle that damages the target across the

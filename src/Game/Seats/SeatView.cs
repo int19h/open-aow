@@ -84,7 +84,7 @@ public sealed class SeatView
 
     private static IEnumerable<SeatViewDetail> DetailsInOrder()
     {
-        SeatViewDetail detail = new(new SeatArmyDetail(ShortensBusyArmies: false, LongestWayList: int.MaxValue, HasSteps: true), LastUse: SeatUse.None, HasRareWorks: true, HasStory: true, SharesBuildLists: false, HasFactsOfPlayers: true, HasFactsOfPlaces: true);
+        SeatViewDetail detail = new(new SeatArmyDetail(ShortensBusyArmies: false, LongestWayList: int.MaxValue, HasSteps: true), LastUse: SeatUse.None, HasRareWorks: true, HasInstallations: true, HasStory: true, SharesBuildLists: false, HasFactsOfPlayers: true, HasFactsOfPlaces: true);
         yield return detail;
 
         // A town that builds the same as an earlier one loses nothing with a shorter list. Then the lists that no army reaches.
@@ -102,7 +102,8 @@ public sealed class SeatView
         yield return detail = detail with { Armies = detail.Armies with { LongestWayList = 1 } };
         yield return detail = detail with { HasFactsOfPlaces = false };
         yield return detail = detail with { Armies = detail.Armies with { LongestWayList = 0 } };
-        yield return detail with { LastUse = SeatUse.NearArmy };
+        yield return detail = detail with { LastUse = SeatUse.NearArmy };
+        yield return detail with { HasInstallations = false };
     }
 
     // Makes the view short enough by one ranking across all of its parts. Questions, proposals, other players, stops, towns,
@@ -137,10 +138,11 @@ public sealed class SeatView
                 readDetail = detail.Armies;
             }
 
-            lines = [.. dangers.SumLines()];
-            offers = [];
+            SeatAnswers answers = new(scout, towns: ownTowns, spells: spells, armies: armies, longestList: detail.Armies.LongestWayList);
+            lines = [.. dangers.SumLines(answers)];
+            offers = [.. answers.Offers];
             SortedSet<int> namedSites = [.. armies.NamedSites, .. spells.NamedSites];
-            ownTowns.Read(dangers, named: namedSites, hasPoorSites: detail.LastUse < SeatUse.PoorPlace, hasRareWorks: detail.HasRareWorks, sharesBuildLists: detail.SharesBuildLists, lines: lines, offers: offers);
+            ownTowns.Read(dangers, named: namedSites, hasPoorSites: detail.LastUse < SeatUse.PoorPlace, hasRareWorks: detail.HasRareWorks, hasInstallations: detail.HasInstallations, sharesBuildLists: detail.SharesBuildLists, lines: lines, offers: offers);
             SeatTailList towns = knownPlaces.ReadTowns(namedSites, hasFacts: detail.HasFactsOfPlaces);
             SeatTailList places = knownPlaces.ReadOthers(namedSites, hasFacts: detail.HasFactsOfPlaces);
             SeatTailList bags = BagLines(scout, named: armies.NamedBags);
@@ -155,7 +157,7 @@ public sealed class SeatView
                 .. armies.Lines.Concat(spells.Lines).Any(static line => line.Contains(SeatText.MagicIceWord)) ? [SeatText.IceLegend] : Array.Empty<string>(),
                 .. SeatNeeds.Read([.. proposalOffers, .. questionOffers, .. armies.Offers], readyCasts: spells.ReadyCasts, idlePlaces: ownTowns.IdlePlaces, idleArmies: armies.IdleArmies) is { } needs ? [needs] : Array.Empty<string>(),
                 $"{SeatSurrenderOffer.SurrenderHandle} {SeatText.SurrenderNote}",
-                $"{SeatEndOffer.EndHandle} {SeatText.EndDescription}",
+                $"{SeatEndOffer.EndHandle} {SeatText.EndDescription}{SeatNeeds.EndText(armies.MovableArmies, idleCount: armies.IdleArmies.Count)}",
             ];
             offers = [.. headOffers, .. offers, .. proposalOffers, .. playerOffers, .. questionOffers, .. armies.Offers, new SeatSurrenderOffer(), new SeatEndOffer(scout.Map.Day)];
             int spareCount = LongestView - CountTokens(firstLines.Concat(lastLines));
@@ -307,11 +309,12 @@ internal enum SeatUse
 /// <summary>How much a view tells.</summary>
 /// <param name="LastUse">The lines up to this use go out when there is no room for them.</param>
 /// <param name="HasRareWorks">Whether the towns offer the works that they seldom need.</param>
+/// <param name="HasInstallations">Whether the towns offer to install a unit. A seat with very many towns builds the units that they have.</param>
 /// <param name="HasStory">Whether the text about the map is in it.</param>
 /// <param name="SharesBuildLists">Whether a town that builds the same units as an earlier one names that one instead of the units.</param>
 /// <param name="HasFactsOfPlayers">Whether the line of another player has more than the relation and the plain offers.</param>
 /// <param name="HasFactsOfPlaces">Whether the line of a place says when the seat saw it and who is inside.</param>
-internal readonly record struct SeatViewDetail(SeatArmyDetail Armies, SeatUse LastUse, bool HasRareWorks, bool HasStory, bool SharesBuildLists, bool HasFactsOfPlayers, bool HasFactsOfPlaces);
+internal readonly record struct SeatViewDetail(SeatArmyDetail Armies, SeatUse LastUse, bool HasRareWorks, bool HasInstallations, bool HasStory, bool SharesBuildLists, bool HasFactsOfPlayers, bool HasFactsOfPlaces);
 
 /// <summary>One line of a list of a view.</summary>
 /// <param name="isNeeded">Whether the line stays in any case, because something else in the view names it.</param>

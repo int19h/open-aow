@@ -6,7 +6,7 @@ namespace Aow.AppIcon;
 /// </summary>
 internal static class ApplicationIdentity
 {
-    public const string Id = "io.github.int19h.OpenAoW";
+    public const string Id = "org.int19h.OpenAoW";
 
     public const string Name = "OpenAoW";
 

@@ -11,7 +11,7 @@ from appimage_runtime import verify
 
 
 HERE = Path(__file__).resolve().parent
-APP_ID = "io.github.int19h.OpenAoW"
+APP_ID = "org.int19h.OpenAoW"
 ELF_MACHINES = {"x64": 62, "arm64": 183}
 DEB_ARCHES = {"x64": "amd64", "arm64": "arm64"}
 RPM_ARCHES = {"x64": "x86_64", "arm64": "aarch64"}

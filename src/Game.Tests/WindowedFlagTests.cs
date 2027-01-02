@@ -116,7 +116,7 @@ public sealed class WindowedFlagTests
 /// the SDL window-test host, and the host's main thread does the window work.
 /// </summary>
 [Collection("SDL window")]
-public sealed class WindowedFlagRunTests
+public sealed partial class WindowedFlagRunTests
 {
     [InstalledSdlWindowFact]
     public void ASavedFullScreenModeStartsWindowed()
@@ -235,8 +235,8 @@ public sealed class WindowedFlagRunTests
         });
 
     [InstalledManifestWindowFact]
-    public async Task AnUnforcedRunThatChangesNothingStillWrites()
-        => await Isolate(nameof(AnUnforcedRunThatChangesNothingStillWrites), () => RunFold(
+    public async Task AnUnforcedRunWithoutAScaleChoiceStoresNoScale()
+        => await Isolate(nameof(AnUnforcedRunWithoutAScaleChoiceStoresNoScale), () => RunFold(
             name: "unforced",
             fullscreen: null,
             savedMode: 0,
@@ -246,7 +246,8 @@ public sealed class WindowedFlagRunTests
             check: directory =>
             {
                 Assert.Equal(0, ReadDisplayMode(directory));
-                Assert.Equal(1, Assert.IsType<int>(ReadSetting(directory, key: "Video/Scale")));
+                Assert.Null(ReadSetting(directory, key: "Video/Scale"));
+                Assert.Null(ReadSetting(directory, key: "Video/Large Title Screen"));
             }));
 
     [InstalledManifestWindowFact]

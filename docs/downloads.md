@@ -69,7 +69,7 @@ instructions for your distribution. If prompted, allow it to download the matchi
 
 ```sh
 flatpak install --user ./OpenAoW-VERSION-linux-ARCH.flatpak
-flatpak run io.github.int19h.OpenAoW
+flatpak run org.int19h.OpenAoW
 ```
 
 Once the project announces its signed package repository, follow the

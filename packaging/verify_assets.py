@@ -78,7 +78,7 @@ def verify(directory, version):
         with tempfile.TemporaryDirectory() as repo:
             command("ostree", f"--repo={repo}", "init", "--mode=archive")
             command("flatpak", "build-import-bundle", repo, path)
-            ref = f"app/io.github.int19h.OpenAoW/{linux}/stable"
+            ref = f"app/org.int19h.OpenAoW/{linux}/stable"
             architecture(command("ostree", f"--repo={repo}", "cat", ref, "/files/lib/openaow/OpenAoW"),
                          "ELF", arch, path.name)
         print(f"Final Windows and Linux {arch} payloads verified.", flush=True)

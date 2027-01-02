@@ -40,7 +40,7 @@ Use AppImage's `appimagetool` with `file`, `desktop-file-validate`,
 `mksquashfs` and `zsyncmake` available. Upload the image and its matching
 `.zsync` file together. The Flatpak output is a manifest and a payload
 folder for a self-hosted build with the Freedesktop 25.08 runtime and SDK.
-Run `flatpak-builder --repo=repo build io.github.int19h.OpenAoW.yml` from
+Run `flatpak-builder --repo=repo build org.int19h.OpenAoW.yml` from
 the output directory. The manifest is for self-hosted builds.
 
 Run `packaging/msix/build.ps1` in Windows PowerShell with the Windows SDK's

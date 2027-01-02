@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-app=io.github.int19h.OpenAoW
+app=org.int19h.OpenAoW
 flatpak info --show-permissions "$app" | grep -F '~/.local/share/Steam:ro'
 
 # Export the directory with the same persistent document grant as the file chooser.

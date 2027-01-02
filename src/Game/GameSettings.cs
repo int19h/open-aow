@@ -630,7 +630,7 @@ public sealed partial class GameSettings : DelphiRegistry
     // Automatic and English retain the shipped forcing behavior.
     public Language ReadLanguage() => (Language)LocalizationLanguage.FromTag(ReadLanguageTag());
 
-    private static Rect StringToRectangle(string rectangleText)
+    internal static Rect StringToRectangle(string rectangleText)
     {
         Rect result = default;
         int commaPosition = Pos(",", haystack: rectangleText);
