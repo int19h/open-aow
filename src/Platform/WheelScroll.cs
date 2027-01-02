@@ -137,6 +137,8 @@ public sealed class WheelScroll(InputMapper input, WheelUnit unit, ScreenView vi
 
     private static bool HasEnded(Gesture gesture, ulong milliseconds)
         => milliseconds > gesture.LastTime + GestureMilliseconds
+            // The counter of the X server started again.
+            || milliseconds + GestureMilliseconds < gesture.LastTime
             || milliseconds > gesture.GoneTime + WindowGoneMilliseconds
             || gesture.Watch() == GesturePlace.SceneChanged;
 

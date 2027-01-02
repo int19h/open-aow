@@ -418,6 +418,41 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
         }
     }
 
+    // Issue 814. An event without a time counts from its arrival, so a gesture ends. SDL gives an event its time in
+    // SDL_PushEvent, and SDL_PeepEvents adds it as it is.
+    [SdlWindowFact]
+    public unsafe void AWheelEventWithoutATimeEndsItsGesture()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopWindowTests), methodName: nameof(AWheelEventWithoutATimeEndsItsGesture), output: _output))
+        {
+            return;
+        }
+
+        using Window window = new(scale: 1);
+        foreach (bool isPushed in (bool[])[true, false])
+        {
+            window.Sink.Drag = new FingerDrag(FingerDragTarget.List, StepHeight: 20);
+            window.Sink.Rolls.Clear();
+            window.Sink.Pans.Clear();
+            Send(isPushed);
+            window.Pump();
+            Assert.Equal([1], window.Sink.Rolls);
+            SDL_Delay(WheelScroll.GestureMilliseconds + 50);
+            window.Sink.Drag = new FingerDrag(FingerDragTarget.Map);
+            Send(isPushed);
+            window.Pump();
+            Assert.Equal([1], window.Sink.Rolls);
+            _ = Assert.Single(window.Sink.Pans);
+            SDL_Delay(WheelScroll.GestureMilliseconds + 50);
+        }
+
+        static void Send(bool isPushed)
+        {
+            SDL_Event wheel = new() { wheel = new SDL_MouseWheelEvent { type = SDL_EventType.SDL_EVENT_MOUSE_WHEEL, windowID = SDL_GetWindowID(SdlWindow()), y = 1, mouse_x = 50, mouse_y = 50 } };
+            Assert.True(isPushed ? SDL_PushEvent(&wheel) : SDL_PeepEvents(&wheel, numevents: 1, action: SDL_EventAction.SDL_ADDEVENT, minType: 0, maxType: 0) == 1, userMessage: SDL_GetError());
+        }
+    }
+
     // Issue 814. A pinch on a trackpad magnifies the picture about its place, and a second one shows the whole picture again.
     [SdlWindowFact]
     public unsafe void APinchOnATrackpadMagnifiesThePicture()

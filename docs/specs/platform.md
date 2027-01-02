@@ -187,8 +187,20 @@ a trackpad sends after the fingers left. This lasts until a pause of 300 ms, or 
 then the place is asked again. Another map, battle, day or player at the screen asks again at once
 (`WatchPlace`).
 
-On X11 the package of SDL gives a wheel event the time of the X server in milliseconds where it means
-nanoseconds, so there the time of arrival counts (`WheelUnit.HasEventTime`).
+The time of each event counts, and not the time of the pump, so a slow frame changes no gesture. An event
+without a time gets the present one in `PumpEvents`. The source of the time, from SDL at ea7a2da:
+
+| driver | wheel | button, finger and pen |
+|---|---|---|
+| `cocoa`, `wayland`, `windows`, `kmsdrm` | the event of the system, moved to the clock of SDL | the same |
+| `uikit` | the moment when `GCMouse` calls, on a thread of its own | the event of the system |
+| `android` | none. `SDL_PushEvent` adds the present time, on the thread of the Java part, which the game does not hold up | the same |
+| `x11` | a scroll has the milliseconds of the X server where SDL means nanoseconds, and `WheelUnit.Milliseconds` reads them so. A wheel that X11 sends as a button has the moment of the pump | the moment of the pump |
+
+The counter of the X server has 32 bits and starts again after 49 days. A time that goes back by more than
+300 ms ends the gesture. The moment of the pump loses the way between two events that wait for the same slow
+frame. So on X11 two clicks or taps at one place in such a frame are a double click, and a hold that starts
+and ends in it is a tap. SDL passes no better time on. A pinch reads no time.
 
 With Shift the whole turn moves the map sideways, and a turn toward the user shows what is to the
 right. macOS turns the axis for Shift itself, and that turn is not turned back. A tilted wheel moves

@@ -19,8 +19,8 @@ public enum WheelStep
 /// </summary>
 /// <param name="Points">How far two fingers go on a trackpad for one unit, in points of the display.</param>
 /// <param name="NotchParts">The parts of a notch that a wheel reports and that fingers almost never give: 1 for whole notches only. It is 0 where the numbers of a wheel and of fingers look alike, and then every event is of fingers.</param>
-/// <param name="HasEventTime">The event has the time of SDL. Otherwise the time of its arrival counts.</param>
-public readonly record struct WheelUnit(float Points, int NotchParts, bool HasEventTime = true)
+/// <param name="HasServerTime">An event can have the time of the X server, in milliseconds instead of nanoseconds.</param>
+public readonly record struct WheelUnit(float Points, int NotchParts, bool HasServerTime = false)
 {
     /// <summary>
     /// The pixels of the image that the map moves for one notch: three hexes, a fifth of the smallest image.
@@ -46,7 +46,7 @@ public readonly record struct WheelUnit(float Points, int NotchParts, bool HasEv
         "wayland" => new(Points: 10, NotchParts: 8),
         // SDL_x11xinput2.c divides by the increment that the driver of the device names, and passes the time
         // of the X server on as if it was nanoseconds. Xwayland names 10 points and libinput 15 for a trackpad.
-        "x11" => new(Points: 10, NotchParts: 8, HasEventTime: false),
+        "x11" => new(Points: 10, NotchParts: 8, HasServerTime: true),
         // Android scrolls its own views by 64 points for one unit of AXIS_VSCROLL.
         "android" => new(Points: 64, NotchParts: 1),
         // SDL_windowsevents.c divides by WHEEL_DELTA. Windows turns the way of two fingers into the same number,
@@ -58,10 +58,11 @@ public readonly record struct WheelUnit(float Points, int NotchParts, bool HasEv
     /// <summary>For a driver that is not known. The map goes a short way, so a wrong guess makes it slow and never makes it jump.</summary>
     public static WheelUnit Unknown { get; } = new(Points: 10, NotchParts: 1);
 
-    /// <summary>The time of an event in milliseconds.</summary>
-    /// <param name="eventTime">The time in the event, in nanoseconds.</param>
-    /// <param name="currentTime">The present time, in nanoseconds.</param>
-    public ulong Milliseconds(ulong eventTime, ulong currentTime) => (HasEventTime ? eventTime : currentTime) / 1_000_000;
+    /// <summary>The time of a wheel event in milliseconds. Only the time between two events has a meaning.</summary>
+    /// <param name="eventTime">The time in the event.</param>
+    // The X server counts in 32 bits. On X11 a wheel that comes as a button has the nanoseconds of SDL, and
+    // they are above that number a few seconds after the start.
+    public ulong Milliseconds(ulong eventTime) => HasServerTime && eventTime <= uint.MaxValue ? eventTime : eventTime / 1_000_000;
 
     /// <summary>What the amount on one axis says. No amount counts as whole notches, so the other axis decides.</summary>
     public WheelStep StepOf(float amount)

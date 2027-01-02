@@ -300,13 +300,60 @@ public sealed class WheelScrollTests
         Assert.InRange(_recorder.Way.Y, low: first + next, high: first + next + 1);
     }
 
-    // SDL gives the events of X11 the time of the X server in a wrong unit, so their gestures have no end.
+    // SDL gives a scroll on X11 the time of the X server in milliseconds. A wheel that X11 sends as a button has the time of SDL.
     [Fact]
-    public void AnEventOfX11CountsFromItsArrival()
+    public void AnEventOfX11HasItsTimeInMilliseconds()
     {
-        Assert.Equal(7_000ul, WheelUnit.Find("x11")!.Value.Milliseconds(eventTime: 123_456, currentTime: 7_000_000_000));
-        Assert.Equal(5_000ul, WheelUnit.Find("wayland")!.Value.Milliseconds(eventTime: 5_000_000_000, currentTime: 7_000_000_000));
+        Assert.Equal(123_456ul, TimeOf("x11", eventTime: 123_456));
+        Assert.Equal(6_000ul, TimeOf("x11", eventTime: 6_000_000_000));
+        Assert.Equal(5_000ul, TimeOf("wayland", eventTime: 5_000_000_000));
     }
+
+    // The events of one swipe, 8 milliseconds apart. They can wait for a slow frame, and the pump can take them in
+    // two parts a quarter of a second apart. Their own time counts, so that changes nothing.
+    [Theory]
+    [InlineData("x11", 1)]
+    [InlineData("wayland", 1_000_000)]
+    public void ASwipeThatWaitsForASlowFrameTurnsOnePage(string videoDriver, int unitsPerMillisecond)
+    {
+        for (int i = 0; i < 70; i++)
+        {
+            TurnAt(videoDriver, eventTime: (50_000ul + ((ulong)i * 8)) * (ulong)unitsPerMillisecond);
+        }
+
+        Assert.Equal([true], _recorder.Pages);
+    }
+
+    // Two swipes in one pump are still two.
+    [Fact]
+    public void TwoSwipesInOneSlowFrameTurnTwoPages()
+    {
+        for (int i = 0; i < 40; i++)
+        {
+            TurnAt("x11", eventTime: 50_000ul + ((ulong)i * 8) + (i < 20 ? 0ul : 400ul));
+        }
+
+        Assert.Equal([true, true], _recorder.Pages);
+    }
+
+    // The time of the X server starts again after 49 days. An older event by a few milliseconds is no new start.
+    [Fact]
+    public void ATimeThatStartsAgainEndsTheGesture()
+    {
+        TurnAt("x11", eventTime: uint.MaxValue - 20, pointerX: ListX);
+        TurnAt("x11", eventTime: uint.MaxValue - 25, pointerX: MapX);
+        Assert.Equal((0, 0), _recorder.Way);
+        TurnAt("x11", eventTime: 10, pointerX: MapX);
+        Assert.Equal((-6, 0), _recorder.Way);
+    }
+
+    private void TurnAt(string videoDriver, ulong eventTime, int pointerX = BookX)
+    {
+        _time = TimeOf(videoDriver, eventTime) - 10;
+        Turn(x: 0.6f, y: 0, pointerX: pointerX);
+    }
+
+    private static ulong TimeOf(string videoDriver, ulong eventTime) => WheelUnit.Find(videoDriver)!.Value.Milliseconds(eventTime);
 
     private const int BookX = 60;
 

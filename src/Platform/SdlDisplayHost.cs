@@ -1269,6 +1269,12 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         CallHandler(() => _touch.ReleasePendingTap(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
         while (SDL_PollEvent(&sdlEvent))
         {
+            if (sdlEvent.common.timestamp == 0)
+            {
+                // SDL_PushEvent adds the time, and SDL_PeepEvents does not. Every kind of event has it at the same place.
+                sdlEvent.common.timestamp = SDL_GetTicksNS();
+            }
+
             ulong queuedMilliseconds = sdlEvent.common.timestamp / 1_000_000;
             CallHandler(() => _touch.SettleHold(queuedMilliseconds, Viewport, sink));
             SDL_EventType type = (SDL_EventType)sdlEvent.type;
@@ -1407,7 +1413,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     MouseUsed(sdlEvent.wheel.which, sink);
                     _input.SetModifiers((int)SDL_GetModState());
                     (float wheelX, float wheelY) = ToOutput(sdlEvent.wheel.mouse_x, sdlEvent.wheel.mouse_y);
-                    WheelTurn turn = new(sdlEvent.wheel.x, sdlEvent.wheel.y, wheelX, wheelY, Milliseconds: _wheelUnit.Milliseconds(eventTime: sdlEvent.wheel.timestamp, currentTime: SDL_GetTicksNS()));
+                    WheelTurn turn = new(sdlEvent.wheel.x, sdlEvent.wheel.y, wheelX, wheelY, Milliseconds: _wheelUnit.Milliseconds(sdlEvent.wheel.timestamp));
                     CallHandler(() => _wheel.Turn(turn, pixelsPerPoint: PixelsPerPoint, Viewport, sink));
                     break;
                 case SDL_EVENT_KEY_DOWN:
