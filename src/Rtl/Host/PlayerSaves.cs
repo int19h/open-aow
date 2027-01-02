@@ -30,7 +30,8 @@ public static class PlayerSaves
     /// <summary>
     /// Deletes the player's copy of <paramref name="path"/> and then its companion. A file that is already gone is
     /// deleted. A missing folder, a link and a file outside the save folder are refused, and the companion stays
-    /// when the save itself is refused.
+    /// when the save itself is refused. Once the save is gone, a companion that stays is a line in the log and the
+    /// delete has succeeded.
     /// </summary>
     public static void Delete(IFileSystem files, string path)
     {
@@ -48,9 +49,18 @@ public static class PlayerSaves
 
         files.DeleteOwnCopy(path);
         string companion = path + CompanionSuffix;
-        if (CanDelete(files, path: companion))
+        if (!CanDelete(files, path: companion))
+        {
+            return;
+        }
+
+        try
         {
             files.DeleteOwnCopy(companion);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
         }
     }
 

@@ -1217,7 +1217,11 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     public void SSBarChange() => SaveList.ListOffset = SaveScrollBar.Position;
 
     // AoWFileDialog.pas:575
-    public void FileDialogHide() => FinishDialog();
+    public void FileDialogHide()
+    {
+        CloseDeleteQuestionAsNo();
+        FinishDialog();
+    }
 
     // AoWFileDialog.pas:580
     public void FileDialogKeyDown(in VirtualKey key, ShiftStates shift)

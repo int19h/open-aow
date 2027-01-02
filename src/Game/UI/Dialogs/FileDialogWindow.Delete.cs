@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Aow.Game.Events;
 using Aow.Game.Text;
 using Aow.Game.UI.Controls;
+using Aow.Game.UI.Windows;
 using Aow.Graphics;
 using Aow.Rtl;
 using Aow.Rtl.Host;
@@ -19,8 +20,12 @@ public sealed partial class FileDialogWindow
     /// </summary>
     private static readonly Color s_dimmedButtonText = new(72, 48, 24);
 
-    /// <summary>The question this dialog asked. It is null once that question is answered.</summary>
+    /// <summary>The question this dialog asked. It is null once that question is answered or dropped.</summary>
     private MessageEventLog? _deleteQuestion;
+
+    // The overlay that stood before the question. It comes back when the question ends.
+    private int _questionOverlay;
+    private bool _questionOverlayRaised;
 
     public void DeleteButClick()
     {
@@ -46,7 +51,7 @@ public sealed partial class FileDialogWindow
     /// <summary>Asks once, with the name of the save. No is the answer until the player presses Yes.</summary>
     internal void AskToDelete()
     {
-        if (DeleteButton is not { CaptureInput: true } || DeleteQuestionIsOpen())
+        if (DeleteButton is not { CaptureInput: true } || DeleteQuestionBlocks())
         {
             return;
         }
@@ -74,6 +79,9 @@ public sealed partial class FileDialogWindow
         _deleteQuestion = log;
         message.Window.KeyPressed -= DeleteQuestionKey;
         message.Window.KeyPressed += DeleteQuestionKey;
+        message.Window.Hidden -= DeleteQuestionHidden;
+        message.Window.Hidden += DeleteQuestionHidden;
+        RaiseDeleteOverlay(message.Window);
         MessageDialog.ShowMessageEvent(message, eventLog: log, done: answered =>
         {
             DetachDeleteQuestion();
@@ -84,6 +92,9 @@ public sealed partial class FileDialogWindow
         });
     }
 
+    /// <summary>The world dropped the question without an answer. The delete state ends with it.</summary>
+    internal override void ForgetWorld() => DetachDeleteQuestion();
+
     /// <summary>Drops the question and the key handler, so a later question on this window keeps its own keys.</summary>
     private void DetachDeleteQuestion()
     {
@@ -91,7 +102,27 @@ public sealed partial class FileDialogWindow
         if (UI.Find<MessageDialog>() is { Window: { } window })
         {
             window.KeyPressed -= DeleteQuestionKey;
+            window.Hidden -= DeleteQuestionHidden;
         }
+
+        LowerDeleteOverlay();
+    }
+
+    /// <summary>A press does nothing while the question is pending or shown. A dropped question ends the state.</summary>
+    private bool DeleteQuestionBlocks()
+    {
+        if (_deleteQuestion is null)
+        {
+            return false;
+        }
+
+        if (UI.Find<MessageDialog>() is { } message && message.Holds(_deleteQuestion))
+        {
+            return true;
+        }
+
+        DetachDeleteQuestion();
+        return false;
     }
 
     /// <summary>Enter and Escape both give No, the default of this question.</summary>
@@ -106,12 +137,89 @@ public sealed partial class FileDialogWindow
 
     private void AnswerDeleteQuestionNo()
     {
-        if (UI.Find<MessageDialog>() is not { } message || !DeleteQuestionIsOpen() || message.Window is not { Visible: true })
+        if (!DeleteQuestionIsOpen() || UI.Find<MessageDialog>() is not { } message || message.Window is not { Visible: true })
         {
             return;
         }
 
         message.NoBtnClick();
+    }
+
+    /// <summary>The file window closed from outside. The question, shown or still waiting, is No.</summary>
+    private void CloseDeleteQuestionAsNo()
+    {
+        if (_deleteQuestion is null || UI.Find<MessageDialog>() is not { } message)
+        {
+            DetachDeleteQuestion();
+            return;
+        }
+
+        MessageEventLog question = _deleteQuestion;
+        if (ReferenceEquals(message.ShownEvent, question))
+        {
+            if (message.Window is { Visible: true })
+            {
+                message.NoBtnClick();
+                return;
+            }
+
+            DetachDeleteQuestion();
+            return;
+        }
+
+        if (message.Holds(question))
+        {
+            message.DeclineHeld(question);
+            return;
+        }
+
+        DetachDeleteQuestion();
+    }
+
+    private void DeleteQuestionHidden(object? sender, EventArgs args)
+    {
+        _ = sender;
+        _ = args;
+        if (_deleteQuestion is null || UI.Find<MessageDialog>() is not { } message || message.Holds(_deleteQuestion))
+        {
+            return;
+        }
+
+        DetachDeleteQuestion();
+    }
+
+    // The question covers this window the way the other questions cover what is under them.
+    // The overlay rises to the question, so a click does not reach the file window, and the old overlay comes back.
+    private void RaiseDeleteOverlay(Window question)
+    {
+        if (_questionOverlayRaised || UI.General?.Manager is not { } manager)
+        {
+            return;
+        }
+
+        int cover = question.Priority;
+        if (manager.PendingOverlayPriority >= cover)
+        {
+            return;
+        }
+
+        _questionOverlay = manager.PendingOverlayPriority;
+        _questionOverlayRaised = true;
+        manager.RestoreOverlay(cover, pending: cover);
+    }
+
+    private void LowerDeleteOverlay()
+    {
+        if (!_questionOverlayRaised)
+        {
+            return;
+        }
+
+        _questionOverlayRaised = false;
+        if (UI.General?.Manager is { } manager)
+        {
+            manager.RestoreOverlay(_questionOverlay, pending: _questionOverlay);
+        }
     }
 
     private bool DeleteQuestionIsOpen()
@@ -136,6 +244,7 @@ public sealed partial class FileDialogWindow
         {
             HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
             PresentFileError(PlayerFiles.Reason(error));
+            RereadAfterDelete(BareFileName(path));
             return;
         }
 
@@ -160,6 +269,26 @@ public sealed partial class FileDialogWindow
         SaveScrollBar?.Position = keptOffset;
 
         FileLBChange(FileList);
+        if (keep.Length == 0)
+        {
+            ClearNameLeftByTheRow(deletedName);
+        }
+    }
+
+    // The load window is empty after the last row. In the save window a typed name stays, and the name of the row goes.
+    private void ClearNameLeftByTheRow(string deletedName)
+    {
+        if (SaveFileNameEdit is null || FileNameEdit is null)
+        {
+            return;
+        }
+
+        bool fromTheRow = SaveFileNameEdit.Text == deletedName;
+        if (Mode == FileDialogMode.Load || (Mode == FileDialogMode.Save && fromTheRow))
+        {
+            SaveFileNameEdit.Text = "";
+            FileNameEdit.Text = "";
+        }
     }
 
     private string NextFileName(string name)

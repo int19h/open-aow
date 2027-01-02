@@ -10127,6 +10127,8 @@
             "FileDialogWindow._deleteQuestion": null,
             "FileDialogWindow._done": null,
             "FileDialogWindow._hasLayout": false,
+            "FileDialogWindow._questionOverlay": 0,
+            "FileDialogWindow._questionOverlayRaised": false,
             "FileDialogWindow._rows": [],
             "FileDialogWindow._saveErrorRows": null,
             "FileDialogWindow._saveEvent": null,

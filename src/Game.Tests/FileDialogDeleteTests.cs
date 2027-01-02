@@ -2,6 +2,7 @@ using System.Reflection;
 using Aow.Formats;
 using Aow.Game.Events;
 using Aow.Game.Saves;
+using Aow.Game.Seats;
 using Aow.Game.Session;
 using Aow.Game.Text;
 using Aow.Game.UI.Controls;
@@ -341,7 +342,7 @@ public sealed class FileDialogDeleteTests : IDisposable
         FileDialogWindow dialog = fixture.Dialog;
         dialog.FindFiles();
         Select(dialog, name: "kept.oasg");
-        dialog.ScenarioPlayersLabel.Text = "kept";
+        _ = WriteUser("later.oasg");
         using RefusedFile refused = new(host);
         Skip.If(!refused.Effective, reason: "This host ignores the mode that refuses a delete, as a root account does.");
 
@@ -350,7 +351,7 @@ public sealed class FileDialogDeleteTests : IDisposable
 
         Assert.True(File.Exists(host));
         Assert.True(File.Exists(Path.Combine(_directory, "user", "Save", "other.oasg")));
-        Assert.Equal(expected: "kept", actual: dialog.ScenarioPlayersLabel.Text);
+        Assert.True(dialog.FileList.Items.IndexOf("later.oasg") >= 0);
         Assert.True(fixture.Message.Window.Visible);
         Assert.True(fixture.Message.OKPanel.Visible);
         Assert.Contains(refused.Reason, fixture.Message.MessageMemo.Items.Text);
@@ -366,7 +367,7 @@ public sealed class FileDialogDeleteTests : IDisposable
         FileDialogWindow dialog = fixture.Dialog;
         dialog.FindFiles();
         Select(dialog, name: "busy.oasg");
-        dialog.ScenarioPlayersLabel.Text = "kept";
+        _ = WriteUser("later.oasg");
         using FileStream held = new(host, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.None);
         Exception? sample = Record.Exception(() => File.Delete(host));
         Assert.NotNull(sample);
@@ -376,7 +377,7 @@ public sealed class FileDialogDeleteTests : IDisposable
         fixture.Message.YesBtnClick();
 
         Assert.True(File.Exists(host));
-        Assert.Equal(expected: "kept", actual: dialog.ScenarioPlayersLabel.Text);
+        Assert.True(dialog.FileList.Items.IndexOf("later.oasg") >= 0);
         Assert.True(fixture.Message.Window.Visible);
         Assert.True(fixture.Message.OKPanel.Visible);
         Assert.Contains(PlayerFiles.Reason(sample), fixture.Message.MessageMemo.Items.Text);
@@ -433,14 +434,14 @@ public sealed class FileDialogDeleteTests : IDisposable
         FileDialogWindow dialog = fixture.Dialog;
         dialog.FindFiles();
         Select(dialog, name: "stay.oasg");
-        dialog.ScenarioPlayersLabel.Text = "kept";
+        _ = WriteUser("later.oasg");
         RtlHost.Files = new ThrowsOnDelete(RtlHost.Files, message: sample.Message);
 
         dialog.AskToDelete();
         fixture.Message.YesBtnClick();
 
         Assert.True(File.Exists(Path.Combine(folder, "stay.oasg")));
-        Assert.Equal(expected: "kept", actual: dialog.ScenarioPlayersLabel.Text);
+        Assert.True(dialog.FileList.Items.IndexOf("later.oasg") >= 0);
         Assert.Contains(sample.Message, fixture.Message.MessageMemo.Items.Text);
     }
 
@@ -547,6 +548,291 @@ public sealed class FileDialogDeleteTests : IDisposable
         Assert.Equal(expected: host, actual: game.FileDialog.LastFileName);
     }
 
+    [Fact]
+    public void ACompanionThatStaysIsLoggedAndDoesNotCountForTheNextSave()
+    {
+        UseLayers();
+        string host = WriteUser("keep.oasg");
+        File.WriteAllBytes(host, bytes: [1, 2, 3]);
+        string companion = host + PlayerSaves.CompanionSuffix;
+        FileSeatStore store = new(() => Path.Combine(_directory, "journal.jsonl"));
+        store.Save(GameName("keep.oasg"), checkpoint: new SeatCheckpoint
+        {
+            Seat = 1,
+            IsTakenOver = false,
+            Clock = new SeatClock { RandomSeed = 4, TokenCounter = 5, Round = 6 },
+            Sightings = "",
+            Journal = [],
+        });
+        Assert.True(File.Exists(companion));
+
+        using DialogFixture fixture = new();
+        FileDialogWindow dialog = fixture.Dialog;
+        dialog.FindFiles();
+        Select(dialog, name: "keep.oasg");
+        RtlHost.Files = new CompanionStays(RtlHost.Files, companion: GameName("keep.oasg") + PlayerSaves.CompanionSuffix);
+        WarningLogger logger = new();
+        using IDisposable scope = logger.Isolate();
+
+        dialog.AskToDelete();
+        fixture.Message.YesBtnClick();
+
+        Assert.False(File.Exists(host));
+        Assert.True(File.Exists(companion));
+        Assert.False(fixture.Message.Window.Visible);
+        Assert.False(fixture.Message.OKPanel.Visible);
+        Assert.True(dialog.FileList.Items.IndexOf("keep.oasg") < 0);
+        Assert.Contains(logger.Texts, text => text.Contains("Fallback", comparisonType: StringComparison.Ordinal));
+        _ = scope;
+
+        File.WriteAllBytes(host, bytes: [9, 9, 9]);
+        (SeatCheckpoint? play, string? problem) = store.Load(GameName("keep.oasg"));
+        Assert.Null(play);
+        Assert.NotNull(problem);
+        Assert.Contains("another save", problem);
+    }
+
+    [Fact]
+    public void AClickBesideTheQuestionStaysOnTheQuestion()
+    {
+        UseLayers();
+        _ = WriteUser("a.oasg");
+        _ = WriteUser("b.oasg");
+        _ = WriteUser("c.oasg");
+        using DialogFixture fixture = new();
+        FileDialogWindow dialog = fixture.Dialog;
+        MessageDialog message = fixture.Message;
+        WindowManager manager = new(null);
+        dialog.UI.General.Manager = manager;
+        dialog.Window.SetOwner(manager);
+        message.Window.SetOwner(manager);
+        dialog.Window.Priority = 300;
+        message.Window.Priority = 600;
+        dialog.Window.Modal = true;
+        message.Window.Modal = true;
+        dialog.Window.Valid = true;
+        message.Window.Valid = true;
+        message.Window.Visible = false;
+        Place(dialog.Window, left: 0, top: 0, width: 532, height: 363);
+        Place(message.Window, left: 250, top: 200, width: 120, height: 80);
+        Place(dialog.FileList, left: 20, top: 40, width: 200, height: 120);
+        dialog.FileList.CaptureInput = true;
+        dialog.FileList.SetOwner(dialog.Window);
+        dialog.FileList.ItemHeight = 10;
+        FieldInfo textOnly = typeof(ListBox).GetField("_textOnly", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!;
+        textOnly.SetValue(dialog.FileList, value: 1);
+        int openClicks = 0;
+        int sortClicks = 0;
+        int cancelClicks = 0;
+        dialog.OpenButton.Clicked += (_, _) => openClicks++;
+        dialog.OpenButton.CaptureInput = true;
+        Place(dialog.OpenButton, left: 53, top: 326, width: 122, height: 27);
+        dialog.OpenButton.SetOwner(dialog.Window);
+        Button cancel = new(null);
+        cancel.Clicked += (_, _) =>
+        {
+            cancelClicks++;
+            dialog.CloseClick();
+        };
+        cancel.CaptureInput = true;
+        Place(cancel, left: 205, top: 326, width: 122, height: 27);
+        cancel.SetOwner(dialog.Window);
+        Button sort = new(null);
+        sort.Clicked += (_, _) =>
+        {
+            sortClicks++;
+            dialog.SortByName();
+        };
+        sort.CaptureInput = true;
+        Place(sort, left: 20, top: 300, width: 80, height: 20);
+        sort.SetOwner(dialog.Window);
+        dialog.Window.Visible = true;
+
+        dialog.FindFiles();
+        Select(dialog, name: "b.oasg");
+        int row = dialog.FileList.Items.IndexOf("c.oasg");
+        Assert.True(row >= 0, userMessage: "c.oasg");
+        Click(manager, x: 30, y: dialog.FileList.WinTop + (row * dialog.FileList.ItemHeight) + 1);
+        Assert.Equal(expected: "c.oasg", actual: RowText(dialog));
+        Click(manager, x: 80, y: 340);
+        Assert.Equal(expected: 1, actual: openClicks);
+        Select(dialog, name: "b.oasg");
+        openClicks = 0;
+
+        dialog.AskToDelete();
+
+        Assert.Equal(expected: message.Window.Priority, actual: manager.OverlayPriority);
+        Assert.Equal(expected: message.Window.Priority, actual: manager.PendingOverlayPriority);
+        Click(manager, x: 30, y: 65);
+        Click(manager, x: 80, y: 340);
+        Click(manager, x: 230, y: 340);
+        Click(manager, x: 30, y: 310);
+        Assert.Equal(expected: "b.oasg", actual: RowText(dialog));
+        Assert.Equal(expected: 0, actual: openClicks);
+        Assert.Equal(expected: 0, actual: cancelClicks);
+        Assert.Equal(expected: 0, actual: sortClicks);
+        Assert.True(dialog.Window.Visible);
+        Assert.True(File.Exists(Path.Combine(_directory, "user", "Save", "b.oasg")));
+
+        message.NoBtnClick();
+
+        Assert.Equal(expected: 0, actual: manager.OverlayPriority);
+        Assert.Equal(expected: 0, actual: manager.PendingOverlayPriority);
+        Click(manager, x: 80, y: 340);
+        Assert.Equal(expected: 1, actual: openClicks);
+    }
+
+    [Fact]
+    public void ClosingTheFileWindowAnswersTheShownQuestionNo()
+    {
+        UseLayers();
+        string host = WriteUser("keep.oasg");
+        _ = WriteUser("other.oasg");
+        using DialogFixture fixture = new();
+        FileDialogWindow dialog = fixture.Dialog;
+        dialog.Window.Hidden += (_, _) => dialog.FileDialogHide();
+        dialog.Window.Visible = true;
+        dialog.FindFiles();
+        Select(dialog, name: "keep.oasg");
+        dialog.AskToDelete();
+
+        dialog.Window.Visible = false;
+
+        if (fixture.Message.Window.Visible && fixture.Message.YesNoPanel.Visible)
+        {
+            fixture.Message.YesBtnClick();
+        }
+
+        Assert.True(File.Exists(host));
+        Assert.False(fixture.Message.Window.Visible);
+        Assert.True(dialog.FileList.Items.IndexOf("other.oasg") >= 0);
+    }
+
+    [Fact]
+    public void ClosingTheFileWindowAnswersAWaitingQuestionNo()
+    {
+        UseLayers();
+        string host = WriteUser("keep.oasg");
+        using DialogFixture fixture = new();
+        FileDialogWindow dialog = fixture.Dialog;
+        dialog.Window.Hidden += (_, _) => dialog.FileDialogHide();
+        dialog.Window.Visible = true;
+        dialog.FindFiles();
+        Select(dialog, name: "keep.oasg");
+        MessageDialog.ShowNotice(fixture.Message, "a notice");
+        dialog.AskToDelete();
+
+        dialog.Window.Visible = false;
+        if (fixture.Message.Window.Visible && fixture.Message.OKPanel.Visible)
+        {
+            fixture.Message.OKBtnClick();
+        }
+
+        Assert.True(File.Exists(host));
+        Assert.False(fixture.Message.YesNoPanel.Visible);
+    }
+
+    [Fact]
+    public void ASecondDeleteWhileTheQuestionWaitsDoesNothing()
+    {
+        UseLayers();
+        string host = WriteUser("keep.oasg");
+        using DialogFixture fixture = new();
+        FileDialogWindow dialog = fixture.Dialog;
+        dialog.Window.Visible = true;
+        dialog.FindFiles();
+        Select(dialog, name: "keep.oasg");
+        MessageDialog.ShowNotice(fixture.Message, "a notice");
+        dialog.AskToDelete();
+        dialog.AskToDelete();
+
+        Assert.False(fixture.Message.YesNoPanel.Visible);
+        Assert.Contains("a notice", fixture.Message.MessageMemo.Items.Text);
+        Assert.True(File.Exists(host));
+
+        fixture.Message.OKBtnClick();
+
+        Assert.True(fixture.Message.YesNoPanel.Visible);
+        Assert.Contains("keep.oasg", fixture.Message.MessageMemo.Items.Text);
+        fixture.Message.YesBtnClick();
+        Assert.False(File.Exists(host));
+        Assert.False(fixture.Message.Window.Visible);
+    }
+
+    [Fact]
+    public void AQuestionDroppedWithoutAnAnswerEndsTheDeleteState()
+    {
+        UseLayers();
+        string host = WriteUser("keep.oasg");
+        using DialogFixture fixture = new();
+        FileDialogWindow dialog = fixture.Dialog;
+        dialog.Window.Visible = true;
+        dialog.FindFiles();
+        Select(dialog, name: "keep.oasg");
+        dialog.AskToDelete();
+        Assert.True(DeleteKeyIsAttached(fixture.Message));
+
+        dialog.ForgetWorld();
+        fixture.Message.ForgetWorld();
+
+        Assert.True(File.Exists(host));
+        Assert.False(DeleteKeyIsAttached(fixture.Message));
+        Assert.False(fixture.Message.Window.Visible);
+        dialog.AskToDelete();
+        Assert.True(fixture.Message.YesNoPanel.Visible);
+        Assert.Contains("keep.oasg", fixture.Message.MessageMemo.Items.Text);
+        fixture.Message.YesBtnClick();
+        Assert.False(File.Exists(host));
+        Assert.False(fixture.Message.Window.Visible);
+    }
+
+    [Fact]
+    public void TheLoadWindowClearsTheNameOfTheLastSave()
+    {
+        UseLayers();
+        string host = WriteUser("only.oasg");
+        using DialogFixture fixture = new();
+        FileDialogWindow dialog = fixture.Dialog;
+        dialog.FindFiles();
+        Select(dialog, name: "only.oasg");
+        dialog.AskToDelete();
+        fixture.Message.YesBtnClick();
+
+        Assert.False(File.Exists(host));
+        Assert.Equal(expected: -1, actual: dialog.FileList.Selected);
+        Assert.Equal(expected: "", actual: dialog.SaveFileNameEdit.Text);
+        Assert.Equal(expected: "", actual: dialog.FileNameEdit.Text);
+    }
+
+    [Fact]
+    public void TheSaveWindowDropsTheRowNameAndKeepsATypedName()
+    {
+        UseLayers();
+        string only = WriteUser("only.oasg");
+        using DialogFixture fixture = new();
+        FileDialogWindow dialog = fixture.Dialog;
+        dialog.Mode = FileDialogMode.Save;
+        dialog.FindFiles();
+        Select(dialog, name: "only.oasg");
+        dialog.AskToDelete();
+        fixture.Message.YesBtnClick();
+
+        Assert.False(File.Exists(only));
+        Assert.Equal(expected: "", actual: dialog.SaveFileNameEdit.Text);
+        Assert.Equal(expected: "", actual: dialog.FileNameEdit.Text);
+
+        string kept = WriteUser("keep.oasg");
+        dialog.FindFiles();
+        Select(dialog, name: "keep.oasg");
+        dialog.SaveFileNameEdit.Text = "typednew";
+        dialog.AskToDelete();
+        fixture.Message.YesBtnClick();
+
+        Assert.False(File.Exists(kept));
+        Assert.Equal(expected: "typednew", actual: dialog.SaveFileNameEdit.Text);
+        Assert.Equal(expected: "typednew", actual: dialog.FileNameEdit.Text);
+    }
+
     private void UseLayers()
     {
         RtlHost.Files = new LayeredFileSystem(Path.Combine(_directory, "root"), userDirectory: Path.Combine(_directory, "user"));
@@ -564,6 +850,33 @@ public sealed class FileDialogDeleteTests : IDisposable
     {
         string path = Path.Combine(_directory, "root", "Save", name);
         File.WriteAllBytes(path, bytes: [1]);
+    }
+
+    private static void Place(UIComponent component, int left, int top, int width, int height)
+    {
+        component.SetWinLeftWithoutInvalidate(left);
+        component.SetWinTopWithoutInvalidate(top);
+        component.SetWinWidthWithoutInvalidate(width);
+        component.SetWinHeightWithoutInvalidate(height);
+    }
+
+    private static void Click(WindowManager manager, int x, int y)
+    {
+        manager.CheckMouseDown(MouseButton.Left, shift: ShiftStates.None, x, y);
+        manager.CheckMouseUp(MouseButton.Left, shift: ShiftStates.None, x, y);
+    }
+
+    private static string RowText(FileDialogWindow dialog)
+    {
+        int selected = dialog.FileList.Selected;
+        return (uint)selected < (uint)dialog.FileList.Items.Count ? dialog.FileList.Items[selected] : "";
+    }
+
+    private static bool DeleteKeyIsAttached(MessageDialog message)
+    {
+        FieldInfo? field = typeof(UIComponent).GetField("KeyPressed", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic);
+        Delegate? handlers = (Delegate?)field?.GetValue(message.Window);
+        return handlers?.GetInvocationList().Any(handler => handler.Method.Name == "DeleteQuestionKey") == true;
     }
 
     private static string GameName(string name)
@@ -736,6 +1049,19 @@ public sealed class FileDialogDeleteTests : IDisposable
             }
 
             return PlayerFiles.Reason(_reason);
+        }
+    }
+
+    private sealed class CompanionStays(IFileSystem inner, string companion) : DelegatingFileSystem(inner)
+    {
+        public override void DeleteOwnCopy(string path)
+        {
+            if (PhysicalFileSystem.SamePath(Inner, first: path, second: companion))
+            {
+                throw new UnauthorizedAccessException(path);
+            }
+
+            base.DeleteOwnCopy(path);
         }
     }
 

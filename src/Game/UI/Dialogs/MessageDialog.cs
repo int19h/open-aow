@@ -204,6 +204,26 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
         PresentMessageEvent(dialog, eventLog, done);
     }
 
+    /// <summary>True when this dialog is showing <paramref name="log"/> or holding it behind a notice.</summary>
+    internal bool Holds(MessageEventLog log) => ReferenceEquals(ShownEvent, log) || ReferenceEquals(_heldEvent, log);
+
+    /// <summary>Answers No for a question that is waiting behind a notice, and leaves the notice up.</summary>
+    internal void DeclineHeld(MessageEventLog log)
+    {
+        if (!ReferenceEquals(_heldEvent, log))
+        {
+            return;
+        }
+
+        ExecuteDoneEvent? done = _heldDone;
+        _heldEvent = null;
+        _heldDone = null;
+        if (log.No())
+        {
+            done?.Invoke(log);
+        }
+    }
+
     private void ShowHeldMessage()
     {
         // Each caller tested that a message waits.
