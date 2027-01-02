@@ -85,11 +85,15 @@ JSON file of one.
 | tap and hold | right button, until the finger lifts |
 | drag on the map, a list or a text | scroll it |
 | drag elsewhere, such as on a scroll bar | drag with the left button |
+| drag to the side on an open book | one page |
 | pinch | zoom the whole screen, up to four times |
 | drag with two fingers | move the zoomed view, and the map when the view is at its end |
 | Pencil squeeze | right button while squeezed, when the system setting is not Off |
 | Pencil double tap | one right click, when the system setting is not Off |
 | Pencil hover | game cursor and tooltips, without scrolling at the map edge |
+| two fingers on a trackpad | move the map in every direction, scroll a list or a text |
+| two fingers to the side on a trackpad | one page of an open book |
+| pinch on a trackpad | zoom the whole screen around the pointer |
 
 No cursor shows for a finger. A mouse, a trackpad or a hovering Pencil has the game's cursor until
 the next touch, and the system's pointer stays hidden. A squeeze during contact cancels that contact.
