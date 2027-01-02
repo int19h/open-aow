@@ -385,7 +385,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     }
                     else
                     {
-                        string turnsLeftText = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [Cp1252.Byte('?')]);
+                        string turnsLeftText = DurationText.FormatUnknownTurnsString(UI.Engine);
                         ResearchStatusLabel.Text = turnsLeftText;
                     }
 
@@ -586,7 +586,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     }
                     else
                     {
-                        string turnsText = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [Cp1252.Byte('?')]);
+                        string turnsText = DurationText.FormatUnknownTurnsString(UI.Engine);
                         costLabel.Text = $"{costLabel.Text} {turnsText}";
                     }
                 }

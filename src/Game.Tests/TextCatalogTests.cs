@@ -105,11 +105,19 @@ public sealed class TextCatalogTests(ITestOutputHelper output)
         return constants;
     }
 
+    /// <summary>The texts of the port with a number in them.</summary>
+    internal static Dictionary<string, PluralText> PortPlurals()
+        => IdentityHashCarrierTests.ProductAssemblies().SelectMany(assembly => assembly.GetTypes()).Where(type => type.IsDefined(typeof(PortTextsAttribute)))
+            .SelectMany(type => type.GetProperties(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)).Where(property => property.PropertyType == typeof(PluralText))
+            .ToDictionary(property => $"OpenAoW/{property.DeclaringType!.Name}.{property.Name}", elementSelector: property => (PluralText)property.GetValue(null)!);
+
     [Fact]
     public void EachPortTextHasFourTranslationsAndItsReferencesStillExist()
     {
         Dictionary<string, string> constants = PortConstants();
         Assert.NotEmpty(constants);
+        Dictionary<string, PluralText> plurals = PortPlurals();
+        Assert.NotEmpty(plurals);
         foreach (string tag in new[] { "en", "de", "fr", "it", "es" })
         {
             PoFile file = EmbeddedTexts.Read(tag);
@@ -118,12 +126,19 @@ public sealed class TextCatalogTests(ITestOutputHelper output)
             {
                 foreach (string reference in entry.References.Where(reference => reference.StartsWith("OpenAoW/", comparisonType: StringComparison.Ordinal)))
                 {
-                    Assert.Equal(constants[reference], entry.Text);
+                    Assert.Equal(entry.Plural is null ? (constants[reference], null) : (plurals[reference].Singular, (string?)plurals[reference].Plural), (entry.Text, entry.Plural));
                 }
             }
 
             if (tag != "en")
             {
+                foreach (string reference in plurals.Keys)
+                {
+                    TextEntry entry = Assert.Single(file.Entries, entry => entry.References.Contains(reference));
+                    Assert.Equal(file.PluralRule!.FormsCount, entry.PluralTranslations.Length);
+                    Assert.DoesNotContain("", collection: entry.PluralTranslations);
+                }
+
                 foreach ((string reference, string text) in constants)
                 {
                     TextEntry entry = Assert.Single(file.Entries, entry => entry.Text == text);

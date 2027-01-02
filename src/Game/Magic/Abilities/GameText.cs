@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Magic.Abilities;
 
@@ -21,7 +22,7 @@ internal static class GameText
 
     internal static string DispelMagicText { get; } = "Dispel Magic";
 
-    internal static string SpellsSuccessfullyDispelledFormat { get; } = "%s spell(s) dispelled";
+    internal static PluralText SpellsSuccessfullyDispelledFormat { get; } = new("%s spell(s) dispelled");
 
     internal static string NotEnoughChannelingPointsText { get; } = "Not enough channeling points";
 
@@ -359,15 +360,11 @@ internal static class GameText
 
     internal static string InfoText { get; } = "Info";
 
-    internal static string TurnsFormat { get; } = "%s turns";
+    internal static PluralText TurnsFormat { get; } = new("%s turn", Plural: "%s turns");
 
-    internal static string TurnLeftFormat { get; } = "%s turn left";
+    internal static PluralText TurnsLeftFormat { get; } = new("%s turn left", Plural: "%s turns left");
 
-    internal static string TurnsLeftFormat { get; } = "%s turns left";
-
-    internal static string DayLeftFormat { get; } = "%s day left";
-
-    internal static string DaysLeftFormat { get; } = "%s days left";
+    internal static PluralText DaysLeftFormat { get; } = new("%s day left", Plural: "%s days left");
 
     internal static string WarningText { get; } = "Warning";
 
@@ -395,9 +392,9 @@ internal static class GameText
 
     internal static string RefugeesJoinText { get; } = "This group wishes to join your forces.";
 
-    internal static string BribeUnitJoinFormat { get; } = "For %s gold pieces, this one offers to join you.";
+    internal static PluralText BribeUnitJoinFormat { get; } = new("For %s gold pieces, this one offers to join you.");
 
-    internal static string BribeUnitsJoinFormat { get; } = "For %s gold pieces, they offer to join you.";
+    internal static PluralText BribeUnitsJoinFormat { get; } = new("For %s gold pieces, they offer to join you.");
 
     internal static string WoodenWallText { get; } = "Wooden Wall";
 
@@ -413,9 +410,9 @@ internal static class GameText
 
     internal static string IsOutOfSightFormat { get; } = "%s is out of sight";
 
-    internal static string DurationDaysFormat { get; } = "(%s/%s days)";
+    internal static PluralText DurationDaysFormat { get; } = new("(%s/%s days)");
 
-    internal static string DurationCombatTurnFormat { get; } = "(%s/%s turns)";
+    internal static PluralText DurationCombatTurnFormat { get; } = new("(%s/%s turns)");
 
     internal static string DurationEntireCombatText { get; } = "(combat only)";
 
@@ -439,9 +436,7 @@ internal static class GameText
 
     internal static string PartyJoinText { get; } = "Party Join";
 
-    internal static string MadeLevelFormat { get; } = "%s made a level";
-
-    internal static string MadeLevelsFormat { get; } = "%s made %d levels";
+    internal static PluralText MadeLevelsFormat { get; } = new("%s made a level", Plural: "%s made %d levels");
 
     internal static string ItemBagText { get; } = "Item Bag";
 

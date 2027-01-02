@@ -37,16 +37,8 @@ public partial class HeroUpgradeEventLog(CustomNode? owner, EngineObject holder)
         Hero? hero = Engine.StrategicMap.UnitControl.FindUnit<Hero>(UnitId);
         if (hero is not null)
         {
-            if (NewLevel - OldLevel == 1)
-            {
-                string name = hero.GetName();
-                return AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.MadeLevelFormat), arguments: [name]);
-            }
-            else
-            {
-                string name = hero.GetName();
-                return AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.MadeLevelsFormat), arguments: [name, (NewLevel - OldLevel)]);
-            }
+            int levelsCount = NewLevel - OldLevel;
+            return AbilityRules.Format(AbilityRules.TranslatePlural(Engine, text: GameText.MadeLevelsFormat, count: levelsCount), arguments: [hero.GetName(), levelsCount]);
         }
 
         return "";

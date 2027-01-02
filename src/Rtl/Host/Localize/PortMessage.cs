@@ -25,8 +25,31 @@ public static class PortMessage
     /// fit the translation give the English sentence, and values that do not fit that either give the English text as it is.
     /// </summary>
     public static string Format(string text, params ReadOnlySpan<FormatArg> arguments)
+        => Fill(Translate(text), text: text, arguments: arguments);
+
+    /// <summary>
+    /// The same for a text with a number in it. The language picks its form by the number, and the number is one of the values
+    /// too.
+    /// </summary>
+    public static string FormatPlural(PluralText text, long count, params ReadOnlySpan<FormatArg> arguments)
     {
-        string translated = Translate(text);
+        string english = text.English(count);
+        string translated;
+        try
+        {
+            translated = LocalizationRuntime.Catalog(LocalizationRuntime.RunningTag).Plural(text.Singular, text.Plural, count, place: new(TextPlace.PortDomain));
+        }
+        catch (Exception error)
+        {
+            NoteFailure(error);
+            translated = english;
+        }
+
+        return Fill(translated, text: english, arguments: arguments);
+    }
+
+    private static string Fill(string translated, string text, ReadOnlySpan<FormatArg> arguments)
+    {
         try
         {
             return DelphiFormat.Format(translated, args: arguments);

@@ -5,7 +5,9 @@ using Aow.Formats.Tree;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.World.Map;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Commands;
 
@@ -44,8 +46,7 @@ public class EndTurnTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 {
                     Player player = engineStrategicMap.Players[Player];
                     string raceNamesPlural = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[player.RequiredRace]);
-                    string translatedText = AbilityRules.TranslateResourceString(Engine, text: s_finishedTheirTurnText);
-                    Engine.StrategicMap.ShowMessage($"{raceNamesPlural} {translatedText}");
+                    Engine.StrategicMap.ShowMessage(PortMessage.Format(PortText.RaceFinishedTurn, arguments: [raceNamesPlural]));
                 }
             }
 
@@ -61,8 +62,6 @@ public class EndTurnTokenEvent(CustomNode? owner) : TokenEvent(owner)
             return ExecuteResult.DoneHalt;
         }
     }
-
-    private static readonly string s_finishedTheirTurnText = "finished their turn";
 }
 
 public enum EndTurnTokenEventMode : byte

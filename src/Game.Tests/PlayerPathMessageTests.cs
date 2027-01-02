@@ -157,7 +157,9 @@ public sealed class PlayerPathMessageTests
         using IDisposable desktop = RtlHost.IsolatePlayerSeesFiles(sees: true);
         Assert.Equal("Save/north.oasg", PlayerFiles.Name("Save/north.oasg"));
         Assert.Equal("Attachment directory: Save/north.oasg", Pop3Dialog.AttachmentDirectoryLabelText("Attachment directory: %s", attachmentDirectory: "Save/north.oasg"));
-        Assert.Equal(Path.Combine("Text", "nl", "cut.po"), LanguageFiles.ReportedName(Path.Combine(home.Game, "Text", "nl", "cut.po"), tag: "nl"));
+        // The game names a language file with the separator of the original on every system.
+        string language = DelphiPaths.Combine(DelphiPaths.Combine(DelphiPaths.Combine(home.Game, name: "Text"), name: "nl"), name: "cut.po");
+        Assert.Equal(Path.Combine("Text", "nl", "cut.po"), LanguageFiles.ReportedName(language, tag: "nl"));
     }
 
     [Fact]
@@ -311,15 +313,15 @@ public sealed class PlayerPathMessageTests
                 PortMessage.Format(PortText.LanguageFileBroken, arguments: [relative, "3"])),
             new("unseen", Phone: PortText.SaveFolderUnreadable + "\nSave", Actual: () => FileDialogWindow.UnseenFileText(home.Save) ?? "", Desktop: () =>
                 $"{PortMessage.Translate(PortText.SaveFolderUnreadable)}\n{RtlHost.Files.HostPath(home.ParentOf(home.Save) + home.Separator)}"),
-            new("dropped", Phone: PortText.DroppedObject + "\nUnit at root.Units[0]: lost at notes.txt", Actual: () => Listed(home.Save, lost, error: new InvalidDataException(lost)), Desktop: () => string.Join(separator: "\n", values:
+            new("dropped", Phone: PortText.DroppedObjects.Singular + "\nUnit at root.Units[0]: lost at notes.txt", Actual: () => Listed(home.Save, lost, error: new InvalidDataException(lost)), Desktop: () => string.Join(separator: "\n", values:
             [
-                PortMessage.Translate(PortText.DroppedObject),
+                PortMessage.FormatPlural(PortText.DroppedObjects, count: 1, arguments: [1]),
                 DialogLine(PortMessage.Format(PortText.DroppedObjectLine, arguments: ["Unit", "root.Units[0]", lost])),
                 PortMessage.Translate(PortText.FullDroppedList),
             ])),
-            new("dropped by the system", Phone: PortText.DroppedObject + "\nUnit at root.Units[0]: The system does not let the game use the file.", Actual: () => Listed(home.Save, lost, error: new UnauthorizedAccessException(lost)), Desktop: () => string.Join(separator: "\n", values:
+            new("dropped by the system", Phone: PortText.DroppedObjects.Singular + "\nUnit at root.Units[0]: The system does not let the game use the file.", Actual: () => Listed(home.Save, lost, error: new UnauthorizedAccessException(lost)), Desktop: () => string.Join(separator: "\n", values:
             [
-                PortMessage.Translate(PortText.DroppedObject),
+                PortMessage.FormatPlural(PortText.DroppedObjects, count: 1, arguments: [1]),
                 DialogLine(PortMessage.Format(PortText.DroppedObjectLine, arguments: ["Unit", "root.Units[0]", lost])),
                 PortMessage.Translate(PortText.FullDroppedList),
             ])),

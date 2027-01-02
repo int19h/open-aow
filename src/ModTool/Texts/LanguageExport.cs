@@ -63,7 +63,13 @@ internal static partial class LanguageExport
                 LanguageHeader.SetField(document, name: name, value: value);
             }
 
-            document.Entries.AddRange(entries[i]);
+            if (PluralRule.Of(tag) is { } rule)
+            {
+                LanguageHeader.SetField(document, name: LanguageHeader.PluralForms, value: rule.Text);
+            }
+
+            int formsCount = (PluralRule.Of(tag) ?? PluralRule.OneAndMany).FormsCount;
+            document.Entries.AddRange(entries[i].Select(entry => entry.Text.Plural is null ? entry : WithEmptyForms(entry, formsCount)));
             LanguageMerge.LabelSameTexts(document.Entries);
             files.Add(new(s_files[i].Name, document));
         }
@@ -71,18 +77,22 @@ internal static partial class LanguageExport
         return new(files);
     }
 
+    /// <summary>The entry without a translation, with a line for each form of the language.</summary>
+    internal static PoEntry WithEmptyForms(PoEntry entry, int formsCount)
+        => entry with { Text = entry.Text with { PluralTranslations = [.. Enumerable.Repeat("", count: formsCount)] } };
+
     // One text is one entry for all its places, unless the original translates it in different ways. The name of the
     // language stands at a place of the port, and that entry serves no other place.
     private static List<Group> Groups(IReadOnlyList<PlacedText> texts)
     {
         List<Group> groups = [];
-        Dictionary<(string Text, bool IsOfPort, bool IsOfAddedMap, string Official), Group> byTranslation = [];
+        Dictionary<(string Text, string? Plural, bool IsOfPort, bool IsOfAddedMap, string Official), Group> byTranslation = [];
         foreach (PlacedText text in texts)
         {
-            (string, bool, bool, string) key = (text.Text, text.Domain == TextPlace.PortDomain, text.IsOfAddedMap, string.Join('\0', values: text.Official));
+            (string, string?, bool, bool, string) key = (text.Text, text.Plural, text.Domain == TextPlace.PortDomain, text.IsOfAddedMap, string.Join('\0', values: text.Official.Concat(text.OfficialPlural.IsDefault ? [] : text.OfficialPlural)));
             if (!byTranslation.TryGetValue(key, out Group? group))
             {
-                group = new(text.Text, text.Official, text.IsOfAddedMap);
+                group = new(text);
                 byTranslation.Add(key, value: group);
                 groups.Add(group);
             }
@@ -99,9 +109,10 @@ internal static partial class LanguageExport
     {
         string official = string.Join(separator: " | ", values: group.Official
             .Select((text, index) => (Tag: s_officialTags[index], Text: text))
-            .Where(translation => !string.IsNullOrWhiteSpace(translation.Text) && translation.Text != group.Text)
-            .Select(translation => $"{translation.Tag}: {OneLine(translation.Text)}"));
-        return new(new(group.Text, Translation: "", References: [.. group.References], Flags: Value.IsMatch(group.Text) ? ["object-pascal-format"] : []),
+            .Select((translation, index) => (translation.Tag, translation.Text, Plural: group.OfficialPlural.IsDefault ? translation.Text : group.OfficialPlural[index]))
+            .Where(translation => (!string.IsNullOrWhiteSpace(translation.Text) && translation.Text != group.Text) || (!string.IsNullOrWhiteSpace(translation.Plural) && translation.Plural != (group.Plural ?? group.Text)))
+            .Select(translation => translation.Plural == translation.Text ? $"{translation.Tag}: {OneLine(translation.Text)}" : $"{translation.Tag}: {OneLine(translation.Text)} / {OneLine(translation.Plural)}"));
+        return new(new(group.Text, Translation: "", References: [.. group.References], Flags: Value.IsMatch(group.Text) || Value.IsMatch(group.Plural ?? "") ? ["object-pascal-format"] : [], Plural: group.Plural),
             Notes: [], TextNotes: [.. group.Notes.Select(note => $" {note}"), .. group.IsReached ? [] : new[] { UnreachedNote }, .. official.Length == 0 ? [] : new[] { $" {official}" }]);
     }
 
@@ -134,11 +145,13 @@ internal static partial class LanguageExport
     [GeneratedRegex(@"%(\d+:)?-?\d*(\.\d+)?[a-zA-Z]", RegexOptions.CultureInvariant)]
     private static partial Regex Value { get; }
 
-    private sealed class Group(string text, ImmutableArray<string> official, bool isOfAddedMap)
+    private sealed class Group(PlacedText text)
     {
-        public string Text { get; } = text;
-        public ImmutableArray<string> Official { get; } = official;
-        public bool IsOfAddedMap { get; } = isOfAddedMap;
+        public string Text { get; } = text.Text;
+        public string? Plural { get; } = text.Plural;
+        public ImmutableArray<string> Official { get; } = text.Official;
+        public ImmutableArray<string> OfficialPlural { get; } = text.OfficialPlural;
+        public bool IsOfAddedMap { get; } = text.IsOfAddedMap;
         public bool IsReached { get; set; }
         public List<string> References { get; } = [];
         public List<string> Notes { get; } = [];

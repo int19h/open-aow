@@ -149,13 +149,13 @@ public sealed class LanguageCheckTests(ITestOutputHelper output)
     [Fact]
     public void EachFormForSeveralNumbersIsChecked()
     {
-        const string start = "#: ResStr\nmsgid \"One ship\"\nmsgid_plural \"%d ships\"\n";
+        const string start = "msgid \"\"\nmsgstr \"\"\n\"Plural-Forms: nplurals=2; plural=(n != 1);\\n\"\n\n#: ResStr\nmsgid \"One ship\"\nmsgid_plural \"%d ships\"\n";
         using Folder good = new(("1.po", start + "msgstr[0] \"Unu navo\"\nmsgstr[1] \"%d navoj\"\n"));
         Assert.Empty(Files(good.Path).Mistakes);
 
         using Folder bad = new(("1.po", start + "msgstr[0] \"Unu navo \u0142\"\nmsgstr[1] \"%s navoj\"\n"));
         IReadOnlyDictionary<Mistake, List<string>> mistakes = Files(bad.Path).Mistakes;
-        Assert.Equal<string>(["1.po, line 2: One ship -> %s navoj"], actual: mistakes[Mistake.Values]);
+        Assert.Equal<string>(["1.po, line 6: One ship -> %s navoj"], actual: mistakes[Mistake.Values]);
         Assert.Equal<string>(["1.po: \u0142 (U+0142), 1 times"], actual: mistakes[Mistake.Characters]);
 
         LanguageFolder export = new([new LanguageFile("1.po", document: Document(start + "msgstr[0] \"\"\nmsgstr[1] \"\"\n"))]);
@@ -274,7 +274,7 @@ public sealed class LanguageCheckTests(ITestOutputHelper output)
     {
         IReadOnlyList<ShownText> english = [];
         WindowLayoutCheck.Boot(640, 480, body: (form, _) => english = ShownText.Of(form));
-        LanguageFolder export = LanguageExport.From(GameTexts.Collect(InstalledGame.Dictionaries(InstalledSave.Root), asked: [], codeNames: CodeTexts.Read(), codeTexts: CodeTexts.Literals()), tag: "");
+        LanguageFolder export = LanguageExport.From(GameTexts.Collect(InstalledGame.Dictionaries(InstalledSave.Root), asked: [], codeNames: CodeTexts.Read(), codeTexts: CodeTexts.Literals(), plurals: CodeTexts.Plurals()), tag: "");
         TestLanguage.Fill(export);
         using Folder folder = new([.. export.Files.Select(file => (file.Name, file.Document.ToString()))]);
         Assert.Empty(Files(folder.Path).Mistakes);
@@ -308,7 +308,8 @@ public sealed class LanguageCheckTests(ITestOutputHelper output)
     public void EveryLanguageFileOfTheRepositoryIsOneOfThePortOrHasCodes()
     {
         string root = TestData.RepositoryRoot ?? throw new DirectoryNotFoundException(TestData.MissingRootMessage);
-        string[] files = [.. new[] { "src", "docs", "testdata" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), searchPattern: "*.po", searchOption: SearchOption.AllDirectories))
+        // A copy of the tree for a check can lack docs.
+        string[] files = [.. new[] { "src", "docs", "testdata" }.Where(folder => Directory.Exists(Path.Combine(root, folder))).SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), searchPattern: "*.po", searchOption: SearchOption.AllDirectories))
             .Select(path => Path.GetRelativePath(root, path).Replace('\\', newChar: '/')).Where(path => !path.Contains("/obj/", comparisonType: StringComparison.Ordinal) && !path.Contains("/bin/", comparisonType: StringComparison.Ordinal))];
         Assert.Contains("src/Game/Text/de/openaow.po", collection: files);
         Assert.DoesNotContain(files, filter: path => !path.EndsWith("/openaow.po", comparisonType: StringComparison.Ordinal) && !path.StartsWith("testdata/language/zz/", comparisonType: StringComparison.Ordinal)

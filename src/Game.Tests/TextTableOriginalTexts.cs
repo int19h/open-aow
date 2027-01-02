@@ -25,6 +25,13 @@ public sealed partial class TextTableTests
     {
         Dictionary<string, string[]> tables = new(StringComparer.Ordinal)
         {
+            // The original joins a kind of intf_P1_14.inc line 41 (TDamageTypeRStr) with DamageRStr. The port has each pair as
+            // one text (deviations.md section 374).
+            ["Aow.Game.UI.Dialogs.CombatMapEvents.s_damageKinds"] =
+            [
+                "Fire Damage", "Cold Damage", "Lightning Damage", "Magic Damage", "Poison Damage", "Death Damage", "Holy Damage",
+                "Physical Damage", "Wall Damage",
+            ],
             // intf_P1_14.inc line 43, TCombatModeRStr. TCombatMode is intf_P1_01.inc line 458. The strings are
             // NoneRStr (intf_P2_10.inc line 146), MeleeRStr and TouchRStr line 201, ShortRangeRStr and
             // MediumRangeRStr line 202, and LongRangeRStr line 203.

@@ -10,6 +10,7 @@ using Aow.Game.Session;
 using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiFormat;
 
 namespace Aow.Game.World.Structures;
@@ -49,16 +50,8 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
 
                 if (PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer) == tokenEvent.Param)
                 {
-                    if (arenaTokenEvent.UnitIds.Count == 1)
-                    {
-                        string oneUnitTrained = AbilityRules.TranslateResourceString(Engine, text: s_oneUnitTrainedText);
-                        Engine.StrategicMap.ShowMessage(oneUnitTrained);
-                    }
-                    else
-                    {
-                        string message = Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsTrainedFormat), args: [arenaTokenEvent.UnitIds.Count.ToString(CultureInfo.InvariantCulture)]);
-                        Engine.StrategicMap.ShowMessage(message);
-                    }
+                    int count = arenaTokenEvent.UnitIds.Count;
+                    Engine.StrategicMap.ShowMessage(Format(AbilityRules.TranslatePlural(Engine, text: s_unitsTrainedFormat, count: count), args: [count.ToString(CultureInfo.InvariantCulture)]));
                 }
             }
         }
@@ -205,8 +198,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
         }
     }
 
-    private static readonly string s_oneUnitTrainedText = "1 unit trained";
-    private static readonly string s_unitsTrainedFormat = "%s units trained";
+    private static readonly PluralText s_unitsTrainedFormat = new("1 unit trained", Plural: "%s units trained");
 
     public new class Resource : StructureResource
     {

@@ -83,6 +83,8 @@ public static class AbilityRules
     // engine (no dictionary) returns it unchanged too, as GameEngine.TranslateText does.
     internal static string TranslateResourceString(GameEngine? engine, string text) => engine?.DictionaryOrNull is not null ? engine.TranslateResourceString(text) : text;
 
+    internal static string TranslatePlural(GameEngine? engine, PluralText text, long? count) => engine?.DictionaryOrNull is not null ? engine.TranslatePlural(text, count) : text.English(count);
+
     // A text of the port (PortText) for a refusal that the original gives no text (issue 733). The mode that reproduces the
     // original keeps the refusal without a text, because a compared run (oracle, dialog comparison, frames) reads the text of
     // a verdict.
