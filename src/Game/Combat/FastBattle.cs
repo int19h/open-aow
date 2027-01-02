@@ -170,7 +170,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         {
             foreach (CombatObject target in Sides[(int)CombatSideIndex.Defender])
             {
-                if (source is CombatUnit sourceUnit && target is CombatUnit { IsEnabled: true } && ReachesBehindWall(sourceUnit, target: target, situation: GetWallSituation(source, target)))
+                if (source is CombatUnit sourceUnit && target is CombatUnit { IsEnabled: true } && ReachesBehindWall(sourceUnit, target: target, situation: GetWallSituation(source, target), canTouch: true))
                 {
                     return true;
                 }
@@ -180,7 +180,9 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         return false;
     }
 
-    private bool ReachesBehindWall(CombatUnit source, CombatObject target, WallSituation situation)
+    // A touch asks the parties of the battle where its target stands. Without them canTouch is false, because nobody touches
+    // a target behind a standing wall.
+    private bool ReachesBehindWall(CombatUnit source, CombatObject target, WallSituation situation, bool canTouch)
     {
         // A locked unit takes no command in the round (ExecuteCombatRound).
         if (!source.IsEnabled || source.IsLocked())
@@ -192,7 +194,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         for (int i = abilities.Count - 1; i >= 0; i--)
         {
             Ability ability = abilities[i];
-            if (source.GetAbilityEnabled(ability.AbilityId) && ability.FastBattleGetDamageValues(source, defender: target, wallSituation: situation, damageValues: default).SourceDamage > 0)
+            if ((canTouch || ability is not TouchAbility) && source.GetAbilityEnabled(ability.AbilityId) && Hurts(ability.FastBattleGetDamageValues(source, defender: target, wallSituation: situation, damageValues: default), target: target))
             {
                 return true;
             }
@@ -214,7 +216,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         using FastBattle battle = new(null) { Holder = map };
         _ = battle.Setup(attackers[0].Player, attackerRelation: 0, attackerX: place.X, attackerY: place.Y, attackerMapLevel: place.MapLevel, defenderPlayer: PlayerId.Independent, defenderRelation: 0, x: place.X, y: place.Y, mapLevel: place.MapLevel, logActions: false);
         CombatData data = battle.CombatData;
-        CombatObject[] targets = defenders is null ? [new UnknownDefender { Holder = battle.CreationHolder() }] : [.. defenders.Select(troop => battle.AddProbe(troop, side: CombatSideIndex.Defender, combatPlayer: data.DefenderPlayer))];
+        CombatObject[] targets = defenders is null ? [new CombatObject(null) { Holder = battle.CreationHolder() }] : [.. defenders.Select(troop => battle.AddProbe(troop, side: CombatSideIndex.Defender, combatPlayer: data.DefenderPlayer))];
         int breakerCount = 0, crosserCount = 0, reacherCount = 0, heldUpCount = 0;
         foreach (Troop troop in attackers)
         {
@@ -228,7 +230,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
             {
                 crosserCount++;
             }
-            else if (Array.Exists(targets, target => battle.ReachesBehindWall(unit, target: target, situation: WallSituation.Target)))
+            else if (Array.Exists(targets, target => battle.ReachesBehindWall(unit, target: target, situation: WallSituation.Target, canTouch: false)))
             {
                 reacherCount++;
             }
@@ -253,11 +255,10 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         return unit;
     }
 
-    // Any attack that gets to it hurts it.
-    private sealed class UnknownDefender() : CombatObject(null)
-    {
-        public override int HitPoints => 1;
-    }
+    // Whether an attack takes hit points of the target. A bare combat object stands for somebody of whom nothing is known, and
+    // it has no hit points that limit the expected damage, so the full damage of the attack answers there.
+    private static bool Hurts(AbilityDamageValues values, CombatObject target)
+        => (target is CombatUnit ? values.SourceDamage : values.SourceCost) > 0;
 
     // Whether the unit has a combat spell it can cast in this battle that damages the target across the
     // wall situation. The tests are the spell command's: a human caster with a strategic cast in progress
@@ -283,7 +284,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                 if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat))
                 {
                     AbilityDamageValues values = spell.FastBattleGetDamageValues(source, target: target, wallSituation: situation, values: default);
-                    if (values.SourceDamage > 0)
+                    if (Hurts(values, target: target))
                     {
                         return true;
                     }
@@ -299,7 +300,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                     && troop.CanCastSpellInstantly(spell.SpellId, mana: spell.CastingManaWithOriginalSlip).IsAllowed)
                 {
                     AbilityDamageValues values = spell.FastBattleGetDamageValues(source, target: target, wallSituation: situation, values: default);
-                    if (values.SourceDamage > 0)
+                    if (Hurts(values, target: target))
                     {
                         return true;
                     }

@@ -116,6 +116,30 @@ public sealed class SeatPlayGrowthTests(ITestOutputHelper output) : SeatPlayTest
             Check(names, wall: wall, isEmpty: false, expected: guarded);
         }
 
+        // Somebody of whom nothing is known answers like a plain unit, for each unit of the game and for the leader.
+        UnitResourceList resources = map.Engine.GamePack.UnitResources;
+        Troop[] plain = [.. RaiseNamed(PlayerId.Independent, names: ["Orc Swordsman"]).Army.Units];
+        List<WallOutlook> outlooks = [];
+        foreach (Troop troop in Enumerable.Range(0, count: resources.Count).Select(resources.GetUnitResourceOrNull).OfType<UnitResource>().Select(UnitOf).Append<Troop>(map.Players[s_seat].Leader!))
+        {
+            WallOutlook unknown = FastBattle.ReadWallOutlook(map, attackers: [troop], defenders: null, place: PlaceOf(town));
+            Assert.Equal((troop.GetName(), FastBattle.ReadWallOutlook(map, attackers: [troop], defenders: plain, place: PlaceOf(town))), (troop.GetName(), unknown));
+            outlooks.Add(unknown);
+        }
+
+        Assert.Contains(outlooks, static outlook => outlook.ReacherCount != 0);
+        Assert.Contains(outlooks, static outlook => outlook.HeldUpCount != 0);
+
+        Unit UnitOf(UnitResource resource)
+        {
+            Unit unit = new(null) { Holder = map, Player = s_seat };
+            unit.SetUnitResource(resource);
+            ArmyHexSprite sprite = new(null) { Holder = map };
+            sprite.Army.SetPlayer(s_seat);
+            Assert.True(sprite.Army.AddUnit(unit));
+            return unit;
+        }
+
         string NameOfUnit(Predicate<Unit> isWanted) => NewUnit(map, player: s_seat, isWanted: isWanted).GetName();
 
         void Check(string[] names, int wall, bool isEmpty, string expected)

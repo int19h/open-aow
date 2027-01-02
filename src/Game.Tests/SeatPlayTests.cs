@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
@@ -417,11 +418,13 @@ public sealed class SeatPlayTests(ITestOutputHelper output) : SeatPlayTestBase(o
         _ = Assert.Throws<ArgumentException>(() => HostRequest.Parse([.. run, "--model-seat", "3", "--model-files", "files", "--cpu-humans"]));
     }
 
+    // The data has the signs as escapes, because a runner prints it as the name of the test.
     [Theory]
-    [InlineData("Go \u2192 north\u202fnow \u2212 \u201efast\u201f", "Go -> north now - \"fast\"")]
-    [InlineData("a\u2013b \u201cc\u201d d\u2026 \u00e9", "a\u2013b \u201cc\u201d d\u2026 \u00e9")]
-    [InlineData("\u4e2d \U0001f600\n!", "? ? !")]
-    public void ThePanelShowsCommonSignsInTheirPlainForm(string line, string expected) => Assert.Equal(expected, actual: SeatText.Readable(line));
+    [InlineData(@"Go \u2192 north\u202fnow \u2212 \u201efast\u201f", "Go -> north now - \"fast\"")]
+    [InlineData(@"a\u2013b \u201cc\u201d d\u2026 \u00e9", @"a\u2013b \u201cc\u201d d\u2026 \u00e9")]
+    [InlineData(@"\u4e2d \ud83d\ude00\n!", "? ? !")]
+    public void ThePanelShowsCommonSignsInTheirPlainForm(string line, string expected)
+        => Assert.Equal(Regex.Unescape(expected), actual: SeatText.Readable(Regex.Unescape(line)));
 
     [Fact]
     public void OnlyTheseWindowsStopAHeadlessRun()
