@@ -168,6 +168,88 @@ public sealed class SeatPlaySightingTests(ITestOutputHelper output) : SeatPlayTe
         Assert.DoesNotContain(Facts(scout), static line => line.Contains("went away", comparisonType: StringComparison.Ordinal));
     });
 
+    // Terra lost the line of an army of six that stood near its mine, because others took the mine in the same night.
+    [InstalledCreateFact]
+    public Task AnArmyIsOnlyOverWhenTheSeatKnowsIt() => RunAlone(static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        Press(form, button: "Seat10Btn");
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        map.Players.SetDiplomaticRelation(s_seat, otherPlayer: s_enemy, relation: DiplomaticRelation.War);
+
+        // The outpost falls in its battle, and nobody looks at the land there anymore. One army watched, and the other one won with fewer units.
+        (ArmyHexSprite outpost, _, MapCoordinate post, _) = Outpost(map);
+        MapCoordinate[] near = [.. map.MapContainer[0].Fields.ToArray().Where(field => IsFree(map, field: field, terrain: TerrainType.Grass) && outpost.Army.CanPlace(field.HexX, field.HexY, mapLevel: 0))
+            .Select(static field => field.MapCoordinate).Where(field => SeatScout.Distance(field, second: post) is 1 or 3)];
+        MapCoordinate arena = near.First(field => SeatScout.Distance(field, second: post) == 1 && near.Any(other => SeatScout.Distance(other, second: field) == 4));
+        MapCoordinate balcony = near.First(field => SeatScout.Distance(field, second: arena) == 4);
+        ArmyHexSprite watcher = Raise(map, player: s_enemy, isConcealed: false), winner = RaiseStrong(s_enemy);
+        Troop weakling = NewUnit(map, player: s_enemy, isWanted: static unit => unit.GetHitPoints() == 1 || unit.UnitLevel == 1);
+        Assert.True(winner.Army.AddUnit(weakling));
+        weakling.SetHitPoints(1);
+        Put(map, sprite: watcher, place: balcony);
+        Put(map, sprite: winner, place: arena);
+        SeatScout scout = Watch(map);
+        int watcherNumber = NumberAt(balcony), winnerNumber = NumberAt(arena);
+        SeatGroup fallen = SeatGroup.Of(outpost.Army);
+        Attack(outpost, target: winnerNumber);
+        Assert.Equal(0, actual: scout.CountAlive(fallen.Units));
+        string[] after = Facts(scout);
+        Assert.True(map.FoggedForPlayer(balcony.X, balcony.Y, mapLevel: 0, player: s_seat));
+        Assert.Contains(after, line => line.StartsWith($"E{watcherNumber} ", comparisonType: StringComparison.Ordinal) && line.Contains($"{SeatView.PlaceText(balcony)} last seen day 1", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(after, line => line.StartsWith($"E{winnerNumber} ", comparisonType: StringComparison.Ordinal) && line.Contains($"{SeatView.PlaceText(arena)} last seen day 1", comparisonType: StringComparison.Ordinal));
+        Assert.Equal(SeatUnits.FindArmy(map, location: arena)!.Army.Units.Select(static troop => troop.GetHitPoints()), actual: scout.FindContact(winnerNumber)!.Units.Select(static unit => unit.HitPoints));
+
+        // The army that fell is over, and the same battle ends nobody else.
+        ArmyHexSprite avenger = RaiseStrong(s_seat);
+        Put(map, sprite: avenger, place: post);
+        _ = Facts(scout);
+        ArmyHexSprite victim = Raise(map, player: s_enemy, isConcealed: false);
+        MapCoordinate other = near.First(field => SeatScout.Distance(field, second: post) == 1 && SeatScout.Distance(field, second: arena) == 2 && SeatScout.Distance(field, second: balcony) > 2);
+        Put(map, sprite: SeatUnits.FindArmy(map, location: arena)!, place: FoggedField(map));
+        Put(map, sprite: victim, place: other);
+        _ = Facts(scout);
+        int victimNumber = NumberAt(other);
+        Attack(avenger, target: victimNumber);
+        after = Facts(scout);
+        Assert.Null(scout.FindContact(victimNumber));
+        Assert.DoesNotContain(after, line => line.StartsWith($"E{victimNumber} ", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(after, line => line.StartsWith($"E{watcherNumber} ", comparisonType: StringComparison.Ordinal) && line.Contains("seen now", comparisonType: StringComparison.Ordinal));
+        Assert.True(scout.FindContact(winnerNumber) is { HasLeft: true });
+
+        // A journey that stopped for an army says what became of it, because the view has no line for it anymore.
+        ArmyHexSprite guest = Raise(map, player: s_enemy, isConcealed: false), host = SeatUnits.FindArmy(map, location: balcony)!;
+        Put(map, sprite: guest, place: arena);
+        _ = Facts(scout);
+        int guestNumber = NumberAt(arena);
+        SeatGroup travelers = SeatGroup.Of(map.Players[s_seat].Armies[0]);
+        string alarm = SeatScout.AlarmStop(scout.FindContact(guestNumber)!).Text;
+        scout.Keep(new SeatJourney { Group = travelers, Target = new SeatTarget("the land", Place: post), Place = scout.FindUnits(travelers.Units)!.Value, KnownArmies = [], StopReason = alarm, StopContact = guestNumber });
+        Assert.True(host.Army.AddUnit(guest.Army.Units[0]));
+        guest.Owner = null;
+        Assert.Contains(Facts(scout), line => line.Contains($"{alarm} It is a part of E{watcherNumber} now.", comparisonType: StringComparison.Ordinal));
+
+        int NumberAt(MapCoordinate place) => Assert.Single(scout.Contacts, contact => contact.IsSeen && contact.Place == place).Number;
+
+        void Attack(ArmyHexSprite attacker, int target)
+        {
+            string handle = $"{SeatGroup.Of(attacker.Army).Name}.attack.E{target}";
+            _ = Carry(form, scout: scout, offer: Assert.Single(SeatView.Read(scout, play: 1, decision: 1).Offers, offer => offer.Handle == handle));
+        }
+
+        ArmyHexSprite RaiseStrong(PlayerId player)
+        {
+            ArmyHexSprite army = new(null) { Holder = map };
+            army.Army.SetPlayer(player);
+            for (int i = 0; i < 4; i++)
+            {
+                Assert.True(army.Army.AddUnit(NewUnit(map, player: player, isWanted: static unit => unit.GetAttack() >= 6 && unit.GetHitPoints() >= 12 && unit.MoveTypes.Contains(MoveTypes.Walking))));
+            }
+
+            return army;
+        }
+    });
+
     [InstalledCreateFact]
     public Task AUnitThatHidesChangesNoWordAndNoOffer() => RunAlone(static (form, rival) =>
     {
@@ -328,7 +410,7 @@ public sealed class SeatPlaySightingTests(ITestOutputHelper output) : SeatPlayTe
         Assert.DoesNotContain("Conquer", goal);
 
         // A scenario without leaders on the map takes the leader away on its first day.
-        Assert.Contains("Protect your leader.", rival.Status.View[0]);
+        Assert.Contains("You lose the game when your leader dies.", rival.Status.View[0]);
         Assert.DoesNotContain(rival.Status.View, static line => line.Contains("No unit of yours can cast", comparisonType: StringComparison.Ordinal));
         map.Players[s_seat].Leader!.Owner = null;
         IReadOnlyList<string> lines = SeatView.Read(Watch(map), play: 1, decision: 1).Lines;

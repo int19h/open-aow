@@ -1722,17 +1722,25 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         return result;
     }
 
+    /// <summary>The city rebels when a number from 0 to 99 is not above this, or never for null.</summary>
+    private static int? RebellionRollOf(CivilStatus status) => status switch
+    {
+        CivilStatus.Unruly => 50,
+        CivilStatus.Unrest => 10,
+        CivilStatus.Stable or CivilStatus.Content or CivilStatus.Cheerful or CivilStatus.Oppressed or CivilStatus.Slavery or _ => null,
+    };
+
+    /// <summary>The chance in percent that the city leaves its player on a day, as its people are now.</summary>
+    public int RebellionChance => Player == PlayerId.Independent || IsRazed || RebellionRollOf(GetCivilStatus()) is not { } roll ? 0 : roll + 1;
+
     // City.pas:1645
     public void CheckRebellion()
     {
         if (Player != PlayerId.Independent)
         {
-            CivilStatus status = GetCivilStatus();
-            if (status is CivilStatus.Unruly or CivilStatus.Unrest && !IsRazed)
+            if (RebellionRollOf(GetCivilStatus()) is { } roll && !IsRazed)
             {
-                int chance = status == CivilStatus.Unruly ? 50 : 10;
-
-                if (chance >= Engine.StrategicMap.Random(100))
+                if (roll >= Engine.StrategicMap.Random(100))
                 {
                     _ = MoveArmiesOutOfCity(MoveOutOfCitySelections.None);
                     CityRebellionEventLog log = new(null, holder: CreationHolder())

@@ -157,7 +157,7 @@ public sealed record SeatSite
 
     public bool IsRazed { get; init; }
 
-    /// <summary>Whether walls stand around it. Units that neither break, pass nor shoot over them win no battle there.</summary>
+    /// <summary>Whether walls stand around it. What units can do there is the answer of <see cref="SeatScout.FindWallOutlook"/>.</summary>
     public bool HasWalls { get; init; }
 
     /// <summary>Whether somebody already took what is inside.</summary>
@@ -194,6 +194,16 @@ public sealed record SeatContact
     public required MapCoordinate Place { get; init; }
 
     public required int SeenDay { get; init; }
+
+    /// <summary>The first day on which the seat saw it, or null in the record of an older build.</summary>
+    public int? FirstDay { get; init; }
+
+    /// <summary>Whether the seat ever saw it on another field than before.</summary>
+    public bool HasMoved { get; init; }
+
+    /// <summary>Whether it stood still since an earlier day, as far as the seat saw.</summary>
+    [JsonIgnore]
+    public bool StandsStill => !HasMoved && SeenDay > FirstDay;
 
     /// <summary>Whether the seat sees it at the moment of this record.</summary>
     public bool IsSeen { get; init; }
@@ -250,6 +260,16 @@ public sealed record SeatJourney
 
     /// <summary>Why the journey does not go on, or null. It stays in the record until the seat answered a view that says it.</summary>
     public string? StopReason { get; init; }
+
+    /// <summary>The number of the army that the reason is about, or null. When its units joined another army it is that one.</summary>
+    public int? StopContact { get; init; }
+
+    /// <summary>What became of that army when the view has no line for it anymore, or an empty text.</summary>
+    public string StopEnd { get; init; } = "";
+
+    /// <summary>The reason as the seat reads it, or null.</summary>
+    [JsonIgnore]
+    public string? StopText => StopReason is null ? null : $"{StopReason}{StopEnd}";
 
     /// <summary>Whether the seat answered a view that told about the stop.</summary>
     public bool IsStopShown { get; init; }

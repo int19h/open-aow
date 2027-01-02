@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
+using Aow.Game.Events;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Seats;
@@ -83,6 +84,96 @@ public sealed class SeatPlayGrowthTests(ITestOutputHelper output) : SeatPlayTest
         GiveSite(map, site: town, player: s_seat);
         guard.Owner = null;
         Assert.DoesNotContain(Facts(scout), line => line.StartsWith($"P{site.Number} Town", comparisonType: StringComparison.Ordinal));
+    });
+
+    // Terra sent slingers and archers eight times to a walled town without anybody inside, and no line said that they do not get in.
+    [InstalledCreateFact]
+    public Task TheWordAboutWallsIsTheAnswerOfTheBattle() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        Press(form, button: "Seat10Btn");
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        const string Nobody = ", no unit for its walls", NobodyYet = ", no unit for its walls while nobody is inside", OneOfThree = ", only 1 of 3 units get at somebody behind its walls";
+        ArmyHexSprite first = RaiseNamed(s_seat, names: ["Orc Swordsman"]);
+        City town = FaceTown(map, sprite: first);
+        MapCoordinate front = first.Army.Location;
+        first.Army.Units[0].Killed();
+        string climber = NameOfUnit(static unit => unit.GetAbilityEnabled(AbilityId.WallClimbing) && !unit.GetAbilityEnabled(AbilityId.Flying) && unit.GetAttack() > 3);
+        foreach ((string[] names, int wall, string empty, string guarded) in new (string[] Names, int Wall, string Empty, string Guarded)[]
+        {
+            (["Orc Swordsman"], (int)WallType.Stone, Nobody, Nobody),
+            (["Orc Archer"], (int)WallType.Stone, NobodyYet, ""),
+            (["Goblin Wyvern Rider"], (int)WallType.Stone, "", ""),
+            ([climber], (int)WallType.Wood, "", ""),
+            (["Battering Ram"], (int)WallType.Wood, "", ""),
+            (["Battering Ram", "Orc Swordsman", "Orc Swordsman"], (int)WallType.Wood, "", ""),
+            (["Goblin Wyvern Rider", "Orc Swordsman", "Orc Swordsman"], (int)WallType.Stone, OneOfThree, OneOfThree),
+            (["Orc Archer", "Orc Swordsman", "Orc Swordsman"], (int)WallType.Stone, NobodyYet, OneOfThree),
+            (["Orc Swordsman"], (int)WallType.None, "", ""),
+        })
+        {
+            Check(names, wall: wall, isEmpty: true, expected: empty);
+            Check(names, wall: wall, isEmpty: false, expected: guarded);
+        }
+
+        string NameOfUnit(Predicate<Unit> isWanted) => NewUnit(map, player: s_seat, isWanted: isWanted).GetName();
+
+        void Check(string[] names, int wall, bool isEmpty, string expected)
+        {
+            string label = $"{string.Join(", ", values: names)}, wall {wall}, {(isEmpty ? "empty" : "guarded")}";
+            ArmyHexSprite attackers = RaiseNamed(s_seat, names: names);
+            Put(map, sprite: attackers, place: front);
+            town.WallType = wall;
+            if (!isEmpty)
+            {
+                ArmyHexSprite guards = RaiseNamed(PlayerId.Independent, names: ["Orc Archer"]);
+                guards.Army.Units[0].SetHitPoints(1);
+                Put(map, sprite: guards, place: PlaceOf(town));
+            }
+
+            SeatScout scout = Watch(map);
+            SeatSite site = scout.FindSite(PlaceOf(town))!;
+            string name = SeatGroup.Of(attackers.Army).Name;
+            string[] facts = Facts(scout);
+            string take = Assert.Single(facts, line => line.StartsWith($"P{site.Number} ", comparisonType: StringComparison.Ordinal)).Split($"{name}.take.P{site.Number} ")[1].Split(';')[0];
+            string attack = facts.First(line => line.StartsWith($"{name}.attack.", comparisonType: StringComparison.Ordinal) && line.Contains(" today, cost ", comparisonType: StringComparison.Ordinal));
+            Assert.Equal((label, expected), (label, WallWords(take)));
+            Assert.Equal((label, expected), (label, WallWords(attack)));
+            Assert.Equal(
+                (label, expected is Nobody or NobodyYet ? $" ({expected[2..]})" : ""),
+                (label, facts.First(line => line.StartsWith($"goals to choose {name}.take.P{site.Number}", comparisonType: StringComparison.Ordinal)).Split($"{name}.take.P{site.Number}")[1].Split(", ")[0]));
+
+            // The battle itself gives the same answer.
+            int battleCount = scout.Battles().Count();
+            SeatOffer order = Assert.Single(SeatView.Read(scout, play: 1, decision: 1).Offers, offer => offer.Handle == attack.Split(' ')[0]);
+            SeatProgress progress = Carry(form, scout: scout, offer: order);
+            for (int i = 0; i < 4 && progress.State == SeatOrderState.Running; i++)
+            {
+                RunUntilQuiet(form, () => !scout.Player.IsBusy);
+                scout.Observe();
+                progress = order.Continue(scout, units: order.Units, isWanted: true);
+            }
+
+            CombatEventLog[] battles = [.. scout.Battles().Skip(battleCount)];
+            Assert.Equal((label, expected is Nobody or NobodyYet), (label, battles.Any(static battle => battle.Logbook.FinalData is { CombatResult: (int)CombatResult.CannotBreachWall, Round: 0 })));
+            foreach (Troop troop in map.Players[s_seat].Armies.Where(army => SeatScout.Distance(army.Location, second: PlaceOf(town)) < 4).SelectMany(static army => army.Units).ToArray())
+            {
+                troop.Killed();
+            }
+
+            SeatUnits.FindArmy(map, location: PlaceOf(town))?.Owner = null;
+            GiveSite(map, site: town, player: PlayerId.Independent);
+        }
+
+        static string WallWords(string line) => string.Concat(line.Split(", ").Where(static part => part.Contains("its walls", comparisonType: StringComparison.Ordinal)).Select(static part => $", {part.TrimEnd('.')}"));
+
+        ArmyHexSprite RaiseNamed(PlayerId player, string[] names)
+        {
+            ArmyHexSprite sprite = new(null) { Holder = map };
+            sprite.Army.SetPlayer(player);
+            Assert.All(names, name => Assert.True(sprite.Army.AddUnit(NewUnit(map, player: player, isWanted: unit => unit.GetName() == name))));
+            return sprite;
+        }
     });
 
     [InstalledCreateFact]
