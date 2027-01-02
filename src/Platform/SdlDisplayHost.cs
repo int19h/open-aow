@@ -61,6 +61,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     // The image is the back surface the game draws. Its preferred scale can change in the video
     // dialog, and the output fits it at every resize (graphics.md 7.4).
     private int _width, _height;
+    // The glass of the last size event. Events that wait in the queue belong to it (see ReadGlass).
+    private Glass _glass;
     private (int Width, int Height)? _ordinaryOutputSize;
     private WindowState? _stateBeforeFullscreen;
     private readonly int _minimumWidth, _minimumHeight;
@@ -87,6 +89,15 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     }
 
     private readonly record struct PencilAction(PencilActionKind Kind, bool Enabled);
+
+    /// <summary>What lies between a place that SDL reports and a pixel of the output.</summary>
+    /// <param name="PointWidth">The window in points. A mouse and a pen count in them, and a finger counts in fractions of them.</param>
+    /// <param name="PointHeight">The height of the window in points.</param>
+    /// <param name="OutputWidth">The output in pixels.</param>
+    /// <param name="OutputHeight">The height of the output in pixels.</param>
+    /// <param name="DisplayScale">The output pixels of a point of the display.</param>
+    /// <param name="IsFullscreen">The image fits the whole output.</param>
+    private readonly record struct Glass(int PointWidth, int PointHeight, int OutputWidth, int OutputHeight, float DisplayScale, bool IsFullscreen);
 
     /// <summary>True when <see cref="Reveal"/> shows the window. The constructor shows immediately when it is not created hidden.</summary>
     internal bool CanRevealWhenAsked { get; init; }
@@ -224,6 +235,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             SetMinimumWindowSize();
             CreateTexture();
             CaptureOrdinaryWindowSize();
+            _glass = ReadGlass();
             if (HasFocus && !IsMobile)
             {
                 Check(SDL_StartTextInput(_window));
@@ -528,27 +540,45 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     // while the window holds the minimum size. A window held below it (a compositor that ignores the
     // minimum, a move to a smaller display) and full screen take the largest whole scale that fits,
     // so the whole image shows (graphics.md 7.4).
-    private DisplayViewport Viewport
+    private DisplayViewport ViewportOn(Glass glass)
+        => glass.IsFullscreen || glass.OutputWidth < _width * Scale || glass.OutputHeight < _height * Scale
+            ? DisplayViewport.Fit(_width, _height, glass.OutputWidth, glass.OutputHeight)
+            : new(Width: _width, Height: _height, Scale: Scale, Left: (glass.OutputWidth - (_width * Scale)) / 2, Top: (glass.OutputHeight - (_height * Scale)) / 2, OutputWidth: glass.OutputWidth, OutputHeight: glass.OutputHeight);
+
+    /// <summary>
+    /// The image on the glass that the input belongs to. SDL has the new size of a window while events from before it
+    /// still wait in the queue, so every place of an event is computed with this. Drawing uses the real output.
+    /// </summary>
+    private DisplayViewport Viewport => ViewportOn(_glass);
+
+    /// <summary>
+    /// Reads the real window. The result becomes the glass of the input together with the image: when the size event is
+    /// handled, when the game gives the image another size, and at the end of a drain, when no event waits any more.
+    /// </summary>
+    private Glass ReadGlass()
     {
-        get
-        {
-            int outputWidth, outputHeight;
-            Check(SDL_GetCurrentRenderOutputSize(_renderer, w: &outputWidth, h: &outputHeight));
-            return Fullscreen || outputWidth < _width * Scale || outputHeight < _height * Scale
-                ? DisplayViewport.Fit(_width, _height, outputWidth, outputHeight)
-                : new(Width: _width, Height: _height, Scale: Scale, Left: (outputWidth - (_width * Scale)) / 2, Top: (outputHeight - (_height * Scale)) / 2, OutputWidth: outputWidth, OutputHeight: outputHeight);
-        }
+        int pointWidth, pointHeight;
+        Check(SDL_GetWindowSize(_window, w: &pointWidth, h: &pointHeight));
+        (int outputWidth, int outputHeight) = OutputSize;
+        float displayScale = SDL_GetWindowDisplayScale(_window);
+        return new(pointWidth, pointHeight, outputWidth, outputHeight, DisplayScale: displayScale > 0 ? displayScale : 1, IsFullscreen: Fullscreen);
     }
+
+    // SDL_RenderCoordinatesFromWindow does the same with the real window.
+    private (float X, float Y) ToGlass(float x, float y)
+        => (x * _glass.OutputWidth / Math.Max(_glass.PointWidth, 1), y * _glass.OutputHeight / Math.Max(_glass.PointHeight, 1));
+
+    private (float X, float Y) ToWindow(float x, float y)
+        => (x * _glass.PointWidth / Math.Max(_glass.OutputWidth, 1), y * _glass.PointHeight / Math.Max(_glass.OutputHeight, 1));
 
     private (float X, float Y) ToOutput(float x, float y)
     {
-        float outputX, outputY;
-        Check(SDL_RenderCoordinatesFromWindow(_renderer, x, y, &outputX, &outputY));
-        return _view.ToImage(outputX, outputY);
+        (float glassX, float glassY) = ToGlass(x, y);
+        return _view.ToImage(glassX, glassY);
     }
 
     // The output pixels of a point of the display. The zoom of a phone's view makes each pixel of the image larger.
-    private float PixelsPerPoint => (SDL_GetWindowDisplayScale(_window) is > 0 and var scale ? scale : 1) / _view.Zoom;
+    private float PixelsPerPoint => _glass.DisplayScale / _view.Zoom;
 
     private (int X, int Y, bool Inside) Map(float x, float y)
     {
@@ -669,7 +699,12 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             }
         }
 
-        if (changed && _events is { } sink)
+        if (_events is null)
+        {
+            // The start. No event waits for the old size.
+            _glass = ReadGlass();
+        }
+        else if (changed && _events is { } sink)
         {
             GlassChanged(SDL_GetTicksNS() / 1_000_000, sink);
         }
@@ -681,6 +716,41 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         CallHandler(() => _pen.DisplayChanged(milliseconds, Viewport, sink));
         CallHandler(() => _touch.DisplayChanged(milliseconds, Viewport, sink));
         _view.ReleaseFingers();
+    }
+
+    // What the fingers of a pinch did before counts on the old glass. Everything after this line has the new one.
+    // Resize asks full screen to read the real output again.
+    private void WindowSizeChanged(ulong milliseconds, IDisplayEvents sink)
+    {
+        ApplyPinch(sink);
+        _glass = ReadGlass();
+        ApplyScale(growWindow: false);
+        CaptureOrdinaryWindowSize();
+        GlassChanged(milliseconds, sink);
+        (int width, int height) = ClientSize;
+        CallHandler(() => sink.Resize(width, height));
+        LogGeometry("window size");
+    }
+
+    // The queue is empty, so the glass of the input is the real one from here. A system that changed the window without a
+    // size event is found here, such as full screen on a window of the same size.
+    private void CatchUpWithWindow(IDisplayEvents sink)
+    {
+        Glass glass = ReadGlass();
+        if (glass == _glass)
+        {
+            return;
+        }
+
+        ulong milliseconds = SDL_GetTicksNS() / 1_000_000;
+        if ((glass.OutputWidth, glass.OutputHeight) != (_glass.OutputWidth, _glass.OutputHeight))
+        {
+            WindowSizeChanged(milliseconds, sink);
+            return;
+        }
+
+        _glass = glass;
+        GlassChanged(milliseconds, sink);
     }
 
     public (int Width, int Height) DesktopSize
@@ -778,6 +848,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
         _width = newWidth;
         _height = newHeight;
+        // The game lays its windows out for the real window now, so what waits in the queue belongs to it too.
+        _glass = ReadGlass();
         LogGeometry("picture size");
         if (_events is { } sink)
         {
@@ -1206,7 +1278,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         }
 
         Check(SDL_RenderClear(_renderer));
-        DisplayViewport viewport = Viewport;
+        DisplayViewport viewport = ViewportOn(ReadGlass());
         if (!TextInputShown)
         {
             _view.Lower();
@@ -1320,12 +1392,12 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
         // The player may have closed the keyboard, which SDL does not always hear of. A new start shows it again.
         Check(SDL_StopTextInput(_window));
+        _view.Follow(Viewport);
         if (OperatingSystem.IsIOS())
         {
             // SDL knows the height of this keyboard and moves its view up when it covers the field.
-            float left, right, upper, lower;
-            Check(SDL_RenderCoordinatesToWindow(_renderer, x: 0, y: _view.GlassRow(top, Viewport), window_x: &left, window_y: &upper));
-            Check(SDL_RenderCoordinatesToWindow(_renderer, x: Viewport.OutputWidth, y: _view.GlassRow(bottom, Viewport), window_x: &right, window_y: &lower));
+            (float left, float upper) = ToWindow(0, _view.GlassRow(top, Viewport));
+            (float right, float lower) = ToWindow(Viewport.OutputWidth, _view.GlassRow(bottom, Viewport));
             SDL_Rect area = new() { x = (int)left, y = (int)upper, w = (int)(right - left), h = (int)(lower - upper) };
             Check(SDL_SetTextInputArea(_window, rect: &area, cursor: 0));
         }
@@ -1359,6 +1431,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
     private void ApplyPinch(IDisplayEvents sink)
     {
+        _view.Follow(Viewport);
         _view.Apply(Viewport);
         (int panX, int panY) = _view.TakePan();
         if (panX != 0 || panY != 0)
@@ -1370,7 +1443,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     /// <summary>
     /// Magnifies the picture about a place, as two fingers on the glass do. This is for a pinch on a trackpad.
     /// The part of iOS calls it from a recognizer of its own. While a finger is on the glass or a button is
-    /// held it does nothing. <see cref="EndMagnify"/> follows when the pinch ends.
+    /// held it does nothing. Its place belongs to the real window, so it also does nothing while the event of another size
+    /// waits in the queue. <see cref="EndMagnify"/> follows when the pinch ends.
     /// </summary>
     /// <param name="factor">How much larger the picture gets by this step. It is below 1 for a smaller picture.</param>
     /// <param name="x">The place that stays where it is, in pixels of the output.</param>
@@ -1378,8 +1452,17 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     public void Magnify(float factor, float x, float y)
     {
         OnThread();
+        if (ReadGlass() == _glass)
+        {
+            MagnifyOnGlass(factor, x, y);
+        }
+    }
+
+    private void MagnifyOnGlass(float factor, float x, float y)
+    {
         if (factor > 0 && float.IsFinite(factor) && !_view.HasFingers && _input.ButtonState == 0)
         {
+            _view.Follow(Viewport);
             _view.Magnify(factor, x, y, Viewport);
         }
     }
@@ -1414,9 +1497,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     _ = SDL_GetMouseState(&x, &y);
                 }
 
-                float outputX, outputY;
-                Check(SDL_RenderCoordinatesFromWindow(_renderer, x, y, &outputX, &outputY));
-                Magnify(factor, outputX, outputY);
+                (float glassX, float glassY) = ToGlass(x, y);
+                MagnifyOnGlass(factor, glassX, glassY);
             }
         }
         else if (_pinch.End())
@@ -1427,11 +1509,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
     private void Finger(SDL_EventType type, SDL_TouchFingerEvent fingerEvent, IDisplayEvents sink)
     {
-        // A finger's place is a fraction of the window.
-        int windowWidth, windowHeight;
-        Check(SDL_GetWindowSize(_window, w: &windowWidth, h: &windowHeight));
-        float glassX, glassY;
-        Check(SDL_RenderCoordinatesFromWindow(_renderer, fingerEvent.x * windowWidth, fingerEvent.y * windowHeight, &glassX, &glassY));
+        // A finger's place is a fraction of the window at the moment of the touch.
+        (float glassX, float glassY) = (fingerEvent.x * _glass.OutputWidth, fingerEvent.y * _glass.OutputHeight);
         ulong finger = (ulong)fingerEvent.fingerID;
         ulong milliseconds = fingerEvent.timestamp / 1_000_000;
         bool isPen = fingerEvent.touchID == SDL_PEN_TOUCHID;
@@ -1507,6 +1586,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             }
 
             ulong queuedMilliseconds = sdlEvent.common.timestamp / 1_000_000;
+            _view.Follow(Viewport);
             CallHandler(() => _touch.SettleHold(queuedMilliseconds, Viewport, sink));
             SDL_EventType type = (SDL_EventType)sdlEvent.type;
             if (type == SDL_EVENT_QUIT)
@@ -1598,14 +1678,9 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     ShowSystemCursor(true);
                     break;
                 case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-                    // Every resize that changes the pixels comes here, a change of pixel density too.
-                    // Resize asks full screen to read the real output again.
-                    ApplyScale(growWindow: false);
-                    CaptureOrdinaryWindowSize();
-                    GlassChanged(queuedMilliseconds, sink);
-                    (int width, int height) = ClientSize;
-                    CallHandler(() => sink.Resize(width, height));
-                    LogGeometry("window size");
+                    // Every resize that changes the pixels comes here, a change of pixel density too. SDL keeps only
+                    // the newest of these events in its queue, so the real size is the size of this event.
+                    WindowSizeChanged(queuedMilliseconds, sink);
                     break;
                 case SDL_EVENT_MOUSE_REMOVED:
                     if (!(HasMouseForTests ?? SDL_HasMouse()))
@@ -1741,6 +1816,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     break;
                 case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
                     // The window's display density changed. Full screen reads the real output again.
+                    _glass = _glass with { DisplayScale = ReadGlass().DisplayScale };
                     CallHandler(() => _pen.DisplayChanged(queuedMilliseconds, Viewport, sink));
                     CallHandler(sink.DesktopChanged);
                     break;
@@ -1947,6 +2023,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             }
         }
 
+        CatchUpWithWindow(sink);
         CallHandler(() => _touch.SettleHold(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
         ApplyPinch(sink);
     }

@@ -68,7 +68,7 @@ public sealed partial class General
             ImmutableArray<WindowLayoutSlot> matches =
             [
                 .. RegistryPanels
-                    .Where(panel => places.TryGetValue(panel.Slot, out Rect place) && place.Equals(FirstPlace(panel.Slot, panel.Window, sizes)))
+                    .Where(panel => places.TryGetValue(panel.Slot, out Rect place) && IsFirstPlace(place, panel.Window, firstPlace: FirstPlace(panel.Slot, panel.Window, sizes)))
                     .Select(static panel => panel.Slot),
             ];
             if (matches.Length > Math.Max(1, val2: firstPlaces.Length))
@@ -79,6 +79,14 @@ public sealed partial class General
 
         return firstPlaces;
     }
+
+    // A window that was visible in that run took its largest size itself.
+    private static bool IsFirstPlace(Rect place, Window window, Rect firstPlace)
+        => place.Equals(firstPlace) || place.Equals(new Rect(
+            firstPlace.Left,
+            firstPlace.Top,
+            window.MaxWidth > 0 ? Math.Min(firstPlace.Right, val2: window.MaxWidth) : firstPlace.Right,
+            window.MaxHeight > 0 ? Math.Min(firstPlace.Bottom, val2: window.MaxHeight) : firstPlace.Bottom));
 
     // A window takes its smallest height itself when the image is low.
     private static Rect FirstPlace(WindowLayoutSlot slot, Window window, SidePanelSizes sizes)
@@ -142,8 +150,8 @@ public sealed partial class General
 
     private void BeginLayoutReset()
     {
-        WorldPanels.BeginReset();
-        BattlePanels.BeginReset();
+        WorldPanels.FollowImage();
+        BattlePanels.FollowImage();
     }
 
     private void FinishLayoutReset()

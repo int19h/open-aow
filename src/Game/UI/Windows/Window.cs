@@ -26,6 +26,15 @@ public partial class Window : GenericWindow
     /// <summary>The larger areas for a finger, of a window with controls that are too small for one.</summary>
     public TouchAreas? TouchAreas { get; set; }
 
+    /// <summary>
+    /// The player moved the window or changed its size with the mouse or a finger. Only that gesture raises it. The
+    /// program changes the same properties for a layout, a largest size, an alignment or the edge of the image, and a
+    /// press without a movement raises <see cref="UIComponent.Changed"/> too.
+    /// </summary>
+    public event EventHandler? PlacedByPlayer;
+
+    internal void RaisePlacedByPlayer() => PlacedByPlayer?.Invoke(this, e: EventArgs.Empty);
+
     protected override void ReleaseOwnPress()
     {
         base.ReleaseOwnPress();
@@ -571,6 +580,7 @@ public partial class Window : GenericWindow
         (x, y) = TouchAreas?.Move(x, y) ?? (x, y);
         if (Visible)
         {
+            SizedRectangle before = new(WinLeft, WinTop, WinWidth, WinHeight);
             switch (Dragging)
             {
                 case 1:
@@ -730,6 +740,11 @@ public partial class Window : GenericWindow
                     break;
                 default:
                     break;
+            }
+
+            if (Dragging != 0 && before != new SizedRectangle(WinLeft, WinTop, WinWidth, WinHeight))
+            {
+                RaisePlacedByPlayer();
             }
 
             for (int i = Children.Count - 1; i >= 0; i--)
