@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
@@ -262,11 +263,12 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
         _ = Assert.Single(pair.Army.Units);
     });
 
+    // The data has the signs as escapes, because a runner prints it as the name of the test.
     [Theory]
-    [InlineData("a\u0007b\u001b[1mc", "a b [1mc")]
-    [InlineData(" one\r\n two\u0085\u2028three ", "one two three")]
-    [InlineData("\u0000", null)]
-    public void NotesHaveNoControlSigns(string text, string? notes) => Assert.Equal(notes, actual: SeatScout.CleanNotes(text));
+    [InlineData(@"a\u0007b\u001b[1mc", "a b [1mc")]
+    [InlineData(@" one\r\n two\u0085\u2028three ", "one two three")]
+    [InlineData(@"\u0000", null)]
+    public void NotesHaveNoControlSigns(string text, string? notes) => Assert.Equal(notes, actual: SeatScout.CleanNotes(Regex.Unescape(text)));
 
     [Fact]
     public void NotesCountCharactersAndNotTheirParts()
