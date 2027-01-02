@@ -1,4 +1,4 @@
-name: Desktop publish probe
+name: MSIX installation probe
 
 on:
   workflow_dispatch:
@@ -6,94 +6,14 @@ on:
     branches: [impl/pack]
     paths:
       - .github/workflows/packaging-probe.yml
-      - packaging/**
-      - src/**
-      - global.json
+      - packaging/msix/**
+      - src/IconTool/**
       - Directory.Build.props
 
 permissions:
   contents: read
 
 jobs:
-  publish:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: windows-latest
-            rid: win-x64
-            arch: x64
-          - runner: windows-11-arm
-            rid: win-arm64
-            arch: arm64
-          - runner: ubuntu-latest
-            rid: linux-x64
-            arch: x64
-          - runner: ubuntu-24.04-arm
-            rid: linux-arm64
-            arch: arm64
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 40
-    defaults:
-      run:
-        shell: pwsh
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.15'
-          architecture: ${{ matrix.arch }}
-      - name: Run desktop publish and no-data checks
-        run: python packaging/probes/publish-matrix.py --rid ${{ matrix.rid }} --out "$env:RUNNER_TEMP/pack-probe"
-      - name: Check Windows file version
-        if: always() && runner.os == 'Windows'
-        run: |
-          $binary = Get-Item -LiteralPath "$env:RUNNER_TEMP/pack-probe/publish/${{ matrix.rid }}/framework/OpenAoW.exe"
-          $version = $binary.VersionInfo.FileVersion
-          Write-Output "OpenAoW.exe file version $version"
-          if ($version -ne '0.1.481.0') { throw 'Unexpected file version' }
-      - name: Check managed assembly version on Linux
-        if: always() && runner.os == 'Linux'
-        run: |
-          $assembly = "$env:RUNNER_TEMP/pack-probe/publish/${{ matrix.rid }}/framework/OpenAoW.dll"
-          $version = [Reflection.AssemblyName]::GetAssemblyName($assembly).Version.ToString()
-          Write-Output "OpenAoW.dll assembly version $version"
-          if ($version -ne '0.1.481.0') { throw 'Unexpected assembly version' }
-      - name: Check fixture support on Linux
-        if: runner.os == 'Linux'
-        run: dotnet test src/Rtl.Tests -c Release --filter FullyQualifiedName~InstalledContentTests
-      - name: Build, install and remove the Debian package on Linux ARM64
-        if: matrix.rid == 'linux-arm64'
-        shell: bash
-        run: |
-          set -euxo pipefail
-          work="$RUNNER_TEMP/deb-probe"
-          mkdir -p "$work/notices" "$work/user" "$work/tool"
-          printf '%s\n' 'Disposable installation probe.' > "$work/notices/copyright"
-          python packaging/package-linux.py deb --publish "$RUNNER_TEMP/pack-probe/publish/linux-arm64/folder" \
-            --arch arm64 --version 0.1.481 --notices "$work/notices" --out "$work/out"
-          sudo apt-get update
-          sudo apt-get install -y "$work/out/openaow_0.1.481-1_arm64.deb"
-          OpenAoW --help --user-data "$work/user" --mute
-          SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy SDL_RENDER_DRIVER=software \
-            OpenAoW --verify-sdl --out "$work/tool" --mute
-          sudo apt-get remove -y openaow
-          test ! -e /usr/bin/OpenAoW
-      - name: Upload logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pack-probe-${{ matrix.rid }}
-          path: |
-            ${{ runner.temp }}/pack-probe/*.log
-            ${{ runner.temp }}/pack-probe/results.jsonl
-            ${{ runner.temp }}/pack-probe/runs/**/*.log
-
   msix:
     runs-on: windows-latest
     timeout-minutes: 30
@@ -107,11 +27,14 @@ jobs:
       - name: Build and install a test bundle
         shell: powershell
         run: |
+          [xml]$props = Get-Content -Raw -LiteralPath Directory.Build.props
+          $version = $props.Project.PropertyGroup.Version | Where-Object { $_ }
+          $packageVersion = "$version.0"
           $work = Join-Path $env:RUNNER_TEMP 'msix-probe'
           New-Item -ItemType Directory -Path $work | Out-Null
           Start-Transcript -LiteralPath "$work/msix.log"
           foreach ($rid in 'win-x64', 'win-arm64') {
-            dotnet publish src/Aow -c Release -r $rid --self-contained true -p:AowVcpkgTriplet=none -p:ArtifactsPath="$work/build" -p:DebugType=embedded -p:Version=0.1.481 -o "$work/$rid"
+            dotnet publish src/Aow -c Release -r $rid --self-contained true -p:AowVcpkgTriplet=none -p:ArtifactsPath="$work/build" -p:DebugType=embedded -o "$work/$rid"
             if ($LASTEXITCODE -ne 0) { throw "Publish failed for $rid" }
           }
           $sdk = Get-ChildItem -LiteralPath "${env:ProgramFiles(x86)}/Windows Kits/10/bin" -Directory |
@@ -123,8 +46,8 @@ jobs:
           Set-Content -LiteralPath "$notices/PROBE.txt" -Value 'Disposable installation probe.'
           $icons = "$work/build/obj/Aow.IconTool/release/aow-icon/256.png"
           $publisher = 'CN=OpenAoW Prototype'
-          ./packaging/msix/build.ps1 -X64 "$work/win-x64" -Arm64 "$work/win-arm64" -Icon $icons -Notices $notices -Out "$work/bundle" -MakeAppx "$tools/makeappx.exe"
-          $bundle = "$work/bundle/OpenAoW-0.1.481.0.msixbundle"
+          ./packaging/msix/build.ps1 -X64 "$work/win-x64" -Arm64 "$work/win-arm64" -Icon $icons -Notices $notices -Out "$work/bundle" -Version $packageVersion -MakeAppx "$tools/makeappx.exe"
+          $bundle = "$work/bundle/OpenAoW-$packageVersion.msixbundle"
           $certificate = New-SelfSignedCertificate -Subject $publisher -Type CodeSigningCert -CertStoreLocation Cert:\CurrentUser\My
           $store = [Security.Cryptography.X509Certificates.X509Store]::new('TrustedPeople', 'LocalMachine')
           $store.Open([Security.Cryptography.X509Certificates.OpenFlags]::ReadWrite)
@@ -133,7 +56,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Test signing failed' }
           Add-AppxPackage -Path $bundle
           $package = Get-AppxPackage -Name OpenAoW
-          if ($package.Version -ne '0.1.481.0' -or $package.Architecture -ne 'X64') { throw 'Wrong installed package' }
+          if ($package.Version -ne $packageVersion -or $package.Architecture -ne 'X64') { throw 'Wrong installed package' }
           $package | Select-Object Name, Architecture, Version
           Remove-AppxPackage -Package $package.PackageFullName
           if (Get-AppxPackage -Name OpenAoW) { throw 'Package remains installed' }
@@ -143,37 +66,3 @@ jobs:
         with:
           name: pack-probe-msix
           path: ${{ runner.temp }}/msix-probe/msix.log
-
-  flatpak:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-      - name: Build and run the self-hosted prototype
-        shell: bash
-        run: |
-          set -euxo pipefail
-          work="$RUNNER_TEMP/flatpak-probe"
-          mkdir -p "$work/notices"
-          printf '%s\n' 'Disposable installation probe.' > "$work/notices/PROBE.txt"
-          dotnet publish src/Aow -c Release -r linux-x64 --self-contained true -p:AowVcpkgTriplet=none \
-            -p:DebugType=embedded -o "$work/publish"
-          python3 packaging/package-linux.py flatpak --publish "$work/publish" --arch x64 \
-            --version 0.1.481 --notices "$work/notices" --out "$work/staged"
-          sudo apt-get update
-          sudo apt-get install -y flatpak flatpak-builder
-          cd "$work/staged"
-          dbus-run-session -- bash -euxo pipefail <<'SH'
-          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user --noninteractive --no-related flathub org.freedesktop.Sdk//25.08 org.freedesktop.Platform//25.08
-          flatpak-builder --user --disable-rofiles-fuse --repo=repo --default-branch=probe build io.github.int19h.OpenAoW.yml
-          flatpak build-bundle repo "$RUNNER_TEMP/flatpak-probe/OpenAoW-x86_64-probe.flatpak" io.github.int19h.OpenAoW probe
-          flatpak install --user --noninteractive "$RUNNER_TEMP/flatpak-probe/OpenAoW-x86_64-probe.flatpak"
-          flatpak run io.github.int19h.OpenAoW --help --mute
-          flatpak uninstall --user --noninteractive io.github.int19h.OpenAoW
-          SH

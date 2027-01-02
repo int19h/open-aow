@@ -1,4 +1,7 @@
-# Desktop package prototypes
+# Desktop packages
+
+Use the [packaging specification](../docs/specs/packaging.md) for the release workflow,
+repository setup and distribution decisions. The commands here build individual packages.
 
 Publish a clean self-contained folder for each architecture. The package
 recipes consume this folder and a directory of license notices for the exact
@@ -31,9 +34,8 @@ the output directory. The manifest is for self-hosted builds.
 Run `packaging/msix/build.ps1` in Windows PowerShell with the Windows SDK's
 MakeAppx, clean win-x64 and win-arm64 publishes, the generated 256-pixel PNG
 from the icon tool and the notices directory. It builds the two packages and
-puts them in one unsigned bundle. The production publisher and identity
-come from the signer or Store assignment. The example App Installer file
-also needs the final publisher, version and HTTPS addresses.
+puts them in one unsigned bundle. The workflow tests this format with a disposable
+certificate. It is outside the public release.
 
 Run `python packaging/archive.py zip PUBLISH NOTICES NEW_OUTPUT` on Windows
 or use `gztar` on Linux. The archive uses the output directory name as its

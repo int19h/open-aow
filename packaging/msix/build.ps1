@@ -4,13 +4,18 @@ param(
     [Parameter(Mandatory)][string]$Icon,
     [Parameter(Mandatory)][string]$Notices,
     [Parameter(Mandatory)][string]$Out,
-    [string]$Version = '0.1.481.0',
+    [string]$Version,
     [string]$Publisher = 'CN=OpenAoW Prototype',
     [string]$Identity = 'OpenAoW',
     [string]$MakeAppx = 'makeappx.exe'
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $Version) {
+    [xml]$props = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../../Directory.Build.props')
+    $desktopVersion = $props.Project.PropertyGroup.Version | Where-Object { $_ }
+    $Version = "$desktopVersion.0"
+}
 if ($Version -notmatch '^\d+\.\d+\.\d+\.\d+$') {
     throw 'Use four numeric components for the package version'
 }

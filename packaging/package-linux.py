@@ -56,8 +56,8 @@ Architecture: {DEB_ARCHES[args.arch]}
 Maintainer: {args.maintainer}
 Section: games
 Priority: optional
-Depends: libc6, libgcc-s1, libstdc++6, zlib1g, libssl3t64 | libssl3, libx11-6, libxext6, libxrandr2, libwayland-client0, libxkbcommon0, libgl1
-Recommends: libopenmpt0t64 | libopenmpt0, libasound2t64 | libasound2
+Depends: libc6, libgcc-s1, libstdc++6, zlib1g, libssl3t64 | libssl3, libx11-6, libxext6, libxrandr2, libwayland-client0, libxkbcommon0, libgl1, libopenmpt0t64 | libopenmpt0
+Recommends: libasound2t64 | libasound2
 Description: Source port of Age of Wonders
  OpenAoW requires the original Age of Wonders game files.
 """, encoding="utf-8")
@@ -74,8 +74,8 @@ Release: 1%{{?dist}}
 Summary: Source port of Age of Wonders
 License: GPL-3.0-only
 URL: https://github.com/int19h/open-aow
-Requires: glibc, libgcc, libstdc++, zlib-ng-compat, openssl-libs, libX11, libXext, libXrandr, libwayland-client, libxkbcommon, libglvnd-glx
-Recommends: libopenmpt, alsa-lib
+Requires: glibc, libgcc, libstdc++, zlib-ng-compat, openssl-libs, libX11, libXext, libXrandr, libwayland-client, libxkbcommon, libglvnd-glx, libopenmpt
+Recommends: alsa-lib
 AutoReqProv: no
 %global debug_package %{{nil}}
 %global __os_install_post %{{nil}}
@@ -111,7 +111,7 @@ def build_appimage(args, root):
     subprocess.run([tool, "-u",
                     f"gh-releases-zsync|int19h|open-aow|latest|OpenAoW-*-{arch}.AppImage.zsync",
                     root, output.name], cwd=args.out,
-                   env={**os.environ, "ARCH": arch, "APPIMAGE_EXTRACT_AND_RUN": "1"},
+                   env={**os.environ, "ARCH": arch, "VERSION": args.version, "APPIMAGE_EXTRACT_AND_RUN": "1"},
                    check=True)
     if not output.with_suffix(".AppImage.zsync").is_file():
         raise FileNotFoundError(f"No zsync metadata for {output.name}")
