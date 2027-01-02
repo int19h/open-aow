@@ -420,6 +420,11 @@ internal static class Program
                         return;
                     }
 
+                    if (cpuHumans)
+                    {
+                        OpenQuestions.Answer(info.Log);
+                    }
+
                     if (info.Log is MessageEventLog message)
                     {
                         bool yes = message.Buttons is MessageEventLogButtons.YesNo or MessageEventLogButtons.YesNoCancel;

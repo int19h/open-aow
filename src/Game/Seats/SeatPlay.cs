@@ -713,12 +713,13 @@ public sealed class SeatPlay : IDisposable
     }
 
     // A question that the running order raised has the fixed answer of that order, in the window and without one. A
-    // question that the next view asks with an offer opens no window at the start of the turn. The player still opens
+    // question that the next view asks with an offer opens no window at the start of the turn, and neither does the
+    // answer to an offer of the seat, which comes in the turn of the other player. The player still opens
     // it from the event list, because the seat waits then.
     private void EventLogOpening(object? sender, EventLogOpeningEventArgs e)
         => e.IsAnswered |= sender == _map && (_running is { State: SeatOrderState.Running } running
             ? running.Offer.Answers(e.Log)
-            : Stage == SeatStage.Watching && !IsTakenOver && _map.CurrentPlayer == _seat && e.Log.Player == _seat && SeatQuestions.IsInView(e.Log));
+            : Stage == SeatStage.Watching && !IsTakenOver && (SeatProposals.IsAnswer(e.Log, seat: _seat) || (_map.CurrentPlayer == _seat && e.Log.Player == _seat && SeatQuestions.IsInView(e.Log))));
 
     // The receipt tells what the order did at this moment. An event or the player can change it before the seat is idle.
     // An order of several commands looks around after each of them and says itself when it is over.

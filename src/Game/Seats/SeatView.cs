@@ -30,12 +30,12 @@ public sealed class SeatView
     // How much the own armies tell, the most first. A later one is for a view that is too long with every other list at its shortest.
     private static readonly SeatArmyDetail[] s_details =
     [
-        new SeatArmyDetail(ShortensBusyArmies: false, LongestWayList: int.MaxValue, HasSteps: true),
-        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: int.MaxValue, HasSteps: true),
-        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 2, HasSteps: true),
-        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 2, HasSteps: false),
-        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 1, HasSteps: false),
-        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 0, HasSteps: false),
+        new SeatArmyDetail(ShortensBusyArmies: false, LongestWayList: int.MaxValue, HasSteps: true, HasFactsOfPlayers: true),
+        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: int.MaxValue, HasSteps: true, HasFactsOfPlayers: true),
+        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 2, HasSteps: true, HasFactsOfPlayers: false),
+        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 2, HasSteps: false, HasFactsOfPlayers: false),
+        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 1, HasSteps: false, HasFactsOfPlayers: false),
+        new SeatArmyDetail(ShortensBusyArmies: true, LongestWayList: 0, HasSteps: false, HasFactsOfPlayers: false),
     ];
 
     private SeatView(string id, int day, IReadOnlyList<string> lines, IReadOnlyList<SeatOffer> offers, SeatNews news)
@@ -71,7 +71,7 @@ public sealed class SeatView
         List<SeatOffer> dismissals = [];
         string[] head =
         [
-            SeatText.Goal,
+            string.Format(CultureInfo.InvariantCulture, format: SeatText.Goal, arg0: SeatDangers.FindLeader(scout) is null ? SeatText.WithoutLeader : SeatText.WithLeader),
             SeatText.ReplyForm,
             SeatText.OrderRules,
             .. GoalLines(map),
@@ -93,15 +93,16 @@ public sealed class SeatView
 
     // Makes the view short enough. The places and the items far from everything of the seat go first, then the foreign
     // armies that are far, and then the lines of own armies that do what they were told and have no news. Their room
-    // takes far places again. Questions, proposals, stops, towns and the line of an army without an order always stay.
-    // When nothing else is left, such an army names fewer of its ways and steps, and its goals stay.
+    // takes far places again. Questions, proposals, other players, stops, towns and the line of an army without an order always stay.
+    // When nothing else is left, the lines of other players keep only the relation and the plain offers, and such an army
+    // names fewer of its ways and steps. Its goals stay.
     private static (IReadOnlyList<string> Lines, IReadOnlyList<SeatOffer> Offers) FitPage(SeatScout scout, IReadOnlyList<string> head, IReadOnlyList<SeatOffer> headOffers)
     {
         SeatLand land = new(scout);
         SeatDangers dangers = new(scout, land: land);
-        List<string> questionLines = [];
-        List<SeatOffer> questionOffers = [];
-        SeatProposals.Read(scout, lines: questionLines, offers: questionOffers);
+        List<string> proposalLines = [], questionLines = [];
+        List<SeatOffer> proposalOffers = [], questionOffers = [];
+        SeatProposals.Read(scout, lines: proposalLines, offers: proposalOffers);
         SeatHeroes.Read(scout, lines: questionLines, offers: questionOffers);
         questionLines.Add(SeatStudies.Read(scout, offers: questionOffers));
         SeatSpells spells = new(scout, land: land, dangers: dangers);
@@ -121,15 +122,18 @@ public sealed class SeatView
             armies.Read();
             SeatTailList places = PlaceLines(scout, named: new SortedSet<int>(armies.NamedSites.Concat(spells.NamedSites)));
             SeatTailList bags = BagLines(scout, named: armies.NamedBags);
-            SeatTailList contacts = ArmyLines(scout, named: new SortedSet<int>(armies.NamedContacts.Concat(dangers.NamedContacts).Concat(spells.NamedContacts)));
-            string[] firstLines = [.. head, .. lines, .. questionLines];
+            SeatTailList contacts = ArmyLines(scout, dangers: dangers, named: new SortedSet<int>(armies.NamedContacts.Concat(dangers.NamedContacts).Concat(spells.NamedContacts)));
+            List<string> playerLines = [];
+            List<SeatOffer> playerOffers = [];
+            SeatDiplomacy.Read(scout, hasFacts: detail.HasFactsOfPlayers, lines: playerLines, offers: playerOffers);
+            string[] firstLines = [.. head, .. lines, .. proposalLines, .. playerLines, .. questionLines];
             string[] lastLines =
             [
                 .. armies.Lines,
                 $"{SeatSurrenderOffer.SurrenderHandle} {SeatText.SurrenderNote}",
                 $"{SeatEndOffer.EndHandle} {SeatText.EndDescription}",
             ];
-            offers = [.. headOffers, .. offers, .. questionOffers, .. armies.Offers, new SeatSurrenderOffer(), new SeatEndOffer(scout.Map.Day)];
+            offers = [.. headOffers, .. offers, .. proposalOffers, .. playerOffers, .. questionOffers, .. armies.Offers, new SeatSurrenderOffer(), new SeatEndOffer(scout.Map.Day)];
             int spareCount = LongestView - CountTokens(firstLines.Concat(lastLines));
             foreach (SeatTailList list in new[] { places, bags, contacts })
             {
@@ -256,23 +260,23 @@ public sealed class SeatView
     }
 
     // What an offer names comes first, then the nearest ones.
-    private static SeatTailList ArmyLines(SeatScout scout, IReadOnlySet<int> named)
+    private static SeatTailList ArmyLines(SeatScout scout, SeatDangers dangers, IReadOnlySet<int> named)
     {
         SeatContact[] contacts = [.. scout.Contacts.OrderByDescending(contact => named.Contains(contact.Number))
             .ThenBy(static contact => contact.HasLeft)
             .ThenBy(contact => NearestDistance(scout, place: contact.Place))
             .ThenBy(static contact => contact.Number)];
         return new SeatTailList(
-            [.. contacts.Take(Math.Max(named.Count, val2: LongestArmyList)).Select(contact => ContactLine(scout, contact: contact))],
+            [.. contacts.Take(Math.Max(named.Count, val2: LongestArmyList)).Select(contact => ContactLine(scout, contact: contact, newer: dangers.FindNewerSighting(contact)))],
             neededCount: named.Count,
             totalCount: contacts.Length,
             rest: "more foreign armies further away");
     }
 
-    private static string ContactLine(SeatScout scout, SeatContact contact)
+    private static string ContactLine(SeatScout scout, SeatContact contact, int? newer)
     {
         string sighting = SightingText(contact.IsSeen, seenDay: contact.SeenDay, hasLeft: contact.HasLeft);
-        return Line($"E{contact.Number} {OwnerText(scout, owner: contact.Player)} {PlaceText(contact.Place)} {sighting}{TalkText(contact.WouldTalk, isSeen: contact.IsSeen, terms: scout.FindTerms(contact))}: {UnitsText(contact)}");
+        return Line($"E{contact.Number} {OwnerText(scout, owner: contact.Player)} {PlaceText(contact.Place)} {sighting}{TalkText(contact.WouldTalk, isSeen: contact.IsSeen, terms: scout.FindTerms(contact))}{(newer is { } number ? Line($", perhaps the same army as E{number}") : "")}: {UnitsText(contact)}");
     }
 
     private static string TalkText(bool wouldTalk, bool isSeen, SeatTerms? terms)

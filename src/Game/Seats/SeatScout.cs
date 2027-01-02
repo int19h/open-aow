@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Text;
 using Aow.Game.Draw;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
@@ -65,6 +66,9 @@ internal sealed class SeatScout
         MapContainer container = map.MapContainer;
         _ground = [.. Enumerable.Range(0, count: container.LevelCount).Select(_ => new SeatGround[container.Width * container.Height])];
         _battleCount = CountBattles();
+
+        // The scout lives as long as its map, and so does this player.
+        Player.MagicControl.SpellCast += (_, cast) => Cast = Cast is { } mark && mark.Caster == cast.Caster.UnitId && mark.Spell == cast.Spell.Value ? mark with { IsDone = true } : Cast;
         if (previous is null)
         {
             return;
@@ -78,9 +82,10 @@ internal sealed class SeatScout
         ToldHealth = previous.ToldHealth;
         OrderEvent = previous.OrderEvent;
         Find = previous.Find;
-        ManaMark = previous.ManaMark;
+        Cast = previous.Cast;
         Notes = previous.Notes;
         _askings.AddRange(previous.Askings);
+        Proposals = previous.Proposals;
         _unitsBeforeJoin = previous.UnitsBeforeJoin;
         _nextBag = previous.NextBagNumber;
         foreach (SeatBag bag in previous.Bags)
@@ -162,8 +167,11 @@ internal sealed class SeatScout
     /// <summary>What the seat wrote down for itself, or null. Each view has it.</summary>
     public string? Notes { get; private set; }
 
-    /// <summary>The magic of the seat when the newest order started a cast, or null.</summary>
-    public SeatManaMark? ManaMark { get; set; }
+    /// <summary>The cast that the newest order started, or null.</summary>
+    public SeatCastMark? Cast { get; set; }
+
+    /// <summary>The offers between the seat and the other players in the last days, as the newest look found them.</summary>
+    public IReadOnlyList<SeatProposal> Proposals { get; private set; } = [];
 
     /// <summary>The multi-step order that the game carries out now.</summary>
     public SeatErrand? Errand { get; set; }
@@ -179,10 +187,11 @@ internal sealed class SeatScout
         ToldHealth = ToldHealth,
         OrderEvent = OrderEvent,
         Find = Find,
-        ManaMark = ManaMark,
+        Cast = Cast,
         Notes = Notes,
         UnitsBeforeJoin = _unitsBeforeJoin,
         Askings = [.. _askings],
+        Proposals = Proposals,
         Sites = [.. _sites.Values],
         Contacts = [.. _contacts.Values],
         Journeys = [.. _journeys],
@@ -407,10 +416,14 @@ internal sealed class SeatScout
     }
 
     /// <summary>Keeps new notes of the seat in the place of the old ones. Without a word the old ones stay.</summary>
-    public void KeepNotes(string? text)
+    public void KeepNotes(string? text) => Notes = CleanNotes(text) ?? Notes;
+
+    /// <summary>The notes on one line without control signs, cut after the longest count of whole characters, or null when nothing is left.</summary>
+    internal static string? CleanNotes(string? text)
     {
-        string notes = string.Join(' ', value: (text ?? "").Split((char[]?)null, options: StringSplitOptions.RemoveEmptyEntries));
-        Notes = notes.Length == 0 ? Notes : notes.Length <= LongestNotes ? notes : DelphiStrings.TrimRight(notes[..(char.IsHighSurrogate(notes[LongestNotes - 1]) ? LongestNotes - 1 : LongestNotes)]);
+        string plain = string.Concat((text ?? "").EnumerateRunes().Select(static character => Rune.IsControl(character) || Rune.IsWhiteSpace(character) ? " " : character.ToString()));
+        string notes = string.Join(' ', value: plain.Split(' ', options: StringSplitOptions.RemoveEmptyEntries));
+        return notes.Length == 0 ? null : DelphiStrings.TrimRight(string.Concat(notes.EnumerateRunes().Take(LongestNotes)));
     }
 
     /// <summary>Notes that an order starts.</summary>
@@ -418,7 +431,7 @@ internal sealed class SeatScout
     {
         OrderEvent = NewestEvent;
         Find = null;
-        ManaMark = null;
+        Cast = null;
         _unitsBeforeJoin = [];
     }
 
@@ -479,6 +492,7 @@ internal sealed class SeatScout
         ObserveSites();
         ObserveArmies();
         ObserveBags();
+        Proposals = SeatDiplomacy.ReadProposals(this);
         PlaceJourneys();
         StopJourneys();
     }

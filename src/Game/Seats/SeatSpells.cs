@@ -23,8 +23,10 @@ public sealed record SeatSpellTarget(string Handle, string Name, MapCoordinate P
         => throw new NotSupportedException("SeatSpellTarget does not support identity hashing on the game thread (issue 417).");
 }
 
-/// <summary>The magic of the seat and its heroes when a cast started. The change tells whether the cast worked.</summary>
-public readonly record struct SeatManaMark(int Mana, bool IsReady);
+/// <summary>The cast of an order. The game reports its end, so a cast without a price counts like any other.</summary>
+/// <param name="Caster">The id of the hero.</param>
+/// <param name="Spell">The number of the spell.</param>
+public readonly record struct SeatCastMark(int Caster, int Spell, bool IsDone);
 
 /// <summary>
 /// The part of a view about the magic of the seat: the mana, the split of the power, what runs and the most useful casts
@@ -109,10 +111,11 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
         PlayerMagicControl magic = _scout.Player.MagicControl;
         Hero[] casters = [.. CastersOf(_scout)];
         Spell[] spells = [.. SpellsOf(_scout)];
+        Cast[] usefulCasts = [.. casters.SelectMany(caster => spells.Select(spell => FindCast(caster, spell: spell))).OfType<Cast>()];
         string shares = string.Join(' ', values: SeatPowerOffer.Steps.Where(step => step != magic.ResearchPercentage).Select(SeatPowerOffer.HandleOf));
-        _lines.Add(SeatView.Line($"Magic: mana {magic.Mana}, income {magic.GetManaIncome()} and upkeep {magic.GetManaUpkeep()} a day. {shares} set how many percent of the power go to research, now {magic.ResearchPercentage}. {RunningText(magic)}{DearText(casters, spells: spells)}"));
+        _lines.Add(SeatView.Line($"Magic: mana {magic.Mana}, income {magic.GetManaIncome()} and upkeep {magic.GetManaUpkeep()} a day. {shares} set how many percent of the power go to research, now {magic.ResearchPercentage}. {RunningText(magic)}{(casters.Length == 0 ? $" {SeatText.NoCaster}" : "")}{DearText(usefulCasts)}"));
         _offers.AddRange(SeatPowerOffer.Steps.Where(step => step != magic.ResearchPercentage).Select(static step => new SeatPowerOffer(SeatPowerOffer.HandleOf(step), percent: step)));
-        List<Cast> casts = [.. casters.SelectMany(caster => spells.Select(spell => FindCast(caster, spell: spell))).OfType<Cast>()
+        List<Cast> casts = [.. usefulCasts.Where(static cast => !cast.IsDear)
             .OrderBy(static cast => !cast.Caster.Casting()).ThenBy(static cast => cast.Spell.Purpose).ThenBy(static cast => cast.DayCount).ThenByDescending(static cast => cast.Spell.SpellLevel)
             .DistinctBy(static cast => cast.Spell.SpellId)
             .GroupBy(static cast => cast.Spell.Purpose).SelectMany(static group => group.Take(LongestPurposeList)).Take(LongestCastList)];
@@ -169,26 +172,26 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
         }
     }
 
-    // The cast of the hero with the best target, or null when it is not allowed or not useful now.
+    // The cast of the hero with the best target, or null when it is not allowed or not useful now. Without enough mana the
+    // other tests stay the same, so a spell that the seat can save for is one that mana alone brings.
     private Cast? FindCast(Hero caster, Spell spell)
     {
-        int? dayCount = CanCast(caster, spell: spell).IsAllowed
+        int need = caster.Casting() ? 0 : ManaNeedOf(spell, price: caster.CastingMana(spell));
+        bool isDear = need > _scout.Player.MagicControl.Mana;
+        int? dayCount = !isDear && CanCast(caster, spell: spell).IsAllowed
             ? 0
-            : !caster.Casting() && caster.CastingTurns(spell) is > 0 and <= LongestPreparation and var turns && caster.CanCastSpell(spell.SpellId).IsAllowed ? turns : null;
-        if (dayCount is not { } days || !(caster.Casting() || CanKeep(spell, price: caster.CastingMana(spell))))
-        {
-            return null;
-        }
-
-        (bool isUseful, SeatSpellTarget? target) = FindTarget(caster, spell: spell);
-        return isUseful ? new Cast(caster, spell: spell, target: target, dayCount: days) : null;
+            : !caster.Casting() && caster.CastingTurns(spell) is >= 0 and <= LongestPreparation and var turns && (isDear ? spell.CanActivate(caster) : caster.CanCastSpell(spell.SpellId)).IsAllowed
+            ? turns
+            : null;
+        return dayCount is { } days && FindTarget(caster, spell: spell) is (true, var target) ? new Cast(caster, spell: spell, target: target, dayCount: days, manaNeed: need, isDear: isDear) : null;
     }
 
-    private bool CanKeep(Spell spell, int price)
+    // The price, and for an enchantment the mana that pays it for the shortest time.
+    private int ManaNeedOf(Spell spell, int price)
     {
         PlayerMagicControl magic = _scout.Player.MagicControl;
         int loss = magic.GetManaUpkeep() + spell.ManaUpkeep - magic.GetManaIncome();
-        return spell.ManaUpkeep == 0 || loss <= 0 || (magic.Mana - price) / loss >= ShortestPay;
+        return spell.ManaUpkeep == 0 || loss <= 0 ? price : price + (loss * ShortestPay);
     }
 
     private (bool IsUseful, SeatSpellTarget? Target) FindTarget(Hero caster, Spell spell)
@@ -219,12 +222,11 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
             => targets.FirstOrDefault(target => spell.AllowsTarget(caster, target: FindUnit(_scout, unit: target.Unit), place: target.Place)) is { } found ? (true, found) : default;
     }
 
-    // The known spells that only lack mana, the cheapest first, so that the seat can save for one.
-    private string DearText(IReadOnlyList<Hero> casters, IReadOnlyList<Spell> spells)
+    // The casts that only lack mana, the cheapest first, so that the seat can save for one.
+    private static string DearText(IReadOnlyList<Cast> casts)
     {
-        string[] names = casters.Count == 0 ? [] : [.. spells.Where(static spell => spell.Purpose != SpellPurpose.Other)
-            .Select(spell => (Spell: spell, Price: casters.Min(caster => caster.CastingMana(spell)))).Where(entry => entry.Price > _scout.Player.MagicControl.Mana)
-            .OrderBy(static entry => entry.Price).Take(LongestDearList).Select(static entry => SeatView.Line($"{entry.Spell.SpellName} {entry.Price}"))];
+        string[] names = [.. casts.Where(cast => cast.IsDear && !casts.Any(other => !other.IsDear && other.Spell == cast.Spell))
+            .OrderBy(static cast => cast.ManaNeed).DistinctBy(static cast => cast.Spell.SpellId).Take(LongestDearList).Select(static cast => SeatView.Line($"{cast.Spell.SpellName} {cast.ManaNeed}"))];
         return names.Length == 0 ? "" : $" Too little mana yet for {string.Join(", ", values: names)}.";
     }
 
@@ -242,10 +244,10 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
             .OrderByDescending(static town => town.City.GetIncome()).ThenBy(static town => town.Site.Number)
             .Select(static town => new SeatSpellTarget(SeatView.Line($"S{town.Site.Number}"), Name: SeatView.Line($"S{town.Site.Number} {town.City.GetName()}"), Place: town.Site.Place));
 
-    // The hostile armies that the seat sees now, the strongest first.
+    // The hostile armies that the seat sees now, the strongest first. Most independents stay where they are, so they come last.
     private IEnumerable<SeatSpellTarget> Enemies()
-        => _scout.Contacts.Where(contact => contact.IsSeen && _scout.RelationTo(contact.Player) is { AllowsAttack: true })
-            .OrderByDescending(static contact => contact.Units.Sum(static unit => unit.HitPoints)).ThenBy(static contact => contact.Number)
+        => _scout.Contacts.Where(contact => contact.IsSeen && _scout.IsHostile(contact.Player))
+            .OrderBy(static contact => SeatDangers.IsIndependent(contact)).ThenByDescending(static contact => contact.Units.Sum(static unit => unit.HitPoints)).ThenBy(static contact => contact.Number)
             .Select(static contact => new SeatSpellTarget(SeatView.Line($"E{contact.Number}"), Name: SeatView.Line($"E{contact.Number}"), Place: contact.Place, Contact: contact.Number));
 
     // The field beside the enemy that is nearest to something of the seat.
@@ -344,8 +346,14 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
     }
 
     /// <param name="dayCount">The days until the spell is ready, 0 for now.</param>
-    private sealed class Cast(Hero caster, Spell spell, SeatSpellTarget? target, int dayCount)
+    /// <param name="manaNeed">The mana that the seat has to have for it.</param>
+    /// <param name="isDear">Whether the seat has less than that, so that the cast is no offer yet.</param>
+    private sealed class Cast(Hero caster, Spell spell, SeatSpellTarget? target, int dayCount, int manaNeed, bool isDear)
     {
+        public int ManaNeed => manaNeed;
+
+        public bool IsDear => isDear;
+
         public Hero Caster => caster;
 
         public Spell Spell => spell;
@@ -387,7 +395,7 @@ internal sealed class SeatCastOffer(string handle, string subject, int caster, i
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {
         Hero hero = SeatSpells.FindCaster(scout, hero: caster)!;
-        scout.ManaMark = new SeatManaMark(scout.Player.MagicControl.Mana, IsReady: hero.Casting());
+        scout.Cast = new SeatCastMark(caster, Spell: spell, IsDone: false);
 
         // The gate takes the chosen units of the selected army. Without a choice it takes the whole army.
         scout.Map.SelectedArmy.Unselect();
@@ -395,7 +403,7 @@ internal sealed class SeatCastOffer(string handle, string subject, int caster, i
     }
 
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units)
-        => scout.ManaMark is { } mark && (mark.IsReady ? SeatSpells.FindCaster(scout, hero: caster)?.Casting() == false : scout.Player.MagicControl.Mana < mark.Mana)
+        => scout.Cast is { IsDone: true }
             ? SeatProgress.Done(Format(SeatText.ManaLeft, scout.Player.MagicControl.Mana))
             : null;
 

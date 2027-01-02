@@ -39,10 +39,13 @@ internal static class SeatTreasury
     public static Troop? FindUnit(SeatScout scout, int unit)
         => SeatSpells.FindUnit(scout, unit: unit) is { } troop && troop is not Hero && troop.CanDisband().IsAllowed ? troop : null;
 
-    // The units that fight least for their gold come first. The last unit of an army stays, because it holds a place or explores.
+    /// <summary>Whether nobody else is in the army. Such a unit stays, because it holds a place or explores.</summary>
+    public static bool IsLast(Troop troop) => troop.ArmyOwner is not { Units.Count: > 1 };
+
+    // The units that fight least for their gold come first.
     private static IEnumerable<Troop> Dismissable(SeatScout scout)
-        => scout.Player.Armies.Where(static army => army.FindArmyHexSprite() is not null && army.Units.Count > 1).SelectMany(static army => army.Units)
-            .Where(troop => troop.GetUpkeep() > 0 && FindUnit(scout, unit: troop.UnitId) is not null)
+        => scout.Player.Armies.Where(static army => army.FindArmyHexSprite() is not null).SelectMany(static army => army.Units)
+            .Where(troop => !IsLast(troop) && troop.GetUpkeep() > 0 && FindUnit(scout, unit: troop.UnitId) is not null)
             .OrderBy(static troop => (double)troop.GetHitPoints() * troop.GetAttack() / troop.GetUpkeep()).ThenBy(static troop => troop.UnitId);
 }
 
@@ -59,7 +62,9 @@ internal sealed class SeatDismissOffer(string handle, string subject, int unit, 
 
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.DismissDescription, unitName);
 
-    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units) => SeatTreasury.FindUnit(scout, unit: unit) is null ? SeatText.UnitStays : null;
+    // An earlier order of the reply can leave this unit alone.
+    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
+        => SeatTreasury.FindUnit(scout, unit: unit) is not { } troop ? SeatText.UnitStays : SeatTreasury.IsLast(troop) ? SeatText.LastUnitStays : null;
 
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {

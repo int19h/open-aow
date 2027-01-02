@@ -8,7 +8,7 @@ namespace Aow.Game.Session;
 // Kind 1: the source offers the target peace.
 public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold, Mana)
 {
-    private const int RejectionCooldownDays = 8;
+    internal const int RejectionCooldownDays = 8;
     private const int AcceptanceGateRolls = 3;
     private const int AcceptanceRollRange = 250;
     private const int AcceptanceRollBase = 100;

@@ -32,17 +32,38 @@ internal sealed class SeatDangers
     private readonly SeatLand _land;
     private readonly SortedSet<int> _namedContacts = [];
     private readonly Dictionary<MapCoordinate, List<Threat>> _threats = [];
+    private readonly Dictionary<int, int> _newerSightings = [];
 
     public SeatDangers(SeatScout scout, SeatLand land)
     {
         _scout = scout;
         _land = land;
-        foreach (SeatContact contact in scout.Contacts.Where(contact => scout.IsHostile(contact.Player) && scout.Map.Day - contact.SeenDay <= LongestMemory))
+
+        // What the seat sees now comes first, then the newest sightings.
+        List<SeatContact> counted = [];
+        HashSet<(int Number, int SeenDay)> matches = [];
+        foreach (SeatContact contact in scout.Contacts.Where(contact => scout.IsHostile(contact.Player) && scout.Map.Day - contact.SeenDay <= LongestMemory)
+            .OrderByDescending(static contact => contact.IsSeen).ThenByDescending(static contact => contact.SeenDay).ThenBy(static contact => contact.Number))
         {
             // An army that the seat saw some days ago had more time.
             SeatWalker walker = SeatWalker.Of(contact);
             int range = walker.PointsEachDay * (scout.Map.Day - contact.SeenDay + 1);
+            Dictionary<MapCoordinate, int> costs = [];
             land.Search(contact.Place, walker: walker, maximumCost: range + (walker.PointsEachDay * (SumDays - 1)), ignoresArmies: true, visit: (field, cost) =>
+            {
+                costs[field] = cost;
+                return true;
+            });
+            if (counted.Find(newer => IsPerhapsSame(newer, older: contact) && CanWalkTo(newer) && !matches.Contains((newer.Number, contact.SeenDay))) is { } match)
+            {
+                // Two sightings of one day are two armies here, so a newer one stands for one of them only.
+                _ = matches.Add((match.Number, contact.SeenDay));
+                _newerSightings.Add(contact.Number, value: match.Number);
+                continue;
+            }
+
+            counted.Add(contact);
+            foreach ((MapCoordinate field, int cost) in costs)
             {
                 if (!_threats.TryGetValue(field, out List<Threat>? threats))
                 {
@@ -50,10 +71,20 @@ internal sealed class SeatDangers
                 }
 
                 threats.Add(new Threat(contact, IsTonight: cost <= range));
-                return true;
-            });
+            }
+
+            bool CanWalkTo(SeatContact newer)
+                => land.NeighborsOf(newer.Place).Append(newer.Place).Any(field => costs.TryGetValue(field, out int cost) && cost <= walker.PointsEachDay * (newer.SeenDay - contact.SeenDay + 1));
         }
     }
+
+    // A player knows an army without a hero again only by its units.
+    private static bool IsPerhapsSame(SeatContact newer, SeatContact older)
+        => !older.IsSeen && (newer.IsSeen || newer.SeenDay > older.SeenDay) && newer.Player == older.Player
+            && newer.Units.CountBy(static unit => unit.Name).ToHashSet().SetEquals(older.Units.CountBy(static unit => unit.Name));
+
+    /// <summary>The number of a newer sighting that is perhaps the same army, or null. The sums count only the newer one.</summary>
+    public int? FindNewerSighting(SeatContact contact) => _newerSightings.TryGetValue(contact.Number, out int newer) ? newer : null;
 
     /// <summary>The foreign armies that the texts name.</summary>
     public IReadOnlySet<int> NamedContacts => _namedContacts;
@@ -67,6 +98,9 @@ internal sealed class SeatDangers
         SeatContact[] threats = ThreatsTo(place, isTonight: true);
         return threats.Length == 0 ? "" : $", reach {NamesOf(threats)}";
     }
+
+    /// <summary>The leader of the seat on the map, or null. A scenario without leaders on the map takes them away on its first day.</summary>
+    public static Leader? FindLeader(SeatScout scout) => scout.Player.Leader is { ArmyOwner: { } army } leader && army.FindArmyHexSprite() is not null ? leader : null;
 
     /// <summary>
     /// What can arrive at the leader and at each own town with an army within two days, against what stands there. The
@@ -104,7 +138,7 @@ internal sealed class SeatDangers
     public bool IsOutnumbered(MapCoordinate place) => RatioAt(place, contacts: [.. ThreatsTo(place, isTonight: false).Where(static contact => !IsIndependent(contact))]) >= StrongerRatio;
 
     // Most independents guard the place where they stand, so they have a sum of their own.
-    private static bool IsIndependent(SeatContact contact) => contact.Player == PlayerId.Independent.Index;
+    public static bool IsIndependent(SeatContact contact) => contact.Player == PlayerId.Independent.Index;
 
     private string SumText(string start, IReadOnlyList<SeatContact> contacts, MapCoordinate place)
     {
@@ -117,7 +151,7 @@ internal sealed class SeatDangers
     {
         SeatSite[] towns = [.. _scout.Sites.Where(site => site.Kind == SeatSiteKind.Town && site.Owner == _scout.Seat.Index && OwnStrengthAt(site.Place).HitPoints != 0)];
         SeatSite? home = null;
-        if (_scout.Player.Leader is { ArmyOwner: { } army } leader && army.FindArmyHexSprite() is not null)
+        if (FindLeader(_scout) is { } leader)
         {
             home = towns.FirstOrDefault(town => town.Fields.Contains(leader.Location));
             yield return (home is null ? "your leader" : SeatView.Line($"your leader in S{home.Number}"), leader.Location);

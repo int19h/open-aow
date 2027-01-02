@@ -9,6 +9,10 @@ internal static class SeatProposals
     public static bool IsOpen(DiplomaticActionEventLog log, PlayerId? seat)
         => log.ActionOrNull is { Reaction: DiplomaticActionReaction.None } action && action.Target == seat && action.Proposal.View == ProposalView.Offer;
 
+    /// <summary>Whether the entry is what came of an offer of the seat.</summary>
+    public static bool IsAnswer(EventLog log, PlayerId seat)
+        => log is DiplomaticActionEventLog { ActionOrNull: { } action } && action is { Reaction: not DiplomaticActionReaction.None } && action.Source == seat && action.Proposal.View == ProposalView.Offer;
+
     public static DiplomaticAction? Find(SeatScout scout, int proposal) => OpenTo(scout).FirstOrDefault(log => log.Id == proposal)?.Action;
 
     public static void Read(SeatScout scout, List<string> lines, List<SeatOffer> offers)

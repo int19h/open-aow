@@ -33,6 +33,7 @@ namespace Aow.Game.Seats;
 [JsonDerivedType(typeof(SeatDismissOffer), typeDiscriminator: "dismiss")]
 [JsonDerivedType(typeof(SeatGoalOffer), typeDiscriminator: "goal")]
 [JsonDerivedType(typeof(SeatAnswerOffer), typeDiscriminator: "answer")]
+[JsonDerivedType(typeof(SeatOvertureOffer), typeDiscriminator: "overture")]
 [JsonDerivedType(typeof(SeatHaltOffer), typeDiscriminator: "halt")]
 [JsonDerivedType(typeof(SeatSurrenderOffer), typeDiscriminator: "surrender")]
 [JsonDerivedType(typeof(SeatEndOffer), typeDiscriminator: "end")]

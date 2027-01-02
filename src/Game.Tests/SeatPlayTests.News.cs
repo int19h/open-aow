@@ -178,6 +178,9 @@ public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBa
         GiveSite(map, site: site, player: s_seat);
         SeatScout scout = Watch(map);
         string name = $"P{scout.FindSite(PlaceOf(site))!.Number}";
+
+        // Without the removal the old field still has the army, and it meets the new owner.
+        map.Remove(outpost);
         Put(map, sprite: outpost, place: away);
         Assert.Contains(Facts(scout), line => line.StartsWith("Your other sites: ", comparisonType: StringComparison.Ordinal) && line.Contains($"{name} ", comparisonType: StringComparison.Ordinal));
 

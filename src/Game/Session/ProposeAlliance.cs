@@ -11,6 +11,9 @@ public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal
     private const int AcceptanceChanceBase = 30;
     private const int AcceptanceChanceLimit = 60;
 
+    // The seed of the answer leaves out the two lowest bits of a sum with the day.
+    internal const int DaysOfARoll = 4;
+
     public const byte Kind = 2;
 
     public override (byte Kind, int Gold, int Mana) ToFields() => (Kind, Gold, Mana);

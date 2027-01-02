@@ -326,6 +326,16 @@ public sealed class SeatPlaySightingTests(ITestOutputHelper output) : SeatPlayTe
         Assert.Contains("5000", goal);
         Assert.Contains("60", goal);
         Assert.DoesNotContain("Conquer", goal);
+
+        // A scenario without leaders on the map takes the leader away on its first day.
+        Assert.Contains("Protect your leader.", rival.Status.View[0]);
+        Assert.DoesNotContain(rival.Status.View, static line => line.Contains("No unit of yours can cast", comparisonType: StringComparison.Ordinal));
+        map.Players[s_seat].Leader!.Owner = null;
+        IReadOnlyList<string> lines = SeatView.Read(Watch(map), play: 1, decision: 1).Lines;
+        Assert.Contains("no leader", lines[0]);
+        Assert.Contains("lose with your last army", lines[0]);
+        Assert.DoesNotContain(lines, static line => line.Contains("days for your leader", comparisonType: StringComparison.Ordinal));
+        Assert.Contains("No unit of yours can cast", Assert.Single(lines, static line => line.StartsWith("Magic: ", comparisonType: StringComparison.Ordinal)));
     });
 }
 

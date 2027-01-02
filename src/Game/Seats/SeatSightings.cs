@@ -6,7 +6,8 @@ namespace Aow.Game.Seats;
 
 /// <summary>
 /// Everything that a seat knows about the map from its own sightings, and its orders that last for several days. It
-/// is a value without game objects, so a save can hold it as JSON. <see cref="SeatScout"/> makes it and goes on from it.
+/// is a value without game objects, so a save can hold it as JSON. A new member is not required, so the record of an older
+/// save still loads. <see cref="SeatScout"/> makes it and goes on from it.
 /// </summary>
 public sealed record SeatSightings
 {
@@ -38,8 +39,8 @@ public sealed record SeatSightings
     /// <summary>What the seat wrote down for itself, or null.</summary>
     public string? Notes { get; init; }
 
-    /// <summary>The magic of the seat when the newest cast started, or null.</summary>
-    public SeatManaMark? ManaMark { get; init; }
+    /// <summary>The cast that the newest order started, or null.</summary>
+    public SeatCastMark? Cast { get; init; }
 
     /// <summary>
     /// The ids of the own units when the seat agreed that somebody joins it, or nothing before that. A unit of the seat
@@ -49,6 +50,9 @@ public sealed record SeatSightings
 
     /// <summary>What the windows of talks said on this day when it was not what a view said.</summary>
     public IReadOnlyList<SeatAsking> Askings { get; init; } = [];
+
+    /// <summary>The offers between the seat and the other players in the last days, the oldest first. The event lists of the game forget them earlier.</summary>
+    public IReadOnlyList<SeatProposal> Proposals { get; init; } = [];
 
     /// <summary>The sites in the order of their numbers.</summary>
     public required IReadOnlyList<SeatSite> Sites { get; init; }

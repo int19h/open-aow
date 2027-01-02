@@ -293,6 +293,17 @@ public sealed class SeatPlayLongViewTests(ITestOutputHelper output) : SeatPlayTe
         known = known with { Sites = [.. known.Sites, .. places], NextSiteNumber = known.NextSiteNumber + PlaceCount, Bags = bags, NextBagNumber = known.NextBagNumber + BagCount + 1 };
         Assert.Equal((ArmyCount, TownCount), (seat.Armies.Count, CitiesOf(map).Count(static city => city.Player == s_seat)));
 
+        // The seat met every other player and they met each other, so each one has a line with its offers.
+        Player[] others = [.. Enumerable.Range(1, count: map.Players.Count - 1).Select(index => map.Players[index]).Where(static player => player.Status == PlayerStatus.Playing)];
+        foreach (Player first in others)
+        {
+            foreach (Player second in others.Where(second => second != first))
+            {
+                first.PlayerSeen(second.PlayerIndex);
+                map.Players.SetDiplomaticRelation(first.PlayerIndex, otherPlayer: second.PlayerIndex, relation: DiplomaticRelation.War);
+            }
+        }
+
         // Every army waits for an order. Then most of them have a goal.
         foreach (int goalCount in new[] { 0, 45 })
         {
@@ -314,6 +325,7 @@ public sealed class SeatPlayLongViewTests(ITestOutputHelper output) : SeatPlayTe
 
             Assert.InRange(size, low: SeatView.LongestView / 2, high: SeatView.LongestView);
             string text = string.Join('\n', values: view.Lines);
+            Assert.All(others.Where(player => player != seat), player => Assert.Contains(SeatView.Line($"L{player.PlayerIndex!.Value.Index}.peace"), text));
             foreach (SeatGroup group in groups.SkipLast(goalCount))
             {
                 _ = Assert.Single(view.Lines, line => line.StartsWith($"{group.Name} ", comparisonType: StringComparison.Ordinal) && line.Contains(" HP ", comparisonType: StringComparison.Ordinal));
@@ -458,6 +470,25 @@ public sealed class SeatPlayFileTests(ITestOutputHelper output) : SeatPlayTestBa
         Assert.EndsWith(" has no record of a seat", store.Load(save).Problem);
         Load(form, save: save);
         Assert.Empty(rival.States);
+    });
+
+    /// <summary>
+    /// The save of day 5 and its companion come from the build of 2ba76ffa1, whose record had no notes and no cast. A new
+    /// member of the record leaves such a companion as it is.
+    /// </summary>
+    [InstalledCreateFact]
+    public Task ACompanionOfAnOlderBuildGoesOn() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        string save = SaveAs(form, rival: rival, name: "older.oasg"), old = Path.Combine(TestData.Directory!, "seats", "three-banks-day-5.oasg");
+        File.Copy(old, destFileName: save, overwrite: true);
+        File.Copy(FileSeatStore.CompanionOf(old), destFileName: FileSeatStore.CompanionOf(save), overwrite: true);
+        Load(form, save: save);
+        SeatSightings record = form.SeatWatch!.Play!.Sightings;
+        Assert.Equal((5, null, null), (record.Day, record.Notes, record.Cast));
+        Assert.Equal(3, actual: record.Sites.Count(static site => site.SeenDay is not null));
+        _ = Assert.Single(record.Journeys);
+        Assert.Contains(form.SeatWatch.Play.Journal, static entry => entry is SeatJournalEntry.Replied);
     });
 
     private static string[] Results(Rival rival) => Directory.GetFiles(rival.Folder, searchPattern: "result-*.json");

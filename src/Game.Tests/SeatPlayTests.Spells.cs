@@ -120,6 +120,152 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
         }
     });
 
+    /// <summary>The mana does not tell whether a cast worked: a price of 0 and the cheat leave it alone.</summary>
+    [InstalledCreateFact]
+    public Task ACastIsDoneWhateverItCosts() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        Press(form, button: TakeOverButton);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        Player player = map.Players[s_seat];
+        Spell call = map.Engine.GamePack.SpellControl[SpellId.CallHero];
+        int price = call.BaseManaCost;
+        Cast(mana: 4, left: "996 mana left.");
+        player.MagicControl.CheatEnabled = true;
+        Cast(mana: price, left: "1000 mana left.");
+        player.MagicControl.CheatEnabled = false;
+        Cast(mana: 0, left: "1000 mana left.");
+        SetPrice(price);
+
+        void SetPrice(int mana) => typeof(Spell).GetProperty(nameof(Spell.BaseManaCost))!.SetValue(call, value: mana);
+
+        void Cast(int mana, string left)
+        {
+            SetPrice(mana);
+            Learn(player, mana: 1_000, SpellId.CallHero);
+            SeatScout scout = Watch(map);
+            SeatCastOffer offer = new("x", subject: "x", caster: player.Leader!.UnitId, spell: SpellId.CallHero.Value, spellName: call.SpellName, target: null);
+            SeatProgress progress = Carry(form, scout: scout, offer: offer);
+            Assert.Equal((SeatOrderState.Done, left), (progress.State, progress.Reason));
+        }
+    });
+
+    /// <summary>A guard of independents is a target too. An army of a player comes before it.</summary>
+    [InstalledCreateFact]
+    public Task AStormTakesIndependents() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        Press(form, button: TakeOverButton);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        Learn(map.Players[s_seat], mana: 500, SpellId.LightningStorm);
+        Assert.Null(FindStorm());
+        int guard = FindContact(PutEnemy(map, unitCount: 8, distance: 6, isConcealed: false, player: PlayerId.Independent));
+        Assert.Contains($" on E{guard}, ", FindStorm());
+        int enemy = FindContact(PutEnemy(map, unitCount: 1, distance: 6, isConcealed: false));
+        Assert.Contains($" on E{enemy}, ", FindStorm());
+
+        string? FindStorm() => Facts(Watch(map)).FirstOrDefault(static line => line.Contains(" Lightning Storm ", comparisonType: StringComparison.Ordinal) && line.StartsWith('C'));
+
+        int FindContact(ArmyHexSprite sprite) => Assert.Single(Watch(map).Contacts, contact => contact.Place == sprite.Army.Location).Number;
+    });
+
+    /// <summary>A spell that waits for something else than mana is not one to save for.</summary>
+    [InstalledCreateFact]
+    public Task OnlyASpellThatManaBringsIsTooDear() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        Press(form, button: TakeOverButton);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        Player player = map.Players[s_seat];
+        Spell mastery = map.Engine.GamePack.SpellControl[SpellId.AirMastery];
+        int price = mastery.BaseManaCost;
+        SetPrice(0);
+        Learn(player, mana: 0, SpellId.AirMastery, SpellId.StoneSkin, SpellId.LightningStorm);
+        SeatScout scout = Watch(map);
+
+        // No enemy is in sight, so mana alone brings no storm.
+        string[] before = [.. Facts(scout).Where(static line => line.StartsWith("Magic: ", comparisonType: StringComparison.Ordinal))];
+        Assert.Contains(" Too little mana yet for Stone Skin ", Assert.Single(before));
+        Assert.DoesNotContain("Lightning Storm", before[0]);
+
+        // The mastery runs, and nobody casts it twice.
+        player.MagicControl.SetMana(1_000);
+        Assert.Equal(SeatOrderState.Done, actual: Carry(form, scout: scout, offer: SeatView.Read(scout, play: 1, decision: 1).Offers.OfType<SeatCastOffer>().First(static offer => offer.Spell == SpellId.AirMastery.Value)).State);
+        SetPrice(1);
+        player.MagicControl.SetMana(0);
+        string magic = Assert.Single(Facts(Watch(map)), static line => line.StartsWith("Magic: ", comparisonType: StringComparison.Ordinal));
+        Assert.Contains("Running, with the upkeep: Air Mastery", magic);
+        Assert.Contains(" Too little mana yet for Stone Skin ", magic);
+        SetPrice(price);
+
+        void SetPrice(int mana) => typeof(Spell).GetProperty(nameof(Spell.BaseManaCost))!.SetValue(mastery, value: mana);
+    });
+
+    /// <summary>An army without a hero gets a new number when it comes back. It is one army in the sums all the same.</summary>
+    [InstalledCreateFact]
+    public Task AnArmyThatComesBackCountsOnce() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        Press(form, button: TakeOverButton);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        ArmyHexSprite army = PutEnemy(map, unitCount: 3, distance: 6, isConcealed: false);
+        MapCoordinate first = army.Army.Location;
+        int hitPoints = army.Army.Units.Sum(static troop => troop.GetHitPoints());
+        SeatScout scout = Watch(map);
+        Assert.Contains(Facts(scout), line => line.StartsWith("Danger ", comparisonType: StringComparison.Ordinal) && line.Contains($" together HP {hitPoints} ", comparisonType: StringComparison.Ordinal));
+        SeatContact old = Assert.Single(scout.Contacts, contact => contact.Place == first);
+
+        // It goes out of sight and comes back at another field.
+        Put(map, sprite: army, place: FoggedField(map));
+        scout.Observe();
+        Assert.False(scout.FindContact(old.Number)!.IsSeen);
+        MapCoordinate second = new SeatLand(scout).NeighborsOf(first).First(place => army.Army.CanPlace(place.X, place.Y, mapLevel: place.MapLevel) && scout.IsSeen(place));
+        Put(map, sprite: army, place: second);
+        string[] facts = Facts(scout);
+        SeatContact back = Assert.Single(scout.Contacts, contact => contact.IsSeen && contact.Place == second);
+        Assert.NotEqual(old.Number, actual: back.Number);
+        string danger = Assert.Single(facts, static line => line.StartsWith("Danger in 2 days for your leader", comparisonType: StringComparison.Ordinal));
+        Assert.Contains($": E{back.Number} together HP {hitPoints} ", danger);
+        Assert.Contains(facts, line => line.StartsWith($"E{old.Number} ", comparisonType: StringComparison.Ordinal) && line.Contains($", perhaps the same army as E{back.Number}: ", comparisonType: StringComparison.Ordinal));
+        Assert.DoesNotContain(facts, line => line.StartsWith('A') && line.Contains($"reach E{old.Number}", comparisonType: StringComparison.Ordinal));
+
+        // Two armies in sight are two, also when they have the same units.
+        _ = PutEnemy(map, unitCount: 3, distance: 6, isConcealed: false);
+        Assert.Contains(Facts(scout), line => line.StartsWith("Danger in 2 days for your leader", comparisonType: StringComparison.Ordinal) && line.Contains($" together HP {2 * hitPoints} ", comparisonType: StringComparison.Ordinal));
+    });
+
+    /// <summary>A reply holds two dismissals of one army. The last unit stays.</summary>
+    [InstalledCreateFact]
+    public Task TwoDismissalsLeaveOneUnit() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        Press(form, button: TakeOverButton);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        ArmyHexSprite pair = Raise(map, player: s_seat, isConcealed: false);
+        Assert.True(pair.Army.AddUnit(NewUnit(map, player: s_seat, isConcealed: false)));
+        Put(map, sprite: pair, place: FoggedField(map));
+        SeatScout scout = Watch(map);
+        SeatDismissOffer[] offers = [.. UnitsOf(pair.Army).Select(static unit => new SeatDismissOffer($"x.{unit.Id}", subject: "x", unit: unit.Id, unitName: unit.Name))];
+        Assert.Equal(SeatOrderState.Done, actual: Carry(form, scout: scout, offer: offers[0]).State);
+        Assert.Equal(SeatText.LastUnitStays, actual: offers[1].Refusal(scout, units: []));
+        _ = Assert.Single(pair.Army.Units);
+    });
+
+    [Theory]
+    [InlineData("a\u0007b\u001b[1mc", "a b [1mc")]
+    [InlineData(" one\r\n two\u0085\u2028three ", "one two three")]
+    [InlineData("\u0000", null)]
+    public void NotesHaveNoControlSigns(string text, string? notes) => Assert.Equal(notes, actual: SeatScout.CleanNotes(text));
+
+    [Fact]
+    public void NotesCountCharactersAndNotTheirParts()
+    {
+        string sign = char.ConvertFromUtf32(0x1F600);
+        string longest = string.Concat(Enumerable.Repeat(sign, count: SeatScout.LongestNotes));
+        Assert.Equal(longest, actual: SeatScout.CleanNotes(longest + sign));
+        Assert.Equal("\uFFFD", actual: SeatScout.CleanNotes(sign[..1]));
+    }
+
     [InstalledCreateFact]
     public Task OnlyAnEnemyInSightIsATargetOrADanger() => RunAlone(isSmallMap: true, play: static (form, rival) =>
     {
@@ -147,7 +293,7 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
 
         // Another enchantment of this kind runs, and a seat without mana casts nothing.
         player.MagicControl.SetMana(0);
-        Assert.Contains(Facts(Watch(map)), static line => line.StartsWith("Magic: mana 0, ", comparisonType: StringComparison.Ordinal) && line.Contains(" Too little mana yet for ", comparisonType: StringComparison.Ordinal) && line.EndsWith("Gold Rush 40, Lightning Storm 80.", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(Facts(Watch(map)), static line => line.StartsWith("Magic: mana 0, ", comparisonType: StringComparison.Ordinal) && line.Contains(" Too little mana yet for ", comparisonType: StringComparison.Ordinal) && line.EndsWith("Warp Party 22, Lightning Storm 80, Gold Rush 90.", comparisonType: StringComparison.Ordinal));
         Assert.NotNull(warp.Refusal(scout, units: []));
         Assert.DoesNotContain(SeatView.Read(scout, play: 1, decision: 1).Offers, static offer => offer is SeatCastOffer or SeatPrepareOffer);
     });
@@ -245,16 +391,21 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
         return progress.State == SeatOrderState.Running ? offer.Continue(scout, units: offer.Units, isWanted: true) : progress;
     }
 
-    private static ArmyHexSprite PutEnemy(StrategicMap map, int unitCount, int distance, bool isConcealed)
+    private static ArmyHexSprite PutEnemy(StrategicMap map, int unitCount, int distance, bool isConcealed, PlayerId? player = null)
     {
-        map.Players.SetDiplomaticRelation(s_seat, otherPlayer: s_enemy, relation: DiplomaticRelation.War);
+        PlayerId owner = player ?? s_enemy;
+        if (owner != PlayerId.Independent)
+        {
+            map.Players.SetDiplomaticRelation(s_seat, otherPlayer: owner, relation: DiplomaticRelation.War);
+        }
+
         ArmyHexSprite enemy = new(null) { Holder = map };
-        enemy.Army.SetPlayer(s_enemy);
+        enemy.Army.SetPlayer(owner);
         for (int i = 0; i < unitCount; i++)
         {
             Assert.True(enemy.Army.AddUnit(isConcealed
-                ? NewUnit(map, player: s_enemy, isConcealed: true)
-                : NewUnit(map, player: s_enemy, isWanted: static unit => unit.UnitLevel == 4 && unit.MoveTypes.Contains(MoveTypes.Walking) && !unit.GetAbilityEnabled(AbilityId.Invisibility))));
+                ? NewUnit(map, player: owner, isConcealed: true)
+                : NewUnit(map, player: owner, isWanted: static unit => unit.UnitLevel == 4 && unit.MoveTypes.Contains(MoveTypes.Walking) && !unit.GetAbilityEnabled(AbilityId.Invisibility))));
         }
 
         MapCoordinate home = map.Players[s_seat].Leader!.Location;

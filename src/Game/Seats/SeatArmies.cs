@@ -12,7 +12,8 @@ namespace Aow.Game.Seats;
 /// <param name="ShortensBusyArmies">Whether the armies that work on an order and have no news share one line.</param>
 /// <param name="LongestWayList">How many ways of each kind another army has in the view: to sites, to items and to unknown land. A goal at the nearest site stays.</param>
 /// <param name="HasSteps">Whether another army has the six fields around it in the view.</param>
-internal readonly record struct SeatArmyDetail(bool ShortensBusyArmies, int LongestWayList, bool HasSteps);
+/// <param name="HasFactsOfPlayers">Whether the line of another player has more than the relation and the plain offers.</param>
+internal readonly record struct SeatArmyDetail(bool ShortensBusyArmies, int LongestWayList, bool HasSteps, bool HasFactsOfPlayers);
 
 /// <summary>
 /// The part of a view about the armies of the seat: the search of a ruin, the steps, the places to go to, the attacks,

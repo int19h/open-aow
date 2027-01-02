@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using Aow.Game.Combat;
+using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
@@ -353,6 +355,44 @@ public sealed class SeatPlayTests(ITestOutputHelper output) : SeatPlayTestBase(o
         }
     }
 
+    /// <summary>
+    /// The computer plays the human seat of the small map. Independents attack a party of the seat on day 4. The window that
+    /// asks for the kind of battle has nobody to answer it, and the attack then ended without a battle, each day again.
+    /// </summary>
+    [InstalledCreateFact]
+    public async Task AnAttackOnASeatThatTheComputerPlaysIsABattle()
+    {
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("openaow-seat-");
+        try
+        {
+            using Process process = StartHeadless(folder.FullName, load: Path.Combine(TestData.Directory!, "own-maps", "three-banks.owm"), turns: 5, arguments: ["--cpu-humans"]);
+            Task<string> stdout = process.StandardOutput.ReadToEndAsync();
+            string log = await process.StandardError.ReadToEndAsync() + await stdout;
+            await process.WaitForExitAsync();
+            Assert.True(process.ExitCode == 0, userMessage: log);
+            string[] attacks = [.. File.ReadLines(Path.Combine(folder.FullName, "run", "trace.jsonl")).Where(static line => line.Contains(nameof(ArmyCombatMoveTokenEvent)))];
+            Assert.NotEmpty(attacks);
+            string last = Directory.EnumerateFiles(Path.Combine(folder.FullName, "run", "Save")).Order(StringComparer.Ordinal).Last();
+            Assert.Contains($"\"{nameof(CombatEventLog)}\"", File.ReadAllText(last));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void OnlyAQuestionWithoutAnAnswerGetsOne()
+    {
+        CombatTypeRequestEventLog open = new(null, holder: EngineFixture.Engine);
+        OpenQuestions.Answer(open);
+        Assert.Equal(CombatType.Fast, open.CombatType);
+        CombatTypeRequestEventLog chosen = new(null, holder: EngineFixture.Engine);
+        chosen.Select(CombatType.Tactical);
+        OpenQuestions.Answer(chosen);
+        Assert.Equal(CombatType.Tactical, chosen.CombatType);
+    }
+
     [Fact]
     public void TheOptionNeedsASeatAndAFolder()
     {
@@ -646,14 +686,16 @@ public abstract partial class SeatPlayTestBase(ITestOutputHelper output)
 
     private protected static Process StartHeadless(string folder, string seat) => StartHeadless(folder, seatArguments: [SeatRequest.SeatSwitch, seat, SeatRequest.FilesSwitch, Path.Combine(folder, "seat")]);
 
-    private protected static Process StartHeadless(string folder, string[] seatArguments)
+    private protected static Process StartHeadless(string folder, string[] seatArguments) => StartHeadless(folder, load: InstalledSave.Save, turns: 2, arguments: seatArguments);
+
+    private protected static Process StartHeadless(string folder, string load, int turns, string[] arguments)
     {
         ProcessStartInfo start = new("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (string argument in new[]
         {
-            typeof(Program).Assembly.Location, "--game-root", InstalledSave.Root, "--load", InstalledSave.Save, "--seed", $"{Seed}", "--turns", "2",
+            typeof(Program).Assembly.Location, "--game-root", InstalledSave.Root, "--load", load, "--seed", $"{Seed}", "--turns", $"{turns}",
             "--out", Path.Combine(folder, "run"), "--record-tokens",
-        }.Concat(seatArguments))
+        }.Concat(arguments))
         {
             start.ArgumentList.Add(argument);
         }
