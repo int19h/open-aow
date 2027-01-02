@@ -193,7 +193,7 @@ public sealed class PenInputTests
         _touch.Up(RealFinger, milliseconds: 1_300, s_viewport, sink: _recorder);
         _pen.SqueezeBegin(enabled: true, milliseconds: 1_400, s_viewport, sink: _recorder);
         _pen.SqueezeEnd(milliseconds: 1_500, s_viewport, sink: _recorder);
-        Assert.Equal("up Right 40,50|move 90,50|down Right 90,50|up Right 90,50", _recorder.Take());
+        Assert.Equal("up Right 90,50|move 90,50|down Right 90,50|up Right 90,50", _recorder.Take());
     }
 
     [Fact]
@@ -356,6 +356,7 @@ public sealed class PenInputTests
 
         Assert.Equal("", _recorder.Take());
         _input.Button(RightButton, down: false, milliseconds: 1_200, 20, 30, s_viewport, sink: _recorder);
+        _pen.SqueezeEnd(milliseconds: 1_300, s_viewport, sink: _recorder);
         Assert.Equal("up Right 20,30", _recorder.Take());
     }
 
@@ -368,12 +369,45 @@ public sealed class PenInputTests
 
         _input.Motion(20, 30, state: 0, s_viewport, sink: _recorder);
         _input.Button(RightButton, down: true, milliseconds: 1_100, 20, 30, s_viewport, sink: _recorder);
+        Assert.True(_input.PenRightHeld);
         _pen.SqueezeEnd(milliseconds: 1_200, s_viewport, sink: _recorder);
         _input.Button(RightButton, down: false, milliseconds: 1_300, 20, 30, s_viewport, sink: _recorder);
 
         Assert.Equal("move 20,30|up Right 20,30", _recorder.Take());
         Assert.Equal(ShiftStates.Right, Assert.Single(_recorder.DownStates));
         Assert.Equal(ShiftStates.None, Assert.Single(_recorder.UpStates));
+        Assert.Equal(ShiftStates.Right, _recorder.MoveStates[^1]);
+    }
+
+    [Fact]
+    public void SqueezeMotionKeepsRightThenReleaseButtonsReleasesOutside()
+    {
+        _pen.Hover(20, 30, s_viewport, sink: _recorder);
+        _pen.SqueezeBegin(enabled: true, milliseconds: 1_000, s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+
+        _input.Motion(20, 30, state: 0, s_viewport, sink: _recorder);
+        Assert.Equal(ShiftStates.Right, _recorder.MoveStates[^1]);
+        Assert.True(_input.RightButtonHeld);
+
+        _input.ReleaseButtons(_recorder);
+
+        Assert.Equal("move 20,30|up Right -1,-1", _recorder.Take());
+        Assert.False(_input.RightButtonHeld);
+    }
+
+    [Fact]
+    public void FingerRightSurvivesMouseMotionAndBlocksSecondPenDown()
+    {
+        _touch.Down(RealFinger, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
+        _touch.SettleHold(milliseconds: 1_450, s_viewport, sink: _recorder);
+        _input.Motion(20, 30, state: 0, s_viewport, sink: _recorder);
+        Assert.Equal(ShiftStates.Right, _recorder.MoveStates[^1]);
+        Assert.True(_input.RightButtonHeld);
+
+        _pen.SqueezeBegin(enabled: true, milliseconds: 1_100, s_viewport, sink: _recorder);
+
+        _ = Assert.Single(_recorder.DownStates);
         Assert.Equal(ShiftStates.Right, _recorder.MoveStates[^1]);
     }
 
@@ -393,7 +427,7 @@ public sealed class PenInputTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void MouseAndFingerKeepIndependentReleaseMemory(bool mouseFirst)
+    public void EverySourceReleasesOnlyWhenTheLastHolderLifts(bool mouseFirst)
     {
         InputMapper input = new();
         TouchGestures touch = new(input);
@@ -426,8 +460,8 @@ public sealed class PenInputTests
             input.Button(RightButton, down: false, milliseconds: 1_500, 20, 30, s_viewport, sink: recorder);
         }
 
-        Assert.Equal(2, recorder.DownStates.Count);
-        Assert.Equal(2, recorder.UpStates.Count);
+        _ = Assert.Single(recorder.DownStates);
+        _ = Assert.Single(recorder.UpStates);
         Assert.False(input.MouseRightHeld);
         Assert.False(input.FingerRightHeld);
         Assert.False(input.PenRightHeld);
@@ -443,6 +477,57 @@ public sealed class PenInputTests
 
         Assert.False(_input.MouseRightHeld);
         Assert.False(_input.FingerRightHeld);
+    }
+
+    [Fact]
+    public void StateZeroMotionBeforeSecondMousePressDoesNotSwallowIt()
+    {
+        _input.Button(RightButton, down: true, milliseconds: 1_000, 20, 30, s_viewport, sink: _recorder);
+        _input.Motion(20, 30, state: 0, s_viewport, sink: _recorder);
+        Assert.False(_input.PenRightHeld || _input.MouseRightHeld || _input.FingerRightHeld);
+        Assert.Equal(0u, _input.ButtonState);
+        _input.Button(RightButton, down: true, milliseconds: 1_100, 20, 30, s_viewport, sink: _recorder);
+        _input.Button(RightButton, down: false, milliseconds: 1_200, 20, 30, s_viewport, sink: _recorder);
+
+        Assert.Equal(2, _recorder.DownStates.Count);
+        _ = Assert.Single(_recorder.UpStates);
+        Assert.Equal(ShiftStates.None, _recorder.MoveStates[^1]);
+    }
+
+    [Fact]
+    public void FingerAsSecondHolderReleasesOnlyAfterTheMouseLifts()
+    {
+        _input.Button(RightButton, down: true, milliseconds: 1_000, 20, 30, s_viewport, sink: _recorder);
+        _touch.Down(RealFinger, milliseconds: 1_100, x: 40, y: 50, s_viewport, sink: _recorder);
+        _touch.SettleHold(milliseconds: 1_550, s_viewport, sink: _recorder);
+        _input.Motion(20, 30, state: 0, s_viewport, sink: _recorder);
+        _touch.Up(RealFinger, milliseconds: 1_200, s_viewport, sink: _recorder);
+
+        _ = Assert.Single(_recorder.DownStates);
+        _ = Assert.Single(_recorder.UpStates);
+    }
+
+    [Fact]
+    public void MotionWithTheRightBitBeforePressDoesNotSwallowThePress()
+    {
+        _input.Motion(20, 30, state: 0b100, s_viewport, sink: _recorder);
+
+        _input.Button(RightButton, down: true, milliseconds: 1_000, 20, 30, s_viewport, sink: _recorder);
+
+        _ = Assert.Single(_recorder.DownStates);
+    }
+
+    [Fact]
+    public void MouseRemovalDoesNotSynthesizeLeftRelease()
+    {
+        _input.Button(button: 1, down: true, milliseconds: 1_000, 20, 30, s_viewport, sink: _recorder);
+
+        _input.MouseRemoved();
+
+        Assert.Empty(_recorder.UpStates);
+        Assert.False(_input.MouseRightHeld);
+        _input.Button(button: 1, down: true, milliseconds: 1_100, 20, 30, s_viewport, sink: _recorder);
+        Assert.Equal(2, _recorder.DownStates.Count);
     }
 
     [Fact]

@@ -186,10 +186,14 @@ State-free pen-generated mouse motion is dropped because the pen event already c
 
 A squeeze or double tap before any touch or hover does nothing. The system setting `Ignore` turns its
 action off. Every other setting gives the right button. Another source holding the right button blocks
-both actions. During a squeeze, mouse motion and presses preserve that button, and squeeze end releases
-it once at the point stored by `InputMapper` before the press callback. Mouse and finger each have their
-own physical-button memory, and pen motion changes neither. One pen owns pen state until proximity out.
-Hover end never releases a squeeze. UIKit reports a lost squeeze as Cancelled.
+both actions. During a squeeze, mouse motion and presses preserve that button. Every right-button
+source has its own physical-button memory. The first holder presses once and the last holder releases
+once, at the stored point when that holder is the Pencil. Pen motion changes no other source's memory.
+A tip down from another pen id cancels the silent pen before taking over. Every mouse motion first
+updates the source's holder memory, then combines the event's left bits with the right-button holders.
+Pen motion changes no memory. A press is not blocked by its own memory. A removed mouse loses its holder
+state without a synthesized button release, leaving left-button behavior unchanged. Hover end never
+releases a squeeze. UIKit reports a lost squeeze as Cancelled.
 
 An enabled squeeze cancels only the matching Pencil contact, identified by `SDL_PEN_TOUCHID` on the
 finger event. A real finger contact keeps its owner. The rest of the cancelled contact sends no tap,

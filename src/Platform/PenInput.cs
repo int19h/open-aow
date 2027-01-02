@@ -119,13 +119,17 @@ public sealed class PenInput(InputMapper input, TouchGestures touch)
     public void SqueezeBegin(bool enabled, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
     {
         SqueezeEnd(milliseconds, viewport, sink);
-        if (!enabled || input.RightButtonHeld || Point() is not { } point)
+        if (!enabled || Point() is not { } point)
         {
             return;
         }
 
         CancelPenContact(milliseconds, viewport, sink);
-        MoveTo(point, viewport, sink);
+        if (!input.RightButtonHeld)
+        {
+            MoveTo(point, viewport, sink);
+        }
+
         (int x, int y, _) = viewport.Map(point.X, point.Y);
         _ = input.PenButton(down: true, x, y, sink);
     }
@@ -141,12 +145,16 @@ public sealed class PenInput(InputMapper input, TouchGestures touch)
             return;
         }
 
-        if (!enabled || input.RightButtonHeld || Point() is not { } point)
+        if (!enabled || Point() is not { } point)
         {
             return;
         }
 
-        MoveTo(point, viewport, sink);
+        if (!input.RightButtonHeld)
+        {
+            MoveTo(point, viewport, sink);
+        }
+
         (int x, int y, _) = viewport.Map(point.X, point.Y);
         if (input.PenButton(down: true, x, y, sink))
         {
@@ -161,15 +169,20 @@ public sealed class PenInput(InputMapper input, TouchGestures touch)
         HoverEnd(sink);
     }
 
-    public bool AdmitPen(uint pen)
+    public bool AdmitPen(uint pen, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink, bool tipContact = false)
     {
-        if (_penId is null || _penId == pen)
+        if (_penId is { } active && active != pen)
         {
-            _penId = pen;
-            return true;
+            if (!tipContact)
+            {
+                return false;
+            }
+
+            Cancel(milliseconds, viewport, sink);
         }
 
-        return false;
+        _penId = pen;
+        return true;
     }
 
     public void Away(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink) => Cancel(milliseconds, viewport, sink);

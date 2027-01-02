@@ -30,6 +30,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     internal Action? BeforePresentForTests { get; set; }
 
     internal static bool? TouchIsPhoneForTests { get; set; }
+    internal static bool? HasMouseForTests { get; set; }
     internal bool? HasFocusForTests { get; set; }
     internal bool? MouseFocusForTests { get; set; }
     internal (float X, float Y)? MousePositionForTests { get; set; }
@@ -1289,10 +1290,14 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     CallHandler(() => sink.Resize(width, height));
                     break;
                 case SDL_EVENT_MOUSE_REMOVED:
-                    if (IsMobile && !SDL_HasMouse())
+                    if (!(HasMouseForTests ?? SDL_HasMouse()))
                     {
-                        CallHandler(() => _input.Leave(sink));
-                        _touch.MouseRemoved();
+                        _input.MouseRemoved();
+                        if (IsMobile)
+                        {
+                            CallHandler(() => _input.Leave(sink));
+                            _touch.MouseRemoved();
+                        }
                     }
 
                     break;
@@ -1531,10 +1536,10 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 case SDL_EVENT_SENSOR_UPDATE:
                     break;
                 case SDL_EVENT_PEN_PROXIMITY_IN:
-                    _ = _pen.AdmitPen((uint)sdlEvent.pproximity.which);
+                    _ = _pen.AdmitPen((uint)sdlEvent.pproximity.which, milliseconds: queuedMilliseconds, Viewport, sink);
                     break;
                 case SDL_EVENT_PEN_PROXIMITY_OUT:
-                    if (_pen.AdmitPen((uint)sdlEvent.pproximity.which))
+                    if (_pen.AdmitPen((uint)sdlEvent.pproximity.which, milliseconds: queuedMilliseconds, Viewport, sink))
                     {
                         CallHandler(() => _pen.Away(queuedMilliseconds, Viewport, sink));
                     }
@@ -1542,7 +1547,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     break;
                 case SDL_EVENT_PEN_DOWN:
                 case SDL_EVENT_PEN_UP:
-                    if (!_pen.AdmitPen((uint)sdlEvent.ptouch.which))
+                    if (!_pen.AdmitPen((uint)sdlEvent.ptouch.which, milliseconds: queuedMilliseconds, Viewport, sink, tipContact: type == SDL_EVENT_PEN_DOWN))
                     {
                         break;
                     }
@@ -1567,7 +1572,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 case SDL_EVENT_PEN_BUTTON_UP:
                     break;
                 case SDL_EVENT_PEN_MOTION:
-                    if (!_pen.AdmitPen((uint)sdlEvent.pmotion.which))
+                    if (!_pen.AdmitPen((uint)sdlEvent.pmotion.which, milliseconds: queuedMilliseconds, Viewport, sink))
                     {
                         break;
                     }
@@ -1754,6 +1759,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         IconAcceptedForTests = null;
         FailIconLoadForTests = false;
         TouchIsPhoneForTests = null;
+        HasMouseForTests = null;
         _window = null;
         _renderer = null;
         _texture = null;

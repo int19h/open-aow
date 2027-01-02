@@ -534,6 +534,48 @@ public sealed class PenPumpTests
         Assert.Equal((-1, -1, false), session.Host.PointerPosition());
     }
 
+    [SdlWindowFact]
+    public void RemovedMouseDoesNotBlockTheNextLongFingerPress()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(RemovedMouseDoesNotBlockTheNextLongFingerPress), output: null))
+        {
+            return;
+        }
+
+        using Session session = new(touchIsPhone: true);
+        SdlDisplayHost.HasMouseForTests = false;
+        session.PushMouseButton(down: true, 20, 30);
+        session.PushMouseRemoved();
+        session.PushFinger(SDL_EventType.SDL_EVENT_FINGER_DOWN, finger: 7, x: 0.5f, y: 0.5f);
+        session.Pump();
+
+        Assert.Equal([MouseButton.Right], session.Sink.Downs);
+    }
+
+    [SdlWindowFact]
+    public void SilentPenReplacementCancelsOldStateBeforeTheNewTip()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(SilentPenReplacementCancelsOldStateBeforeTheNewTip), output: null))
+        {
+            return;
+        }
+
+        using Session session = new(touchIsPhone: true);
+        session.PushPenMotion(30, 40, pen: 1);
+        session.Pump();
+        session.Host.PencilSqueeze(PencilSqueezeAction.Begin, enabled: true);
+        session.Pump();
+        Assert.Equal([MouseButton.Right], session.Sink.Downs);
+
+        session.PushPenTip(down: true, 40, 50, pen: 2);
+        session.Pump();
+        Assert.Equal([MouseButton.Right], session.Sink.Ups);
+        session.PushPenFinger(SDL_EventType.SDL_EVENT_FINGER_DOWN, finger: 1, x: 60f / 640, y: 70f / 480);
+        session.PushPenMotion(60, 70, pen: 2);
+        session.Pump();
+        Assert.Equal((60, 70, true), session.Host.PointerPosition());
+    }
+
     private enum HoverExit
     {
         PencilHoverEnd,
@@ -635,7 +677,7 @@ public sealed class PenPumpTests
             });
         }
 
-        public void PushPenTip(bool down, float x, float y, ulong? timestamp = null)
+        public void PushPenTip(bool down, float x, float y, ulong? timestamp = null, uint pen = 0)
         {
             Push(new SDL_Event
             {
@@ -644,6 +686,7 @@ public sealed class PenPumpTests
                     type = down ? SDL_EventType.SDL_EVENT_PEN_DOWN : SDL_EventType.SDL_EVENT_PEN_UP,
                     timestamp = timestamp ?? SDL_GetTicksNS(),
                     windowID = WindowId,
+                    which = (SDL_PenID)pen,
                     down = down,
                     x = x,
                     y = y,
@@ -664,6 +707,18 @@ public sealed class PenPumpTests
                     down = down,
                     x = x,
                     y = y,
+                },
+            });
+        }
+
+        public void PushMouseRemoved()
+        {
+            Push(new SDL_Event
+            {
+                common = new SDL_CommonEvent
+                {
+                    type = (uint)SDL_EventType.SDL_EVENT_MOUSE_REMOVED,
+                    timestamp = SDL_GetTicksNS(),
                 },
             });
         }
