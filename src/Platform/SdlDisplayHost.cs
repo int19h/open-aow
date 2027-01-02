@@ -218,6 +218,11 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
     private static void ApplyWindowIcon(SDL_Window* window)
     {
+        if (OperatingSystem.IsMacOS() && RunningInMacBundle())
+        {
+            return;
+        }
+
         try
         {
             if (FailIconLoadForTests)
@@ -235,6 +240,16 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         {
             HostLog.Warning(RtlHost.Logger, text: $"SDL: window icon unavailable: {exception.Message}");
         }
+    }
+
+    private static bool RunningInMacBundle()
+    {
+        string? executableDirectory = Path.GetDirectoryName(Environment.ProcessPath);
+        return executableDirectory is not null
+            && new DirectoryInfo(executableDirectory) is { Name: "MacOS" } directory
+            && directory.Parent is { Name: "Contents", Parent: { } bundle } contents
+            && bundle.Extension.Equals(".app", comparisonType: StringComparison.OrdinalIgnoreCase)
+            && File.Exists(Path.Combine(contents.FullName, "Info.plist"));
     }
 
     private static bool SetWindowIcon(SDL_Window* window)

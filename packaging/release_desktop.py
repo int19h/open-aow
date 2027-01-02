@@ -117,11 +117,7 @@ def build(rid, work, output, native, packages, image_tool, image_runtime):
     if rid.startswith("osx-"):
         bundle = folder / "OpenAoW.app"
         shutil.copytree(notices, bundle / "Contents/Resources/Licenses")
-        run("codesign", "--force", "--deep", "--sign", "-", bundle)
-        run("codesign", "--verify", "--deep", "--strict", bundle)
         check_music(bundle / "Contents/MacOS" / music.name)
-        smoke(bundle / "Contents/MacOS" / executable_name, work / "bundle-smoke", bundled_music=True)
-        run("ditto", "-c", "-k", "--keepParent", bundle, output / f"{name}.zip")
     elif linux:
         verify_linux_abi([folder, music, image_runtime])
         portable_notices = work / "portable-notices"

@@ -18,10 +18,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
       - name: Build and install a test bundle
@@ -61,7 +61,7 @@ jobs:
           Remove-AppxPackage -Package $package.PackageFullName
           if (Get-AppxPackage -Name OpenAoW) { throw 'Package remains installed' }
           Stop-Transcript
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: pack-probe-msix

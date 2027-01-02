@@ -5,13 +5,15 @@ with the player. Issue 821 supplies the desktop game-file picker and remembers t
 location. Launchers open the program without arguments. In Flatpak the picker reaches the file
 chooser portal. The application keeps its settings and saves in its own data area.
 
+Flatpak grants read-only access to `~/.local/share/Steam` for Steam discovery. Other locations use the file chooser, whose document portal grant keeps a selected folder readable after restart.
+
 ## Version and workflow
 
 The `Version` property in `Directory.Build.props` contains the desktop version. It is a numeric
 major, minor and patch version. It drives assemblies, the Mac bundle and package names. A stable
 release uses the matching `v` tag. A checked-in version gives builds from the same revision the
-same identity, including builds outside GitHub Actions. Android and iOS have separate build
-counters and are outside this release.
+same identity, including builds outside GitHub Actions. Android and iOS also use it as their
+display version, with separate build counters.
 
 `.github/workflows/release.yml` builds a release on a `v*` tag. Manual runs default to a dry run.
 Set `dry_run` to false on the matching tag to request a draft from a manual run. A push of
@@ -30,9 +32,54 @@ draft uploads.
 | Linux | x64 and ARM64 | tar.gz, AppImage and zsync metadata, Flatpak bundle, Debian package and RPM |
 
 The MSIX recipe and test remain available. The release does not include MSIX or submit to an app
-store. The Windows downloads have no trusted publisher. The Mac bundle uses an ad hoc signature
-and has no notarization. The Flatpak manifest is for builds by this project. It is not a Flathub
-submission.
+store. The Windows downloads have no trusted publisher. The Flatpak manifest is for builds
+by this project.
+
+## macOS signing and notarization
+
+1. On a trusted Mac, open Keychain Access and request a certificate from a certificate
+   authority with Certificate Assistant. Save the request to disk. In the Apple Developer
+   account, open **Certificates, Identifiers & Profiles**, create a **Developer ID
+   Application** certificate, and upload the request. Import the downloaded certificate
+   into the same keychain as its private key. Under **My Certificates**, export the
+   identity as a password-protected `.p12`. Record the expiration date.
+   [Apple Developer ID](https://developer.apple.com/developer-id/)
+2. In App Store Connect, open **Users and Access**, then **Integrations** and
+   **App Store Connect API**. Generate a team API key with the Developer role for
+   notarization. Download the `.p8` at creation time and record its key ID and the team
+   issuer ID. Store the export, password and key securely outside all checkouts.
+   [Apple API keys](https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api/)
+3. Under **Settings**, then **Secrets and variables**, then **Actions**, add the five
+   repository secrets below. On a Mac, `base64 -i certificate.p12 -o certificate.p12.b64`
+   creates the value for `AOW_MACOS_CERTIFICATE`. Treat the encoded file like the original.
+
+   | Secret | Value |
+   | --- | --- |
+   | `AOW_MACOS_CERTIFICATE` | Base64 of the `.p12` export |
+   | `AOW_MACOS_CERTIFICATE_PASSWORD` | Password set during the export |
+   | `AOW_MACOS_API_KEY` | Full text of the `.p8` file |
+   | `AOW_MACOS_KEY_ID` | App Store Connect key ID |
+   | `AOW_MACOS_ISSUER_ID` | App Store Connect issuer ID |
+
+The tagged release job signs the native code and the app with the same identity, a trusted
+timestamp and the hardened runtime. The game uses the JIT entitlement for .NET. Library
+validation stays enabled. Native libraries live in Frameworks and managed files in Resources.
+Relative links preserve the paths required by the .NET app host and runtime.
+[Apple bundle layout](https://developer.apple.com/documentation/xcode/embedding-nonstandard-code-structures-in-a-bundle)
+
+The job submits a ZIP, staples the ticket to the app, validates the
+ticket and checks Gatekeeper before creating the final ZIP. A refusal prints the submission
+log. A timeout asks the maintainer to rerun only the failed build job. Branch and manual dry
+runs use an ad hoc signature. A tagged job with all five secrets absent also uses an ad hoc
+signature. A partial configuration fails with the missing names.
+[Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution/)
+
+Before the certificate expires, obtain a replacement and update the certificate and password
+secrets together. If the API key leaks, revoke it in App Store Connect and replace the API
+key and key ID. If the certificate private key leaks, contact Apple to revoke the certificate
+and any affected notarization tickets, then replace the signing identity before publishing
+again. Remove the exposed values from the repository secrets.
+[Apple certificate support](https://developer.apple.com/support/certificates/)
 
 ## Native code, licenses and checks
 

@@ -13,6 +13,7 @@ internal static class ApplicationIdentity
     public const string ExecutableName = "OpenAoW";
 
     public const string MacIconFile = "OpenAoW.icns";
+    public const string MacIconDirectory = "macos";
 
     /// <summary>The name <c>CFBundleIconFile</c> stores. Finder appends <c>.icns</c>.</summary>
     public const string MacIconName = "OpenAoW";

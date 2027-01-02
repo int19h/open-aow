@@ -11,7 +11,7 @@
     <ApplicationId>io.github.int19h.openaow</ApplicationId>
     <ApplicationTitle>OpenAoW</ApplicationTitle>
     <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     <!-- A Release build is compiled ahead of time, which .NET allows only with trimming. Partial trims

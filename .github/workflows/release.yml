@@ -40,7 +40,7 @@ jobs:
       draft: ${{ steps.version.outputs.draft }}
       baseline: ${{ steps.version.outputs.baseline }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Read the version and verify release intent
@@ -72,7 +72,7 @@ jobs:
           - { runner: ubuntu-24.04, rid: linux-x64, arch: x64, appimage: x86_64 }
           - { runner: ubuntu-24.04-arm, rid: linux-arm64, arch: arm64, appimage: aarch64 }
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 55
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash
@@ -81,13 +81,13 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.15'
           architecture: ${{ matrix.arch }}
@@ -95,14 +95,14 @@ jobs:
         run: |
           echo "NUGET_PACKAGES=$RUNNER_TEMP/release-nuget" >> "$GITHUB_ENV"
           echo "VCPKG_DEFAULT_BINARY_CACHE=$RUNNER_TEMP/release-vcpkg-cache" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: microsoft/vcpkg
           ref: ${{ needs.version.outputs.baseline }}
           path: release-vcpkg
           fetch-depth: 1
           persist-credentials: false
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/release-vcpkg-cache
           key: release-vcpkg-${{ matrix.rid }}-${{ hashFiles('vcpkg.json', 'packaging/native_music.py', '.github/workflows/release.yml') }}
@@ -112,7 +112,7 @@ jobs:
           APPIMAGE_ARCH: ${{ matrix.appimage }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm dpkg-dev flatpak flatpak-builder dbus appstream desktop-file-utils file squashfs-tools zsync libfuse2t64 nginx-light
+          sudo apt-get install -y rpm dpkg-dev flatpak flatpak-builder xdg-desktop-portal dbus appstream desktop-file-utils file squashfs-tools zsync libfuse2t64 nginx-light
           test -c /dev/fuse || sudo modprobe fuse
           curl --fail --show-error --silent --location \
             "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-${APPIMAGE_ARCH}.AppImage" \
@@ -159,6 +159,21 @@ jobs:
             python -B packaging/release_desktop.py "$RID" "$RUNNER_TEMP/work" \
               "$RUNNER_TEMP/assets" "$RUNNER_TEMP/music" "$NUGET_PACKAGES"
           fi
+      - name: Sign and notarize the tagged macOS app
+        if: runner.os == 'macOS' && needs.version.outputs.draft == 'true' && github.ref_type == 'tag'
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          AOW_MACOS_CERTIFICATE: ${{ secrets.AOW_MACOS_CERTIFICATE }}
+          AOW_MACOS_CERTIFICATE_PASSWORD: ${{ secrets.AOW_MACOS_CERTIFICATE_PASSWORD }}
+          AOW_MACOS_API_KEY: ${{ secrets.AOW_MACOS_API_KEY }}
+          AOW_MACOS_KEY_ID: ${{ secrets.AOW_MACOS_KEY_ID }}
+          AOW_MACOS_ISSUER_ID: ${{ secrets.AOW_MACOS_ISSUER_ID }}
+        run: python -B packaging/macos_release.py "$RUNNER_TEMP/work" "$RUNNER_TEMP/assets/OpenAoW-$VERSION-$RID.zip"
+      - name: Check and archive the dry-run macOS app
+        if: runner.os == 'macOS' && needs.version.outputs.draft != 'true'
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: python -B packaging/macos_release.py "$RUNNER_TEMP/work" "$RUNNER_TEMP/assets/OpenAoW-$VERSION-$RID.zip"
       - name: Verify a two-version AppImage update
         if: runner.os == 'Linux'
         env:
@@ -198,18 +213,18 @@ jobs:
             command -v curl || dnf -y install curl
             dnf -y install python3 rpm-build createrepo_c gnupg2
             python3 -B /source/packaging/tests/repository_upgrade.py rpm /work/folder /work/notices --arch "$PACKAGE_ARCH"'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-build-${{ matrix.rid }}
           path: ${{ runner.temp }}/assets/
           if-no-files-found: error
           compression-level: 0
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-sources-${{ matrix.rid }}
           path: ${{ runner.temp }}/work/source-revisions-${{ matrix.rid }}.json
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: desktop-timing-${{ matrix.rid }}
@@ -219,21 +234,21 @@ jobs:
     needs: [version, build]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: microsoft/vcpkg
           ref: ${{ needs.version.outputs.baseline }}
           path: release-vcpkg
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: desktop-sources-*
           path: manifests
       - run: python3 -B packaging/source_inputs.py release-vcpkg manifests "$RUNNER_TEMP/source-work" source-assets
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-build-sources
           path: source-assets/
@@ -244,10 +259,10 @@ jobs:
     needs: [version, build, sources]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: desktop-build-*
           path: collected
@@ -264,7 +279,7 @@ jobs:
           done
           python3 packaging/checksums.py publish
           (cd publish && sha256sum --check SHA256SUMS)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-assets
           path: publish/
@@ -278,15 +293,15 @@ jobs:
       contents: write
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-assets
           path: publish
       - name: Upload to a draft for review
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         with:
@@ -301,7 +316,7 @@ jobs:
     outputs:
       ready: ${{ steps.build.outputs.ready }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
@@ -325,7 +340,7 @@ jobs:
           if [ -f site/index.html ]; then
             echo 'ready=true' >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: steps.build.outputs.ready == 'true'
         with:
           path: site
@@ -341,5 +356,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deploy

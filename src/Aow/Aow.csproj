@@ -8,7 +8,9 @@
     <ApplicationIcon>$(MSBuildThisFileDirectory)../../assets/icon/openaow.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Platform/Aow.Platform.csproj" AdditionalProperties="AowTargetRid=$(RuntimeIdentifier)" />
+    <ProjectReference Include="../Platform/Aow.Platform.csproj">
+      <AdditionalProperties Condition="'$(RuntimeIdentifier)' != ''">AowTargetRid=$(RuntimeIdentifier)</AdditionalProperties>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="../IconTool/AowIcons.targets" />
   <!-- After a macOS or Linux publish, write the bundle or the desktop entry. Windows keeps ApplicationIcon. -->

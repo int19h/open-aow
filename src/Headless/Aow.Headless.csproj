@@ -6,7 +6,9 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Game/Aow.Game.csproj" />
-    <ProjectReference Include="../Platform/Aow.Platform.csproj" AdditionalProperties="AowTargetRid=$(RuntimeIdentifier)" />
+    <ProjectReference Include="../Platform/Aow.Platform.csproj">
+      <AdditionalProperties Condition="'$(RuntimeIdentifier)' != ''">AowTargetRid=$(RuntimeIdentifier)</AdditionalProperties>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Aow.Game.Tests" />

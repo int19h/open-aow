@@ -2,6 +2,7 @@
 set -eu
 stage=$1
 output=$2
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$stage"
 flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 flatpak install --user --noninteractive --no-related flathub org.freedesktop.Sdk//25.08 org.freedesktop.Platform//25.08
@@ -19,4 +20,5 @@ flatpak run --env=SDL_VIDEODRIVER=dummy --env=SDL_AUDIODRIVER=dummy --env=SDL_RE
   mkdir -p "$XDG_CACHE_HOME"
   OpenAoW --verify-sdl --mute --out "$XDG_CACHE_HOME"
 '
+sh "$here/../tests/flatpak_portal.sh"
 flatpak uninstall --user --noninteractive io.github.int19h.OpenAoW

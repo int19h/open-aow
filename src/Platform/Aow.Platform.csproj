@@ -17,6 +17,7 @@
     <ProjectReference Include="..\Rtl\Aow.Rtl.csproj" />
     <ProjectReference Include="..\Game\Aow.Game.csproj" />
     <ProjectReference Include="..\AppIcon\Aow.AppIcon.csproj" />
+    <ProjectReference Update="@(ProjectReference)" GlobalPropertiesToRemove="AowTargetRid" />
   </ItemGroup>
   <Import Project="..\IconTool\AowIcons.targets" />
   <!-- Before AssignTargetPaths, so the PNG receives a manifest name and reaches the compiler. -->
@@ -25,6 +26,9 @@
     <ItemGroup>
       <EmbeddedResource Include="$(AowIconDir)/256.png">
         <LogicalName>Aow.Platform.WindowIcon.png</LogicalName>
+      </EmbeddedResource>
+      <EmbeddedResource Include="$(AowIconDir)/macos/256.png">
+        <LogicalName>Aow.Platform.MacWindowIcon.png</LogicalName>
       </EmbeddedResource>
     </ItemGroup>
   </Target>

@@ -14,6 +14,7 @@ from native_music import codec_free_cmake
 from checksums import expected_assets, write_checksums
 from github import read_api
 from linux_abi import imports, verify
+from macos_release import SECRET_NAMES, finish as finish_mac
 from notices import collect, libraries
 from release_desktop import check_music
 from release_version import version_from
@@ -37,6 +38,24 @@ class ReleaseVersionTests(unittest.TestCase):
             with self.subTest(content=content), self.assertRaises(ValueError):
                 self.read(f"<Project><PropertyGroup>{content}</PropertyGroup></Project>")
 
+
+class MacSigningTests(unittest.TestCase):
+    def test_partial_credentials_fail_before_signing(self):
+        with patch.dict("os.environ", {SECRET_NAMES[0]: "fixture"}, clear=True):
+            with patch("macos_release.sign") as sign:
+                with self.assertRaises(ValueError) as error:
+                    finish_mac(Path("work"), Path("output.zip"))
+        self.assertEqual(str(error.exception), "Missing macOS signing secrets: " + ", ".join(SECRET_NAMES[1:]))
+        sign.assert_not_called()
+
+    def test_unconfigured_build_uses_ad_hoc_signing(self):
+        with patch.dict("os.environ", {}, clear=True):
+            with (patch("macos_release.sign") as sign, patch("macos_release.smoke"),
+                  patch("macos_release.zip_bundle") as archive, patch("builtins.print")):
+                finish_mac(Path("work"), Path("output.zip"))
+        bundle = Path("work/folder/OpenAoW.app")
+        sign.assert_called_once_with(bundle, "-")
+        archive.assert_called_once_with(bundle, Path("output.zip"))
 
 class RepositoryTests(unittest.TestCase):
     def test_sorts_all_stable_versions(self):

@@ -13,10 +13,11 @@ The release includes the corresponding third-party sources in
   show an unknown publisher or Windows SmartScreen prompt. Confirm the download and checksum
   before deciding whether to run it. If your setup prevents native extraction from temporary
   files, use the folder ZIP. The standalone executable has a companion notices ZIP.
-- **Mac** has a ZIP for Apple silicon. Extract it and open OpenAoW. Gatekeeper can block the
-  first launch because the app has no Developer ID signature or notarization. If you trust
-  the verified download, try opening it once and use **System Settings**, then **Privacy &
-  Security**, then **Open Anyway** for this app. [Apple support](https://support.apple.com/en-us/102445)
+- **Mac** has a ZIP for Apple silicon. Extract it and open OpenAoW. For a Developer ID
+  signed and notarized build, macOS can show its usual first-launch confirmation. For an
+  ad hoc build, Gatekeeper can block the first launch. If you trust the verified download,
+  try opening it once and use **System Settings**, then **Privacy & Security**, then
+  **Open Anyway** for this app. [Apple support](https://support.apple.com/en-us/102445)
 - **Linux** has a tar.gz, AppImage, Flatpak bundle, Debian package and RPM for x64 and ARM64.
   An AppImage needs executable permission. On a system without FUSE run the image with
   `--appimage-extract-and-run`. To install the Flatpak download use

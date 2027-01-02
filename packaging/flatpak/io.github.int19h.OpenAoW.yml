@@ -11,6 +11,7 @@ finish-args:
   - --socket=pulseaudio
   - --device=dri
   - --share=network
+  - --filesystem=~/.local/share/Steam:ro
 modules:
   - name: openaow
     buildsystem: simple
