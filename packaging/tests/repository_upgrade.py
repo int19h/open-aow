@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
@@ -38,14 +39,26 @@ def require_version(query, version):
 def run_setup(work, server, fingerprint, format_name):
     text = (ROOT / "docs/specs/packaging.md").read_text(encoding="utf-8")
     setup = text.split("### Player setup", 1)[1].split("### Maintainer setup", 1)[0]
-    common, apt, dnf = re.findall(r"```sh\n(.*?)```", setup, re.DOTALL)
-    commands = common.replace("https://int19h.github.io/open-aow", server) + (apt if format_name == "deb" else dnf)
-    run("sh", "-ec", "sudo() { yes | \"$@\"; }\n" + commands, cwd=work,
-        env={**os.environ, "OPENAOW_REPOSITORY_FINGERPRINT": fingerprint, "DEBIAN_FRONTEND": "noninteractive"})
+    commands = re.findall(r"```sh\n(.*?)```", setup, re.DOTALL)[0]
+    sudo = 'sudo() { case "$1" in apt-get|dnf) tool=$1; shift; "$tool" -y "$@";; *) "$@";; esac; }\n'
+    script = work / "setup.sh"
+    script.write_text(commands.replace("https://int19h.github.io/open-aow", server)
+                      .replace("sh -eu <<'OPENAOW_SETUP'\n", "sh -eu <<'OPENAOW_SETUP'\n" + sudo), encoding="utf-8")
+    manager = "apt" if format_name == "deb" else "dnf"
+    answer = " ".join(fingerprint[i:i+4] for i in range(0, len(fingerprint), 4)) if manager == "apt" else fingerprint
+    run("script", "-qec", "sh setup.sh", "/dev/null", cwd=work, text=True,
+        input=f"{manager}\n{answer}\n", env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"})
+
+
+def publish_snapshot(work, root):
+    # Keep the requested URL and source file fixed as the server replaces its site.
+    new = work / "incoming"
+    new.symlink_to(root, target_is_directory=True)
+    new.replace(work / "live")
 
 
 def check_apt(work, outputs, public, fingerprint):
-    server = serve(work)
+    server = serve(work) + "/live"
     for version, package in zip(VERSIONS, outputs, strict=True):
         root = work / version
         pool = root / "apt/pool"
@@ -53,15 +66,23 @@ def check_apt(work, outputs, public, fingerprint):
         shutil.copyfile(package, pool / package.name)
         apt_index(root / "apt")
         shutil.copyfile(public, root / "openaow.asc")
-        client_configuration(root, f"{server}/{version}")
+        client_configuration(root, server)
+        publish_snapshot(work, root)
         if version == VERSIONS[0]:
-            run_setup(work, f"{server}/{version}", fingerprint, "deb")
+            run_setup(work, server, fingerprint, "deb")
+            time.sleep(1.1)
         else:
-            source = Path("/etc/apt/sources.list.d/openaow.sources")
-            source.write_text(source.read_text().replace(f"/{VERSIONS[0]}/", f"/{version}/"), encoding="utf-8")
             run("apt-get", "update")
             run("apt-get", "-y", "install", "--only-upgrade", "openaow")
         require_version(["dpkg-query", "-W", "-f=${Version}", "openaow"], f"{version}-1")
+    time.sleep(1.1)
+    empty = work / "withdrawn"
+    (empty / "apt/pool").mkdir(parents=True)
+    apt_index(empty / "apt")
+    publish_snapshot(work, empty)
+    run("apt-get", "update", "--error-on=any")
+    require_version(["dpkg-query", "-W", "-f=${Version}", "openaow"], f"{VERSIONS[-1]}-1")
+    print("APT refreshed signed empty indexes at the same URL.", flush=True)
 
 
 def check_dnf(work, outputs, public, fingerprint):
@@ -69,7 +90,7 @@ def check_dnf(work, outputs, public, fingerprint):
     payload = work / "payload"
     index.mkdir()
     payload.mkdir()
-    index_url = serve(index)
+    index_url = serve(index) + "/live"
     payload_url = serve(payload)
     for version, package in zip(VERSIONS, outputs, strict=True):
         directory = payload / version
@@ -78,14 +99,20 @@ def check_dnf(work, outputs, public, fingerprint):
         root = index / version
         rpm_index(root / "rpm", directory, f"{payload_url}/{version}/")
         shutil.copyfile(public, root / "openaow.asc")
-        client_configuration(root, f"{index_url}/{version}")
+        client_configuration(root, index_url)
+        publish_snapshot(index, root)
         if version == VERSIONS[0]:
-            run_setup(work, f"{index_url}/{version}", fingerprint, "rpm")
+            run_setup(work, index_url, fingerprint, "rpm")
         else:
-            source = Path("/etc/yum.repos.d/openaow.repo")
-            source.write_text(source.read_text().replace(f"/{VERSIONS[0]}/", f"/{version}/"), encoding="utf-8")
             run("dnf", "-y", "--refresh", "upgrade", "openaow")
         require_version(["rpm", "-q", "--qf", "%{VERSION}", "openaow"], version)
+    empty = index / "withdrawn"
+    (payload / "withdrawn").mkdir()
+    rpm_index(empty / "rpm", payload / "withdrawn", None)
+    publish_snapshot(index, empty)
+    run("dnf", "-y", "--refresh", "makecache")
+    require_version(["rpm", "-q", "--qf", "%{VERSION}", "openaow"], VERSIONS[-1])
+    print("DNF refreshed signed empty indexes at the same URL.", flush=True)
 
 
 def main():

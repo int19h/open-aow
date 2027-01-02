@@ -13,21 +13,6 @@ HASHES = {
     "x86_64": "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d",
     "aarch64": "00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444",
 }
-APORTS = "590fd1489813473277cf110fd88b1c3888d19367"
-SOURCE_SHA256 = {
-    "fuse-3.15.0.tar.xz": "70589cfd5e1cff7ccd6ac91c86c01be340b227285c5e200baa284e401eea2ca0",
-    "squashfuse-0.5.2.tar.gz": "db0238c5981dabbd80ee09ae15387f390091668ca060a7bc38047912491443d3",
-}
-SOURCES = {
-    f"type2-runtime-{REVISION}.tar.gz": f"{REPOSITORY}/archive/{REVISION}.tar.gz",
-    "fuse-3.15.0.tar.xz": "https://github.com/libfuse/libfuse/releases/download/fuse-3.15.0/fuse-3.15.0.tar.xz",
-    "squashfuse-0.5.2.tar.gz": "https://github.com/vasi/squashfuse/archive/0.5.2.tar.gz",
-    "musl-1.2.5.tar.gz": "https://musl.libc.org/releases/musl-1.2.5.tar.gz",
-    "zstd-1.5.6.tar.gz": "https://github.com/facebook/zstd/archive/v1.5.6.tar.gz",
-    "zlib-1.3.1.tar.gz": "https://zlib.net/fossils/zlib-1.3.1.tar.gz",
-    "mimalloc-2.1.7.tar.gz": "https://github.com/microsoft/mimalloc/archive/v2.1.7.tar.gz",
-    f"alpine-aports-{APORTS}.tar.gz": f"https://github.com/alpinelinux/aports/archive/{APORTS}.tar.gz",
-}
 LICENSES = {
     "type2-runtime.txt": f"https://raw.githubusercontent.com/AppImage/type2-runtime/{REVISION}/LICENSE",
     "libfuse.txt": "https://raw.githubusercontent.com/libfuse/libfuse/fuse-3.15.0/LGPL2.txt",

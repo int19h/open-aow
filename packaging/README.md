@@ -12,9 +12,16 @@ dotnet publish src/Aow -c Release -r linux-x64 --self-contained true -p:DebugTyp
 python3 packaging/package-linux.py deb --arch x64 --version 0.1.0 --publish publish-linux-x64 --notices notices --out output/deb
 ```
 
-Run the Python script with `rpm`, `appimage` or `flatpak` to stage the same
-publish for those formats. Pair `linux-arm64` with `--arch arm64`. Use
-`dpkg-deb` on Debian or Ubuntu and `rpmbuild` on Fedora. Build on the
+Run the Python script with `rpm` or `flatpak` to stage the same publish for those formats.
+Use the pinned runtime for AppImage:
+
+```sh
+python3 packaging/appimage_runtime.py x86_64 runtime-x86_64
+python3 packaging/package-linux.py appimage --arch x64 --version 0.1.0 --publish publish-linux-x64 --notices notices --music music/runtime/lib --runtime-file runtime-x86_64 --out output/appimage
+```
+
+Pair `linux-arm64` with `--arch arm64` and fetch `aarch64` as `runtime-aarch64`.
+Use `dpkg-deb` on Debian or Ubuntu and `rpmbuild` on Fedora. Build on the
 oldest distribution in the supported range and test the oldest and newest
 targets. Set `SOURCE_DATE_EPOCH` when building a release and compare the
 result from two clean build hosts before promising byte-identical packages.
@@ -23,6 +30,11 @@ packages obtain the music libraries from the system. AppImage and Flatpak
 accept a separately prepared native library directory through `--music`.
 Build that directory for the correct architecture and platform baseline.
 Include the exact bundled libraries and their notices before distribution.
+
+To rebuild with changed libfuse, put your patch in the corresponding source archive's unpacked
+type-2 runtime tree and apply it after `mount.c.diff` and before Meson in
+`scripts/common/install-dependencies.sh`. Use the Alpine container, runtime build and
+appimagetool commands in the archive's `SOURCES.txt` to rebuild and repack.
 
 Use AppImage's `appimagetool` with `file`, `desktop-file-validate`,
 `mksquashfs` and `zsyncmake` available. Upload the image and its matching
@@ -39,7 +51,7 @@ certificate. It is outside the public release.
 
 Run `python packaging/archive.py zip PUBLISH NOTICES NEW_OUTPUT` on Windows
 or use `gztar` on Linux. The archive uses the output directory name as its
-base name. For macOS archive the signed application bundle with a tool that
+base name and includes the game's GPL text in `Licenses`. For macOS archive the signed application bundle with a tool that
 preserves its metadata.
 
 Desktop environments can display the packaged icon today. Use

@@ -38,11 +38,7 @@
     <!-- The SDK removes the executable RID from RID-independent project references. -->
     <_AowMusicRid Condition="'$(AowTargetRid)' != ''">$(AowTargetRid)</_AowMusicRid>
     <_AowMusicRid Condition="'$(_AowMusicRid)' == ''">$(RuntimeIdentifier)</_AowMusicRid>
-    <_AowHostArchitecture>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)</_AowHostArchitecture>
-    <_AowHostArchitecture>$(_AowHostArchitecture.ToLowerInvariant())</_AowHostArchitecture>
-    <_AowMusicRid Condition="'$(_AowMusicRid)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">win-$(_AowHostArchitecture)</_AowMusicRid>
-    <_AowMusicRid Condition="'$(_AowMusicRid)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux-$(_AowHostArchitecture)</_AowMusicRid>
-    <_AowMusicRid Condition="'$(_AowMusicRid)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx-$(_AowHostArchitecture)</_AowMusicRid>
+    <_AowMusicRid Condition="'$(_AowMusicRid)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</_AowMusicRid>
     <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'win-arm64'">arm64-windows</AowVcpkgTriplet>
     <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'win-x64'">x64-windows</AowVcpkgTriplet>
     <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'linux-arm64'">arm64-linux-dynamic</AowVcpkgTriplet>

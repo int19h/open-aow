@@ -13,14 +13,11 @@ on:
       - vcpkg.json
   workflow_dispatch:
     inputs:
-      dry_run:
-        description: Build, test and retain artifacts without creating a draft
-        type: boolean
-        default: true
-      rebuild_indexes:
-        description: Rebuild package indexes from the currently published releases
-        type: boolean
-        default: false
+      operation:
+        description: What to build or publish
+        type: choice
+        default: 'dry run'
+        options: ['dry run', 'draft', 'rebuild the live package site']
   release:
     types: [published, unpublished, deleted, edited, released, prereleased]
 
@@ -28,12 +25,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: desktop-release-${{ (github.event_name == 'release' || inputs.rebuild_indexes) && 'pages' || format('{0}-{1}', github.ref, ((github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) && 'draft' || 'dry') }}
+  group: desktop-release-${{ (github.event_name == 'release' || inputs.operation == 'rebuild the live package site') && 'pages' || format('{0}-{1}', github.ref, ((github.event_name == 'push' && github.ref_type == 'tag') || inputs.operation == 'draft') && 'draft' || 'dry') }}
   cancel-in-progress: false
 
 jobs:
   version:
-    if: github.event_name != 'release' && !inputs.rebuild_indexes
+    if: github.event_name != 'release' && inputs.operation != 'rebuild the live package site'
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -46,11 +43,14 @@ jobs:
       - name: Read the version and verify release intent
         id: version
         env:
-          CREATE_DRAFT: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && !inputs.dry_run) }}
+          CREATE_DRAFT: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || inputs.operation == 'draft' }}
         run: |
           version=$(python3 packaging/release_version.py)
           if [ "$CREATE_DRAFT" = true ] || [ "$GITHUB_REF_TYPE" = tag ]; then
-            test "$GITHUB_REF_TYPE" = tag
+            if [ "$GITHUB_REF_TYPE" != tag ]; then
+              echo "::error::Choose the matching version tag to build a draft."
+              exit 1
+            fi
             python3 packaging/release_version.py "$GITHUB_REF_NAME"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -207,11 +207,11 @@ jobs:
           work="$RUNNER_TEMP/work"
           docker run --rm --env PACKAGE_ARCH -v "$PWD:/source:ro" -v "$work:/work:ro" debian:trixie sh -ec '
             apt-get update
-            apt-get install -y --no-install-recommends python3 curl dpkg-dev apt-utils gnupg
+            apt-get install -y --no-install-recommends python3 curl dpkg-dev apt-utils gnupg util-linux
             python3 -B /source/packaging/tests/repository_upgrade.py deb /work/folder /work/notices --arch "$PACKAGE_ARCH"'
           docker run --rm --env PACKAGE_ARCH -v "$PWD:/source:ro" -v "$work:/work:ro" registry.fedoraproject.org/fedora:44 sh -ec '
             command -v curl || dnf -y install curl
-            dnf -y install python3 rpm-build createrepo_c gnupg2
+            dnf -y install python3 rpm-build createrepo_c gnupg2 util-linux-script diffutils
             python3 -B /source/packaging/tests/repository_upgrade.py rpm /work/folder /work/notices --arch "$PACKAGE_ARCH"'
       - uses: actions/upload-artifact@v7
         with:
@@ -220,9 +220,10 @@ jobs:
           if-no-files-found: error
           compression-level: 0
       - uses: actions/upload-artifact@v7
+        if: runner.os == 'macOS' && needs.version.outputs.draft == 'true'
         with:
-          name: desktop-sources-${{ matrix.rid }}
-          path: ${{ runner.temp }}/work/source-revisions-${{ matrix.rid }}.json
+          name: desktop-macos-signing
+          path: ${{ runner.temp }}/work/macos-signing.txt
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: always()
@@ -231,23 +232,13 @@ jobs:
           path: ${{ runner.temp }}/vcpkg-timing.txt
 
   sources:
-    needs: [version, build]
+    needs: version
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
-          repository: microsoft/vcpkg
-          ref: ${{ needs.version.outputs.baseline }}
-          path: release-vcpkg
-          persist-credentials: false
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: desktop-sources-*
-          path: manifests
-      - run: python3 -B packaging/source_inputs.py release-vcpkg manifests "$RUNNER_TEMP/source-work" source-assets
+      - run: python3 -B packaging/source_inputs.py "$RUNNER_TEMP/source-work" source-assets
       - uses: actions/upload-artifact@v7
         with:
           name: desktop-build-sources
@@ -266,6 +257,10 @@ jobs:
         with:
           pattern: desktop-build-*
           path: collected
+      - name: Install final package inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm2cpio cpio squashfs-tools flatpak ostree
       - name: Collect release files and checksums
         run: |
           mkdir publish
@@ -279,6 +274,7 @@ jobs:
           done
           python3 packaging/checksums.py publish
           (cd publish && sha256sum --check SHA256SUMS)
+          python3 -B packaging/verify_assets.py publish
       - uses: actions/upload-artifact@v7
         with:
           name: release-assets
@@ -300,6 +296,10 @@ jobs:
         with:
           name: release-assets
           path: publish
+      - uses: actions/download-artifact@v8
+        with:
+          name: desktop-macos-signing
+          path: signing
       - name: Upload to a draft for review
         uses: actions/github-script@v9
         env:
@@ -307,47 +307,40 @@ jobs:
         with:
           script: |
             const { uploadDraft } = require('./packaging/draft.cjs');
-            const url = await uploadDraft(github, context.repo, process.env.RELEASE_VERSION, 'publish');
+            const outcome = require('node:fs').readFileSync('signing/macos-signing.txt', 'utf8').trim();
+            const url = await uploadDraft(github, context.repo, process.env.RELEASE_VERSION, 'publish', outcome);
             core.notice('Draft ready for review: ' + url);
 
   indexes:
-    if: github.event_name == 'release' || inputs.rebuild_indexes
+    if: github.event_name == 'release' || inputs.operation == 'rebuild the live package site'
     runs-on: ubuntu-24.04
-    outputs:
-      ready: ${{ steps.build.outputs.ready }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - name: Build signed repository indexes
-        id: build
         env:
           SIGNING_KEY: ${{ secrets.AOW_REPOSITORY_GPG_KEY }}
           GNUPGHOME: ${{ runner.temp }}/repository-gnupg
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          options=()
+          trap 'echo "::error::The previous Pages deployment, if any, remains live. Fix the release assets or signing configuration, then run rebuild the live package site."' ERR
           if [ -z "$SIGNING_KEY" ]; then
-            options+=(--no-signing-key)
-          else
-            sudo apt-get update
-            sudo apt-get install -y apt-utils dpkg-dev createrepo-c gnupg
-            mkdir -m 700 "$GNUPGHOME"
-            printf '%s\n' "$SIGNING_KEY" | gpg --batch --quiet --import
+            echo "::error::The previous Pages deployment, if any, remains live. Set AOW_REPOSITORY_GPG_KEY and run rebuild the live package site."
+            exit 1
           fi
-          python3 -B packaging/repository.py "$GITHUB_REPOSITORY" site "$RUNNER_TEMP/rpm-assets" "${options[@]}"
-          if [ -f site/index.html ]; then
-            echo 'ready=true' >> "$GITHUB_OUTPUT"
-          fi
+          sudo apt-get update
+          sudo apt-get install -y apt-utils dpkg-dev createrepo-c gnupg
+          mkdir -m 700 "$GNUPGHOME"
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --quiet --import
+          python3 -B packaging/repository.py "$GITHUB_REPOSITORY" site "$RUNNER_TEMP/rpm-assets"
       - uses: actions/upload-pages-artifact@v5
-        if: steps.build.outputs.ready == 'true'
         with:
           path: site
 
   pages:
     needs: indexes
-    if: needs.indexes.outputs.ready == 'true'
     runs-on: ubuntu-24.04
     permissions:
       pages: write

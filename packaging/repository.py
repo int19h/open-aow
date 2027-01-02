@@ -2,6 +2,7 @@
 
 import argparse
 import gzip
+import hashlib
 import re
 import shutil
 import subprocess
@@ -40,7 +41,8 @@ def apt_index(root):
 
 def rpm_index(root, packages, base_url):
     root.mkdir(parents=True, exist_ok=True)
-    run("createrepo_c", "--baseurl", base_url.rstrip("/") + "/", "--outputdir", root, packages)
+    options = ("--baseurl", base_url.rstrip("/") + "/") if base_url else ()
+    run("createrepo_c", *options, "--outputdir", root, packages)
     metadata = root / "repodata/repomd.xml"
     sign(metadata, "--output", metadata.with_suffix(".xml.asc"), "--detach-sign")
 
@@ -53,9 +55,10 @@ def public_key(path):
 
 
 def client_configuration(root, base_url):
+    key_version = hashlib.sha256((root / "openaow.asc").read_bytes()).hexdigest()
     (root / "openaow.repo").write_text(
-        f"[openaow]\nname=OpenAoW\nbaseurl={base_url}/rpm/\nenabled=1\ngpgcheck=0\n"
-        f"repo_gpgcheck=1\ngpgkey={base_url}/openaow.asc\n", encoding="utf-8")
+        f"[openaow-{key_version}]\nname=OpenAoW\nbaseurl={base_url}/rpm/\nenabled=1\ngpgcheck=0\n"
+        "repo_gpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-OpenAoW\n", encoding="utf-8")
     (root / "openaow.sources").write_text(
         f"Types: deb\nURIs: {base_url}/apt/\nSuites: ./\nSigned-By: /usr/share/keyrings/openaow.gpg\n",
         encoding="utf-8")
@@ -65,15 +68,17 @@ def release_packages(release, repository, suffixes):
     tag = release["tag_name"]
     version = tag[1:]
     prefix = f"https://github.com/{repository}/releases/download/{tag}/"
-    for suffix, architectures in suffixes.items():
-        for architecture in architectures:
-            name = (f"openaow_{version}-1_{architecture}.deb" if suffix == "deb"
-                    else f"openaow-{version}-1.{architecture}.rpm")
-            matches = [asset for asset in release["assets"] if asset["name"] == name
-                       and asset.get("state", "uploaded") == "uploaded" and asset.get("size", 1) > 0]
-            if len(matches) != 1 or matches[0]["browser_download_url"] != prefix + matches[0]["name"]:
-                raise ValueError(f"Expected one {suffix} for {tag} on {architecture}.")
-            yield suffix, name, matches[0]["browser_download_url"]
+    names = [("source", f"OpenAoW-{version}-third-party-sources.tar.gz")]
+    names.extend((suffix, f"openaow_{version}-1_{arch}.deb" if suffix == "deb"
+                  else f"openaow-{version}-1.{arch}.rpm")
+                 for suffix, architectures in suffixes.items() for arch in architectures)
+    for kind, name in names:
+        matches = [asset for asset in release["assets"] if asset["name"] == name
+                   and asset.get("state", "uploaded") == "uploaded" and asset.get("size", 1) > 0]
+        if len(matches) != 1 or matches[0]["browser_download_url"] != prefix + name:
+            raise ValueError(f"Expected one non-empty release asset {name}.")
+        if kind != "source":
+            yield kind, name, matches[0]["browser_download_url"]
 
 
 def repository_releases(releases, repository):
@@ -89,7 +94,7 @@ def repository_releases(releases, repository):
         yield release["tag_name"], assets
 
 
-def pages(repository, root, work, signing=True):
+def pages(repository, root, work):
     url = f"https://api.github.com/repos/{repository}/releases?per_page=100"
     candidates = []
     while url:
@@ -98,20 +103,11 @@ def pages(repository, root, work, signing=True):
         link = re.search(r'<([^>]+)>; rel="next"', headers.get("Link", ""))
         url = link[1] if link else None
     releases = select_releases(candidates)
-    if not releases:
-        root.mkdir(parents=True, exist_ok=False)
-        (root / "index.html").write_text(
-            '<!doctype html>\n<html lang="en"><meta charset="utf-8"><title>OpenAoW downloads</title>'
-            '<h1>OpenAoW downloads</h1><p>No stable release is published.</p></html>\n', encoding="utf-8")
-        return
     selected = []
     for release in repository_releases(releases, repository):
         selected.append(release)
         if len(selected) == 2:
             break
-    if not signing:
-        print("::notice::AOW_REPOSITORY_GPG_KEY is missing. Skipping both package repositories.", flush=True)
-        return
     pool = root / "apt/pool"
     pool.mkdir(parents=True)
     work.mkdir(parents=True)
@@ -123,8 +119,8 @@ def pages(repository, root, work, signing=True):
             with urlopen(url, timeout=120) as response, (directory / name).open("wb") as output:
                 shutil.copyfileobj(response, output)
     apt_index(root / "apt")
-    rpm_index(root / "rpm", work,
-              f"https://github.com/{repository}/releases/download/{selected[0][0]}")
+    release_url = f"https://github.com/{repository}/releases/download/{selected[0][0]}" if selected else None
+    rpm_index(root / "rpm", work, release_url)
     public_key(root / "openaow.asc")
     fingerprint = subprocess.check_output(
         ["gpg", "--batch", "--with-colons", "--fingerprint"], text=True
@@ -134,13 +130,19 @@ def pages(repository, root, work, signing=True):
     owner, project = repository.split("/")
     base_url = f"https://{owner}.github.io/{project}"
     client_configuration(root, base_url)
+    if selected:
+        tag = selected[0][0]
+        source = f"OpenAoW-{tag[1:]}-third-party-sources.tar.gz"
+        downloads = (f'<p><a href="https://github.com/{repository}/releases/tag/{tag}">Stable release</a></p>'
+                     f'<p><a href="{release_url}/{source}">Corresponding source archive</a></p>')
+    else:
+        downloads = '<p>No stable release is published. Both package indexes are empty.</p>'
     (root / "index.html").write_text(
         '<!doctype html>\n<html lang="en"><meta charset="utf-8"><title>OpenAoW downloads</title>'
-        f'<h1>OpenAoW downloads</h1><p><a href="https://github.com/{repository}/releases/latest">Latest release</a></p>'
-        f'<p><a href="https://github.com/{repository}/blob/main/docs/downloads.md">Download and installation notes</a></p>'
-        '<p><a href="openaow.sources">APT source</a> · <a href="openaow.repo">DNF repository</a> · '
-        '<a href="openaow.asc">Repository public key</a></p>'
-        f'<p>Corresponding sources are attached as OpenAoW-{selected[0][0][1:]}-third-party-sources.tar.gz.</p>'
+        f'<h1>OpenAoW downloads</h1>{downloads}'
+        f'<p><a href="https://github.com/{repository}/blob/main/docs/specs/packaging.md#player-setup">Repository setup</a> '
+        '· <a href="openaow.sources">APT source</a> · <a href="openaow.repo">DNF repository</a> '
+        '· <a href="openaow.asc">Public key</a></p>'
         '</html>\n', encoding="utf-8")
 
 
@@ -149,8 +151,7 @@ if __name__ == "__main__":
     parser.add_argument("repository")
     parser.add_argument("output", type=Path)
     parser.add_argument("work", type=Path)
-    parser.add_argument("--no-signing-key", action="store_true")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", args.repository):
         parser.error("Pass a GitHub owner/repository name.")
-    pages(args.repository, args.output.resolve(), args.work.resolve(), signing=not args.no_signing_key)
+    pages(args.repository, args.output.resolve(), args.work.resolve())

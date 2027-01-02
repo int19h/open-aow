@@ -15,12 +15,13 @@ function fixture(assets, options = {}) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openaow-draft-'));
   fs.writeFileSync(path.join(directory, name), data);
   fs.writeFileSync(path.join(directory, 'SHA256SUMS'), hash(data) + '  ' + name + '\n');
-  const release = { id: 1, draft: !options.published, tag_name: 'v1.2.3', html_url: 'draft' };
+  const release = { id: 1, draft: !options.published, tag_name: 'v1.2.3', html_url: 'draft', body: 'Release notes' };
   const changes = [];
   const api = {
     listReleases: () => [release],
     listReleaseAssets: () => [...assets],
     getRelease: () => ({ data: release }),
+    updateRelease: ({ body }) => { release.body = body; },
     deleteReleaseAsset: ({ asset_id }) => {
       changes.push(['delete', asset_id]);
       assets.splice(assets.findIndex(asset => asset.id === asset_id), 1);
@@ -33,7 +34,7 @@ function fixture(assets, options = {}) {
     }
   };
   const github = { rest: { repos: api }, paginate: (method, params) => method(params) };
-  return { changes, upload: () => uploadDraft(github, repo, '1.2.3', directory) };
+  return { changes, release, upload: () => uploadDraft(github, repo, '1.2.3', directory, options.signing || 'ad-hoc') };
 }
 
 test('clears a starter and verifies the complete inventory on retry', async () => {
@@ -41,6 +42,7 @@ test('clears a starter and verifies the complete inventory on retry', async () =
   assert.equal(await probe.upload(), 'draft');
   assert.equal(await probe.upload(), 'draft');
   assert.deepEqual(probe.changes, [['delete', 11], ['upload', name], ['upload', 'SHA256SUMS']]);
+  assert.match(probe.release.body, /^Release notes\n\nmacOS signing: Ad hoc signed/);
 });
 
 test('refuses published releases, extra names and wrong digests before changing assets', async () => {
@@ -58,4 +60,10 @@ test('refuses published releases, extra names and wrong digests before changing 
 test('refuses to report success when the upload inventory is missing files', async () => {
   const probe = fixture([], { dropUploads: true });
   await assert.rejects(probe.upload(), /draft is missing.*asset.tar.gz.*SHA256SUMS/);
+});
+
+test('labels a notarized Mac release', async () => {
+  const probe = fixture([], { signing: 'notarized' });
+  await probe.upload();
+  assert.match(probe.release.body, /Developer ID signed and Apple notarized/);
 });

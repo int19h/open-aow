@@ -43,11 +43,10 @@ def sdl_submodule_revision(binding_revision):
     return revision
 
 
-def collect(publish, packages, destination, music=None, *, require_sources=False):
+def collect(publish, packages, destination, music=None):
     deps = json.loads((publish / "OpenAoW.deps.json").read_text(encoding="utf-8"))
     destination.mkdir(parents=True)
     index = []
-    sources = set()
     for name, version in libraries(deps):
         package = packages / name / version
         identity = f"{name} {version}"
@@ -65,10 +64,6 @@ def collect(publish, packages, destination, music=None, *, require_sources=False
         license_info = metadata.find("{*}license") if metadata is not None else None
         if license_info is None or not license_info.text:
             raise ValueError(f"{identity}: missing NuGet license declaration.")
-        if url and revision:
-            sources.add((url, revision))
-        elif require_sources:
-            raise ValueError(f"{identity}: missing source repository or exact source commit.")
         index.append(f"{identity} | {license_info.text}" + (f" | {url}/tree/{revision}" if url and revision else ""))
         output = destination / name
         output.mkdir()
@@ -100,10 +95,9 @@ def collect(publish, packages, destination, music=None, *, require_sources=False
             fetch_license(identity, f"https://raw.githubusercontent.com/libsdl-org/SDL/{sdl_revision}/LICENSE.txt",
                           output / "SDL-LICENSE.txt")
             index.append(f"SDL3 | Zlib | https://github.com/libsdl-org/SDL/tree/{sdl_revision}")
-            sources.add(("https://github.com/libsdl-org/SDL", sdl_revision))
     shutil.copyfile(ROOT / "LICENSE", destination / "OpenAoW-GPL-3.0.txt")
     finish(destination, index, music=music)
-    return index, sorted(sources)
+    return index
 
 
 def finish(destination, index, *, music=None, appimage=False):

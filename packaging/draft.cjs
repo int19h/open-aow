@@ -20,6 +20,10 @@ function localAssets(directory) {
       names.some(name => !expected.has(name))) {
     throw new Error('Release artifacts and SHA256SUMS list different files.');
   }
+  for (const name of names) {
+    const stat = fs.statSync(path.join(directory, name));
+    if (!stat.isFile() || stat.size === 0) throw new Error('Invalid or empty release asset ' + name + '.');
+  }
   return expected;
 }
 
@@ -39,7 +43,13 @@ function checkAssets(assets, expected, complete) {
   return present;
 }
 
-async function uploadDraft(github, repo, version, directory) {
+async function uploadDraft(github, repo, version, directory, macosSigning) {
+  const labels = new Map([
+    ['notarized', 'macOS signing: Developer ID signed and Apple notarized.'],
+    ['ad-hoc', 'macOS signing: Ad hoc signed. Gatekeeper can block the first launch.']
+  ]);
+  const label = labels.get(macosSigning);
+  if (!label) throw new Error('Missing or unknown macOS signing outcome.');
   const expected = localAssets(directory);
   const api = github.rest.repos;
   const tag = 'v' + version;
@@ -52,7 +62,7 @@ async function uploadDraft(github, repo, version, directory) {
     ({data: release} = await api.createRelease({
       ...repo, tag_name: tag, name: 'OpenAoW ' + tag, draft: true, generate_release_notes: true,
       body: '[Download and installation notes](https://github.com/' + repo.owner + '/' +
-        repo.repo + '/blob/' + tag + '/docs/downloads.md)'
+                  repo.repo + '/blob/' + tag + '/docs/downloads.md)\n\n' + label
     }));
   }
 
@@ -87,6 +97,12 @@ async function uploadDraft(github, repo, version, directory) {
     }
   }
   checkAssets(await list(), expected, true);
+  const { data: updated } = await api.getRelease(target);
+  if (!updated.draft) throw new Error('The release is already published.');
+  if (!(updated.body || '').split(/\r?\n/).includes(label)) {
+    const body = (updated.body || '').split(/\r?\n/).filter(line => ![...labels.values()].includes(line)).join('\n');
+    await api.updateRelease({ ...target, body: body.trimEnd() + '\n\n' + label });
+  }
   return release.html_url;
 }
 

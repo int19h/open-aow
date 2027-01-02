@@ -26,6 +26,9 @@ def write_checksums(directory, version):
     actual = {path.name for path in directory.iterdir() if path.is_file()}
     if actual != expected:
         raise ValueError(f"Wrong release assets. Missing: {sorted(expected - actual)}. Extra: {sorted(actual - expected)}.")
+    empty = sorted(name for name in expected if (directory / name).stat().st_size == 0)
+    if empty:
+        raise ValueError(f"Empty release assets: {', '.join(empty)}.")
     sums = directory / "SHA256SUMS"
     with sums.open("x", encoding="utf-8", newline="\n") as output:
         for name in sorted(expected):

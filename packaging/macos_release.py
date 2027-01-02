@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -65,36 +66,48 @@ def zip_bundle(bundle, archive):
     run("ditto", "-c", "-k", "--keepParent", bundle, archive)
 
 
+def notary_response(command, *arguments, timeout):
+    try:
+        result = subprocess.run(["xcrun", "notarytool", command, *arguments, "--output-format", "json"],
+                                text=True, capture_output=True, timeout=timeout)
+        response = json.loads(result.stdout)
+        return (response if isinstance(response, dict) else {}), result.returncode
+    except subprocess.TimeoutExpired:
+        return {"status": "timed out"}, 1
+    except OSError:
+        return {"status": "failed to start notarytool"}, 1
+    except json.JSONDecodeError:
+        return {}, 1
+
+
 def notarize(bundle, scratch, auth):
     upload = scratch / "notarization.zip"
     zip_bundle(bundle, upload)
-    try:
-        submission = subprocess.run(
-            ["xcrun", "notarytool", "submit", upload, *auth,
-             "--wait", "--timeout", "20m", "--output-format", "json"],
-            text=True, capture_output=True, timeout=1_260,
-        )
-    except subprocess.TimeoutExpired:
-        raise ValueError("Apple did not finish notarization within 20 minutes. Rerun only the failed build job.") from None
-    try:
-        response = json.loads(submission.stdout)
-    except json.JSONDecodeError:
-        response = {}
-    if submission.returncode or response.get("status") != "Accepted":
-        reference = response.get("id", "")
-        if re.fullmatch(r"[0-9a-fA-F-]{36}", reference):
-            print(checked("xcrun", "notarytool", "log", reference, *auth), flush=True)
-        if response.get("status") in (None, "In Progress"):
-            raise ValueError("Apple did not return a completed notarization. Check the signing configuration and rerun only the failed build job.")
-        raise ValueError(f"Apple notarization returned {response.get('status')}. See the Apple log above.")
+    response, failed = notary_response("submit", upload, *auth, timeout=600)
+    reference = response.get("id", "")
+    if not isinstance(reference, str) or not re.fullmatch(r"[0-9a-fA-F-]{36}", reference):
+        detail = "timed out" if response.get("status") == "timed out" else "did not return an ID"
+        raise ValueError(f"Apple submission {detail}. Check notarytool history before submitting again.")
+    print(f"Apple notarization submission ID: {reference}", flush=True)
+    lookup = f"Use notarytool info {reference} or notarytool log {reference} with the team's credentials."
+    if failed:
+        raise ValueError(f"Apple reported a submission error for {reference}. {lookup}")
+    response, failed = notary_response("wait", reference, *auth, "--timeout", "20m", timeout=1_260)
+    status = response.get("status") or "unknown"
+    if failed or status != "Accepted":
+        if status in ("Invalid", "Rejected"):
+            try:
+                print(checked("xcrun", "notarytool", "log", reference, *auth), flush=True)
+            except (OSError, ValueError):
+                print(f"::warning::The Apple log for {reference} is unavailable.", flush=True)
+        raise ValueError(f"Apple notarization {reference} returned {status}. {lookup}")
     run("xcrun", "stapler", "staple", bundle, timeout=120)
-    run("xcrun", "stapler", "validate", bundle, timeout=120)
-    run("spctl", "--assess", "--type", "execute", "--verbose=2", bundle, timeout=120)
 
 
-def developer_release(bundle, work, archive, values):
+def developer_release(bundle, values):
     certificate, password, api_key, key_id, issuer_id = values
-    with tempfile.TemporaryDirectory(prefix="openaow-sign-", dir=os.environ.get("RUNNER_TEMP")) as folder:
+    with tempfile.TemporaryDirectory(prefix="openaow-sign-", dir=os.environ.get("RUNNER_TEMP"),
+                                     ignore_cleanup_errors=True) as folder:
         scratch = Path(folder)
         keychain = scratch / "openaow.keychain-db"
         keychain_password = secrets.token_hex(24)
@@ -116,12 +129,16 @@ def developer_release(bundle, work, archive, values):
             if len(matches) != 1:
                 raise ValueError("The .p12 must contain one valid Developer ID Application identity and its private key.")
             sign(bundle, matches[0], keychain=keychain, entitlements=ENTITLEMENTS)
-            smoke(bundle / "Contents/MacOS/OpenAoW", work / "bundle-smoke", bundled_music=True)
             notarize(bundle, scratch, ["--key", p8, "--key-id", key_id, "--issuer", issuer_id])
         finally:
             if keychain.exists():
-                checked("security", "delete-keychain", keychain)
-    zip_bundle(bundle, archive)
+                failed = sys.exc_info()[0] is not None
+                try:
+                    checked("security", "delete-keychain", keychain)
+                except (OSError, ValueError):
+                    if not failed:
+                        raise
+                    print("::warning::The temporary signing keychain cleanup failed.", flush=True)
 
 
 def finish(work, archive):
@@ -130,13 +147,24 @@ def finish(work, archive):
     if not any(values):
         print("::notice::No macOS signing secrets. Building an ad hoc signed ZIP without notarization.", flush=True)
         sign(bundle, "-")
-        smoke(bundle / "Contents/MacOS/OpenAoW", work / "bundle-smoke", bundled_music=True)
-        zip_bundle(bundle, archive)
-        return
-    missing = [name for name, value in zip(SECRET_NAMES, values, strict=True) if not value]
-    if missing:
-        raise ValueError("Missing macOS signing secrets: " + ", ".join(missing))
-    developer_release(bundle, work, archive, values)
+        outcome = "ad-hoc"
+    else:
+        missing = [name for name, value in zip(SECRET_NAMES, values, strict=True) if not value]
+        if missing:
+            raise ValueError("Missing macOS signing secrets: " + ", ".join(missing))
+        developer_release(bundle, values)
+        outcome = "notarized"
+    zip_bundle(bundle, archive)
+    extracted = work / "final-mac"
+    run("ditto", "-x", "-k", archive, extracted)
+    final_bundle = extracted / bundle.name
+    executable = final_bundle / "Contents/MacOS/OpenAoW"
+    run("codesign", "--verify", "--deep", "--strict", final_bundle)
+    if outcome == "notarized":
+        run("xcrun", "stapler", "validate", final_bundle, timeout=120)
+        run("spctl", "--assess", "--type", "execute", "--verbose=2", final_bundle, timeout=120)
+    smoke(executable, work / "bundle-smoke", bundled_music=True)
+    (work / "macos-signing.txt").write_text(outcome + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

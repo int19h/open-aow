@@ -19,6 +19,9 @@ def main():
     shutil.copytree(args.publish, staged, symlinks=True)
     licenses = staged / "Licenses"
     shutil.copytree(args.notices, licenses)
+    gpl = licenses / "OpenAoW-GPL-3.0.txt"
+    if not gpl.is_file():
+        shutil.copyfile(Path(__file__).resolve().parents[1] / "LICENSE", gpl)
     print(shutil.make_archive(str(args.out / args.out.name), args.format, root_dir=args.out, base_dir=staged.name))
 
 

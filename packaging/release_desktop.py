@@ -2,7 +2,6 @@
 
 import argparse
 import ctypes
-import json
 import os
 import shutil
 import subprocess
@@ -111,9 +110,7 @@ def build(rid, work, output, native, packages, image_tool, image_runtime):
     linux = rid.startswith("linux-")
     publish(rid, folder, assets, "-p:AowVcpkgTriplet=none" if linux else native_property)
     notices = work / "notices"
-    index, sources = collect(folder, packages, notices, None if linux else native / "notices",
-                             require_sources=True)
-    (work / f"source-revisions-{rid}.json").write_text(json.dumps(sources) + "\n", encoding="utf-8")
+    index = collect(folder, packages, notices, None if linux else native / "notices")
     if rid.startswith("osx-"):
         bundle = folder / "OpenAoW.app"
         shutil.copytree(notices, bundle / "Contents/Resources/Licenses")

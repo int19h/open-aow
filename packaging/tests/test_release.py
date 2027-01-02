@@ -14,11 +14,12 @@ from native_music import codec_free_cmake
 from checksums import expected_assets, write_checksums
 from github import read_api
 from linux_abi import imports, verify
-from macos_release import SECRET_NAMES, finish as finish_mac
+from macos_release import SECRET_NAMES, developer_release, finish as finish_mac, notarize
 from notices import collect, libraries
 from release_desktop import check_music
 from release_version import version_from
 from repository import pages, release_packages, repository_releases, select_releases
+from verify_assets import architecture
 
 
 class ReleaseVersionTests(unittest.TestCase):
@@ -49,13 +50,46 @@ class MacSigningTests(unittest.TestCase):
         sign.assert_not_called()
 
     def test_unconfigured_build_uses_ad_hoc_signing(self):
-        with patch.dict("os.environ", {}, clear=True):
-            with (patch("macos_release.sign") as sign, patch("macos_release.smoke"),
+        with tempfile.TemporaryDirectory() as scratch:
+            work = Path(scratch)
+            with (patch.dict("os.environ", {}, clear=True), patch("macos_release.sign") as sign,
+                  patch("macos_release.smoke") as smoke, patch("macos_release.run") as run,
                   patch("macos_release.zip_bundle") as archive, patch("builtins.print")):
-                finish_mac(Path("work"), Path("output.zip"))
-        bundle = Path("work/folder/OpenAoW.app")
-        sign.assert_called_once_with(bundle, "-")
-        archive.assert_called_once_with(bundle, Path("output.zip"))
+                finish_mac(work, Path("output.zip"))
+            sign.assert_called_once_with(work / "folder/OpenAoW.app", "-")
+            archive.assert_called_once_with(work / "folder/OpenAoW.app", Path("output.zip"))
+            run.assert_any_call("ditto", "-x", "-k", Path("output.zip"), work / "final-mac")
+            self.assertEqual(smoke.call_args.args[0], work / "final-mac/OpenAoW.app/Contents/MacOS/OpenAoW")
+            self.assertEqual((work / "macos-signing.txt").read_text().strip(), "ad-hoc")
+
+    def test_wait_timeout_and_missing_log_keep_submission_id_and_status(self):
+        reference = "01234567-0123-0123-0123-0123456789ab"
+        for status in ("timed out", "Invalid"):
+            with (self.subTest(status=status), patch("macos_release.zip_bundle"),
+                  patch("macos_release.notary_response", side_effect=[({"id": reference}, 0), ({"status": status}, 1)]),
+                  patch("macos_release.checked", side_effect=ValueError("log failed")) as log,
+                  patch("builtins.print") as printed):
+                with self.assertRaisesRegex(ValueError, f"{reference} returned {status}"):
+                    notarize(Path("bundle"), Path("scratch"), [])
+                printed.assert_any_call(f"Apple notarization submission ID: {reference}", flush=True)
+                self.assertEqual(log.called, status == "Invalid")
+
+    def test_keychain_cleanup_failure_keeps_the_notarization_failure(self):
+        def security(*args):
+            if args[1] == "create-keychain":
+                args[-1].touch()
+            elif args[1] == "find-identity":
+                return '  1) ' + "A" * 40 + ' "Developer ID Application: Fixture"'
+            elif args[1] == "delete-keychain":
+                raise ValueError("cleanup failed")
+            return ""
+
+        with (patch("macos_release.checked", side_effect=security), patch("macos_release.sign"),
+              patch("macos_release.notarize", side_effect=ValueError("original rejection")),
+              patch("builtins.print") as printed):
+            with self.assertRaisesRegex(ValueError, "original rejection"):
+                developer_release(Path("bundle"), ["Zml4dHVyZQ==", "fixture", "fixture", "fixture", "fixture"])
+        printed.assert_any_call("::warning::The temporary signing keychain cleanup failed.", flush=True)
 
 class RepositoryTests(unittest.TestCase):
     def test_sorts_all_stable_versions(self):
@@ -83,21 +117,36 @@ class RepositoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Newest published release is incomplete"):
             list(repository_releases(releases[1:], "owner/project"))
 
-    def test_no_stable_release_yields_a_fresh_index_without_signing(self):
+    def test_no_stable_release_builds_both_empty_indexes(self):
         root = Path(tempfile.mkdtemp(prefix="openaow-empty-index-"))
-        with patch("repository.read_api", return_value=([], {})):
-            pages("owner/project", root / "site", root / "work", signing=False)
-        self.assertEqual(["index.html"], [child.name for child in (root / "site").iterdir()])
+        with (patch("repository.read_api", return_value=([], {})), patch("repository.apt_index") as apt,
+              patch("repository.rpm_index") as rpm,
+              patch("repository.public_key", side_effect=lambda path: path.write_text("public")),
+              patch("repository.subprocess.check_output", return_value="fpr:::::::::FIXTURE:\n")):
+            pages("owner/project", root / "site", root / "work")
+        apt.assert_called_once_with(root / "site/apt")
+        rpm.assert_called_once_with(root / "site/rpm", root / "work", None)
+        self.assertFalse(list((root / "site/apt/pool").iterdir()))
+        self.assertFalse(list((root / "work").iterdir()))
+        self.assertIn("Both package indexes are empty", (root / "site/index.html").read_text())
 
     def test_release_packages_expect_both_architectures_and_canonical_urls(self):
         prefix = "https://github.com/owner/project/releases/download/v0.1.0/"
         names = ("openaow_0.1.0-1_amd64.deb", "openaow_0.1.0-1_arm64.deb",
                  "openaow-0.1.0-1.x86_64.rpm", "openaow-0.1.0-1.aarch64.rpm")
+        source = "OpenAoW-0.1.0-third-party-sources.tar.gz"
         release = {"tag_name": "v0.1.0", "assets": [
+            {"name": source, "browser_download_url": prefix + source},
+            *[
             {"name": name, "browser_download_url": prefix + name} for name in names
+            ],
         ]}
         suffixes = {"deb": ("amd64", "arm64"), "rpm": ("x86_64", "aarch64")}
         self.assertEqual(list(names), [item[1] for item in release_packages(release, "owner/project", suffixes)])
+        release["assets"][0]["size"] = 0
+        with self.assertRaisesRegex(ValueError, "third-party-sources"):
+            list(release_packages(release, "owner/project", suffixes))
+        release["assets"][0]["size"] = 1
         release["assets"][-1]["browser_download_url"] = "https://example.invalid/"
         with self.assertRaisesRegex(ValueError, "aarch64"):
             list(release_packages(release, "owner/project", suffixes))
@@ -185,14 +234,24 @@ class ReleaseInventoryTests(unittest.TestCase):
         names = expected_assets("1.2.3")
         self.assertEqual(20, len(names))
         for name in names:
-            (root / name).touch()
+            (root / name).write_bytes(b"fixture")
         file = root / "openaow_1.2.3-1_amd64.deb"
         file.rename(root / "openaow_1.2.0-1_amd64.deb")
         with self.assertRaisesRegex(ValueError, "Missing.*1.2.3.*Extra.*1.2.0"):
             write_checksums(root, "1.2.3")
         (root / "openaow_1.2.0-1_amd64.deb").rename(file)
+        file.write_bytes(b"")
+        with self.assertRaisesRegex(ValueError, "Empty release assets.*amd64"):
+            write_checksums(root, "1.2.3")
+        file.write_bytes(b"fixture")
         write_checksums(root, "1.2.3")
         self.assertEqual(20, len((root / "SHA256SUMS").read_text().splitlines()))
+
+    def test_wrong_architecture_fails_for_the_final_program(self):
+        header = b"\x7fELF\x02\x01" + bytes(12) + b"\xb7\x00"
+        architecture(header, "ELF", "arm64", "final AppImage")
+        with self.assertRaisesRegex(ValueError, "final AppImage: expected an x64 ELF"):
+            architecture(header, "ELF", "x64", "final AppImage")
 
 
 class GithubTests(unittest.TestCase):
