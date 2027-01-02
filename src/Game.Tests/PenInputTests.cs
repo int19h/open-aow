@@ -9,6 +9,7 @@ public sealed class PenInputTests
     private const ulong RealFinger = 7;
     private const byte RightButton = 3;
     private static readonly DisplayViewport s_viewport = new(100, 100, Scale: 1, Left: 0, Top: 0, OutputWidth: 100, OutputHeight: 100);
+    private static readonly DisplayViewport s_largerScale = new(50, 50, Scale: 2, Left: 0, Top: 0, OutputWidth: 100, OutputHeight: 100);
 
     private readonly InputMapper _input = new();
     private readonly TouchGestures _touch;
@@ -228,28 +229,92 @@ public sealed class PenInputTests
         Assert.Equal("up Left -1,-1|move 90,50|down Right 90,50|up Right 90,50", _recorder.Take());
     }
 
-    // Issue 824. The image turned below the finger, and what the finger held is at another place.
+    // Issue 824. The image turned below the finger, and what the finger held is at another place. The host reports the
+    // new size after the change, so the viewport of the call is the new one. A tap that is complete clicks where it was.
     [Theory]
-    [InlineData(1_100, 90, "move 40,50|down Left 40,50|move 90,50", "up Left -1,-1|move -1,-1")]
-    [InlineData(1_500, 40, "move 40,50|down Right 40,50", "up Right -1,-1|move -1,-1")]
-    [InlineData(1_100, 40, "move 40,50", "move -1,-1")]
-    public void AnotherSizeEndsTheContactOfAFinger(int milliseconds, int x, string before, string after)
+    [InlineData("undecided", "move 40,50", "move -1,-1")]
+    [InlineData("drag", "move 40,50|down Left 40,50|move 90,50", "up Left -1,-1|move -1,-1")]
+    [InlineData("hold", "move 40,50|down Right 40,50", "up Right -1,-1|move -1,-1")]
+    [InlineData("scroll", "move 40,50|move -1,-1|pan 50,0", "")]
+    [InlineData("swipe", "move 40,50|move -1,-1", "")]
+    [InlineData("turned page", "move 40,50|move -1,-1|page back 40,50", "")]
+    [InlineData("tap", "move 40,50|down Left 40,50", "up Left 40,50|move -1,-1")]
+    public void AnotherSizeEndsTheContactOfAFinger(string phase, string before, string after)
     {
-        ulong time = (ulong)milliseconds;
+        _recorder.Drag = phase switch
+        {
+            "scroll" => new FingerDrag(FingerDragTarget.Map),
+            "swipe" or "turned page" => new FingerDrag(FingerDragTarget.Mouse, TurnsPages: true),
+            _ => default,
+        };
+        int way = phase switch
+        {
+            "drag" or "scroll" => 50,
+            "swipe" => 9,
+            "turned page" => PageScroll.PageDistance,
+            _ => 0,
+        };
         _touch.Down(RealFinger, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
-        _touch.Move(RealFinger, x, y: 50, s_viewport, sink: _recorder);
-        _touch.SettleHold(milliseconds: time, s_viewport, sink: _recorder);
-        Assert.Equal(before, _recorder.Take());
+        _touch.Move(RealFinger, x: 40 + way, y: 50, s_viewport, sink: _recorder);
+        if (phase == "hold")
+        {
+            _touch.SettleHold(milliseconds: 1_500, s_viewport, sink: _recorder);
+        }
+        else if (phase == "tap")
+        {
+            _touch.Up(RealFinger, milliseconds: 1_100, s_viewport, sink: _recorder);
+        }
 
-        _touch.DisplayChanged(milliseconds: time, s_viewport, sink: _recorder);
+        Assert.Equal(before, _recorder.Take());
+        Assert.True(_touch.ContactActive);
+
+        _touch.DisplayChanged(milliseconds: 1_500, viewport: s_largerScale, sink: _recorder);
         Assert.Equal(after, _recorder.Take());
-        _touch.SettleHold(milliseconds: 2_000, s_viewport, sink: _recorder);
-        _touch.Move(RealFinger, x: 10, y: 15, s_viewport, sink: _recorder);
-        _touch.Up(RealFinger, milliseconds: 2_100, s_viewport, sink: _recorder);
+        Assert.Equal(0u, _input.ButtonState);
+        _touch.ReleasePendingTap(milliseconds: 1_990, sink: _recorder);
+        _touch.SettleHold(milliseconds: 2_000, viewport: s_largerScale, sink: _recorder);
+        _touch.Move(RealFinger, x: 10, y: 15, viewport: s_largerScale, sink: _recorder);
+        _touch.Up(RealFinger, milliseconds: 2_100, viewport: s_largerScale, sink: _recorder);
 
         Assert.False(_touch.ContactActive);
         Assert.Null(_touch.Pointer);
         Assert.Equal("", _recorder.Take());
+    }
+
+    // The window can have its new size before the event of that size comes. The click stays on the image point of its press.
+    [Fact]
+    public void ATapIsReleasedWhereItWasPressedWhenTheNextPumpSeesAnotherSize()
+    {
+        _touch.Down(RealFinger, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
+        _touch.Up(RealFinger, milliseconds: 1_050, s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+
+        _touch.Down(RealFinger, milliseconds: 1_100, x: 80, y: 60, viewport: s_largerScale, sink: _recorder);
+
+        Assert.Equal("up Left 40,50|move 40,30", _recorder.Take());
+    }
+
+    // The tip lifted and its tap waits for the next pump. The pen button and a pen that leaves give the release first.
+    [Theory]
+    [InlineData(true, "up Left 40,50|move 20,25|down Right 20,25")]
+    [InlineData(false, "up Left 40,50")]
+    public void APenThatTakesOverReleasesTheTapWhereItWasPressed(bool squeeze, string expected)
+    {
+        PenContactDown(milliseconds: 1_000);
+        _touch.Up(PenFinger, milliseconds: 1_050, s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+
+        if (squeeze)
+        {
+            _pen.SqueezeBegin(enabled: true, milliseconds: 1_060, viewport: s_largerScale, sink: _recorder);
+        }
+        else
+        {
+            _pen.Away(milliseconds: 1_060, viewport: s_largerScale, sink: _recorder);
+        }
+
+        _touch.ReleasePendingTap(milliseconds: 1_090, sink: _recorder);
+        Assert.Equal(expected, _recorder.Take());
     }
 
     // The place of the last tap can be at the edge of the turned image, and a pointer there scrolls the map.
@@ -258,7 +323,7 @@ public sealed class PenInputTests
     {
         _touch.Down(RealFinger, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
         _touch.Up(RealFinger, milliseconds: 1_050, s_viewport, sink: _recorder);
-        _touch.ReleasePendingTap(milliseconds: 1_060, s_viewport, sink: _recorder);
+        _touch.ReleasePendingTap(milliseconds: 1_060, sink: _recorder);
         _ = Assert.NotNull(_touch.Pointer);
 
         _touch.DisplayChanged(milliseconds: 1_100, s_viewport, sink: _recorder);
@@ -623,6 +688,14 @@ public sealed class PenInputTests
         }
 
         public void DoubleClick() => _calls.Add("double");
+
+        public FingerDrag Drag { get; set; }
+
+        public FingerDrag DragAt(int x, int y) => Drag;
+
+        public void Pan(int x, int y) => _calls.Add($"pan {x},{y}");
+
+        public void TurnPage(bool isForward, int x, int y) => _calls.Add($"page {(isForward ? "forward" : "back")} {x},{y}");
 
         public string Take()
         {

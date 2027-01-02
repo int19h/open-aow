@@ -1416,7 +1416,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         SDL_Event sdlEvent;
         bool closeRequested = false;
         // A queued event is judged by its own time. A finger still down after the drain is judged by the present time.
-        CallHandler(() => _touch.ReleasePendingTap(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
+        CallHandler(() => _touch.ReleasePendingTap(SDL_GetTicksNS() / 1_000_000, sink));
         while (SDL_PollEvent(&sdlEvent))
         {
             if (sdlEvent.common.timestamp == 0)

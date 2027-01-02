@@ -4333,7 +4333,7 @@ Every rule keeps the choice of the player and computes each size from it. A way 
 
 The page of a chosen faction has a picture with only the half that changes (`FactionS.ILB` cells 1 and 2). The original draws it over the picture of the choice, which is on the panel before it. A new size of the image leaves nothing of that, and the page kept only its half. The port draws both when it draws the whole panel (`FactionSelectionWindow.DrawWholePicture`).
 
-A tool tip closes, and so does a menu that opened at the pointer, because something else is at that place now. A press of a finger ends without a click, and the place of the last touch is forgotten, because it can be at the edge now, where a pointer scrolls the map. A window that the player made smaller than the free place, the map window, gets the free place again, as in the original.
+A tool tip closes, and so does a menu that opened at the pointer, because something else is at that place now. A press of a finger that is still on the glass ends without a click. A tap whose finger lifted just before the change gets its release at once, on the point of the old image where it was pressed. The place of the last touch is forgotten, because it can be at the edge now, where a pointer scrolls the map. A window that the player made smaller than the free place, the map window, gets the free place again, as in the original.
 
 | layer | handling |
 |---|---|

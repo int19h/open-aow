@@ -601,8 +601,9 @@ comes from a turned tablet, a pulled window corner, Alt+Enter, or another scale 
 - The small map draws itself whole at once.
 - A list or a text at its end stays at its end, and every other one keeps its first row. A text that
   wraps again keeps the line with its first character.
-- A finger that is on the glass does nothing more until it lifts. The magnifier keeps its zoom and the
-  point in the middle of the glass.
+- A finger that is on the glass does nothing more until it lifts. A tap whose finger lifted before is a
+  click at the place where it was pressed. The magnifier keeps its zoom and the point in the middle of
+  the glass.
 
 Fullscreen uses `SDL_WINDOW_FULLSCREEN` with borderless full screen and never changes the display's
 own video mode. Outside the title and explicit scenes such as the pyre, the back surface is the real

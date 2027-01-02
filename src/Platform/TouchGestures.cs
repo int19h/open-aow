@@ -24,6 +24,8 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
     private ulong _start;
     private float _startX, _startY, _x, _y;
     private (ulong Time, float X, float Y)? _lastTap;
+    // The viewport of a tap's press. The release is a click on the same image point, also when the image got another size since.
+    private DisplayViewport _tapViewport;
     private FingerDrag _drag;
     // Where the finger started, in image pixels, and the part of its way that made no whole step yet.
     private int _dragX, _dragY;
@@ -90,7 +92,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
 
     public void Down(ulong finger, ulong milliseconds, float x, float y, DisplayViewport viewport, IDisplayEvents sink)
     {
-        FinishTap(milliseconds, viewport, sink);
+        FinishTap(milliseconds, sink);
         if (_phase != Phase.Idle)
         {
             // A second finger does nothing.
@@ -214,6 +216,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
                 }
 
                 _phase = Phase.Tapped;
+                _tapViewport = viewport;
                 input.FingerPress(LeftButton, _x, _y, viewport: viewport, sink: sink, tap: true, twice: twice);
                 break;
             case Phase.Dragging:
@@ -234,7 +237,10 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         }
     }
 
-    /// <summary>The system took the finger. A press that began ends, and one that did not never comes.</summary>
+    /// <summary>
+    /// The system took the finger. A press that began ends, and one that did not never comes. A tap whose finger lifted
+    /// before is complete, so its release comes now, at the place of the press.
+    /// </summary>
     public void Cancel(ulong finger, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
     {
         if (finger == _finger && _phase is Phase.Undecided or Phase.Dragging or Phase.Holding)
@@ -248,6 +254,11 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
             _lastTap = null;
             LeaveEdge(viewport, sink);
             return;
+        }
+
+        if (finger == _finger)
+        {
+            FinishTap(milliseconds, sink);
         }
 
         Up(finger, milliseconds, viewport, sink);
@@ -264,7 +275,8 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
 
     /// <summary>
     /// The image got another size below the finger. What it held is at another place now, so the rest of this contact does
-    /// nothing. The press gets its release, and the way of the finger does not jump from the old image to the new one.
+    /// nothing. The press gets its release, and the way of the finger does not jump from the old image to the new one. A tap
+    /// that is complete clicks where it was pressed. The caller has the new viewport already.
     /// The place of a finger that lifted before is forgotten too. It can be at the edge now, where a pointer scrolls the map.
     /// </summary>
     public void DisplayChanged(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
@@ -298,7 +310,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
     }
 
     /// <summary>Releases a tap the previous pump left down, so the game drew the press.</summary>
-    public void ReleasePendingTap(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink) => FinishTap(milliseconds, viewport, sink);
+    public void ReleasePendingTap(ulong milliseconds, IDisplayEvents sink) => FinishTap(milliseconds, sink);
 
     /// <summary>A finger that is still down past the hold limit becomes the right button. At the edge it keeps scrolling the map.</summary>
     public void SettleHold(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
@@ -339,11 +351,11 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         }
     }
 
-    private void FinishTap(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
+    private void FinishTap(ulong milliseconds, IDisplayEvents sink)
     {
         if (_phase == Phase.Tapped)
         {
-            Release(LeftButton, milliseconds, viewport, sink);
+            Release(LeftButton, milliseconds, viewport: _tapViewport, sink);
         }
     }
 
