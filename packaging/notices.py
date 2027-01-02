@@ -3,7 +3,6 @@
 import json
 import re
 import shutil
-from pathlib import Path
 from urllib.request import urlopen
 from xml.etree import ElementTree
 
@@ -20,6 +19,19 @@ def libraries(deps):
 def fetch(url, destination):
     with urlopen(url, timeout=60) as response:
         destination.write_bytes(response.read())
+
+
+def sdl_submodule_revision(binding_revision):
+    if not re.fullmatch(r"[0-9a-f]{40}", binding_revision):
+        raise ValueError("The SDL3-CS package does not name an exact source commit.")
+    url = f"https://api.github.com/repos/ppy/SDL3-CS/contents/External/SDL?ref={binding_revision}"
+    with urlopen(url, timeout=60) as response:
+        submodule = json.load(response)
+    revision = submodule.get("sha", "")
+    if (submodule.get("submodule_git_url") != "https://github.com/libsdl-org/SDL"
+            or not re.fullmatch(r"[0-9a-f]{40}", revision)):
+        raise ValueError(f"No SDL submodule commit in SDL3-CS at {binding_revision}.")
+    return revision
 
 
 def collect(publish, packages, destination, music=None):
@@ -50,11 +62,7 @@ def collect(publish, packages, destination, music=None):
             else:
                 raise ValueError(f"No license text found for {name} {version}.")
         if name == "ppy.sdl3-cs":
-            sdl = next(path for path in publish.glob("*SDL3.*") if path.suffix in (".dll", ".so", ".dylib"))
-            match = re.search(rb"SDL-\d+\.\d+\.\d+-(?:\d+-g)?([0-9a-f]{7,40})\x00", sdl.read_bytes())
-            if match is None:
-                raise ValueError(f"No upstream revision in {sdl.name}.")
-            sdl_revision = match[1].decode("ascii")
+            sdl_revision = sdl_submodule_revision(revision)
             fetch(f"https://raw.githubusercontent.com/libsdl-org/SDL/{sdl_revision}/LICENSE.txt", output / "SDL-LICENSE.txt")
             index.append(f"SDL3 | Zlib | https://github.com/libsdl-org/SDL/tree/{sdl_revision}")
     if music is not None:

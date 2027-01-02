@@ -60,8 +60,9 @@ copy through the distro libopenmpt and do not redistribute it.
 
 The notices step walks the published dependency manifest, copies the package license and
 third-party notice files, and fetches missing license text from the recorded upstream revision.
-It takes SDL's license from the revision embedded in the native library and copies native music
-notices from the vcpkg ports. The matching source is attached by GitHub from the release tag.
+It takes SDL's license from the SDL submodule pinned by the SDL3-CS package's source commit
+and copies native music notices from the vcpkg ports. The matching source is attached by GitHub
+from the release tag.
 The single Windows executable has a separate notices asset and the folder ZIP embeds notices.
 
 The release checks SDL in the native process, loads the exact packaged libopenmpt library,

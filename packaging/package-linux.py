@@ -39,7 +39,9 @@ def stage(args, root, prefix):
     binary.symlink_to("../lib/openaow/OpenAoW")
     install_file(args.publish / f"{APP_ID}.desktop", share / "applications" / f"{APP_ID}.desktop")
     install_file(HERE / f"{APP_ID}.metainfo.xml", share / "metainfo" / f"{APP_ID}.metainfo.xml")
-    shutil.copytree(args.publish / "icons", share / "icons")
+    # Flatpak exports PNG icons up to 512 pixels.
+    ignore = shutil.ignore_patterns("1024x1024") if args.format == "flatpak" else None
+    shutil.copytree(args.publish / "icons", share / "icons", ignore=ignore)
     notices = share / "doc/openaow"
     shutil.copytree(args.notices, notices)
     install_file(HERE.parent / "LICENSE", notices / "COPYING")
