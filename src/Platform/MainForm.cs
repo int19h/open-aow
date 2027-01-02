@@ -6,6 +6,7 @@ using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Host;
 using Aow.Game.Layout;
+using Aow.Game.Saves;
 using Aow.Game.Session;
 using Aow.Game.UI.Commands;
 using Aow.Game.UI.Controls;
@@ -37,6 +38,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     private bool _created;
     private WindowState _windowState;
     private GameCommands? _commands;
+    private readonly ArrivingFile _arrivingFile;
 
     /// <summary>The seat that another program plays (deviations.md section 363), or null.</summary>
     internal SeatWatch? SeatWatch { get; private set; }
@@ -47,6 +49,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         _playsIntro = playsIntro;
         Layouts = layouts;
         UI = ui;
+        _arrivingFile = new ArrivingFile(ui);
         GameHost.MainForm = this;
         Display = new Display(null)
         {
@@ -190,7 +193,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         UI.Engine.CombatFont = UI.Fonts.Age8;
     }
 
-    // A refused command line is the same as a name that is not a file. FormShow then leaves the intro or the title up.
+    // A refused name stays as it is. The game then says that the file did not open.
     private static string ExpandCommandLine(string argument)
     {
         if (argument.Length == 0)
@@ -212,20 +215,23 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
     }
 
-    // A command-line save names a world or campaign save by its original or own extension (own-formats.md 2.9).
-    public static bool IsSaveName(string argument)
-        => DocumentKind.Save.HasExtension(Path.GetExtension(argument)) || DocumentKind.CampaignSave.HasExtension(Path.GetExtension(argument));
+    /// <summary>
+    /// The file that a start opens, or an empty text. It is the last argument with an extension of the game (own-formats.md 2.9).
+    /// A lone argument is a file too, because the file manager of a system gives it that way.
+    /// </summary>
+    public static string FileArgument(IReadOnlyList<string> arguments)
+        => arguments.LastOrDefault(argument => DocumentKind.ForExtension(Path.GetExtension(argument)) is not null)
+            ?? (arguments is [var file] && !file.StartsWith('-') ? file : "");
 
     private void FormShow(string argument)
     {
         // The startup has installed the sound host.
         AudioHost.SongPlayer.SetSongChangeHandler(_ => UI.SoundDialog.SongChange());
         UI.Engine.OutputDebugString($"ParamStr: {argument}");
-        if (argument.Length != 0 && RtlHost.Files.FileExists(argument) && IsSaveName(argument))
+        if (argument.Length != 0)
         {
             UI.TitleScene.ShowScene(false);
-            GameHost.DeferredSetupAction = DeferredSetupAction.OpenSelectedGame;
-            UI.FileDialogWindow.LastFileName = argument;
+            OpenFile(argument);
             return;
         }
         if (_playsIntro && !UI.Engine.Registry.ReadDebugMode() && !UI.Engine.Registry.ReadSkipIntro())
@@ -276,10 +282,17 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     public void WatchSeat(SeatRequest request) => SeatWatch = new SeatWatch(request, ui: UI, layouts: Layouts);
 
     /// <summary>Shows the commands of the game in the menu bar of the system.</summary>
-    public void ShowMenus(IMenuBar menuBar, ISaveFileDialogs dialogs) => _commands = new GameCommands(UI, menuBar, dialogs);
+    public void ShowMenus(IMenuBar menuBar, ISaveFileDialogs dialogs)
+    {
+        OutgoingSave.Clear(UI.Engine);
+        _commands = new GameCommands(UI, menuBar, dialogs: dialogs, file: _arrivingFile);
+    }
 
-    /// <summary>Opens a save of the host when the game can, after the question about the game that runs. Any thread can call it.</summary>
-    public void OpenFile(string path) => _commands?.Open(path);
+    /// <summary>
+    /// Opens a save or a map of the host when the game can, after the question about the game that runs. Every file that comes
+    /// from outside of the game takes this way. Any thread can call it.
+    /// </summary>
+    public void OpenFile(string path) => _arrivingFile.Open(path);
 
     public void Run(int frames = 0)
     {
@@ -302,6 +315,11 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     {
         RtlHost.Clock.WaitMilliseconds(UI.Engine.Registry.ReadDebugMode() ? 1 : 0);
         _commands?.RunFrame(_host.CallInputHandler);
+        if (_arrivingFile.IsWaiting)
+        {
+            _host.CallInputHandler(_arrivingFile.OpenWhenPossible);
+        }
+
         switch (GameHost.DeferredSetupAction)
         {
             // The setup screen asks for this action, and it has its control while it is open.

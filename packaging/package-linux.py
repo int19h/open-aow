@@ -27,7 +27,7 @@ def stage(args, root, prefix):
     share = root / prefix / "share"
     library = root / prefix / "lib/openaow"
     shutil.copytree(args.publish, library, symlinks=True,
-                    ignore=lambda directory, _: (f"{APP_ID}.desktop", "README-linux.txt", "icons")
+                    ignore=lambda directory, _: (f"{APP_ID}.desktop", f"{APP_ID}.xml", "README-linux.txt", "icons")
                     if Path(directory) == args.publish else ())
     if args.music:
         for item in sorted(args.music.glob("*.so*")):
@@ -39,6 +39,7 @@ def stage(args, root, prefix):
     binary.parent.mkdir(parents=True)
     binary.symlink_to("../lib/openaow/OpenAoW")
     install_file(args.publish / f"{APP_ID}.desktop", share / "applications" / f"{APP_ID}.desktop")
+    install_file(args.publish / f"{APP_ID}.xml", share / "mime/packages" / f"{APP_ID}.xml")
     install_file(HERE / f"{APP_ID}.metainfo.xml", share / "metainfo" / f"{APP_ID}.metainfo.xml")
     # Flatpak exports PNG icons up to 512 pixels.
     ignore = shutil.ignore_patterns("1024x1024") if args.format == "flatpak" else None
@@ -94,7 +95,9 @@ cp -a "{root}/." "%{{buildroot}}/"
 /usr/lib/openaow
 /usr/share/applications/{APP_ID}.desktop
 /usr/share/metainfo/{APP_ID}.metainfo.xml
+/usr/share/mime/packages/{APP_ID}.xml
 /usr/share/icons/hicolor/*/apps/{APP_ID}.png
+/usr/share/icons/hicolor/*/mimetypes/{APP_ID}.document.png
 %license /usr/share/doc/openaow
 """, encoding="utf-8")
     subprocess.run(["rpmbuild", "-bb", "--target", RPM_ARCHES[args.arch],

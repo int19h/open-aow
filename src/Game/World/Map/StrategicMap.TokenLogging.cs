@@ -98,7 +98,8 @@ public sealed partial class StrategicMap
 
     public void OnExecuteTokenEvent(TokenEvent token)
     {
-        if (token.EngineClass.ClassId != PassTokenTokenEvent.ClassId)
+        // A save that leaves the game changes nothing, and the player does not have the file yet.
+        if (token.EngineClass.ClassId != PassTokenTokenEvent.ClassId && token is not SaveGameTokenEvent { IsOutgoing: true })
         {
             SetModified();
         }

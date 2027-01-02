@@ -18,6 +18,16 @@ internal static class ApplicationIdentity
     /// <summary>The name <c>CFBundleIconFile</c> stores. Finder appends <c>.icns</c>.</summary>
     public const string MacIconName = "OpenAoW";
 
+    /// <summary>The icon of a save and of a map, where the icon tool writes it.</summary>
+    public const string DocumentIconDirectory = "document";
+
+    public const string MacDocumentIconName = "OpenAoWDocument";
+
+    public const string DocumentIconName = $"{Id}.document";
+
+    /// <summary>The file with the types for the shared MIME database of Linux.</summary>
+    public const string MimePackageFile = $"{Id}.xml";
+
     /// <summary>.NET 11 runs on macOS 15 and newer.</summary>
     public const string MinimumMacOsVersion = "15.0";
 

@@ -18,13 +18,17 @@ internal sealed unsafe class SdlSaveDialogs(SDL_Window* window) : ISaveFileDialo
     public void PutFile(string path, Action<SaveFileAnswer> answer)
         => Show([Path.GetExtension(path)], folder: Path.Combine(_folder, Path.GetFileName(path)), isSave: true, answer: picked => answer(picked is SaveFileAnswer.Chosen chosen ? Move(path, target: chosen.Path) : picked));
 
-    private SaveFileAnswer Move(string path, string target)
+    internal SaveFileAnswer Move(string path, string target)
     {
         try
         {
-            target = WithExtension(target, extension: Path.GetExtension(path));
+            // The dialog asked about the name as it was. Without the extension Open does not find the save, and a name that
+            // gets it here can be one that the dialog did not ask about. Then the old file stays.
+            string extension = Path.GetExtension(path);
+            bool isAsked = Path.GetExtension(target).Equals(extension, comparisonType: StringComparison.OrdinalIgnoreCase);
+            target = isAsked ? target : target + extension;
             // On one volume the finished file takes the place of the old one in one step.
-            File.Move(path, destFileName: target, overwrite: true);
+            File.Move(path, destFileName: target, overwrite: isAsked);
             _folder = Path.GetDirectoryName(target) ?? _folder;
             return new SaveFileAnswer.Chosen(target);
         }
@@ -34,12 +38,6 @@ internal sealed unsafe class SdlSaveDialogs(SDL_Window* window) : ISaveFileDialo
             return new SaveFileAnswer.Failed(target);
         }
     }
-
-    /// <summary>The name with the extension of a save, so that Open finds it. The player agreed only to replace the name as it was.</summary>
-    internal static string WithExtension(string target, string extension)
-        => Path.GetExtension(target).Equals(extension, comparisonType: StringComparison.OrdinalIgnoreCase) || File.Exists(target + extension)
-            ? target
-            : target + extension;
 
     /// <summary>What the callback of one dialog needs. SDL reads the filter until it gives the answer.</summary>
     private sealed class Question(nint name, nint pattern, SDL_DialogFileFilter* filter, Action<SaveFileAnswer> answer)

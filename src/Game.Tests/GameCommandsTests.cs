@@ -53,6 +53,14 @@ public sealed class GameCommandsTests
         {
             Assert.Equal("Open Scale FullScreen Help", Possible(form));
 
+            // A command stays possible over its own dialog.
+            form.UI.VideoDialog.ShowModes();
+            Assert.Equal("Scale FullScreen", Possible(form));
+            form.UI.VideoDialog.Window.Visible = false;
+            form.UI.HelpWindow.ShowHelp(500);
+            Assert.Equal("FullScreen Help", Possible(form));
+            form.UI.HelpWindow.MainWindow.Visible = false;
+
             form.UI.TitleWindow.MainWindow.Visible = true;
             Assert.Equal("FullScreen", Possible(form));
         });
@@ -131,7 +139,7 @@ public sealed class GameCommandsTests
             string listed = files.Directory;
 
             Pick(form, menu, place: MenuPlace.File, row: OpenRow);
-            Assert.Equal([".oasg", ".oacg", ".asg", ".acg"], dialogs.Extensions);
+            Assert.Equal([".oasg", ".oacg", ".ohsm", ".asg", ".acg", ".hsm"], dialogs.Extensions);
             TitleSceneSizeTests.Step(form);
             Assert.False(menu.Item(MenuPlace.File, row: OpenRow).Row.IsPossible);
             Assert.False(menu.Item(MenuPlace.File, row: SaveRow).Row.IsPossible);
@@ -247,6 +255,119 @@ public sealed class GameCommandsTests
             Assert.True(map.Status.Contains(HexSpriteMapStatuses.Modified));
             Assert.False(File.Exists(path));
             Assert.True(menu.Item(MenuPlace.File, row: SaveRow).Row.IsPossible);
+        });
+
+    // The game goes on behind the dialog, so its file can be older than the game when the player answers.
+    [InstalledManifestTheory(playedSave: true)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, true)]
+    [InlineData(false, false, true)]
+    [InlineData(false, false, false)]
+    public void TheGameCountsAsSavedOnlyWhenThePlayerHasTheFile(bool isModified, bool isChangedLater, bool isChosen)
+        => InGame((form, menu, dialogs) =>
+        {
+            StrategicMap map = form.UI.Engine.StrategicMap;
+            map.RestoreModified(isModified);
+            Pick(form, menu, place: MenuPlace.File, row: SaveRow);
+            (string path, Action<SaveFileAnswer> answer) = Assert.Single(dialogs.Put);
+            Assert.Equal(isModified, actual: map.Status.Contains(HexSpriteMapStatuses.Modified));
+            if (isChangedLater)
+            {
+                map.SetModified();
+            }
+
+            answer(isChosen ? new SaveFileAnswer.Chosen(path) : new SaveFileAnswer.Cancelled());
+            TitleSceneSizeTests.Step(form);
+
+            Assert.Equal(isModified && (isChangedLater || !isChosen), actual: map.Status.Contains(HexSpriteMapStatuses.Modified));
+        });
+
+    [InstalledManifestFact(playedSave: true)]
+    public void TheExitAsksWhileTheDialogOfASaveIsOpen()
+        => InGame((form, menu, dialogs) =>
+        {
+            StrategicMap map = form.UI.Engine.StrategicMap;
+            map.SetModified();
+            Pick(form, menu, place: MenuPlace.File, row: SaveRow);
+            _ = Assert.Single(dialogs.Put);
+
+            map.ExitGame(ExitGameMode.Exit, done: null);
+            Steps(form, count: 3);
+
+            Assert.True(form.UI.MessageDialog.Window.Visible, userMessage: "the exit did not ask");
+            Assert.Same(map, form.UI.Engine.StrategicMapOrNull);
+        });
+
+    [InstalledManifestFact(playedSave: true)]
+    public void ASecondPickWaitsForTheWriteAndTheAnswerOfTheFirst()
+        => InGame((form, menu, dialogs) =>
+        {
+            GameCommand save = menu.Command(MenuPlace.File, row: SaveRow);
+            GameCommand open = menu.Command(MenuPlace.File, row: OpenRow);
+
+            menu.Pick!(save);
+            menu.Pick!(save);
+            menu.Pick!(open);
+            Steps(form, count: 6);
+
+            string path = Assert.Single(dialogs.Put).Path;
+            Assert.True(File.Exists(path));
+            Assert.Equal(0, dialogs.OpenCount);
+            Assert.False(save.IsPossible || open.IsPossible);
+
+            dialogs.Put[0].Answer(new SaveFileAnswer.Cancelled());
+            Steps(form, count: 2);
+            Assert.True(save.IsPossible && open.IsPossible);
+        });
+
+    [InstalledManifestFact(playedSave: true)]
+    public void AWriteThatFailsLeavesTheCommandsPossible()
+        => InGame((form, menu, dialogs) =>
+        {
+            StrategicMap map = form.UI.Engine.StrategicMap;
+            map.SetModified();
+            string name = Path.ChangeExtension(TestData.PlayedSaveName, extension: ".oasg");
+            _ = Directory.CreateDirectory(Path.Combine(Assert.IsType<string>(RtlHost.Files.UserDirectory), "Outgoing", name));
+
+            Pick(form, menu, place: MenuPlace.File, row: SaveRow);
+
+            Assert.Empty(dialogs.Put);
+            Assert.True(menu.Item(MenuPlace.File, row: SaveRow).Row.IsPossible && menu.Item(MenuPlace.File, row: OpenRow).Row.IsPossible);
+            Assert.True(map.Status.Contains(HexSpriteMapStatuses.Modified));
+        });
+
+    /// <summary>A system without a dialog answers inside of the call.</summary>
+    [InstalledManifestFact(playedSave: true)]
+    public void AnAnswerInsideOfTheCallFreesTheCommands()
+        => InGame((form, menu, dialogs) =>
+        {
+            dialogs.AnswersAtOnce = true;
+            form.UI.Engine.StrategicMap.SetModified();
+
+            Pick(form, menu, place: MenuPlace.File, row: SaveRow);
+            string path = Assert.Single(dialogs.Put).Path;
+            Assert.False(File.Exists(path));
+            Assert.True(form.UI.Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Modified));
+            Assert.True(menu.Item(MenuPlace.File, row: SaveRow).Row.IsPossible);
+
+            Pick(form, menu, place: MenuPlace.File, row: OpenRow);
+            Assert.True(form.UI.MessageDialog.Window.Visible);
+            form.UI.MessageDialog.OKBtnClick();
+            Steps(form, count: 2);
+            Assert.True(menu.Item(MenuPlace.File, row: OpenRow).Row.IsPossible);
+        });
+
+    [InstalledFact]
+    public void AStartEmptiesTheFolderOfAnInterruptedSave()
+        => AtTitle((form, _, dialogs) =>
+        {
+            string folder = Directory.CreateDirectory(Path.Combine(Assert.IsType<string>(RtlHost.Files.UserDirectory), "Outgoing")).FullName;
+            File.WriteAllText(Path.Combine(folder, "First.oasg"), contents: "");
+            File.WriteAllText(Path.Combine(folder, "Second.oacg"), contents: "");
+
+            _ = Attach(form, dialogs: dialogs);
+
+            Assert.False(Directory.Exists(folder));
         });
 
     [InstalledManifestFact(playedSave: true)]
@@ -383,6 +504,8 @@ public sealed class GameCommandsTests
 
             Assert.Equal(titles, string.Join(' ', values: menu.Menus.Select(view => view.Title)));
             Assert.Equal(rows, string.Join(' ', values: menu.Menus.Take(2).SelectMany(view => view.Items).Select(item => item.Row.Text)));
+            // The menu of iPadOS gives this one row the action that the system knows as a paste.
+            Assert.Same(menu.Item(MenuPlace.Edit, row: 0).Command, Assert.Single(menu.Menus.SelectMany(view => view.Items), item => item.Command.IsPaste).Command);
             Assert.Equal(HelpWindow.TitleOf(form.UI.Engine, helpId: 507), menu.Item(MenuPlace.Help, row: 0).Row.Text);
         });
 
@@ -403,19 +526,54 @@ public sealed class GameCommandsTests
         return sink.Keys;
     }
 
-    [Fact]
-    public void APickedNameGetsTheExtensionThatOpenFinds()
-    {
-        WithFolder(folder =>
+    // The dialog asked about the name that it gives back, and about no other one.
+    [Theory]
+    [InlineData("Mine.oasg", "Mine.oasg", "new")]
+    [InlineData("Mine.OASG", "Mine.OASG", "new")]
+    [InlineData("Other", "Other.oasg", "new")]
+    [InlineData("Other.txt", "Other.txt.oasg", "new")]
+    [InlineData("Mine", "Mine.oasg", "old")]
+    public unsafe void ASaveHasItsExtensionAndReplacesOnlyWhatThePlayerAgreedTo(string picked, string written, string content)
+        => WithFolder(folder =>
         {
-            string name = Path.Combine(folder, "Mine");
-            Assert.Equal(name + ".oasg", SdlSaveDialogs.WithExtension(name, extension: ".oasg"));
-            Assert.Equal(name + ".OASG", SdlSaveDialogs.WithExtension(name + ".OASG", extension: ".oasg"));
-            // The player did not agree to replace this file.
-            File.WriteAllText(name + ".oasg", contents: "");
-            Assert.Equal(name, SdlSaveDialogs.WithExtension(name, extension: ".oasg"));
+            string source = Path.Combine(folder, "Outgoing.oasg");
+            File.WriteAllText(source, contents: "new");
+            string target = Path.Combine(folder, written);
+            if (picked.StartsWith("Mine", comparisonType: StringComparison.Ordinal))
+            {
+                File.WriteAllText(target, contents: "old");
+            }
+
+            SaveFileAnswer answer = new SdlSaveDialogs(window: null).Move(source, target: Path.Combine(folder, picked));
+
+            Assert.Equal(content, File.ReadAllText(target));
+            Assert.Equal(content == "new" ? new SaveFileAnswer.Chosen(target) : new SaveFileAnswer.Failed(target), actual: answer);
+            Assert.DoesNotContain(Directory.GetFiles(folder), static file => Path.GetExtension(file).Length == 0);
         });
-    }
+
+    /// <summary>A picture, a splash and the film have a size of their own. A change of the display leaves it on every system.</summary>
+    [InstalledManifestTheory(playedSave: true)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AChangeOfTheDisplayLeavesASceneWithItsOwnSize(bool isLate)
+        => InGame((form, _, _) =>
+        {
+            HeadlessDisplayHost host = (HeadlessDisplayHost)form.Display.Host;
+            VideoDialog video = form.UI.VideoDialog;
+            video.SetSceneSize(640, 480);
+            host.Fullscreen = true;
+            video.ApplyMode();
+            // The switch to full screen can end after the picture came. The mode still says window then.
+            VideoDialog.ScreenMode mode = isLate ? VideoDialog.ScreenMode.Windowed : VideoDialog.ScreenMode.Game;
+            VideoDialog.SetVideoMode(video, fullScreen: mode);
+            VideoDialog.SceneState before = video.CaptureScene();
+            Assert.Equal(mode, actual: before.FullScreen);
+
+            form.DesktopChanged();
+            Steps(form, count: 2);
+
+            Assert.Equal(before with { ModeChanged = false }, video.CaptureScene());
+        });
 
     private static void GoTo(MainForm form, string place)
     {
@@ -487,7 +645,7 @@ public sealed class GameCommandsTests
     }
 
     private static string Possible(MainForm form)
-        => string.Join(' ', values: new GameCommands(form.UI, menuBar: new MenuDouble(), dialogs: new DialogsDouble()).Menus()
+        => string.Join(' ', values: new GameCommands(form.UI, menuBar: new MenuDouble(), dialogs: new DialogsDouble(), file: new ArrivingFile(form.UI)).Menus()
             .SelectMany(view => view.Items)
             .Where(item => item.Row.IsPossible)
             .Select(item => item.Command.GetType().Name.Replace("Command", newValue: ""))
@@ -578,6 +736,8 @@ public sealed class GameCommandsTests
 
         public Action<SaveFileAnswer>? Answer { get; private set; }
 
+        public bool AnswersAtOnce { get; set; }
+
         public List<(string Path, Action<SaveFileAnswer> Answer)> Put { get; } = [];
 
         public void ChooseFile(IReadOnlyList<string> extensions, Action<SaveFileAnswer> answer)
@@ -585,9 +745,22 @@ public sealed class GameCommandsTests
             OpenCount++;
             Extensions = extensions;
             Answer = answer;
+            AnswerAtOnce(answer);
         }
 
-        public void PutFile(string path, Action<SaveFileAnswer> answer) => Put.Add((path, answer));
+        public void PutFile(string path, Action<SaveFileAnswer> answer)
+        {
+            Put.Add((path, answer));
+            AnswerAtOnce(answer);
+        }
+
+        private void AnswerAtOnce(Action<SaveFileAnswer> answer)
+        {
+            if (AnswersAtOnce)
+            {
+                answer(new SaveFileAnswer.Failed(""));
+            }
+        }
     }
 
     private sealed class ClipboardDouble(string text) : IClipboardService

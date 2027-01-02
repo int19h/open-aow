@@ -6,6 +6,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiPaths;
@@ -18,6 +19,12 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public new const int ClassId = 135_444;
 
     public string FileName { get; set; } = "";
+
+    /// <summary>The player picks the place of this save after the write (deviations.md section 382).</summary>
+    internal bool IsOutgoing => OutgoingSave.Is(Engine, path: FileName);
+
+    /// <summary>The file is complete. The stream of the game does not have this.</summary>
+    internal bool IsWritten { get; private set; }
 
     // MoveT.PAS:1848
     public override void PersistFields(IPersister persister)
@@ -33,7 +40,7 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
         if (PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer) == executor.ActiveTokenControlIndex)
         {
             // The player picks the place of an outgoing save after this, and reads then that the game is saved.
-            bool isOutgoing = OutgoingSave.Is(Engine, path: FileName);
+            bool isOutgoing = IsOutgoing;
             if (executor.ExecuteCount == 0 && !isOutgoing)
             {
                 string fileName = ExtractFileName(FileName);
@@ -50,6 +57,8 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
                     Engine.StrategicMap.ShowMessage(message);
                 }
 
+                StrategicMap map = Engine.StrategicMap;
+                bool isModified = map.Status.Contains(HexSpriteMapStatuses.Modified);
                 try
                 {
                     Engine.StrategicMap.DisableTurnTimer();
@@ -69,6 +78,13 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
                         {
                             Engine.StrategicMap.FileName = FileName;
                         }
+                    }
+
+                    IsWritten = true;
+                    if (isOutgoing)
+                    {
+                        // Each write clears the mark. This game is not saved until the player has the file.
+                        map.RestoreModified(isModified);
                     }
                 }
                 catch (Exception error)

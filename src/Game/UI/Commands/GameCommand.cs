@@ -20,6 +20,9 @@ public abstract class GameCommand(UIContext ui)
 
     public virtual CommandShortcut? Shortcut => null;
 
+    /// <summary>A menu of a system that guards its clipboard gives this command the text with the pick.</summary>
+    public virtual bool IsPaste => false;
+
     /// <summary>Does it between two updates of the game. A choice that the game passed by in the meantime does nothing.</summary>
     /// <returns>Whether it was possible.</returns>
     public bool Run()

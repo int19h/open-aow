@@ -15598,6 +15598,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
+          "GameMap.ChangeCount": 0,
           "GameMap.CurrentPlayer": 0,
           "GameMap.DestroyEventsStore": {
             "$type": "Aow.Engine.EventStore",

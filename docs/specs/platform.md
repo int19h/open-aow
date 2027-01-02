@@ -52,7 +52,7 @@ the same way and pass it on. The engine objects reach it through their owners or
 | handler | what it does | host replacement |
 |---|---|---|
 | `FormCreate` | `RegisterTacticalCombat`; client size 640 by 480; registers the lobby server; loads `RELEASE\RELEASE.HSS` (the scenario set); debug window when debug mode; `DXDC.UseVideoMemory` from detail level; window state and position from settings; sound settings from the registry (section 5.1); `DD.SetCooperativeLevel`; `InitializeSoundSystem('Galaxy', ...)` when sound quality is not 0, then music and Sfx volume; video size and mode from settings, full screen when the mode says so; `General.Manager` size from the back surface; multiplayer names from settings; `RestoreWindowLayout`; `SetCurrentDir(StartupDirectory)`; combat font | the lobby registration, `DXDC`, `WinDC` and `DD` lines fall away or address `SdlDisplayController` (Delphi `TSdlDC`) and the fullscreen flag; `InitializeSoundSystem('SDL', ...)`; the debug window becomes a log |
-| `FormShow` | `ParamStr(1)`: `dplobby` starts the lobby, an existing `.asg` or `.acg` queues `DeferredSetupAction := 2` behind the title scene, else splash (demo), intro (`IntroScene.Execute`) unless debug or `Skip Intro`, else the title scene | the same, with the first argument of the port's command line as `ParamStr(1)` |
+| `FormShow` | `ParamStr(1)`: `dplobby` starts the lobby, an existing `.asg` or `.acg` queues `DeferredSetupAction := 2` behind the title scene, else splash (demo), intro (`IntroScene.Execute`) unless debug or `Skip Intro`, else the title scene | the same for the intro and the title scene. A start with a file opens it as section 3.2 says, without the intro |
 | `DisplayUpdateFrame` | the frame procedure (`graphics.md` 7.2) | transcribed |
 | `DisplayMouseDown`, `DisplayMouseMove`, `DisplayMouseUp`, `DisplayDblClick`, `DisplayKeyDown`, `DisplayKeyPress` | forward to `General.Manager` (`CheckMouseDown` and the others) with modal checks | called by the event pump (section 3) |
 | `DisplayResizeBackSurface`, `DisplaySurfaceDataLost`, `DisplayActivateDC`, `DisplaySwapDC` | manager size and layout reset, video mode bookkeeping | transcribed against `SdlDisplayController` |
@@ -348,12 +348,12 @@ other systems create no list. The screen that asks for the game files (section 7
 
 | menu | rows | key | possible |
 |---|---|---|---|
-| File | Open... | Command+O | where the player can open the dragon menu, and at the title |
+| File | Open... | Command+O | where the player can open the dragon menu, at the title, and on the page that starts a scenario |
 | File | Save... | Command+S | where the dragon menu can save: on the world map in the turn of the seated player |
 | Edit | Paste | Command+V | while a text field of the game takes the keys |
-| View | each scale of the video settings with its picture size, the one in use checked | none | as Open, and over the open video settings |
+| View | each scale of the video settings with its picture size, the one in use checked | none | at the title and where the player can open the dragon menu, and over the open video settings |
 | View | Full Screen, checked in full screen | Control+Command+F | everywhere but in the film. The row is there where `FullscreenCapability` is Changeable |
-| Help | General Use of the Interface, Main Map Window and the six texts of the panels, in the language of the texts | none | as Open, and over the open help window |
+| Help | General Use of the Interface, Main Map Window and the six texts of the panels, in the language of the texts | none | at the title and where the player can open the dragon menu, and over the open help window |
 
 A command runs between two updates of the game. `MainForm.DisplayUpdateFrame` takes what the menu posted and asks again
 whether it is possible, because the game went on since the menu opened. It closes an open dragon menu, as a pick in that menu
@@ -370,28 +370,77 @@ it and written where the player saves it, each time by a pick in a dialog of the
 - An opened file outside stays where it is, and the game remembers its path as the name of the game. Autosave goes to
   `Save\autosave` as always. The exit asks for a name in `Save`, because the name lies outside (section 7). A turn of an e-mail
   game asks for a name in `EmailIn` in the same way. The list of the dragon menu stays at its folder and does not show the file,
-  and the Save dialog proposes its name without the path.
+  and the Save dialog proposes its name without the path. That name is the one of the game that runs. A pick that opens nothing
+  does not change it (`deviations.md` section 384).
 - Save... writes a copy for elsewhere. The game writes the save into `Outgoing` in its user folder, and the system takes the
   finished file to the picked place. The running game keeps its own name, so Save... changes nothing in the list of the dragon
-  menu. The next Save... of the same game proposes the last name. Cancel and an error leave the game as not saved, so the exit
-  asks about it. The system asks before it replaces a file.
-- One dialog of the system is open at a time. The game runs on behind it.
+  menu. The next Save... of the same game proposes the last name. The system asks before it replaces a file.
+- The game counts as saved only when the player has the file, and only when it did not change since the write. Cancel, an error
+  and an end of the program leave it as not saved, so the exit asks about it.
+- One dialog of the system is open at a time, and the time from the pick of Save... to the answer counts as one dialog. Open and
+  Save are off in this time. The game runs on behind the dialog. A dialog that the system cannot show answers as an error.
+- A file without the extension of a save is never written. When the name that the dialog returns does not have it, the game adds
+  it, and when that file exists already, the save fails with a message, because the dialog did not ask about that name. The panel
+  of macOS asks about the name with the extension, also when it hides it.
+- `Outgoing` keeps the finished file when the program ends before the answer. The next start empties the folder.
 
 macOS uses the dialogs of SDL. On iPadOS `DocumentDialogs` shows the picker of the Files app. Another thread reads the picked file
 inside its security scope and through a file coordinator, which waits for a file that a cloud service has not loaded yet. The
 game opens a copy in the temporary folder, because the permission ends with the read.
 
-`GameCommands.Open(path)` opens a file without a dialog of the system. It waits until Open is possible, so a file that arrives
-during a film or behind a dialog opens after it. The last one wins.
-
 **The rows of the system.** SDL makes the menu of the program and the Window menu on macOS. About shows the icon, the name and the
 version also for a program that starts from its plain folder. The Settings row of SDL does nothing and is removed. The Full Screen
-row of SDL is replaced by the one of View, and the system adds none of its own. iPadOS loses Format, and its File, Edit and
+row of SDL is replaced by the one of View, and the system adds none of its own. iPadOS loses Format and the Settings row, which
+opens the page of the program in the settings of the system, and its File, Edit and
 View hold only the rows above. Its Help keeps the search field. Hide, Quit, Minimize and the rows of windows stay as they are and
 stay in the language of the system.
 
 **Keys.** On macOS and iPadOS a key with Command never reaches the game, so Command+S is not S. Command+V of the menu pastes once.
 Without a menu, the key still pastes.
+
+UIKit looks for a key of the menu from the first responder on, and the picture of SDL is none. `KeyView` is an empty view below
+the picture that takes this place while no text field has it. It gives each press to SDL as before, and a press with Command to
+UIKit too. It goes back to its place when a text field closes, when a picker is gone and when the window comes back. iPadOS gives
+the text of the clipboard to a program only at a wish of the player, and it knows Command+V and its own action `paste:` as one.
+The Paste row has that action, and the game gets the text that `SystemMenuBar` reads inside of it.
+
+### 3.2 Opening files
+
+Every file that comes from outside of the game goes to `MainForm.OpenFile(path)`.
+
+| way in | systems | who passes it on |
+|---|---|---|
+| the start argument | all desktops. Windows and Linux open a file this way | `Program`, `MainForm.FormShow` |
+| a drop on the window | all desktops | `SdlDisplayHost`, `SDL_EVENT_DROP_FILE` |
+| a file of the Finder | macOS | the same event. SDL takes the open event of the system |
+| a file of the Files app or of another app | iPadOS and iOS | `SceneFiles`, which takes the addresses of the scene from SDL |
+| Open... | macOS and iPadOS | `OpenCommand` |
+
+`ArrivingFile` holds one file. Of several files the last one wins. The file waits until the player can open a file by hand: behind
+a dialog, a battle, a page of a town and the question about the game. It ends the intro as a click does, and a start with a file
+shows no intro. The screen that asks for the game files (section 7.1) keeps a save or a map and gives it to the game.
+
+A save opens as from the Load dialog. A map opens the page that starts a scenario, with the map chosen for a game of one player
+on this computer. Nothing starts without the player. The map stays where it is, and the settings have its whole path. The game of
+such a map is as any other: autosave goes to `Save\autosave`, and the exit asks for a name. A game that is not saved asks first.
+
+A file that does not open gives a message with its name, and the title, the page or the game stays as it was. This covers a map of
+a battle, a damaged file, a file of a newer version, a file that is gone and every file that is no save and no map. The
+sentences are those of the Load dialog. A lone start argument that is no option is a file too, so a wrong file gives the message.
+
+**What the systems know.** `GameFileType` (`src/AppIcon`) is the one list. OpenAoW owns `.oasg`, `.oacg` and `.ohsm`. It offers
+to open `.asg`, `.acg` and `.hsm` of the original and stands behind each other program for them.
+
+| system | entry |
+|---|---|
+| macOS | document types and type identifiers in the `Info.plist` of the bundle, and the icon `OpenAoWDocument.icns`. The saves and the maps are black in the dialogs of the system |
+| iPadOS, iOS | the same entries in `src/Ios/Info.plist`. The system makes the icon from the one of the application. Files open in place, and the folder of the game stays shared |
+| Linux | `org.int19h.OpenAoW.xml` for the shared MIME database, and `MimeType` and `%f` in the desktop entry. Nothing sets a default |
+| Windows | nothing. The game registers no file type by itself, and it has no page where the player asks for it. "Open with" works |
+| Android | nothing. It needs an intent filter, and a copy of the `content://` address through its resolver |
+
+On Windows and Linux a file that the player opens while the game runs starts a second game. macOS, iPadOS and iOS give it to the
+running one.
 
 ## 4. Clock and pacing
 

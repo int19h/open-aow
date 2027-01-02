@@ -556,7 +556,9 @@ public sealed class TitleSceneSizeTests
         int? storedScale = null,
         (int Width, int Height)? outputSize = null,
         bool fitOutput = false,
-        FullscreenCapability capability = FullscreenCapability.Changeable)
+        FullscreenCapability capability = FullscreenCapability.Changeable,
+        string? argument = null,
+        bool playIntro = false)
     {
         DirectoryInfo userDirectory = Directory.CreateTempSubdirectory("openaow-k815-");
         InstalledGameGuard guard = new(InstalledSave.Root);
@@ -573,7 +575,7 @@ public sealed class TitleSceneSizeTests
         {
             LayeredFileSystem files = new(InstalledSave.Root, userDirectory: userDirectory.FullName);
             settings ??= new();
-            settings.Write(@"\Software\Triumph Studios\Age of Wonders\General\Skip Intro", value: true);
+            settings.Write(@"\Software\Triumph Studios\Age of Wonders\General\Skip Intro", value: !playIntro);
             settings.Write(LocalizationRuntime.LanguageKey, value: (int)language);
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\Sound\Music Enabled", value: false);
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\Sound\Sound Effects Enabled", value: false);
@@ -613,9 +615,7 @@ public sealed class TitleSceneSizeTests
             displayHost.Scale = storedScale ?? (displayWidth is int width && displayHeight is int height
                 ? VideoScale.FromLegacySize(width, height, desktopWidth, desktopHeight, displayHost.MinimumImage.Width, displayHost.MinimumImage.Height, fullscreen: true).Scale
                 : 1);
-            using MainForm form = loadSave
-                ? MainForm.Create(displayHost, argument: InstalledSave.Stage(userDirectory.FullName), mute: true, audioOutput: false)
-                : MainForm.Create(displayHost, mute: true, audioOutput: false);
+            using MainForm form = MainForm.Create(displayHost, argument: argument ?? (loadSave ? InstalledSave.Stage(userDirectory.FullName) : ""), mute: true, audioOutput: false, playIntro: playIntro);
             body?.Invoke(form, displayHost);
             guard.Verify();
         }

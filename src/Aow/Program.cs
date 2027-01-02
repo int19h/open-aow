@@ -139,7 +139,7 @@ internal static class Program
             bool? fullscreen = requestedSize.Fullscreen(requestedMode.Fullscreen);
             using SdlHost host = SdlHost.ForPlayer(root, userDirectory: single ?? Value(arguments, name: "--user-data"), scale, fullscreen: fullscreen, vsync: arguments.Contains("--no-vsync") ? false : null, loggerFactory: loggerFactory, displayModeForced: fullscreen is not null, minimumImage: (requestedSize.MinimumWidth, requestedSize.MinimumHeight), scaleForced: requestedSize.Device is not null || Value(arguments, name: "--scale") is not null, hasPlayer: notice.HasPlayer);
             RtlHost.InstallHost(host);
-            using MainForm form = MainForm.Create(host.Display, argument: arguments.FirstOrDefault(MainForm.IsSaveName) ?? "", mute: arguments.Contains("--mute"), audioOutput: true, playIntro: true);
+            using MainForm form = MainForm.Create(host.Display, argument: start.OpenedFile ?? MainForm.FileArgument(arguments), mute: arguments.Contains("--mute"), audioOutput: true, playIntro: true);
             if (OperatingSystem.IsMacOS())
             {
                 MacMenuBar.Attach(form, host.Display);
@@ -255,8 +255,9 @@ internal static class Program
 
     private static void WriteUsage(TextWriter writer)
     {
-        writer.WriteLine($"OpenAoW [--game-root PATH | {DesktopGameFiles.ChooseSwitch}] [--user-data PATH | --single-directory PATH] [--scale N] [--fullscreen] [--windowed] [--min-size WIDTHxHEIGHT] [--target-device NAME] [--no-vsync] [--mute] [--smoke-test --fixtures PATH] [--frames N] [--file-log PATH] {SeatRequest.Usage}");
+        writer.WriteLine($"OpenAoW [FILE] [--game-root PATH | {DesktopGameFiles.ChooseSwitch}] [--user-data PATH | --single-directory PATH] [--scale N] [--fullscreen] [--windowed] [--min-size WIDTHxHEIGHT] [--target-device NAME] [--no-vsync] [--mute] [--smoke-test --fixtures PATH] [--frames N] [--file-log PATH] {SeatRequest.Usage}");
         writer.WriteLine($"Without --game-root the game uses {ConfiguredPaths.GameRootVariable}, then the folder or the file that was chosen before, then an installed copy from GOG or Steam. Without any of them it asks for the game files. {DesktopGameFiles.ChooseSwitch} asks for them again.");
+        writer.WriteLine("FILE is a save, which loads at once, or a map, which opens the page that starts a scenario.");
         writer.WriteLine("Passing --fullscreen and --windowed together is refused.");
         writer.WriteLine("--min-size is the smallest game image of the window in game pixels, 640x480 by default, from 320x200 to 16384x16384. The window starts at that size.");
         writer.WriteLine("--target-device sets the defaults of --min-size, --scale and --windowed for a device. The switches themselves win over it. Devices:");

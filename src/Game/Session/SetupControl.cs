@@ -13,6 +13,7 @@ using Aow.Game.UI.Dialogs;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiAssert;
 using static Aow.Rtl.DelphiMemory;
 using static Aow.Rtl.DelphiStrings;
@@ -289,7 +290,7 @@ public sealed class SetupControl : Component
             {
                 // The client looks up the host's map by name, its own document first (own-formats.md 2.9).
                 // A missing file is an invalid map and is not opened.
-                string fileName = FileBoundary.ReadName(_engine.StartupDirectory + Settings.MapName);
+                string fileName = FileBoundary.ReadName(MapFile(Settings.MapName));
                 validation = RtlHost.Files.FileExists(fileName)
                     ? FileBoundary.ImageCrc32(fileName, profile: GameProfile.WorldMap) is FileOutcome<int>.Worked { Value: var crc } && crc == Settings.MapCrc
                         ? MapValidationInfo.Valid
@@ -454,8 +455,11 @@ public sealed class SetupControl : Component
     public void LoadMap()
     {
         _phase = SetupPhase.LoadMap;
-        _host.LoadMap(_engine.StartupDirectory + Settings.MapName);
+        _host.LoadMap(MapFile(Settings.MapName));
     }
+
+    // The name of a map starts at the folder of the game. A map of another folder has its whole path (deviations.md section 383).
+    private string MapFile(string mapName) => PlayerFiles.IsAbsolute(mapName) ? mapName : _engine.StartupDirectory + mapName;
 
     // AoWSetup.pas:689
     public bool ValidateSendMap()
@@ -481,7 +485,7 @@ public sealed class SetupControl : Component
             MemoryStream stream;
             try
             {
-                stream = GameEngine.ImageStream(FileBoundary.LoadOrRaise(_engine.StartupDirectory + Settings.MapName, profile: GameProfile.WorldMap));
+                stream = GameEngine.ImageStream(FileBoundary.LoadOrRaise(MapFile(Settings.MapName), profile: GameProfile.WorldMap));
             }
             catch (GameFileErrorException)
             {
@@ -1383,7 +1387,7 @@ public sealed class SetupControl : Component
     public bool PickMap(string fileName, Action<FileLogRecord> stored)
     {
         List<DroppedObject> dropped = [];
-        string fullName = _engine.StartupDirectory + fileName;
+        string fullName = MapFile(fileName);
         (StrategicMap? preview, FileLogRecord? recorded) = _engine.CreatePreviewHsm<StrategicMap>(fullName, profile: GameProfile.WorldMap, dropped: dropped);
         if (recorded is not null)
         {
@@ -1417,7 +1421,7 @@ public sealed class SetupControl : Component
                 Settings.FileName = preview.MapName;
                 // The map CRC covers the engine image, so an own copy and its original agree (own-formats.md 4.1).
                 // A document with no image uses the canonical document bytes, as ImageCrc32 states.
-                FileOutcome<int> crcOutcome = FileBoundary.ImageCrc32(_engine.StartupDirectory + fileName, profile: GameProfile.WorldMap);
+                FileOutcome<int> crcOutcome = FileBoundary.ImageCrc32(fullName, profile: GameProfile.WorldMap);
                 int fileCrc = crcOutcome is FileOutcome<int>.Worked { Value: var crc } ? crc : 0;
                 if (crcOutcome.Refusal is { } refused)
                 {

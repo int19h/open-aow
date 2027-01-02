@@ -43,5 +43,8 @@ public interface IDisplayEvents
 
     void FocusChanged(bool active) { }
 
+    /// <summary>The player dropped a file on the window, or opened it with the game in the file manager of the system.</summary>
+    void OpenFile(string path) { }
+
     bool CloseRequested() => true;
 }

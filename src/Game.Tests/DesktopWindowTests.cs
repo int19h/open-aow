@@ -1,10 +1,13 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using Aow.Game.Draw;
 using Aow.Game.Host;
+using Aow.Game.UI.Commands;
 using Aow.Game.UI.Dialogs;
 using Aow.Platform;
+using Aow.Platform.Menus;
 using SDL;
 using Xunit.Abstractions;
 using static SDL.SDL3;
@@ -48,6 +51,10 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
             Resizes.Add((width, height));
             Display?.Resize();
         }
+
+        public List<string> Files { get; } = [];
+
+        public void OpenFile(string path) => Files.Add(path);
 
         public List<(int X, int Y)> Moves { get; } = [];
         public List<(int X, int Y)> Presses { get; } = [];
@@ -315,6 +322,55 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
         // MainForm.ScrollMap scrolls right and down at the screen surface's last pixel.
         Surface screen = window.Controller.GetSurface(0)!;
         Assert.True(window.Sink.Moves[^1].X >= screen.Width - 1 && window.Sink.Moves[^1].Y >= screen.Height - 1);
+    }
+
+    // A drop on the window has its number. A file that macOS opens with the game has none.
+    [SdlWindowTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public unsafe void ADroppedFileReachesTheGame(bool hasWindow)
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopWindowTests), methodName: nameof(ADroppedFileReachesTheGame), output: _output, hasWindow))
+        {
+            return;
+        }
+
+        using Window window = new(scale: 1);
+        string path = Path.Combine(Path.GetTempPath(), "Sch\u00F6ne Karte \u0141.ohsm");
+        nint text = Marshal.StringToCoTaskMemUTF8(path);
+        try
+        {
+            SDL_WindowID id = hasWindow ? SDL_GetWindowID(SdlWindow()) : 0;
+            SDL_Event drop = new() { drop = new SDL_DropEvent { type = SDL_EventType.SDL_EVENT_DROP_FILE, windowID = id, data = (byte*)text } };
+            Assert.True(SDL_PushEvent(&drop), userMessage: SDL_GetError());
+            window.Pump();
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(text);
+        }
+
+        Assert.Equal([path], window.Sink.Files);
+    }
+
+    // SDL gives no list when it has no dialog, and it gives it inside of the call.
+    [SdlWindowFact]
+    public unsafe void ADialogThatDoesNotOpenAnswers()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopWindowTests), methodName: nameof(ADialogThatDoesNotOpenAnswers), output: _output))
+        {
+            return;
+        }
+
+        using Window window = new(scale: 1);
+        Assert.True(SDL_SetHint(SDL_HINT_FILE_DIALOG_DRIVER, value: "none"));
+        List<SaveFileAnswer> answers = [];
+        SdlSaveDialogs dialogs = new(SdlWindow());
+
+        dialogs.ChooseFile([".oasg"], answer: answers.Add);
+        dialogs.PutFile(Path.Combine(Path.GetTempPath(), "Mine.oasg"), answer: answers.Add);
+
+        Assert.Equal([new SaveFileAnswer.Failed(""), new SaveFileAnswer.Failed("")], answers);
     }
 
     // A finger hides the game's cursor, and any use of the mouse shows it again, without a movement too.

@@ -7,15 +7,24 @@ namespace Aow.Game.UI.Dialogs;
 
 public sealed partial class TitleScene
 {
-    public void ShowScene(bool playsMusic)
+    public void PlayMusic()
     {
         SongPlayer? player = AudioHost.SongPlayer;
-        if (playsMusic && !(player.CurrentIndex >= 0 && player.CurrentIndex < player.Songs.Count && player.Songs[player.CurrentIndex] == "SONGS\\TITLE.IT"))
+        if (!(player.CurrentIndex >= 0 && player.CurrentIndex < player.Songs.Count && player.Songs[player.CurrentIndex] == "SONGS\\TITLE.IT"))
         {
             player.Songs.Clear();
             _ = player.Songs.Add("SONGS\\TITLE.IT");
             _ = player.Play(0);
         }
+    }
+
+    public void ShowScene(bool playsMusic)
+    {
+        if (playsMusic)
+        {
+            PlayMusic();
+        }
+
         UI.General.Manager.OverlayPriority = 0;
         TitleSceneImages.LoadDiscardableImageData();
         UI.VideoDialog.SetTitleScene();

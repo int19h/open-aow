@@ -6988,6 +6988,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
+            "SaveGameTokenEvent.IsWritten": false,
             "SaveGameTokenEvent.FileName": "",
             "TokenEvent.TokenCounter": -1
           }
@@ -7015,6 +7016,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
+            "SaveGameTokenEvent.IsWritten": false,
             "SaveGameTokenEvent.FileName": "",
             "TokenEvent.TokenCounter": -1
           }
@@ -7029,6 +7031,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
+              "SaveGameTokenEvent.IsWritten": false,
               "SaveGameTokenEvent.FileName": "",
               "TokenEvent.TokenCounter": -1
             }
@@ -11696,6 +11699,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
+            "GameMap.ChangeCount": 0,
             "GameMap.CurrentPlayer": 0,
             "GameMap.DestroyEventsStore": {
               "$type": "Aow.Engine.EventStore",
@@ -14730,6 +14734,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
+            "GameMap.ChangeCount": 0,
             "GameMap.CurrentPlayer": 0,
             "GameMap.DestroyEventsStore": {
               "$type": "Aow.Engine.EventStore",
@@ -17751,6 +17756,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
+              "GameMap.ChangeCount": 0,
               "GameMap.CurrentPlayer": 0,
               "GameMap.DestroyEventsStore": null,
               "GameMap.DynamicFixedVisibleHexSprite": null,

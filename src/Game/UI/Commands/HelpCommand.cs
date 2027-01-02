@@ -9,7 +9,7 @@ internal sealed class HelpCommand(UIContext ui, int helpId) : GameCommand(ui)
 
     public override string Text => _title ??= HelpWindow.TitleOf(UI.Engine, helpId);
 
-    public override bool IsPossible => CommandReach.DragonMenu(UI, open: UI.HelpWindow.MainWindow) || CommandReach.Title(UI, open: UI.HelpWindow.MainWindow);
+    public override bool IsPossible => CommandReach.Everywhere(UI, open: UI.HelpWindow.MainWindow);
 
     protected override void Execute() => UI.HelpWindow.ShowHelp(helpId);
 }

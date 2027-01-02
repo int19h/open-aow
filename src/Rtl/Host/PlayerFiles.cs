@@ -238,8 +238,8 @@ public static class PlayerFiles
         return true;
     }
 
-    // A full path on every system. A drive letter and a leading separator count where this system uses the other one.
-    private static bool IsAbsolute(string path)
+    /// <summary>A full path on every system. A drive letter and a leading separator count where this system uses the other one.</summary>
+    public static bool IsAbsolute(string path)
         => Path.IsPathRooted(path) || (path.Length > 0 && path[0] == '\\') || IsDrivePath(path, start: 0);
 
     private static bool IsDrivePath(string text, int start)

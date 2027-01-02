@@ -86,9 +86,32 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
             UI.SetupEvents.DirectPlay.DisConnect();
         }
 
+        ShowTitle();
+    }
+
+    private void ShowTitle()
+    {
         UI.TitleWindow.MainWindow.Visible = false;
         MultiPanel.Visible = false;
         UI.TitleScene.ShowScene(true);
+    }
+
+    /// <summary>Opens the page that starts a single player game, with this map (deviations.md section 383).</summary>
+    /// <param name="mapName">The name from the folder of the game on, or the whole path of a map in another folder.</param>
+    internal void OpenMap(string mapName)
+    {
+        Execute(mapName);
+        MultiPanel.Visible = false;
+        _ = UI.SetupEvents.SetupControl.BeginHosting(name: "", mode: PlayerConnectionType.Local, remoteId: 0);
+        PickPendingMap();
+        if (IsEmpty(UI.SetupEvents.SetupControl.Settings.MapName))
+        {
+            // The file read well a moment ago, and the player has the message. A page without a map shows nothing.
+            ShowTitle();
+            return;
+        }
+
+        UI.ScenarioSetup.Execute(UI.SetupEvents.SetupControl);
     }
 
     // AOWMultiWin.pas:142

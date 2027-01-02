@@ -1,3 +1,4 @@
+using Aow.Formats;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using SDL;
@@ -28,6 +29,7 @@ internal sealed unsafe class DesktopImportScreen : IDisposable
     private int _smallestHeight;
     private string _windowTitle = "OpenAoW";
     private bool _isClosed;
+    private string? _openedFile;
 
     /// <param name="files">Where the choice goes.</param>
     /// <param name="ask">Why the screen opens.</param>
@@ -113,7 +115,7 @@ internal sealed unsafe class DesktopImportScreen : IDisposable
             Model.Update();
             if (Model.Chosen is { } play)
             {
-                return play;
+                return play with { OpenedFile = _openedFile };
             }
 
             Draw();
@@ -179,6 +181,12 @@ internal sealed unsafe class DesktopImportScreen : IDisposable
         if (type is SDL_EventType.SDL_EVENT_QUIT or SDL_EventType.SDL_EVENT_WINDOW_CLOSE_REQUESTED)
         {
             _isClosed = true;
+        }
+        else if (type == SDL_EventType.SDL_EVENT_DROP_FILE)
+        {
+            // A save or a map waits for the game. The last one wins.
+            string file = SdlDisplayHost.DroppedFile(sdlEvent);
+            _openedFile = DocumentKind.ForExtension(Path.GetExtension(file)) is null ? _openedFile : file;
         }
         else if (type == SDL_EventType.SDL_EVENT_MOUSE_MOTION)
         {

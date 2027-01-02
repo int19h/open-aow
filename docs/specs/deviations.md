@@ -4351,7 +4351,9 @@ An event that waited in the queue during the change is computed with the window 
 
 **Original.** It has no menu bar. Its dialogs list the saves of its own folder.
 
-**Port.** The menu bar has File, Edit, View and Help with the commands Open, Save, Paste, the scales of the video settings, Full Screen and the texts of the help. Each one does what its twin in the game does and is possible where the twin is. Open and Save use the dialogs of the system, so a save can lie in any folder. The game writes by itself only in its own folder: the name of an opened file outside counts as no name for the exit and for a turn of an e-mail game, and both ask for one. `platform.md` section 3.1 has the table and the rules. The other systems have no menu.
+**Port.** The menu bar has File, Edit, View and Help with the commands Open, Save, Paste, the scales of the video settings, Full Screen and the texts of the help. Each one does what its twin in the game does and is possible where the twin is. Open and Save use the dialogs of the system, so a save can lie in any folder. Open takes maps too (section 383). The game writes by itself only in its own folder: the name of an opened file outside counts as no name for the exit and for a turn of an e-mail game, and both ask for one. `platform.md` section 3.1 has the table and the rules. The other systems have no menu.
+
+Save... writes the file into `Outgoing` in the user folder, and the system takes it from there. The game counts as saved only when the player has the file, and only when the game did not change after the write. Each other save of the game clears the mark at the write, as in the original.
 
 The Load dialog proposes the last name only when the file lies in the folder that it shows, and the Save dialog proposes the name without the folder. Before, a save from outside on macOS or Linux put its path into the field.
 
@@ -4363,4 +4365,30 @@ The names of File, Edit and View and of the three commands have translations of 
 |---|---|
 | product tests | `GameCommandsTests` reads and picks the commands in the running game without a menu bar: what is possible in each place, the twin of each command, files outside, a save that the player cancels, five languages and the keys. `PbemSaveDialogTests` has the e-mail game |
 | oracle, scenarios, frames | unaffected, they have no menu |
-| persistence | unaffected, `Outgoing` holds a file only while the dialog of the system is open |
+| persistence | unaffected. `Outgoing` holds a file while the dialog of the system is open. After a crash or an end with an open dialog the finished file stays there until the next start, which empties the folder |
+
+## 383. Saves and maps open from outside of the game (issue 820)
+
+**Original.** A save as the start argument opens behind the title. Every other argument is ignored, also a save that is gone. A map starts only from the list of the game, and its name starts at the folder of the game.
+
+**Port.** A save or a map opens from a start argument, a drop on the window, the file manager of macOS, iPadOS, iOS and Linux, and Open... `platform.md` section 3.2 has the ways and the rules. A map opens the page that starts a scenario, with the map chosen for a game of one player. The map can lie in any folder. `SetupSettings.MapName` has its whole path then.
+
+A file that does not open gives a message with its name. This includes a start argument that is no option, so a start with a wrong file is not silent.
+
+| layer | handling |
+|---|---|
+| product tests | `OpenFileTests` opens each kind at the title, on the page and in the running game, refuses each wrong file there, and starts a game from a map of another folder. `DesktopWindowTests`, `DesktopImportWindowTests` and `TitleSceneSizeTests` have the drop, the screen for the game files and the start argument. `WindowIconTests` has the types of the systems |
+| oracle, scenarios, frames | unaffected, they open no file from outside |
+| persistence | unaffected. A save stores the title of its map and not the path of the map file |
+
+## 384. The Save dialog proposes the name of the game that runs (issue 819)
+
+**Original.** The Load dialog stores the picked name right after the click (`AoWFileDialog.pas` 376), before the question about the game that is not saved. After Cancel, or when the file does not load, the Save dialog proposes the name of the file that did not open. A player who accepts it writes the running game over the save of another game. A new scenario or a new campaign proposes the name of the game before it in the same way.
+
+**Port.** The name and the folder of the dialog change when a game has started (`FileDialogWindow.TakeNameOfGame`, which `General.StartGame` calls for each start), and not at the pick. Cancel, a refused file and a load that fails leave both as they are. This is a clear mistake of the original, so the fix has no switch.
+
+| layer | handling |
+|---|---|
+| product tests | `OpenFileTests.APickThatOpensNothingLeavesTheNameOfTheGame` has each end of a pick, in the dialog of the game and from outside. `AGameThatStartsGivesItsNameToTheSaveDialog` has the starts. `Issue715LoadAfterSaveTests` has the load after the save of the running game |
+| oracle, scenarios, frames | unaffected, no comparison cancels a load and saves after it |
+| persistence | unaffected |

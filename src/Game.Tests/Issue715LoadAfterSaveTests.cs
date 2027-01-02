@@ -103,7 +103,8 @@ public sealed class Issue715LoadAfterSaveTests
         game.NextFrames(2);
         Assert.False(game.FileDialog.Window.Visible, userMessage: "the named scenario save opened a file dialog");
         Assert.Equal(expected: DeferredSetupAction.OpenSelectedGame, actual: GameHost.DeferredSetupAction);
-        Assert.Contains("chosen.oasg", game.FileDialog.LastFileName, comparisonType: StringComparison.OrdinalIgnoreCase);
+        // The name of the dialog belongs to the game that runs, so it changes with the load.
+        Assert.DoesNotContain("chosen.oasg", game.FileDialog.LastFileName, comparisonType: StringComparison.OrdinalIgnoreCase);
 
         game.OpenDeferredGame();
 
@@ -123,7 +124,7 @@ public sealed class Issue715LoadAfterSaveTests
         game.OpenDeferredGame();
 
         AssertOpened(game, day: 9, campaignId: null);
-        Assert.Equal(expected: path, actual: game.FileDialog.LastFileName);
+        Assert.Equal(expected: game.Engine.StrategicMap?.FileName, actual: game.FileDialog.LastFileName);
     }
 
     private static void WriteStartedCampaign(DialogReviewFold3Tests.RunningGame game, string name, int day, int scenarioId)

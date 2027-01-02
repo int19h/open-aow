@@ -510,7 +510,7 @@ public sealed class SmallSetupWindowTests
     private static void TapEntry(MainForm form, ListBox list, int index)
         => Click(form, list.AbsoluteLeft + 20, list.AbsoluteTop + list.BorderHeight + (index * list.ItemHeight) + (list.ItemHeight / 2));
 
-    private static void Tap(MainForm form, UIComponent control)
+    internal static void Tap(MainForm form, UIComponent control)
         => Click(form, control.AbsoluteLeft + (control.WinWidth / 2), control.AbsoluteTop + (control.WinHeight / 2));
 
     private static void Click(MainForm form, int x, int y)

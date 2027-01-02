@@ -1,4 +1,5 @@
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiTextCompare;
 
@@ -25,6 +26,16 @@ internal static class OutgoingSave
 
     public static bool Is(GameEngine engine, string path)
         => CompareText(ExtractFilePath(path), ExpandFileName(Folder(engine)).TrimEnd('\\') + "\\") == 0;
+
+    /// <summary>Deletes what a run that did not end well left here. No save of this run is there yet.</summary>
+    public static void Clear(GameEngine engine)
+    {
+        string folder = Folder(engine);
+        foreach (RtlFileEntry entry in RtlHost.Files.Enumerate(folder).ToArray())
+        {
+            Remove(folder + entry.Name);
+        }
+    }
 
     public static void Remove(string path)
     {

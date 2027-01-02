@@ -297,6 +297,7 @@ class LinuxIconTests(unittest.TestCase):
         (publish / "nested").mkdir()
         (publish / "nested/copyright").write_text("Retained dependency file")
         (publish / f"{app_id}.desktop").write_bytes(b"[Desktop Entry]\n")
+        (publish / f"{app_id}.xml").write_bytes(b"<mime-info/>\n")
         for edge in (256, 512, 1024):
             icon = Path("hicolor") / f"{edge}x{edge}" / "apps" / f"{app_id}.png"
             source = publish / "icons" / icon
@@ -313,7 +314,9 @@ class LinuxIconTests(unittest.TestCase):
                 images = (output / prefix / "share/icons/hicolor").glob("*/apps/*.png")
                 edges = {int(path.read_bytes()) for path in images}
                 self.assertEqual({256, 512} if package_format == "flatpak" else {256, 512, 1024}, edges)
+                self.assertEqual(b"<mime-info/>\n", (output / prefix / f"share/mime/packages/{app_id}.xml").read_bytes())
                 library = output / prefix / "lib/openaow"
+                self.assertFalse((library / f"{app_id}.xml").exists())
                 self.assertEqual(b"Executable", (library / "createdump").read_bytes())
                 self.assertEqual((publish / "createdump").stat().st_mode, (library / "createdump").stat().st_mode)
                 self.assertTrue((library / "nested/copyright").is_file())

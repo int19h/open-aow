@@ -157,6 +157,12 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             return;
         }
 
+        if (DocumentKind.Map.HasExtension(ExtractFileExt(name)))
+        {
+            InstallPreparedPage(name);
+            return;
+        }
+
         InstallPreparedMap(name);
     }
 
@@ -833,12 +839,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                         break;
                     }
 
-                    if (OpenGame(chosenFileName))
-                    {
-                        LastFileName = chosenFileName;
-                        Directory = path;
-                    }
-
+                    OpenGame(chosenFileName, isReloadSilent: true);
                     break;
                 case FileDialogMode.Save:
                     if (!IsEmpty(SaveFileNameEdit.Text))
@@ -925,21 +926,28 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         }
     }
 
-    // The open of a save, from this dialog and from the menu of the system. The game that runs asks about itself first, and
-    // the answer opens the file. False means that the file did not read and nothing changed.
-    private bool OpenGame(string fileName)
+    // The open of a save, from this dialog and from the system, and of a map from the system. The game that runs asks about
+    // itself first, and the answer opens the file.
+    private void OpenGame(string fileName, bool isReloadSilent)
     {
         bool isCampaignName = DocumentKind.CampaignSave.HasExtension(ExtractFileExt(fileName));
         if (isCampaignName && UI.Engine.Demo)
         {
             ReleaseAttempt();
-            return false;
+            return;
         }
 
         bool prepared = isCampaignName ? TryPrepareCampaign(fileName) : TryPrepareMap(fileName);
         if (!prepared)
         {
-            return false;
+            return;
+        }
+
+        if (DocumentKind.Map.HasExtension(ExtractFileExt(fileName)) && !CanStart(_attemptMap!))
+        {
+            ReleaseAttempt();
+            PresentOtherKind(fileName);
+            return;
         }
 
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
@@ -951,7 +959,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             }
             else
             {
-                ExitGameMode mode = SameFile(UI.Engine.Campaign?.FileName ?? strategicMap.FileName, second: fileName)
+                ExitGameMode mode = isReloadSilent && SameFile(UI.Engine.Campaign?.FileName ?? strategicMap.FileName, second: fileName)
                     ? ExitGameMode.Reload
                     : ExitGameMode.Load;
                 strategicMap.ExitGame(mode, done: ExitForLoad);
@@ -962,16 +970,48 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         if (engineStrategicMap is null || engineStrategicMap.ExitPending)
         {
             Window.Visible = false;
+            if (UI.Find<ScenarioSetup>() is { ScenarioSetupPanel.Visible: true } setup)
+            {
+                // The page gives its place to the file as the button for the way back does.
+                setup.CloseSetup();
+                UI.MultiWindow.Execute("");
+            }
+
             LoadSelectedGame(fileName);
+            if (UI.Find<TitleWindow>() is not { MainWindow.Visible: true } && UI.Find<MultiWindow>() is { MultiPanel: { } page })
+            {
+                page.Visible = false;
+            }
+
             // This click already opened the file. Clearing the deferred open keeps the
             // next frame from loading it again.
             GameHost.DeferredSetupAction = DeferredSetupAction.None;
         }
-
-        return true;
     }
 
-    /// <summary>Opens a save that the player picked outside of this dialog, in any folder (deviations.md section 382).</summary>
+    /// <summary>
+    /// The name that this dialog proposes belongs to the game that runs, so it changes when a game starts and when the player
+    /// saves one. A file that the player picked and that did not open changes nothing (deviations.md section 384).
+    /// </summary>
+    internal void TakeNameOfGame() => LastFileName = UI.Engine.Campaign?.FileName ?? UI.Engine.StrategicMap.FileName;
+
+    // The next list shows the folder of the save that opened. A folder outside of the game never becomes the one of the list.
+    private void TakeFolderOfSave(string fileName)
+    {
+        if (!FileBoundary.IsExternal(fileName))
+        {
+            Directory = DirectoryOf(fileName);
+        }
+    }
+
+    // The page that starts a scenario takes no other map.
+    private bool CanStart(StrategicMap map)
+        => map.ConnectionType != PlayerConnectionType.Email && (!UI.Engine.Demo || map.ShowAllPlayers);
+
+    /// <summary>
+    /// Opens a save or a map that the player picked outside of this dialog, in any folder (deviations.md sections 382 and 383).
+    /// A map opens the page that starts a scenario.
+    /// </summary>
     internal void OpenFromHost(string path)
     {
         string fileName;
@@ -986,17 +1026,20 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             return;
         }
 
-        if (OpenGame(fileName))
+        DocumentKind? kind = DocumentKind.ForExtension(ExtractFileExt(fileName));
+        if (kind != DocumentKind.Save && kind != DocumentKind.CampaignSave && kind != DocumentKind.Map)
         {
-            LastFileName = fileName;
-            if (!FileBoundary.IsExternal(fileName))
-            {
-                Directory = DirectoryOf(fileName);
-            }
+            PresentOtherKind(fileName);
+            return;
         }
+
+        // A file that the player opened again can be a mistake, so the same file asks too.
+        OpenGame(fileName, isReloadSilent: false);
     }
 
     internal void PresentNotOpened(string path) => PresentFileError(PlayerFileText(PortMessage.Translate(PortText.FileNotOpened), fileName: path));
+
+    private void PresentOtherKind(string path) => PresentFileError(PlayerFileText(PortMessage.Translate(Text.FileErrorText.OtherKind), fileName: path));
 
     /// <summary>The name without an extension that a dialog of the system offers for a save of this game.</summary>
     internal static string ProposedName(GameEngine engine, DocumentKind kind)
@@ -1184,7 +1227,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 break;
             case FileDialogMode.SelectMap:
                 string lastExtension = ExtractFileExt(LastFileName);
-                if (lastExtension == DocumentKind.Map.OriginalExtension || lastExtension == DocumentKind.Map.OwnExtension)
+                if ((lastExtension == DocumentKind.Map.OriginalExtension || lastExtension == DocumentKind.Map.OwnExtension) && !FileBoundary.IsExternal(LastFileName))
                 {
                     string mapFileName = ExtractFileName(LastFileName);
                     FileNameEdit.Text = mapFileName;
@@ -1566,6 +1609,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 if (loaded.Loaded)
                 {
                     UI.Engine.CloseCampaign();
+                    TakeFolderOfSave(name);
                     General.StartGame(UI.General);
                 }
                 else
@@ -1581,6 +1625,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 UI.General.HideWindows();
                 UI.TaskBar.TaskWindow.Visible = false;
                 string relativePath = RtlHost.Files.ExtractRelativePath(UI.Engine.StartupDirectory, destination: name);
+                TakeFolderOfSave(name);
                 UI.MultiWindow.Execute(relativePath);
             }
         }
@@ -1591,6 +1636,19 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 map.Dispose();
             }
         }
+    }
+
+    // The page reads the map again, because it takes the players from it.
+    private void InstallPreparedPage(string name)
+    {
+        ReleaseAttempt();
+        if (UI.Engine.StrategicMapOrNull is not null || UI.Engine.Campaign is not null)
+        {
+            UI.General.ReturnToTitle();
+        }
+
+        UI.TitleScene.HideScene();
+        UI.MultiWindow.OpenMap(RtlHost.Files.ExtractRelativePath(UI.Engine.StartupDirectory, destination: name));
     }
 
     private void InstallPreparedCampaign(string name)
@@ -1607,6 +1665,8 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         }
 
         UI.Engine.InstallReadCampaign(name, campaign: campaign);
+        TakeNameOfGame();
+        TakeFolderOfSave(name);
         if (campaign.ScenarioStarted && started is not null)
         {
             _ = AudioHost.SongPlayer.Stop(false);

@@ -250,6 +250,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         }
     }
 
+    internal static string DroppedFile(SDL_Event sdlEvent) => Marshal.PtrToStringUTF8((nint)sdlEvent.drop.data) ?? "";
+
     internal static void ApplyWindowIcon(SDL_Window* window)
     {
         if (OperatingSystem.IsMacOS() && RunningInMacBundle())
@@ -1926,6 +1928,9 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 case SDL_EVENT_CLIPBOARD_UPDATE:
                     break;
                 case SDL_EVENT_DROP_FILE:
+                    // SDL reports a drop on the window this way, and on macOS also a file that the system opens with the game.
+                    string file = DroppedFile(sdlEvent);
+                    CallHandler(() => sink.OpenFile(file));
                     break;
                 case SDL_EVENT_DROP_TEXT:
                     break;

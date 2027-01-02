@@ -32,6 +32,7 @@ internal static class IconSet
 
         PhoneIcons.Write(sourceBitmap, outputDirectory);
         MacIcons.Write(outputDirectory);
+        DocumentIcons.Write(sourceBitmap, outputDirectory);
         File.WriteAllText(Path.Combine(outputDirectory, "done.stamp"), contents: "openaow-icon\n");
     }
 }

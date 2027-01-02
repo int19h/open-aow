@@ -401,28 +401,35 @@ dotnet publish src/Aow -c Release -r linux-x64
 
 `org.int19h.OpenAoW.desktop` uses that id as `StartupWMClass` and as the icon name. The game
 sets the same id with `SDL_APP_ID` before it creates the window, so X11 and Wayland match the
-running game to this entry. The PNGs are under `icons/hicolor/<size>/apps/`. `README-linux.txt`
+running game to this entry. The PNGs are under `icons/hicolor/<size>/apps/`.
+`org.int19h.OpenAoW.xml` names the types of the saves and maps, so that the file manager opens them
+with the game, and their icon is under `icons/hicolor/<size>/mimetypes/`. `README-linux.txt`
 in the publish directory gives the install commands. From the publish directory, for the current
 user. The commands use `XDG_DATA_HOME` when it is set, and `.local/share` under the home directory
 when it is not. A path with a space or an ampersand stays one argument.
 
 ```sh
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
-install -d "$data/applications" "$data/icons"
+install -d "$data/applications" "$data/icons" "$data/mime/packages"
 exec_path="$(pwd)/OpenAoW"
 escaped=$(printf '%s' "$exec_path" | sed 's/[\\"$`]/\\&/g')
 dest="$data/applications/org.int19h.OpenAoW.desktop"
 : > "$dest"
 while IFS= read -r line
 do
-  if [ "$line" = "Exec=OpenAoW" ]
+  if [ "$line" = "Exec=OpenAoW %f" ]
   then
-    printf 'Exec="%s"\n' "$escaped" >> "$dest"
+    printf 'Exec="%s" %%f\n' "$escaped" >> "$dest"
   else
     printf '%s\n' "$line" >> "$dest"
   fi
 done < org.int19h.OpenAoW.desktop
 cp -a icons/hicolor/. "$data/icons/hicolor/"
+cp org.int19h.OpenAoW.xml "$data/mime/packages/"
+if command -v update-mime-database >/dev/null 2>&1
+then
+  update-mime-database "$data/mime"
+fi
 if command -v update-desktop-database >/dev/null 2>&1
 then
   update-desktop-database "$data/applications"

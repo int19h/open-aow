@@ -13,7 +13,7 @@ internal sealed class DocumentDialogs(UIViewController controller) : ISaveFileDi
     public void ChooseFile(IReadOnlyList<string> extensions, Action<SaveFileAnswer> answer)
     {
         UTType[] types = [.. extensions.Select(extension => UTType.CreateFromExtension(extension.TrimStart('.'))).OfType<UTType>()];
-        Show(new UIDocumentPickerViewController(types, asCopy: false), picked => Read(picked, answer), cancelled: answer);
+        Show(new UIDocumentPickerViewController(types, asCopy: false), picked: url => Read(url, answer), cancelled: answer);
     }
 
     public void PutFile(string path, Action<SaveFileAnswer> answer)
@@ -22,11 +22,21 @@ internal sealed class DocumentDialogs(UIViewController controller) : ISaveFileDi
             picked: url => answer(new SaveFileAnswer.Chosen(url.Path ?? path)),
             cancelled: answer);
 
+    // UIKit only logs it when it cannot show the picker, for example over another one. The game gets an answer in each case.
     private void Show(UIDocumentPickerViewController picker, Action<NSUrl> picked, Action<SaveFileAnswer> cancelled)
     {
         _open = new PickerAnswer(picked, cancelled: () => cancelled(new SaveFileAnswer.Cancelled()));
         picker.Delegate = _open;
         controller.PresentViewController(picker, animated: true, completionHandler: null);
+        if (picker.PresentingViewController is null)
+        {
+            _open = null;
+            HostLog.Warning(RtlHost.Logger, text: "iPadOS: the picker did not open.");
+            cancelled(new SaveFileAnswer.Failed(""));
+            return;
+        }
+
+        _ = picker.PresentationController?.Delegate = new SwipeAnswer(_open);
     }
 
     // The application is allowed to read a file of another folder only inside its security scope, and the file of a cloud
@@ -35,7 +45,7 @@ internal sealed class DocumentDialogs(UIViewController controller) : ISaveFileDi
     private static void Read(NSUrl url, Action<SaveFileAnswer> answer)
         => _ = Task.Run(() => answer(ReadScoped(url)));
 
-    private static SaveFileAnswer ReadScoped(NSUrl url)
+    internal static SaveFileAnswer ReadScoped(NSUrl url)
     {
         string path = url.Path ?? "";
         bool isScoped = url.StartAccessingSecurityScopedResource();
@@ -55,7 +65,7 @@ internal sealed class DocumentDialogs(UIViewController controller) : ISaveFileDi
                 {
                     string folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "Opened")).FullName;
                     string target = Path.Combine(folder, Path.GetFileName(path));
-                    File.Copy(readable.Path!, target, overwrite: true);
+                    File.Copy(readable.Path!, destFileName: target, overwrite: true);
                     copy = target;
                 }
                 catch (Exception thrown)
@@ -87,18 +97,36 @@ internal sealed class DocumentDialogs(UIViewController controller) : ISaveFileDi
 
     private sealed class PickerAnswer(Action<NSUrl> picked, Action cancelled) : UIDocumentPickerDelegate
     {
+        private bool _isGiven;
+
         public override void DidPickDocument(UIDocumentPickerViewController controller, NSUrl[] urls)
         {
-            if (urls.Length > 0)
+            if (urls.Length == 0)
             {
-                picked(urls[0]);
+                Cancel();
             }
-            else
+            else if (!_isGiven)
             {
-                cancelled();
+                _isGiven = true;
+                picked(urls[0]);
             }
         }
 
-        public override void WasCancelled(UIDocumentPickerViewController controller) => cancelled();
+        public override void WasCancelled(UIDocumentPickerViewController controller) => Cancel();
+
+        /// <summary>A picker that the player swipes away can tell it twice, and the game gets one answer.</summary>
+        public void Cancel()
+        {
+            if (!_isGiven)
+            {
+                _isGiven = true;
+                cancelled();
+            }
+        }
+    }
+
+    private sealed class SwipeAnswer(PickerAnswer answer) : UIAdaptivePresentationControllerDelegate
+    {
+        public override void DidDismiss(UIPresentationController presentationController) => answer.Cancel();
     }
 }

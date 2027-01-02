@@ -67,6 +67,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
 
     private WaitingExit? _waitingExit;
 
+    /// <summary>The player reads the question about the game before it ends, or reads it in a moment.</summary>
+    internal bool IsExitWaiting => _waitingExit is not null;
+
     private bool _outOfSyncShown;
 
     // PlayerC.PAS:7

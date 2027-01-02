@@ -935,6 +935,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     internal static void StartGame(General controller)
     {
         controller.UI.Find<SpellBook>()?.ForgetPages();
+        controller.UI.Find<FileDialogWindow>()?.TakeNameOfGame();
         controller.WindowsHidden = false;
         controller.StartWorldPanels();
         AudioHost.SongPlayer.Songs.Clear();

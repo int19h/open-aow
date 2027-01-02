@@ -15,5 +15,7 @@ internal sealed class PasteCommand(UIContext ui) : GameCommand(ui)
 
     public override CommandShortcut? Shortcut => new('v');
 
+    public override bool IsPaste => true;
+
     protected override void Execute() => _ = UI.General.Manager.CheckKeyDown(VirtualKey.V, shift: ShiftStates.Control);
 }

@@ -1,7 +1,9 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
+using System.Xml.Linq;
 using Aow.AppIcon;
+using Aow.Formats;
 using Aow.Platform;
 using SDL;
 using static SDL.SDL3;
@@ -259,6 +261,7 @@ public sealed class AppIconPackagingTests
                 ("ic10", 1_024),
             ];
             Assert.Equal(expected.Length, elements.Count);
+            Assert.Equal(expected.Length, AppleIcon.Read(File.ReadAllBytes(Path.Combine(bundle, "Contents", "Resources", "OpenAoWDocument.icns"))).Count);
             for (int i = 0; i < expected.Length; i++)
             {
                 Assert.Equal(expected[i].Code, elements[i].Code);
@@ -304,6 +307,8 @@ public sealed class AppIconPackagingTests
             Assert.Contains($"StartupWMClass={ApplicationIdentity.Id}", desktop);
             Assert.Contains($"Icon={ApplicationIdentity.Id}", desktop);
             Assert.Contains($"Exec={ApplicationIdentity.ExecutableName}", desktop);
+            Assert.Equal(GameFileType.MimePackage(), File.ReadAllText(Path.Combine(publish, "org.int19h.OpenAoW.xml")));
+            Assert.True(File.Exists(Path.Combine(publish, "icons", "hicolor", "64x64", "mimetypes", "org.int19h.OpenAoW.document.png")));
             string note = File.ReadAllText(Path.Combine(publish, "README-linux.txt"));
             Assert.Contains(ApplicationIdentity.Id, note);
             Assert.Contains("SDL_APP_ID", note);
@@ -509,6 +514,66 @@ public sealed class AppIconPackagingTests
         });
     }
 
+    /// <summary>The systems know the files that the game opens, and no other ones.</summary>
+    [Fact]
+    public void TheFileTypesAreThoseThatTheGameOpens()
+    {
+        DocumentKind[] saves = [DocumentKind.Save, DocumentKind.CampaignSave];
+        foreach (bool isOwn in new[] { true, false })
+        {
+            Assert.Equal(
+                saves.Append(DocumentKind.Map).Select(kind => (isOwn ? kind.OwnExtension : kind.OriginalExtension, saves.Contains(kind))),
+                GameFileType.All.Where(type => type.IsOwn == isOwn).Select(static type => ("." + type.Extension, type.IsSave)));
+        }
+
+        Assert.All(GameFileType.All, static type => Assert.StartsWith("org.int19h.openaow.", type.TypeId));
+        Assert.Equal(GameFileType.All.Count * 2, GameFileType.All.SelectMany(static type => new[] { type.TypeId, type.MimeType }).Distinct().Count());
+    }
+
+    [Fact]
+    public void AppleOwnsTheFilesOfTheGameAndOffersTheOriginalOnes()
+    {
+        // The iOS application has a file, and the macOS bundle gets the same entries with the icon.
+        string phone = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Ios", "Info.plist"));
+        Assert.Contains(GameFileType.PlistEntries(iconName: null), phone);
+        Assert.Contains("<key>UIFileSharingEnabled</key>\n\t<true/>", phone);
+        Assert.Contains("<key>LSSupportsOpeningDocumentsInPlace</key>\n\t<true/>", phone);
+
+        XElement root = XDocument.Parse(PublishedLaunchers.InfoPlist("1.2.3", bundleVersion: "1.2.3")).Root!.Element("dict")!;
+        string[] documents = [.. Values(root, name: "CFBundleDocumentTypes").Elements("dict").Select(static type =>
+            $"{Values(type, name: "LSItemContentTypes").Value} {Values(type, name: "CFBundleTypeRole").Value} {Values(type, name: "LSHandlerRank").Value} {type.Elements("key").Count(static key => key.Value == "CFBundleTypeIconFile")}")];
+        Assert.Equal(
+            [
+                "org.int19h.openaow.save Editor Owner 1", "org.int19h.openaow.campaign-save Editor Owner 1", "org.int19h.openaow.map Viewer Owner 1",
+                "org.int19h.openaow.original-save Viewer Alternate 0", "org.int19h.openaow.original-campaign-save Viewer Alternate 0", "org.int19h.openaow.original-map Viewer Alternate 0",
+            ],
+            documents);
+        Assert.Equal(["oasg", "oacg", "ohsm"], Extensions("UTExportedTypeDeclarations"));
+        Assert.Equal(["asg", "acg", "hsm"], Extensions("UTImportedTypeDeclarations"));
+
+        static XElement Values(XElement dictionary, string name) => (XElement)dictionary.Elements("key").Single(key => key.Value == name).NextNode!;
+
+        string[] Extensions(string name)
+            => [.. Values(root, name).Elements("dict").Select(static type => Values(Values(type, name: "UTTypeTagSpecification"), name: "public.filename-extension").Value)];
+    }
+
+    [Fact]
+    public void LinuxHasATypeForEachFileOfTheGame()
+    {
+        XNamespace space = "http://www.freedesktop.org/standards/shared-mime-info";
+        XElement root = XDocument.Parse(GameFileType.MimePackage()).Root!;
+        string[] types = [.. root.Elements(space + "mime-type").Select(static type => (string)type.Attribute("type")!)];
+        Assert.Equal(
+            [("*.oasg", null), ("*.oacg", null), ("*.ohsm", null), ("*.asg", "40"), ("*.acg", "40"), ("*.hsm", "40")],
+            root.Descendants(space + "glob").Select(static glob => ((string)glob.Attribute("pattern")!, (string?)glob.Attribute("weight"))));
+
+        string desktop = PublishedLaunchers.DesktopEntry();
+        Assert.Contains($"MimeType={string.Join(';', values: types)};\n", desktop);
+        Assert.Contains("Exec=OpenAoW %f\n", desktop);
+        string metainfo = File.ReadAllText(Path.Combine(RepositoryRoot(), "packaging", "org.int19h.OpenAoW.metainfo.xml"));
+        Assert.Equal(types[..3], XDocument.Parse(metainfo).Descendants("mediatype").Select(static type => type.Value));
+    }
+
     [Fact]
     public void LinuxInstallCommandsMatchTheReadme()
     {
@@ -555,6 +620,8 @@ public sealed class AppIconPackagingTests
         string icons = Path.Combine(root, "icons");
         string macIcons = Path.Combine(icons, ApplicationIdentity.MacIconDirectory);
         string publish = Path.Combine(root, "publish");
+        string documentIcons = Path.Combine(icons, ApplicationIdentity.DocumentIconDirectory);
+        _ = Directory.CreateDirectory(documentIcons);
         _ = Directory.CreateDirectory(macIcons);
         _ = Directory.CreateDirectory(publish);
         try
@@ -562,6 +629,7 @@ public sealed class AppIconPackagingTests
             foreach (int edge in ApplicationIdentity.IconEdges)
             {
                 File.WriteAllBytes(Path.Combine(icons, $"{edge}.png"), bytes: Solid(edge));
+                File.WriteAllBytes(Path.Combine(documentIcons, $"{edge}.png"), bytes: Solid(edge));
             }
             foreach (int edge in AppleIcon.Edges)
             {

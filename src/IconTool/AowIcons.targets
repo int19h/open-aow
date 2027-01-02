@@ -14,6 +14,7 @@
   <ItemGroup>
     <AowIconEdge Include="16;22;24;32;48;64;128;256;512;1024;ios;icon_background;icon_foreground" />
     <AowIconEdge Include="macos/32;macos/64;macos/128;macos/256;macos/512;macos/1024" />
+    <AowIconEdge Include="document/16;document/22;document/24;document/32;document/48;document/64;document/128;document/256;document/512;document/1024" />
   </ItemGroup>
 
   <Target Name="ResolveAowIconTool">

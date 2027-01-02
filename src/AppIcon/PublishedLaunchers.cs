@@ -70,11 +70,15 @@ internal static class PublishedLaunchers
             Text(Xml(ApplicationIdentity.MinimumMacOsVersion)),
             Key("NSHighResolutionCapable"),
             "<true/>",
+            GameFileType.PlistEntries(ApplicationIdentity.MacDocumentIconName),
             "</dict>",
             "</plist>",
             "",
         ]);
     }
+
+    // The file manager puts the file that the player opens in the place of the last word.
+    private const string DesktopCommand = $"Exec={ApplicationIdentity.ExecutableName} %f";
 
     public static string DesktopEntry()
         => string.Join('\n', values:
@@ -83,7 +87,8 @@ internal static class PublishedLaunchers
             "Type=Application",
             $"Name={ApplicationIdentity.Name}",
             "Comment=A source port of Age of Wonders",
-            $"Exec={ApplicationIdentity.ExecutableName}",
+            DesktopCommand,
+            $"MimeType={string.Concat(GameFileType.All.Select(static type => type.MimeType + ";"))}",
             $"Icon={ApplicationIdentity.Id}",
             $"StartupWMClass={ApplicationIdentity.Id}",
             "Categories=Game;",
@@ -96,21 +101,26 @@ internal static class PublishedLaunchers
         [
             $$"""
             data="${XDG_DATA_HOME:-$HOME/.local/share}"
-            install -d "$data/applications" "$data/icons"
+            install -d "$data/applications" "$data/icons" "$data/mime/packages"
             exec_path="$(pwd)/{{ApplicationIdentity.ExecutableName}}"
             escaped=$(printf '%s' "$exec_path" | sed 's/[\\"$`]/\\&/g')
             dest="$data/applications/{{ApplicationIdentity.Id}}.desktop"
             : > "$dest"
             while IFS= read -r line
             do
-              if [ "$line" = "Exec={{ApplicationIdentity.ExecutableName}}" ]
+              if [ "$line" = "{{DesktopCommand}}" ]
               then
-                printf 'Exec="%s"\n' "$escaped" >> "$dest"
+                printf 'Exec="%s" %%f\n' "$escaped" >> "$dest"
               else
                 printf '%s\n' "$line" >> "$dest"
               fi
             done < {{ApplicationIdentity.Id}}.desktop
             cp -a icons/hicolor/. "$data/icons/hicolor/"
+            cp {{ApplicationIdentity.MimePackageFile}} "$data/mime/packages/"
+            if command -v update-mime-database >/dev/null 2>&1
+            then
+              update-mime-database "$data/mime"
+            fi
             if command -v update-desktop-database >/dev/null 2>&1
             then
               update-desktop-database "$data/applications"
@@ -126,7 +136,9 @@ internal static class PublishedLaunchers
             $"{ApplicationIdentity.Id}.desktop is the desktop entry. StartupWMClass and the icon",
             $"name are {ApplicationIdentity.Id}, the same id the game passes to SDL as SDL_APP_ID.",
             "",
-            "icons/hicolor holds the icon at the usual sizes.",
+            "icons/hicolor holds the icon at the usual sizes, and the icon of the saves and maps.",
+            $"{ApplicationIdentity.MimePackageFile} names the types of these files, so that the file manager",
+            "opens them with the game.",
             "",
             "Install for the current user from this directory. The commands use XDG_DATA_HOME",
             "when it is set, and .local/share under the home directory when it is not.",
@@ -145,6 +157,7 @@ internal static class PublishedLaunchers
         RequireDistinctBundleName();
         RequireExecutable(publishDirectory);
         byte[] icon = AppleIcon.FromDirectory(Path.Combine(iconDirectory, ApplicationIdentity.MacIconDirectory));
+        byte[] documentIcon = AppleIcon.FromDirectory(Path.Combine(iconDirectory, ApplicationIdentity.DocumentIconDirectory));
         string bundle = Path.Combine(publishDirectory, $"{ApplicationIdentity.Name}.app");
         RefuseLink(bundle);
         string publishFull = Path.GetFullPath(publishDirectory);
@@ -165,6 +178,7 @@ internal static class PublishedLaunchers
                 OrganizeMacPayload(macOs, resources);
             }
             File.WriteAllBytes(Path.Combine(resources, ApplicationIdentity.MacIconFile), bytes: icon);
+            File.WriteAllBytes(Path.Combine(resources, $"{ApplicationIdentity.MacDocumentIconName}.icns"), bytes: documentIcon);
             File.WriteAllText(
                 Path.Combine(staging, "Contents", "Info.plist"),
                 contents: InfoPlist(shortVersion, bundleVersion: bundleVersion),
@@ -236,19 +250,27 @@ internal static class PublishedLaunchers
 
     private static void WriteLinux(string publishDirectory, string iconDirectory)
     {
+        string documentIcons = Path.Combine(iconDirectory, ApplicationIdentity.DocumentIconDirectory);
         RequireIconSet(iconDirectory);
+        RequireIconSet(documentIcons);
         RequireExecutable(publishDirectory);
         File.WriteAllText(Path.Combine(publishDirectory, $"{ApplicationIdentity.Id}.desktop"), contents: DesktopEntry(), encoding: s_utf8);
         File.WriteAllText(Path.Combine(publishDirectory, "README-linux.txt"), contents: LinuxInstallNote(), encoding: s_utf8);
+        File.WriteAllText(Path.Combine(publishDirectory, ApplicationIdentity.MimePackageFile), contents: GameFileType.MimePackage(), encoding: s_utf8);
         foreach (int edge in ApplicationIdentity.IconEdges)
         {
-            string source = Path.Combine(iconDirectory, $"{edge}.png");
-            string destination = Path.Combine(publishDirectory, "icons", "hicolor", $"{edge}x{edge}", "apps");
-            _ = Directory.CreateDirectory(destination);
-            File.Copy(source, destFileName: Path.Combine(destination, $"{ApplicationIdentity.Id}.png"), overwrite: true);
+            CopyIcon(iconDirectory, edge, context: "apps", name: ApplicationIdentity.Id);
+            CopyIcon(documentIcons, edge, context: "mimetypes", name: ApplicationIdentity.DocumentIconName);
         }
 
         VerifyLinux(publishDirectory);
+
+        void CopyIcon(string from, int edge, string context, string name)
+        {
+            string destination = Path.Combine(publishDirectory, "icons", "hicolor", $"{edge}x{edge}", context);
+            _ = Directory.CreateDirectory(destination);
+            File.Copy(Path.Combine(from, $"{edge}.png"), destFileName: Path.Combine(destination, $"{name}.png"), overwrite: true);
+        }
     }
 
     private static void VerifyMac(string bundle, string shortVersion, string bundleVersion)
@@ -266,14 +288,17 @@ internal static class PublishedLaunchers
             throw new FileNotFoundException("The macOS bundle is missing the game executable.", fileName: executable);
         }
 
-        byte[] icns = File.ReadAllBytes(Path.Combine(bundle, "Contents", "Resources", ApplicationIdentity.MacIconFile));
-        IReadOnlyList<AppleIconElement> elements = AppleIcon.Read(icns);
-        (string Code, int Edge)[] expected = [("ic11", 32), ("ic08", 256), ("ic10", 1_024)];
-        foreach ((string code, int edge) in expected)
+        foreach (string name in new[] { ApplicationIdentity.MacIconFile, $"{ApplicationIdentity.MacDocumentIconName}.icns" })
         {
-            if (!elements.Any(element => element.Code == code && element.Edge == edge))
+            byte[] icns = File.ReadAllBytes(Path.Combine(bundle, "Contents", "Resources", name));
+            IReadOnlyList<AppleIconElement> elements = AppleIcon.Read(icns);
+            (string Code, int Edge)[] expected = [("ic11", 32), ("ic08", 256), ("ic10", 1_024)];
+            foreach ((string code, int edge) in expected)
             {
-                throw new InvalidDataException($"The macOS icon is missing {code} at {edge} pixels.");
+                if (!elements.Any(element => element.Code == code && element.Edge == edge))
+                {
+                    throw new InvalidDataException($"The macOS icon {name} is missing {code} at {edge} pixels.");
+                }
             }
         }
     }
@@ -291,12 +316,20 @@ internal static class PublishedLaunchers
             throw new InvalidDataException("The Linux install note does not match the launcher text.");
         }
 
+        if (File.ReadAllText(Path.Combine(publishDirectory, ApplicationIdentity.MimePackageFile)) != GameFileType.MimePackage())
+        {
+            throw new InvalidDataException("The Linux file types do not match the launcher text.");
+        }
+
         foreach (int edge in ApplicationIdentity.IconEdges)
         {
-            string icon = Path.Combine(publishDirectory, "icons", "hicolor", $"{edge}x{edge}", "apps", $"{ApplicationIdentity.Id}.png");
-            if (!File.Exists(icon))
+            foreach (string name in new[] { $"apps/{ApplicationIdentity.Id}.png", $"mimetypes/{ApplicationIdentity.DocumentIconName}.png" })
             {
-                throw new FileNotFoundException($"The Linux icon set is missing the {edge} pixel icon.", fileName: icon);
+                string icon = Path.Combine(publishDirectory, "icons", "hicolor", $"{edge}x{edge}", name);
+                if (!File.Exists(icon))
+                {
+                    throw new FileNotFoundException($"The Linux icon set is missing the {edge} pixel icon.", fileName: icon);
+                }
             }
         }
     }

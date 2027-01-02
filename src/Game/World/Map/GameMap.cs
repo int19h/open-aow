@@ -865,7 +865,14 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     // HSMAP.PAS:198
-    public void SetModified() => Status |= HexSpriteMapStatuses.Modified;
+    public void SetModified()
+    {
+        Status |= HexSpriteMapStatuses.Modified;
+        ChangeCount++;
+    }
+
+    /// <summary>How often the map changed. A save that leaves the game compares it, because the player picks the place later.</summary>
+    internal long ChangeCount { get; private set; }
 
     // HSMAP.PAS:203
     public void ResetModified() => Status &= ~HexSpriteMapStatuses.Modified;
@@ -875,7 +882,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     {
         if (modified)
         {
-            SetModified();
+            Status |= HexSpriteMapStatuses.Modified;
         }
         else
         {

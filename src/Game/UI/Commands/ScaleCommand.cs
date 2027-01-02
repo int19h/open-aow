@@ -8,7 +8,7 @@ internal sealed class ScaleCommand(UIContext ui, VideoScaleChoice choice) : Game
 {
     public override string Text => VideoDialog.ScaleText(choice);
 
-    public override bool IsPossible => CommandReach.DragonMenu(UI, open: UI.VideoDialog.Window) || CommandReach.Title(UI);
+    public override bool IsPossible => CommandReach.Everywhere(UI, open: UI.VideoDialog.Window);
 
     public override bool IsChecked => GameHost.MainFormOrNull?.Display.Host.Scale == choice.Scale;
 

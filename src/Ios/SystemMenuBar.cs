@@ -17,6 +17,9 @@ internal sealed unsafe class SystemMenuBar : IMenuBar
 {
     private const string PickSelector = "openAoWPick:";
 
+    // The system knows this name as the wish of the player to paste. The text field of SDL refuses it, so it comes here too.
+    private const string PasteSelector = "paste:";
+
     private static readonly (MenuPlace Place, UIMenuIdentifier Identifier)[] s_places =
     [
         (MenuPlace.File, UIMenuIdentifier.File),
@@ -33,13 +36,19 @@ internal sealed unsafe class SystemMenuBar : IMenuBar
 
     // The commands with a key of the last build. The system gives the place in this list back.
     private readonly List<GameCommand> _keyCommands = [];
+    private readonly PastedText _pastedText = new(RtlHost.Clipboard);
+    private readonly KeyView _keys;
+    private GameCommand? _paste;
 
     private SystemMenuBar(UIViewController controller)
     {
         // A key goes to a method of an object between the picture of the game and the application, and SDL made all of them.
         // The name of the method is ours, so it replaces nothing.
-        _ = AddMethod(controller.Class.Handle, Selector.GetHandle(PickSelector), (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&KeyPicked, "v@:@");
-        UIMainMenuSystem.SharedSystem.SetBuildConfiguration(new UIMainMenuSystemConfiguration(), Build);
+        _ = AddMethod(controller.Class.Handle, selector: Selector.GetHandle(PickSelector), implementation: (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&KeyPicked, types: "v@:@");
+        _ = AddMethod(controller.Class.Handle, selector: Selector.GetHandle(PasteSelector), implementation: (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&PastePicked, types: "v@:@");
+        RtlHost.Clipboard = _pastedText;
+        _keys = new KeyView(controller);
+        UIMainMenuSystem.SharedSystem.SetBuildConfiguration(new UIMainMenuSystemConfiguration(), buildHandler: Build);
     }
 
     public static void Attach(MainForm form, SdlDisplayHost display)
@@ -60,13 +69,17 @@ internal sealed unsafe class SystemMenuBar : IMenuBar
     {
         _menus = menus;
         _pick = pick;
+        _keys.TakeKeys();
         UIMainMenuSystem.SharedSystem.SetNeedsRebuild();
     }
 
     private void Build(IUIMenuBuilder builder)
     {
         _keyCommands.Clear();
+        _paste = null;
         builder.RemoveMenu(Name(UIMenuIdentifier.Format));
+        // The game has its own settings. The row of the system opens the page of the application in the Settings app.
+        builder.RemoveMenu(Name(UIMenuIdentifier.Preferences));
         foreach ((MenuPlace place, UIMenuIdentifier identifier) in s_places)
         {
             MenuView? view = _menus.FirstOrDefault(menu => menu.Place == place);
@@ -78,7 +91,7 @@ internal sealed unsafe class SystemMenuBar : IMenuBar
             }
             else
             {
-                builder.ReplaceMenu(Name(identifier), UIMenu.Create(view.Title, image: null, identifier: identifier, options: 0, children: rows));
+                builder.ReplaceMenu(Name(identifier), replacementMenu: UIMenu.Create(view.Title, image: null, identifier: identifier, options: 0, children: rows));
             }
         }
     }
@@ -102,10 +115,25 @@ internal sealed unsafe class SystemMenuBar : IMenuBar
 
         // Only a key command shows a key. Two of them with one selector need different property lists.
         UIKeyModifierFlags modifiers = UIKeyModifierFlags.Command | (shortcut.WithControl ? UIKeyModifierFlags.Control : 0);
-        UIKeyCommand command = UIKeyCommand.Create(title, image: null, action: new Selector(PickSelector), input: shortcut.Letter.ToString(), modifierFlags: modifiers, propertyList: NSNumber.FromInt32(_keyCommands.Count));
+        bool isPaste = item.Command.IsPaste;
+        UIKeyCommand command = UIKeyCommand.Create(
+            title,
+            image: null,
+            action: new Selector(isPaste ? PasteSelector : PickSelector),
+            input: shortcut.Letter.ToString(),
+            modifierFlags: modifiers,
+            propertyList: isPaste ? null : NSNumber.FromInt32(_keyCommands.Count));
         command.Attributes = attributes;
         command.State = state;
-        _keyCommands.Add(item.Command);
+        if (isPaste)
+        {
+            _paste = item.Command;
+        }
+        else
+        {
+            _keyCommands.Add(item.Command);
+        }
+
         return command;
     }
 
@@ -126,6 +154,24 @@ internal sealed unsafe class SystemMenuBar : IMenuBar
         catch (Exception error)
         {
             HostLog.HostError(RtlHost.Logger, error: error, location: "SystemMenuBar.KeyPicked");
+        }
+    }
+
+    // The system lets the application read the clipboard here, because the player asked for it. The command runs later.
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void PastePicked(nint self, nint selector, nint sender)
+    {
+        try
+        {
+            if (s_shown is { _paste: { } paste } shown)
+            {
+                shown._pastedText.Picked = UIPasteboard.General.String ?? "";
+                shown._pick?.Invoke(paste);
+            }
+        }
+        catch (Exception error)
+        {
+            HostLog.HostError(RtlHost.Logger, error: error, location: "SystemMenuBar.PastePicked");
         }
     }
 

@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Runtime.InteropServices;
 using Aow.Platform.Import;
 using Aow.Rtl.Localize;
 using SDL;
@@ -418,6 +419,31 @@ public sealed unsafe class DesktopImportWindowTests
             Assert.Null(screen.Run(frameLimit: 0));
             Assert.False(Directory.Exists(scene.User));
         }
+    }
+
+    /// <summary>A save or a map that the player opens while the screen is there goes on to the game. The last one wins.</summary>
+    [SdlWindowFact]
+    public void AFileOfTheGameWaitsBehindTheScreen()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopImportWindowTests), methodName: nameof(AFileOfTheGameWaitsBehindTheScreen), output: null))
+        {
+            return;
+        }
+
+        using ImportScene scene = new();
+        using DesktopImportScreen screen = new(scene.Files, ask: new(MobileStart.Import), dialogs: scene.Dialogs, displayScale: 1);
+        foreach (string file in new[] { "First.oasg", "Second.hsm", "Setup.exe" })
+        {
+            nint text = Marshal.StringToCoTaskMemUTF8(file);
+            SDL_Event drop = new() { drop = new SDL_DropEvent { type = SDL_EventType.SDL_EVENT_DROP_FILE, data = (byte*)text } };
+            screen.Take(drop);
+            Marshal.FreeCoTaskMem(text);
+        }
+
+        screen.Model.Press(ImportAction.ChooseFolder);
+        scene.Dialogs.Answer(scene.PutGame("Age of Wonders"));
+        DesktopStart.Play? play = RunUntil(screen, isDone: static _ => false);
+        Assert.Equal("Second.hsm", Assert.IsType<DesktopStart.Play>(play).OpenedFile);
     }
 
     /// <summary>Escape stops an import first, and the screen stays.</summary>

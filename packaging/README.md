@@ -58,15 +58,15 @@ Desktop environments can display the packaged icon today. Use
 `--game-root PATH` for a play test until the desktop adds a first-run picker.
 To test SDL without game data, run `OpenAoW --verify-sdl --out LOG_DIRECTORY --mute`.
 
-## File association hooks
+## File associations
 
-Issue #820 gives the save extensions `.oasg` and `.oacg` and scenario
-extension `.ohsm` to OpenAoW. Their original equivalents are `.asg`, `.acg`
-and `.hsm`. Offer OpenAoW as an available handler for original extensions and
-leave the user's defaults in place. Start with one file argument. On Linux add
-shared-mime-info definitions and the corresponding desktop `MimeType` entries,
-then change `Exec=OpenAoW` to `Exec=OpenAoW %f`. The Flatpak document portal
-must grant the file at activation. On Windows add `windows.fileTypeAssociation`
-extensions at the application node in the MSIX manifest, then verify the path
-reaches the desktop host. In the archive formats registration is opt-in.
-Enable the hooks when the desktop start handles maps as well as saves.
+OpenAoW owns the extensions of its own saves and maps, `.oasg`, `.oacg` and `.ohsm`. It offers
+to open the original ones, `.asg`, `.acg` and `.hsm`, and leaves the user's defaults in place.
+`GameFileType` in `src/AppIcon` is the one list. The publish writes it into the `Info.plist` of
+the macOS bundle, and for Linux into `org.int19h.OpenAoW.xml` and the `MimeType` of the desktop
+entry. The packages install both files, and the archive formats describe the installation in
+`README-linux.txt`. Flatpak gives the game the file through its document portal, because the
+desktop entry has `%f`.
+
+Windows registers nothing. An MSIX package can add `windows.fileTypeAssociation` extensions at
+the application node, and the start with one file argument is ready for it.

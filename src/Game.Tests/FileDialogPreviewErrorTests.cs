@@ -1554,7 +1554,7 @@ public sealed class FileDialogPreviewErrorTests
         int shownBefore = run.Shown.Count;
         run.Dialog.OpenbutClick();
         Assert.Equal(shownBefore, run.Shown.Count);
-        Assert.Contains("good.oasg", run.Dialog.LastFileName, comparisonType: StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("good.oasg", run.Dialog.LastFileName, comparisonType: StringComparison.OrdinalIgnoreCase);
         Assert.Same(map, EngineFixture.Engine.HexSpriteMap);
         Assert.False(map.ExitPending);
         File.WriteAllText(Path.Combine(run.User, "Save", "good.oasg"), contents: "{ \"x\": 1 }\n");

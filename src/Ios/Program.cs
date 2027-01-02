@@ -20,6 +20,7 @@ internal static unsafe class Program
     public static int Main()
     {
         NativeLibrary.SetDllImportResolver(typeof(SDL.SDL3).Assembly, resolver: ResolveSdl);
+        SceneFiles.Attach();
         return SDL_RunApp(0, argv: null, mainFunction: &RunGame, reserved: 0);
     }
 
@@ -98,6 +99,7 @@ internal static unsafe class Program
             using MainForm form = MainForm.Create(host.Display, argument: "", mute: false, audioOutput: true);
             using PencilInteraction? pencil = PencilInteraction.Attach(host.Display);
             using TrackpadZoom? trackpad = TrackpadZoom.Attach(host.Display);
+            SceneFiles.Start(form.OpenFile);
             // An iPhone has no menu bar, and an iPad has one since iPadOS 26.
             if (!isPhone && OperatingSystem.IsIOSVersionAtLeast(26))
             {

@@ -90,8 +90,19 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
 
         if (GameHost.MainFormOrNull is { } currentForm && currentForm.Display.Host.Fullscreen)
         {
-            // macOS changes the mode after the switch returns, so the switch still saw the window.
-            RestoreFullscreenMode();
+            // macOS changes the mode after the switch returns, so the switch still saw the window. A picture, a splash and the
+            // film have a size of their own and keep it.
+            bool hasOwnSize = !_isTitleScene && _sceneWidth > 0 && _sceneHeight > 0;
+            if (!hasOwnSize)
+            {
+                RestoreFullscreenMode();
+            }
+
+            if (_fullScreen == ScreenMode.Windowed)
+            {
+                return;
+            }
+
             (int width, int height) = FullscreenApplySize();
             if (width != currentForm.Display.BackSurfaceWidth || height != currentForm.Display.BackSurfaceHeight)
             {

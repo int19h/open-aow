@@ -20,6 +20,9 @@ public abstract record DesktopStart
     {
         /// <summary>Keeps an import of another process away from unpacked files. It stays until this process ends.</summary>
         internal FolderLock? Lock { get; init; }
+
+        /// <summary>The save or the map that the player opened with the game while the screen for the game files was there.</summary>
+        public string? OpenedFile { get; init; }
     }
 
     /// <summary>The screen asks the player.</summary>

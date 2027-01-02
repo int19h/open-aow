@@ -25,20 +25,17 @@ public sealed class GameCommands
     private readonly HelpCommand[] _help;
     private IReadOnlyList<MenuView> _shown = [];
 
-    public GameCommands(UIContext ui, IMenuBar menuBar, ISaveFileDialogs dialogs)
+    internal GameCommands(UIContext ui, IMenuBar menuBar, ISaveFileDialogs dialogs, ArrivingFile file)
     {
         _ui = ui;
         _menuBar = menuBar;
-        OneFileDialog dialog = new(dialogs, post: _posted.Enqueue);
-        _open = new(ui, dialog);
-        _save = new(ui, dialog);
+        OneFileDialog dialog = new(ui, dialogs, post: _posted.Enqueue);
+        _open = new(ui, dialog, file: file);
+        _save = new(ui, dialog, post: _posted.Enqueue);
         _paste = new(ui);
         _fullScreen = new(ui);
         _help = [.. s_helpIds.Select(helpId => new HelpCommand(ui, helpId))];
     }
-
-    /// <summary>Opens a save of the host, such as one that the player clicked in the file manager of the system. Any thread can call it.</summary>
-    public void Open(string path) => _posted.Enqueue(() => _open.Open(path));
 
     /// <summary>Runs what the player picked since the last frame, and shows the commands as they are now.</summary>
     /// <param name="call">Runs one of them. The host reports an error of the command and goes on.</param>
@@ -50,7 +47,6 @@ public sealed class GameCommands
             call(action);
         }
 
-        call(_open.OpenWaitingFile);
         IReadOnlyList<MenuView> menus = Menus();
         if (menus.Count != _shown.Count || !menus.Zip(_shown).All(pair => pair.First.LooksLike(pair.Second)))
         {
