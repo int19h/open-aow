@@ -54,10 +54,17 @@ public sealed partial class Memo : Control
 
     public DelphiStringList Lines { get; }
 
-    /// <summary>The width that <see cref="SetSize"/> gives to the text of one row.</summary>
+    // Where each wrapped line begins in the items.
+    private readonly List<ScrollPlace> _lineStarts = [];
+    private readonly ScrollAnchor _scrollAnchor = new();
+
+    /// <summary>The last line is the newest, so a text that shows all its lines is at its end. Another text is at its start then.</summary>
+    public bool EndsWithNewest { get; set; }
+
     /// <summary>The number of rows that fit into the control at its last size.</summary>
     internal int CountVisibleRows() => _numberVisible;
 
+    /// <summary>The width that <see cref="SetSize"/> gives to the text of one row.</summary>
     internal int RowWidth => WinWidth - (BorderWidth * 2)
         - (NoFrame ? 0 : ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.LeftEdge).Width + (_verticalScrollBar?.WinWidth ?? _scrollWidth));
 
@@ -108,6 +115,7 @@ public sealed partial class Memo : Control
             ItemHeight = DefaultLineHeight;
         }
 
+        int drawnRows = _numberVisible;
         switch (NoFrame)
         {
             case false:
@@ -142,11 +150,18 @@ public sealed partial class Memo : Control
             _topItem = _verticalScrollBar.Position;
         }
 
+        ScrollAnchor.Kept? kept = _scrollAnchor.Find(
+            this,
+            present: new Rows(_topItem, VisibleCount: drawnRows, Count: Lines.Count),
+            isAtEnd: _topItem + drawnRows >= Lines.Count && (_topItem > 0 || EndsWithNewest),
+            firstPlace: _topItem >= 0 && _topItem < _lineStarts.Count ? _lineStarts[_topItem] : default);
         ColorList.Clear();
         Lines.Clear();
+        _lineStarts.Clear();
         for (int i = 0, last = _items.Count - 1; i <= last; i++)
         {
             _ = Lines.Add("");
+            _lineStarts.Add(new ScrollPlace(i, Character: 0));
             ColorChange colorChange = new();
             ColorList.Add(colorChange);
             int byteIndex = 0;
@@ -182,6 +197,7 @@ public sealed partial class Memo : Control
                     if (lineWidth + segmentWidth > WinWidth)
                     {
                         _ = Lines.Add(segment);
+                        _lineStarts.Add(new ScrollPlace(i, Character: start));
                         ColorChange wrappedLineColor = new();
                         ColorList.Add(wrappedLineColor);
                         lineWidth = !NoFrame
@@ -202,6 +218,12 @@ public sealed partial class Memo : Control
 
                 byteIndex += 1;
             }
+        }
+
+        if (kept is { } place)
+        {
+            // The last line that begins at the kept character or before it.
+            _topItem = place.IsAtEnd ? Lines.Count : _lineStarts.FindLastIndex(start => start.CompareTo(place.First) <= 0);
         }
 
         if (Lines.Count < _topItem + _numberVisible)
@@ -232,6 +254,12 @@ public sealed partial class Memo : Control
                 _verticalScrollBar.Priority = Priority + 1;
                 _verticalScrollBar.Position = _topItem;
                 _verticalScrollBar.NumberVisible = _numberVisible - 1;
+                if (kept is not null)
+                {
+                    // The number of rows from before the change limited the position.
+                    _verticalScrollBar.Position = _topItem;
+                }
+
                 _verticalScrollBar.WinHeight = WinHeight;
                 _verticalScrollBar.LargeChange = _numberVisible - 1;
                 _verticalScrollBar.Visible = Visible;
@@ -248,6 +276,12 @@ public sealed partial class Memo : Control
                 _verticalScrollBar.WinLeft = WinLeft + WinWidth - _verticalScrollBar.WinWidth;
                 _verticalScrollBar.WinTop = WinTop;
             }
+        }
+
+        if (kept is { } keptPlace)
+        {
+            _scrollAnchor.NoteMade(keptPlace, made: new Rows(_topItem, VisibleCount: _numberVisible, Count: Lines.Count));
+            FindCursorInLines();
         }
 
         base.SetSize();
@@ -420,6 +454,7 @@ public sealed partial class Memo : Control
                     Font.SetText(BorderWidth + x + textWidth, BorderHeight + y + ((_currentLine - _topItem) * ItemHeight), text: Cp1252.Text(CursorChar), lockedSurface);
                 }
 
+                _scrollAnchor.NoteDrawn(this);
                 RaiseDraw(lockedSurface: lockedSurface);
             }
         }
@@ -796,6 +831,20 @@ public sealed partial class Memo : Control
     public void RealToCurrent()
     {
         SetSize();
+        FindCursor();
+    }
+
+    // The lines are wrapped at another width, and the cursor stays at its character of the text.
+    private void FindCursorInLines()
+    {
+        if (_realLine < _items.Count && _realColumn <= _items[_realLine].Length)
+        {
+            FindCursor();
+        }
+    }
+
+    private void FindCursor()
+    {
         int length = _items[0].Length;
         _currentColumn = 0;
         _currentLine = 0;

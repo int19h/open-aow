@@ -3731,7 +3731,7 @@ For values and lists, as elsewhere, two nearby taps within 500 ms form a pair. T
 
 The places and the unit window keep this layout down to 320 rows, the lowest image of the Android host. The picture of a place gives these rows too. The ornament in front of the picture of a city ends behind the panel then.
 
-The two new tabs use the translations of the port (section 361). A new size of the image closes the unit window, as in the original (`ResetLayout`). The end of a target selection opens it again without `ShowUnit`, and an item in the hand of the player is still there then.
+The two new tabs use the translations of the port (section 361). A new size of the image leaves the unit window open with its tab (section 380). The end of a target selection opens it again without `ShowUnit`, and an item in the hand of the player is still there then.
 
 | layer | handling |
 |---|---|
@@ -4326,3 +4326,21 @@ The texts of the screen that are new have translations of the port that no nativ
 | product tests | `DesktopGameFilesTests` removes one place after the other, and it has stand-ins for the registry and for Steam. `DesktopImportScreenTests` presses the buttons with stand-ins for the dialogs, and it measures every sentence in five languages. `DesktopImportWindowTests` has the window of SDL. `StartNoticeTests` has the rule for the boxes of a start (`platform.md` section 7.2) and the early ends |
 | oracle, scenarios, frames | unaffected, they name the game folder |
 | persistence | unaffected, `General/Game Folder` is a new value in the settings |
+
+## 380. A new size of the image keeps the map, the windows and the lists (issue 824)
+
+**Original.** The player changes the size of the image only in the video dialog. `TGeneral.ResetLayout` (`AoWWinMan.pas` 231) closes the hero, the realm, the magic, the party and the chat window then. The first pixel of the map stays the first pixel, so the middle moves by half of the change. A list keeps its first row, and a list at its end shows older rows when it gets lower. The small map draws itself again in steps, one in each update of its window, and a window below a dialog gets no update.
+
+**Port.** A tablet turns and a window changes at its corner, so a new size is no new start. `General.FollowImage` gives the windows their places for the image and closes none. Nothing in the closed windows depended on the size, except their place and the rows that the map leaves free for them. Reset Layout in the menu still closes them. `HexSpriteMapViewer.ResizeScene` keeps the middle of the map and the selected army or unit. `ScrollAnchor` keeps the place of each list and each text. The small map draws itself whole at once. `graphics.md` section 7.4 has the rules.
+
+Every rule keeps the choice of the player and computes each size from it. A way back to the first size gives the first picture, and a row of small steps adds no rounding.
+
+The page of a chosen faction has a picture with only the half that changes (`FactionS.ILB` cells 1 and 2). The original draws it over the picture of the choice, which is on the panel before it. A new size of the image leaves nothing of that, and the page kept only its half. The port draws both when it draws the whole panel (`FactionSelectionWindow.DrawWholePicture`).
+
+A tool tip closes, and so does a menu that opened at the pointer, because something else is at that place now. A press of a finger that is still on the glass ends without a click. A tap whose finger lifted just before the change gets its release at once, on the point of the old image where it was pressed. The place of the last touch is forgotten, because it can be at the edge now, where a pointer scrolls the map. A window that the player made smaller than the free place, the map window, gets the free place again, as in the original.
+
+| layer | handling |
+|---|---|
+| product tests | `SizeChange824Tests` checks the map and the battle on the way through seven sizes and back, a pulled corner, and rows of random sizes with fixed seeds. `SizeChangeWindows824Tests` compares each open window with a window that opens at the new size, and the small map with a whole new one. `SizeChangeLists824Tests` has the lists and the texts. `SizeChangePages824Tests` compares each page of a campaign and each window of a game after the change with the same page that opens at the new size, with its picture. `ScreenViewTests` and `PenInputTests` have the magnifier and the finger |
+| oracle, scenarios, frames | emulated. The hosts start with `AOW_EMULATE_ORIGINAL_BUGS=1`, and the switch gives the original behavior of this section |
+| persistence | unaffected |

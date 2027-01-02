@@ -6,6 +6,7 @@ public sealed partial class ScenarioSetup
     {
         base.Loaded();
         PrepareSmallLayout();
+        ChatMemo.EndsWithNewest = true;
         PlayerList?.WheelScrollBar = PlayerListScrollBar;
 
         PingList?.WheelScrollBar = PlayerListScrollBar;

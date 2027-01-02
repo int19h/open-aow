@@ -1,5 +1,7 @@
 using Aow.Game.Draw;
+using Aow.Game.Draw.Images;
 using Aow.Game.UI.Controls;
+using Aow.Rtl.Host;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -34,6 +36,7 @@ public sealed partial class FactionSelectionWindow
         base.Loaded();
         FactionPanel.SmallLayout = ArrangeSmall;
         FactionPanel.LayoutSwitched += (_, _) => PlacePicture();
+        FactionPanel.BackgroundDrawn += (_, e) => DrawWholePicture(e.Surface);
     }
 
     /// <summary>The left edge of the picture. On a small image the panel is wider than its picture.</summary>
@@ -106,6 +109,21 @@ public sealed partial class FactionSelectionWindow
         control.Alignment.LeftOffsetPercent = 0;
         control.Alignment.LeftOffset = left;
         control.WinWidth = width;
+    }
+
+    // The picture of a chosen faction has only the half that changes. The other half is the picture of the choice, which is
+    // still on the panel when the player comes from there. A new size of the image leaves nothing on it (issue 824).
+    private void DrawWholePicture(LockedSurface surface)
+    {
+        if (GateSwitches.EmulateOriginalBugs || FactionPanel.ImageLibraryIndexTexture is not (KeepersTexture or CultOfStormsTexture))
+        {
+            return;
+        }
+
+        foreach (int index in (ReadOnlySpan<int>)[ChoiceTexture, FactionPanel.ImageLibraryIndexTexture])
+        {
+            ImageDraw.Required(UI.Graphics.FactionWindow, index: index).Show(PictureLeft, PictureTop, lockedSurface: surface);
+        }
     }
 
     private void PlacePicture()

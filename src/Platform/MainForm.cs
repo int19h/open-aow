@@ -267,7 +267,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         (int minimumWidth, int minimumHeight) = _host.FullscreenCapability == FullscreenCapability.Changeable && _host.Fullscreen ? (640, 480) : _host.MinimumImage;
         UI.General.Manager.WinWidth = Math.Max(minimumWidth, Display.BackSurfaceWidth);
         UI.General.Manager.WinHeight = Math.Max(minimumHeight, Display.BackSurfaceHeight);
-        UI.General.ResetLayout();
+        UI.General.FollowImage();
     }
 
     /// <summary>Lets another program play a seat of each map that the player opens.</summary>
@@ -760,7 +760,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         // In full screen, Display.Resize reads ClientSize (the current image) and runs
         // DisplayResizeBackSurface without changing the size. Windowed, skip Display.Resize when
         // ClientSize already matches the back surface (such as a 1-pixel drag at scale > 1 or a
-        // clamp at the minimum), so General.ResetLayout does not close open windows.
+        // clamp at the minimum), so the windows are not laid out for nothing.
         if (!_host.Fullscreen)
         {
             (int clientWidth, int clientHeight) = _host.ClientSize;

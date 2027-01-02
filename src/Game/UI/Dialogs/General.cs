@@ -461,7 +461,46 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     internal int LayoutResetCount { get; private set; }
 
     // AoWWinMan.pas:231
-    public void ResetLayout()
+    /// <summary>Gives every window its first place and closes those that the player opens and closes. The player asks for it in the menu.</summary>
+    public void ResetLayout() => LayOutWindows(closesWindows: true);
+
+    /// <summary>
+    /// The image has another size, so every window gets the place that it has there. The open windows stay open with what
+    /// they show. Nothing in them depends on the size except their place, and the rows that the map leaves free for the
+    /// windows at the lower edge. The original closes them here (deviations.md section 380).
+    /// </summary>
+    public void FollowImage()
+    {
+        LayOutWindows(closesWindows: GateSwitches.EmulateOriginalBugs);
+        if (GateSwitches.EmulateOriginalBugs)
+        {
+            return;
+        }
+
+        // The map gives its rows to the window in front, as when that window opens.
+        foreach (Window window in Manager.Children.OfType<Window>().Where(IsVisibleBelowMap))
+        {
+            RegisterDialog(window);
+        }
+
+        CloseWindowsAtPointer();
+
+        bool IsVisibleBelowMap(Window window)
+            => window.Visible && (window == UI.RealmWindow.Window || window == UI.MagicWindow.Window || window == UI.ChatWindow.MainWindow);
+    }
+
+    // A tool tip and the menu of a unit, an item or an ability belong to the place of the pointer, where now something else
+    // is. A menu of the bottom bar moves with its button.
+    private void CloseWindowsAtPointer()
+    {
+        ToolTip.Visible = false;
+        foreach (Menu menu in Manager.Children.OfType<Menu>().Where(static menu => menu.Visible && menu.OwnerMenuBar is null).ToArray())
+        {
+            menu.Visible = false;
+        }
+    }
+
+    private void LayOutWindows(bool closesWindows)
     {
         LayoutResetCount++;
         BeginLayoutReset();
@@ -477,7 +516,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
-            scanner.Visible = strategicMap.CombatMap is null && UI.MapWindow.MainWindow.Visible;
+            Show(scanner, isVisible: strategicMap.CombatMap is null && UI.MapWindow.MainWindow.Visible);
         }
 
         Window playerInfo = UI.PlayerInfoWindow.MainWindow;
@@ -490,7 +529,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         StrategicMap? engineStrategicMap = UI.Engine.StrategicMapOrNull;
         if (engineStrategicMap is not null)
         {
-            playerInfo.Visible = engineStrategicMap.CombatMap is null && UI.MapWindow.MainWindow.Visible;
+            Show(playerInfo, isVisible: engineStrategicMap.CombatMap is null && UI.MapWindow.MainWindow.Visible);
         }
 
         Window controls = UI.ControlWindow.MainWindow;
@@ -500,7 +539,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
         controls.WinWidth = scanner.WinWidth;
         controls.WinHeight = scanner.WinHeight;
-        controls.Visible = false;
+        Close(controls);
 
         Window info = UI.InfoWindow.MainWindow;
         Controls.Alignment infoAlignment = info.Alignment;
@@ -509,7 +548,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
         info.WinWidth = scanner.WinWidth;
         info.WinHeight = scanner.WinHeight;
-        info.Visible = false;
+        Close(info);
 
         Window targetSelection = UI.TargetSelectionDialog.Window;
         Controls.Alignment targetSelectionAlignment = targetSelection.Alignment;
@@ -529,7 +568,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
         realm.WinWidth = realm.MinWidth;
         realm.WinHeight = realm.MinHeight;
-        realm.Visible = false;
+        Close(realm);
 
         Window magic = UI.MagicWindow.Window;
         Controls.Alignment magicAlignment = magic.Alignment;
@@ -541,7 +580,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
         magic.WinWidth = magic.MinWidth;
         magic.WinHeight = magic.MinHeight;
-        magic.Visible = false;
+        Close(magic);
 
         Window unitWindow = UI.UnitWindow.MainWindow;
         Controls.Alignment unitWindowAlignment = unitWindow.Alignment;
@@ -550,7 +589,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
         unitWindow.WinWidth = unitWindow.MinWidth;
         unitWindow.WinHeight = unitWindow.MinHeight;
-        unitWindow.Visible = false;
+        Close(unitWindow);
 
         Window chat = UI.ChatWindow.MainWindow;
         Controls.Alignment chatAlignment = chat.Alignment;
@@ -558,11 +597,12 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         chatAlignment.LeftOffset = 0;
         chatAlignment.RightOffset = scanner.WinWidth;
         chatAlignment.AlignWidth = AlignWidth.Both;
-        chatAlignment.AlignHeight = AlignHeight.Bottom;
+        // A battle without sounds stretches the chat over the place of the map.
+        chatAlignment.AlignHeight = !closesWindows && UI.CombatMapEvents.IsChatStretched ? AlignHeight.Both : AlignHeight.Bottom;
 
         chat.WinWidth = chat.MinWidth;
         chat.WinHeight = chat.MinHeight;
-        chat.Visible = false;
+        Close(chat);
 
         Window tacticalBattleScanner = UI.CombatScanner.CombatScannerWindow;
         Controls.Alignment tacticalBattleScannerAlignment = tacticalBattleScanner.Alignment;
@@ -574,7 +614,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         StrategicMap? combatMapStrategicMap = UI.Engine.StrategicMapOrNull;
         if (combatMapStrategicMap is not null)
         {
-            tacticalBattleScanner.Visible = combatMapStrategicMap.CombatMap is not null && UI.MapWindow.MainWindow.Visible;
+            Show(tacticalBattleScanner, isVisible: combatMapStrategicMap.CombatMap is not null && UI.MapWindow.MainWindow.Visible);
         }
 
         Window tacticalBattleUnit = UI.CombatUnitInfo.MainWindow;
@@ -584,7 +624,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
         tacticalBattleUnit.WinHeight = sizes.BattleUnitHeight;
         tacticalBattleUnit.WinWidth = tacticalBattleScanner.WinWidth;
-        tacticalBattleUnit.Visible = false;
+        Close(tacticalBattleUnit);
 
         Controls.Alignment mapAlignment = UI.MapWindow.MainWindow.Alignment;
         mapAlignment.AlignHeight = AlignHeight.Both;
@@ -616,6 +656,23 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
         FinishLayoutReset();
         Manager.Aligned = false;
+
+        void Close(Window window)
+        {
+            if (closesWindows)
+            {
+                window.Visible = false;
+            }
+        }
+
+        // A window that gets the same value again goes in front of the others.
+        void Show(Window window, bool isVisible)
+        {
+            if (closesWindows || window.Visible != isVisible)
+            {
+                window.Visible = isVisible;
+            }
+        }
     }
 
     // The first layout for an image with this height.

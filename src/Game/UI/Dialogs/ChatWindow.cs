@@ -24,6 +24,12 @@ public sealed partial class ChatWindow(UIContext ui) : UIModule(ui)
 
     public bool ScrollPending { get; set; }
 
+    public override void Loaded()
+    {
+        base.Loaded();
+        ChatMemo.EndsWithNewest = true;
+    }
+
     // AOWChatWin.pas:47
     public void MinClick()
     {

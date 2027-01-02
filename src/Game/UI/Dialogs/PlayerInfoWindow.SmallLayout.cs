@@ -8,6 +8,7 @@ public sealed partial class PlayerInfoWindow
     public override void Loaded()
     {
         base.Loaded();
+        EventList.EndsWithNewest = true;
         MainWindow.SmallLayout = () =>
         {
             SidePanelStack.ArrangePanel(MainWindow, removed: [NamedControl("Min")], kept: [NamedControl("Center"), NamedControl("Help")]);

@@ -35,6 +35,9 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     /// <summary>The fade loses this much on each update.</summary>
     private const int FadeStep = 6;
 
+    /// <summary>The faction panel cell without a chosen faction.</summary>
+    private const int ChoiceTexture = 0;
+
     /// <summary>The faction panel cell of the Keepers.</summary>
     private const int KeepersTexture = 1;
 
@@ -183,7 +186,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
                     TopLabel.Visible = true;
                     string chooseFaction = UI.Engine.TranslateResourceString(LobbyText.ChooseFactionText);
                     TopLabel.Text = chooseFaction;
-                    FactionPanel.ImageLibraryIndexTexture = 0;
+                    FactionPanel.ImageLibraryIndexTexture = ChoiceTexture;
                 }
                 else
                 {
@@ -197,7 +200,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
                         TopLabel.Visible = true;
                         string chooseFaction = UI.Engine.TranslateResourceString(LobbyText.ChooseFactionText);
                         TopLabel.Text = chooseFaction;
-                        FactionPanel.ImageLibraryIndexTexture = 0;
+                        FactionPanel.ImageLibraryIndexTexture = ChoiceTexture;
                     }
                 }
             }

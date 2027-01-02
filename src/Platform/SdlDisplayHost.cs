@@ -671,8 +671,16 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
         if (changed && _events is { } sink)
         {
-            CallHandler(() => _pen.DisplayChanged(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
+            GlassChanged(SDL_GetTicksNS() / 1_000_000, sink);
         }
+    }
+
+    // The place of a pen, a finger or a pinch belongs to the old image.
+    private void GlassChanged(ulong milliseconds, IDisplayEvents sink)
+    {
+        CallHandler(() => _pen.DisplayChanged(milliseconds, Viewport, sink));
+        CallHandler(() => _touch.DisplayChanged(milliseconds, Viewport, sink));
+        _view.ReleaseFingers();
     }
 
     public (int Width, int Height) DesktopSize
@@ -773,7 +781,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         LogGeometry("picture size");
         if (_events is { } sink)
         {
-            CallHandler(() => _pen.DisplayChanged(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
+            GlassChanged(SDL_GetTicksNS() / 1_000_000, sink);
         }
 
         CreateTexture();
@@ -1489,7 +1497,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         SDL_Event sdlEvent;
         bool closeRequested = false;
         // A queued event is judged by its own time. A finger still down after the drain is judged by the present time.
-        CallHandler(() => _touch.ReleasePendingTap(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
+        CallHandler(() => _touch.ReleasePendingTap(SDL_GetTicksNS() / 1_000_000, sink));
         while (SDL_PollEvent(&sdlEvent))
         {
             if (sdlEvent.common.timestamp == 0)
@@ -1594,7 +1602,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     // Resize asks full screen to read the real output again.
                     ApplyScale(growWindow: false);
                     CaptureOrdinaryWindowSize();
-                    CallHandler(() => _pen.DisplayChanged(queuedMilliseconds, Viewport, sink));
+                    GlassChanged(queuedMilliseconds, sink);
                     (int width, int height) = ClientSize;
                     CallHandler(() => sink.Resize(width, height));
                     LogGeometry("window size");
