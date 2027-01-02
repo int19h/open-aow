@@ -44,16 +44,17 @@ public static class ResumeSave
         string gameIdentity = campaign is null ? ResumeGameState.IdentityOf(map) : ResumeGameState.IdentityOf(campaign);
         string logicalPath = LogicalPathFor(engine);
         string? realSaveHash = HashOf(realFileName);
+        byte[]? previous = ReadBytes(logicalPath);
         if (campaign is not null)
         {
-            engine.WriteCampaignPostmortem(logicalPath, resumeFileName: realFileName, resumeSaveHash: realSaveHash);
+            engine.WriteCampaignPostmortem(logicalPath, resumeFileName: realFileName, resumeSaveHash: realSaveHash, shouldReplace: bytes => previous is null || !previous.AsSpan().SequenceEqual(bytes));
         }
         else
         {
             bool modified = map.Status.Contains(HexSpriteMapStatuses.Modified);
             try
             {
-                engine.SaveHsm(logicalPath, progress: null, profile: GameProfile.WorldMap, resumeFileName: realFileName, resumeSaveHash: realSaveHash);
+                engine.SaveHsm(logicalPath, progress: null, profile: GameProfile.WorldMap, resumeFileName: realFileName, resumeSaveHash: realSaveHash, shouldReplace: bytes => previous is null || !previous.AsSpan().SequenceEqual(bytes));
             }
             finally
             {
@@ -117,12 +118,26 @@ public static class ResumeSave
         }
 
         string identity = engine.Campaign is { } campaign ? ResumeGameState.IdentityOf(campaign) : ResumeGameState.IdentityOf(map);
-        DateTime? realSaveTime = RtlHost.Files.LastWriteTime(FileBoundary.ReadName(resume.RealFileName));
+        string realName = FileBoundary.ReadName(resume.RealFileName);
+        bool realSaveChanged = RtlHost.Files.FileExists(realName) && resume.RealSaveHash != HashOf(resume.RealFileName);
+        DateTime? realSaveTime = RtlHost.Files.LastWriteTime(realName);
         DateTime? resumeTime = RtlHost.Files.LastWriteTime(resume.LogicalPath);
-        if (resume.GameIdentity != identity || resume.RealSaveHash != HashOf(resume.RealFileName) || (realSaveTime is not null && resumeTime is not null && realSaveTime.Value.ToUniversalTime() > resumeTime.Value.ToUniversalTime()))
+        if (resume.GameIdentity != identity || realSaveChanged || (realSaveTime is not null && resumeTime is not null && realSaveTime.Value.ToUniversalTime() > resumeTime.Value.ToUniversalTime()))
         {
             _ = RtlHost.Files.DeleteFile(resume.LogicalPath);
         }
+    }
+
+    private static byte[]? ReadBytes(string fileName)
+    {
+        if (!RtlHost.Files.FileExists(fileName))
+        {
+            return null;
+        }
+        using Stream stream = RtlHost.Files.Open(fileName, mode: FileOpenMode.Read | FileOpenMode.ShareDenyWrite);
+        using MemoryStream memory = new();
+        stream.CopyTo(memory);
+        return memory.ToArray();
     }
 
     private static string? HashOf(string fileName)

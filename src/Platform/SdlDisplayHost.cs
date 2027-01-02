@@ -56,7 +56,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
     private readonly int _thread = Environment.CurrentManagedThreadId;
 
-    private SDL_Window* Window { get; set; }
+    private SDL_Window* _window;
 
     private SDL_Renderer* _renderer;
     private SDL_Texture* _texture;
@@ -107,7 +107,6 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
     private bool SessionEnding { get; set; }
 
-    internal SDL_Window* WindowForSessionEnd => Window;
     internal Action? SessionEnded { get; set; }
 
     public bool IsClosed { get; private set; }
@@ -180,17 +179,18 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             _height = _minimumHeight = height;
             // The window starts hidden at the minimum image, takes its size at the scale and its place
             // on the desktop below, and shows only then, so no small window flashes first.
-            Window = SDL_CreateWindow(title, w: width, h: height, flags: SDL_WindowFlags.SDL_WINDOW_RESIZABLE | SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WindowFlags.SDL_WINDOW_HIDDEN);
-            if (Window is null)
+            _window = SDL_CreateWindow(title, w: width, h: height, flags: SDL_WindowFlags.SDL_WINDOW_RESIZABLE | SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WindowFlags.SDL_WINDOW_HIDDEN);
+            if (_window is null)
             {
                 throw Error();
             }
-            _sessionEnd = SessionEndSource.FactoryForTests(this, EndSession);
+            nint nativeWindow = SDL_GetPointerProperty(SDL_GetWindowProperties(_window), name: SDL_PROP_WINDOW_WIN32_HWND_POINTER, default_value: 0);
+            _sessionEnd = SessionEndSource.FactoryForTests(nativeWindow, SaveSession, EndSession);
 
             // The window icon is decoration. A driver that declines it, and a damaged PNG, leave the game running.
-            ApplyWindowIcon(Window);
+            ApplyWindowIcon(_window);
 
-            _renderer = SDL_CreateRenderer(Window, name: (byte*)null);
+            _renderer = SDL_CreateRenderer(_window, name: (byte*)null);
             if (_renderer is null)
             {
                 throw Error();
@@ -211,19 +211,19 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             {
                 int pointWidth = ToPoints(checked(width * Scale));
                 int pointHeight = ToPoints(checked(height * Scale));
-                Check(SDL_SetWindowSize(Window, w: pointWidth, h: pointHeight));
+                Check(SDL_SetWindowSize(_window, w: pointWidth, h: pointHeight));
                 PlaceWindow(pointWidth, pointHeight);
             }
 
             if (OperatingSystem.IsAndroid())
             {
                 // This hides the system's bars. The image follows the window, as a desktop window's does.
-                Check(SDL_SetWindowFullscreen(Window, fullscreen: true));
+                Check(SDL_SetWindowFullscreen(_window, fullscreen: true));
             }
 
             if (!hidden)
             {
-                Check(SDL_ShowWindow(Window));
+                Check(SDL_ShowWindow(_window));
                 _isShown = true;
             }
 
@@ -232,7 +232,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             CreateTexture();
             if (HasFocus && !IsMobile)
             {
-                Check(SDL_StartTextInput(Window));
+                Check(SDL_StartTextInput(_window));
             }
         }
         catch
@@ -292,7 +292,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     private (int Width, int Height) WindowPixelSize()
     {
         int width, height;
-        Check(SDL_GetWindowSizeInPixels(Window, w: &width, h: &height));
+        Check(SDL_GetWindowSizeInPixels(_window, w: &width, h: &height));
         return (width, height);
     }
 
@@ -312,14 +312,14 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         (int desktopWidth, int desktopHeight) = DesktopSize;
         (int pixelWidth, int pixelHeight) = WindowPixelSize();
         int pointWidth, pointHeight;
-        Check(SDL_GetWindowSize(Window, w: &pointWidth, h: &pointHeight));
+        Check(SDL_GetWindowSize(_window, w: &pointWidth, h: &pointHeight));
         HostLog.Information(RtlHost.Logger, text: $"SDL: {reason}: desktop {desktopWidth} by {desktopHeight} pixels, window {pointWidth} by {pointHeight} points and {pixelWidth} by {pixelHeight} pixels, picture {_width} by {_height}, scale {Scale}");
     }
 
     // Window coordinates for a size in pixels, rounded up so that the window holds the pixels.
     private int ToPoints(int pixels)
     {
-        float density = SDL_GetWindowPixelDensity(Window);
+        float density = SDL_GetWindowPixelDensity(_window);
         return density > 0 ? (int)Math.Ceiling(pixels / density) : pixels;
     }
 
@@ -330,7 +330,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         SystemWindow?.SetSmallest(checked(_minimumWidth * _minimumScale), checked(_minimumHeight * _minimumScale));
         if (!IsMobile)
         {
-            Check(SDL_SetWindowMinimumSize(Window, min_w: ToPoints(checked(_minimumWidth * _minimumScale)), min_h: ToPoints(checked(_minimumHeight * _minimumScale))));
+            Check(SDL_SetWindowMinimumSize(_window, min_w: ToPoints(checked(_minimumWidth * _minimumScale)), min_h: ToPoints(checked(_minimumHeight * _minimumScale))));
         }
     }
 
@@ -340,14 +340,14 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     private int FittingScale(int requested)
     {
         SDL_Rect usable;
-        if (!SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(Window), rect: &usable))
+        if (!SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(_window), rect: &usable))
         {
             HostLog.Information(RtlHost.Logger, text: $"SDL: desktop usable area unknown ({SDL_GetError()}), the run keeps scale {requested}");
             return requested;
         }
 
         (int top, int left, int bottom, int right, bool measured) = WindowFrame();
-        float density = SDL_GetWindowPixelDensity(Window);
+        float density = SDL_GetWindowPixelDensity(_window);
         int scale = FittingScale(requested, usableWidth: usable.w, usableHeight: usable.h, top, left, bottom, right, density, _minimumWidth, _minimumHeight);
         HostLog.Information(RtlHost.Logger, text: $"SDL: usable area {usable.w} by {usable.h} points, window frame {(measured ? "measured" : "unknown, allowance")} top {top} left {left} bottom {bottom} right {right}, density {density}, scale {scale}");
         return scale;
@@ -365,7 +365,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             return;
         }
 
-        _ = SDL_SyncWindow(Window);
+        _ = SDL_SyncWindow(_window);
         (int width, int height, bool sizeApplied) = SizeForPlace(requestedWidth, requestedHeight, readSize: ReadSize, pump: SDL_PumpEvents);
         if (!sizeApplied)
         {
@@ -374,7 +374,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             height = requestedHeight;
         }
 
-        SDL_DisplayID display = SDL_GetDisplayForWindow(Window);
+        SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
         SDL_Rect usable;
         bool placed;
         if (!SDL_GetDisplayUsableBounds(display, rect: &usable))
@@ -389,7 +389,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             placed = TryPlace(x, y);
         }
 
-        if (placed && sizeApplied && !SDL_SyncWindow(Window))
+        if (placed && sizeApplied && !SDL_SyncWindow(_window))
         {
             HostLog.Information(RtlHost.Logger, text: $"SDL: the window place was not applied ({SyncDetail()})");
         }
@@ -397,7 +397,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         (int Width, int Height) ReadSize()
         {
             int readWidth, readHeight;
-            Check(SDL_GetWindowSize(Window, w: &readWidth, h: &readHeight));
+            Check(SDL_GetWindowSize(_window, w: &readWidth, h: &readHeight));
             return (readWidth, readHeight);
         }
     }
@@ -456,7 +456,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     // A false place with that refusal keeps the compositor's place. Any other false result is an error.
     private bool TryPlace(int x, int y)
     {
-        if (SDL_SetWindowPosition(Window, x, y))
+        if (SDL_SetWindowPosition(_window, x, y))
         {
             return true;
         }
@@ -480,7 +480,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     private (int Top, int Left, int Bottom, int Right, bool Measured) WindowFrame()
     {
         int top, left, bottom, right;
-        return SDL_GetWindowBordersSize(Window, top: &top, left: &left, bottom: &bottom, right: &right)
+        return SDL_GetWindowBordersSize(_window, top: &top, left: &left, bottom: &bottom, right: &right)
             ? (top, left, bottom, right, true)
             : (FrameAllowanceTop, FrameAllowanceEdge, FrameAllowanceEdge, FrameAllowanceEdge, false);
     }
@@ -518,7 +518,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     }
 
     // The output pixels of a point of the display. The zoom of a phone's view makes each pixel of the image larger.
-    private float PixelsPerPoint => (SDL_GetWindowDisplayScale(Window) is > 0 and var scale ? scale : 1) / _view.Zoom;
+    private float PixelsPerPoint => (SDL_GetWindowDisplayScale(_window) is > 0 and var scale ? scale : 1) / _view.Zoom;
 
     private (int X, int Y, bool Inside) Map(float x, float y)
     {
@@ -631,7 +631,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             int targetHeight = Math.Max(pixelHeight, _minimumHeight * _minimumScale);
             if (targetWidth != pixelWidth || targetHeight != pixelHeight)
             {
-                Check(SDL_SetWindowSize(Window, w: ToPoints(targetWidth), h: ToPoints(targetHeight)));
+                Check(SDL_SetWindowSize(_window, w: ToPoints(targetWidth), h: ToPoints(targetHeight)));
             }
         }
 
@@ -651,7 +651,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 return systemWindow.ScreenPixels;
             }
 
-            SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(Window));
+            SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(_window));
             return mode is null
                 ? throw Error()
                 : ((int Width, int Height))((int)(mode->w * mode->pixel_density), (int)(mode->h * mode->pixel_density));
@@ -669,13 +669,13 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
     public void Reveal()
     {
-        if (_isShown || !CanRevealWhenAsked || IsDisposed || Window is null)
+        if (_isShown || !CanRevealWhenAsked || IsDisposed || _window is null)
         {
             return;
         }
 
         OnThread();
-        Check(SDL_ShowWindow(Window));
+        Check(SDL_ShowWindow(_window));
         _isShown = true;
     }
 
@@ -708,7 +708,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         get
         {
             OnThread();
-            return HasFocusForTests ?? ((SDL_GetWindowFlags(Window) & SDL_WindowFlags.SDL_WINDOW_INPUT_FOCUS) != 0);
+            return HasFocusForTests ?? ((SDL_GetWindowFlags(_window) & SDL_WindowFlags.SDL_WINDOW_INPUT_FOCUS) != 0);
         }
     }
 
@@ -717,7 +717,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         get
         {
             OnThread();
-            return !IsMobile && (SDL_GetWindowFlags(Window) & SDL_WindowFlags.SDL_WINDOW_FULLSCREEN) != 0;
+            return !IsMobile && (SDL_GetWindowFlags(_window) & SDL_WindowFlags.SDL_WINDOW_FULLSCREEN) != 0;
         }
         set
         {
@@ -727,12 +727,12 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 return;
             }
 
-            Check(SDL_SetWindowFullscreen(Window, fullscreen: value));
+            Check(SDL_SetWindowFullscreen(_window, fullscreen: value));
             // Wayland applies the state at the next configure. Wait for it so the first frame is not
             // presented in the old state. X11 reports a failed sync here, so only Wayland waits.
             if (SDL_GetCurrentVideoDriver() == "wayland")
             {
-                Check(SDL_SyncWindow(Window));
+                Check(SDL_SyncWindow(_window));
             }
 
             LogGeometry(value ? "entered full screen" : "left full screen");
@@ -769,7 +769,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             return HasFocus && _touch.Pointer is { } finger ? Viewport.Map(finger.X, finger.Y) : (-1, -1, false);
         }
 
-        if (!HasFocus || !(MouseFocusForTests ?? (SDL_GetMouseFocus() == Window)))
+        if (!HasFocus || !(MouseFocusForTests ?? (SDL_GetMouseFocus() == _window)))
         {
             return (-1, -1, false);
         }
@@ -789,7 +789,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         get
         {
             OnThread();
-            return SDL_GetPointerProperty(SDL_GetWindowProperties(Window), name: SDL_PROP_WINDOW_UIKIT_WINDOW_POINTER, default_value: 0);
+            return SDL_GetPointerProperty(SDL_GetWindowProperties(_window), name: SDL_PROP_WINDOW_UIKIT_WINDOW_POINTER, default_value: 0);
         }
     }
 
@@ -977,7 +977,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             SDL_MessageBoxData box = new()
             {
                 flags = kind | SDL_MessageBoxFlags.SDL_MESSAGEBOX_BUTTONS_LEFT_TO_RIGHT,
-                window = _isShown ? Window : null,
+                window = _isShown ? _window : null,
                 title = (byte*)title,
                 message = (byte*)text,
                 numbuttons = buttons.Length,
@@ -1201,7 +1201,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
     public void CallInputHandler(Action handler) => CallHandler(handler);
 
-    public bool TextInputShown => IsMobile && SDL_TextInputActive(Window);
+    public bool TextInputShown => IsMobile && SDL_TextInputActive(_window);
 
     public void ShowTextInput(int top, int bottom)
     {
@@ -1212,7 +1212,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         }
 
         // The player may have closed the keyboard, which SDL does not always hear of. A new start shows it again.
-        Check(SDL_StopTextInput(Window));
+        Check(SDL_StopTextInput(_window));
         if (OperatingSystem.IsIOS())
         {
             // SDL knows the height of this keyboard and moves its view up when it covers the field.
@@ -1220,7 +1220,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             Check(SDL_RenderCoordinatesToWindow(_renderer, x: 0, y: _view.GlassRow(top, Viewport), window_x: &left, window_y: &upper));
             Check(SDL_RenderCoordinatesToWindow(_renderer, x: Viewport.OutputWidth, y: _view.GlassRow(bottom, Viewport), window_x: &right, window_y: &lower));
             SDL_Rect area = new() { x = (int)left, y = (int)upper, w = (int)(right - left), h = (int)(lower - upper) };
-            Check(SDL_SetTextInputArea(Window, rect: &area, cursor: 0));
+            Check(SDL_SetTextInputArea(_window, rect: &area, cursor: 0));
         }
 
         SDL_PropertiesID properties = SDL_CreateProperties();
@@ -1228,7 +1228,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         {
             _ = SDL_SetBooleanProperty(properties, name: SDL_PROP_TEXTINPUT_AUTOCORRECT_BOOLEAN, value: false);
             _ = SDL_SetBooleanProperty(properties, name: SDL_PROP_TEXTINPUT_MULTILINE_BOOLEAN, value: false);
-            Check(SDL_StartTextInputWithProperties(Window, props: properties));
+            Check(SDL_StartTextInputWithProperties(_window, props: properties));
         }
         finally
         {
@@ -1246,7 +1246,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         OnThread();
         if (TextInputShown)
         {
-            Check(SDL_StopTextInput(Window));
+            Check(SDL_StopTextInput(_window));
         }
     }
 
@@ -1287,7 +1287,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     private void Pinch(SDL_EventType type, SDL_PinchFingerEvent pinch)
     {
         // macOS names no window.
-        if (pinch.windowID != 0 && pinch.windowID != SDL_GetWindowID(Window))
+        if (pinch.windowID != 0 && pinch.windowID != SDL_GetWindowID(_window))
         {
             return;
         }
@@ -1322,7 +1322,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     {
         // A finger's place is a fraction of the window.
         int windowWidth, windowHeight;
-        Check(SDL_GetWindowSize(Window, w: &windowWidth, h: &windowHeight));
+        Check(SDL_GetWindowSize(_window, w: &windowWidth, h: &windowHeight));
         float glassX, glassY;
         Check(SDL_RenderCoordinatesFromWindow(_renderer, fingerEvent.x * windowWidth, fingerEvent.y * windowHeight, &glassX, &glassY));
         ulong finger = (ulong)fingerEvent.fingerID;
@@ -1420,37 +1420,37 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
                 continue;
             }
-            if (type is >= SDL_EVENT_WINDOW_FIRST and <= SDL_EVENT_WINDOW_LAST && sdlEvent.window.windowID != SDL_GetWindowID(Window))
+            if (type is >= SDL_EVENT_WINDOW_FIRST and <= SDL_EVENT_WINDOW_LAST && sdlEvent.window.windowID != SDL_GetWindowID(_window))
             {
                 continue;
             }
 
-            if (type is SDL_EVENT_KEY_DOWN or SDL_EVENT_KEY_UP && sdlEvent.key.windowID != SDL_GetWindowID(Window))
+            if (type is SDL_EVENT_KEY_DOWN or SDL_EVENT_KEY_UP && sdlEvent.key.windowID != SDL_GetWindowID(_window))
             {
                 continue;
             }
 
-            if (type == SDL_EVENT_TEXT_INPUT && sdlEvent.text.windowID != SDL_GetWindowID(Window))
+            if (type == SDL_EVENT_TEXT_INPUT && sdlEvent.text.windowID != SDL_GetWindowID(_window))
             {
                 continue;
             }
 
-            if (type == SDL_EVENT_MOUSE_MOTION && sdlEvent.motion.windowID != SDL_GetWindowID(Window))
+            if (type == SDL_EVENT_MOUSE_MOTION && sdlEvent.motion.windowID != SDL_GetWindowID(_window))
             {
                 continue;
             }
 
-            if (type is SDL_EVENT_MOUSE_BUTTON_DOWN or SDL_EVENT_MOUSE_BUTTON_UP && sdlEvent.button.windowID != SDL_GetWindowID(Window))
+            if (type is SDL_EVENT_MOUSE_BUTTON_DOWN or SDL_EVENT_MOUSE_BUTTON_UP && sdlEvent.button.windowID != SDL_GetWindowID(_window))
             {
                 continue;
             }
 
-            if (type == SDL_EVENT_MOUSE_WHEEL && sdlEvent.wheel.windowID != SDL_GetWindowID(Window))
+            if (type == SDL_EVENT_MOUSE_WHEEL && sdlEvent.wheel.windowID != SDL_GetWindowID(_window))
             {
                 continue;
             }
 
-            if (type is >= SDL_EVENT_PEN_FIRST and <= SDL_EVENT_PEN_LAST && sdlEvent.pmotion.windowID != SDL_GetWindowID(Window))
+            if (type is >= SDL_EVENT_PEN_FIRST and <= SDL_EVENT_PEN_LAST && sdlEvent.pmotion.windowID != SDL_GetWindowID(_window))
             {
                 continue;
             }
@@ -1471,13 +1471,13 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 case SDL_EVENT_WINDOW_FOCUS_GAINED:
                     if (!IsMobile)
                     {
-                        Check(SDL_StartTextInput(Window));
+                        Check(SDL_StartTextInput(_window));
                     }
 
                     CallHandler(() => sink.FocusChanged(true));
                     break;
                 case SDL_EVENT_WINDOW_FOCUS_LOST:
-                    Check(SDL_StopTextInput(Window));
+                    Check(SDL_StopTextInput(_window));
                     _pendingPencil.Clear();
                     CallHandler(() => _pen.Cancel(queuedMilliseconds, Viewport, sink));
                     CallHandler(() => _input.Leave(sink));
@@ -1880,14 +1880,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         }
     }
 
-    private void EndSession()
+    private void SaveSession()
     {
-        if (SessionEnding)
-        {
-            return;
-        }
-
-        SessionEnding = true;
         try
         {
             Suspending?.Invoke();
@@ -1896,6 +1890,17 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         {
             LogOnly(error, location: "SdlDisplayHost.EndSession");
         }
+    }
+
+    private void EndSession()
+    {
+        if (SessionEnding)
+        {
+            return;
+        }
+
+        SessionEnding = true;
+        SaveSession();
         try
         {
             SessionEnded?.Invoke();
@@ -1994,9 +1999,9 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             SDL_DestroyRenderer(_renderer);
         }
 
-        if (Window is not null)
+        if (_window is not null)
         {
-            SDL_DestroyWindow(Window);
+            SDL_DestroyWindow(_window);
         }
 
         SDL_Quit();
@@ -2004,7 +2009,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         FailIconLoadForTests = false;
         TouchIsPhoneForTests = null;
         HasMouseForTests = null;
-        Window = null;
+        _window = null;
         _renderer = null;
         _texture = null;
         IsDisposed = true;

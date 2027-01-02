@@ -38,8 +38,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     private readonly bool _allowsResume;
     private bool _resumeWritesAllowed;
     private bool _ownsResume;
-    private (string Identity, int Day, PlayerId? Seat, int Token, int Random, bool Modified)? _lastSuspend;
-    private string? _lastSuspendPath;
+    private bool _systemEnded;
     private DateTime? _resumeWriteTime;
     private bool _created;
     private WindowState _windowState;
@@ -118,7 +117,11 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         {
             // A phone ends the game in the background without Dispose.
             window.Suspending = Suspend;
-            window.SessionEnded = () => IsClosed = true;
+            window.SessionEnded = () =>
+            {
+                _systemEnded = true;
+                IsClosed = true;
+            };
         }
 
         _ = Display.ActivateDisplayController(WinDisplayController);
@@ -890,7 +893,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         {
             SaveSettings();
         }
-        if (_ownsResume)
+        if (_ownsResume && !_systemEnded)
         {
             try
             {
@@ -922,18 +925,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             return;
         }
 
-        StrategicMap map = UI.Engine.StrategicMap;
-        string identity = UI.Engine.Campaign is { } campaign ? ResumeGameState.IdentityOf(campaign) : ResumeGameState.IdentityOf(map);
-        (string Identity, int Day, PlayerId? Seat, int Token, int Random, bool Modified) fingerprint =
-            (identity, map.Day, map.SeatedPlayer, map.TokenManager.TokenExecutor.TokenCounter, UI.Engine.Random.Seed, Modified: map.Status.Contains(HexSpriteMapStatuses.Modified));
-        if (_lastSuspend == fingerprint && _lastSuspendPath is not null && File.Exists(_lastSuspendPath))
-        {
-            return;
-        }
-
         ResumeSaveInfo written = ResumeSave.WriteSnapshot(UI.Engine);
-        _lastSuspend = fingerprint;
-        _lastSuspendPath = written.Path;
         _resumeWriteTime = RtlHost.Files.LastWriteTime(written.LogicalPath);
         _ownsResume = true;
     }

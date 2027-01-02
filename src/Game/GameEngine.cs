@@ -540,7 +540,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
 
     // A postmortem or resume stores the campaign and leaves its held map and the modified flag as they were, on
     // success and on a throw. With no strategic map, the file gets the map that the campaign holds.
-    internal void WriteCampaignPostmortem(string fileName, string? resumeFileName = null, string? resumeSaveHash = null)
+    internal void WriteCampaignPostmortem(string fileName, string? resumeFileName = null, string? resumeSaveHash = null, Func<byte[], bool>? shouldReplace = null)
     {
         if (Campaign is null)
         {
@@ -553,7 +553,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         try
         {
             Campaign.Map = map is null ? held : WriteNestedMap(progress: null);
-            StoreInFile(fileName, engineObject: Campaign, progress: null, profile: GameProfile.Campaign, resumeFileName: resumeFileName, resumeSaveHash: resumeSaveHash);
+            StoreInFile(fileName, engineObject: Campaign, progress: null, profile: GameProfile.Campaign, resumeFileName: resumeFileName, resumeSaveHash: resumeSaveHash, shouldReplace: shouldReplace);
         }
         finally
         {

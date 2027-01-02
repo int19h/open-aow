@@ -300,7 +300,7 @@ public partial class GameEngine : OwningNode
     // The tree of the map goes to the file boundary, which writes the document, so a failed
     // conversion or write keeps the old file (own-formats.md 4.2). The header's class is the
     // stored class of the map.
-    public virtual void SaveHsm(string fileName, ProgressEvent? progress, GameProfile profile, string? resumeFileName = null, string? resumeSaveHash = null)
+    public virtual void SaveHsm(string fileName, ProgressEvent? progress, GameProfile profile, string? resumeFileName = null, string? resumeSaveHash = null, Func<byte[], bool>? shouldReplace = null)
     {
         if (_hexSpriteMap is not null)
         {
@@ -308,7 +308,7 @@ public partial class GameEngine : OwningNode
             Status |= HexSpriteEngineStatuses.SavingHsm;
             try
             {
-                FileBoundary.Save(fileName, profile: profile, root: _hexSpriteMap, progress: progress, resumeFileName: resumeFileName, resumeSaveHash: resumeSaveHash);
+                FileBoundary.Save(fileName, profile: profile, root: _hexSpriteMap, progress: progress, resumeFileName: resumeFileName, resumeSaveHash: resumeSaveHash, shouldReplace: shouldReplace);
             }
             catch
             {

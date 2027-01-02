@@ -427,7 +427,7 @@ public partial class GameEngine : OwningNode
     // Engine.pas:8985
     // The tree of the object goes to the file boundary, which converts, validates and replaces the
     // file only after the whole document is serialized.
-    public void StoreInFile(string fileName, EngineObject engineObject, ProgressEvent? progress, GameProfile profile, string? resumeFileName = null, string? resumeSaveHash = null) => FileBoundary.Save(fileName, profile: profile, root: engineObject, progress: progress, resumeFileName: resumeFileName, resumeSaveHash: resumeSaveHash);
+    public void StoreInFile(string fileName, EngineObject engineObject, ProgressEvent? progress, GameProfile profile, string? resumeFileName = null, string? resumeSaveHash = null, Func<byte[], bool>? shouldReplace = null) => FileBoundary.Save(fileName, profile: profile, root: engineObject, progress: progress, resumeFileName: resumeFileName, resumeSaveHash: resumeSaveHash, shouldReplace: shouldReplace);
 
     // An engine image in a memory stream at position 0, for the routines that read it.
     public static MemoryStream ImageStream(byte[] image)

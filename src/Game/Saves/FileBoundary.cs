@@ -223,7 +223,7 @@ public static class FileBoundary
     /// set stores in its header. A saved game is compressed where the host asks for it
     /// (IRtlHost.CompressesSaves). A resume file stays open and records its real name in the envelope.
     /// </summary>
-    public static void Save(string fileName, GameProfile profile, EngineObject root, ProgressEvent? progress = null, string? headerName = null, string? resumeFileName = null, string? resumeSaveHash = null)
+    public static void Save(string fileName, GameProfile profile, EngineObject root, ProgressEvent? progress = null, string? headerName = null, string? resumeFileName = null, string? resumeSaveHash = null, Func<byte[], bool>? shouldReplace = null)
     {
         int depth = s_saveDepth.Value;
         s_saveDepth.Value = depth + 1;
@@ -256,7 +256,10 @@ public static class FileBoundary
 
             try
             {
-                Replace(files, fileName, result.Bytes);
+                if (shouldReplace is null || shouldReplace(result.Bytes))
+                {
+                    Replace(files, fileName, result.Bytes);
+                }
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
             {

@@ -17,9 +17,9 @@ public sealed class SessionEndTests(ITestOutputHelper output)
             return;
         }
 
-        Func<SdlDisplayHost, Action, ISessionEndSource> previous = SessionEndSource.FactoryForTests;
+        Func<nint, Action, Action, ISessionEndSource> previous = SessionEndSource.FactoryForTests;
         SessionEndSource.ManualSource manual = new();
-        SessionEndSource.FactoryForTests = (_, _) => manual;
+        SessionEndSource.FactoryForTests = (_, _, _) => manual;
         try
         {
             int saves = 0, closes = 0;
@@ -53,7 +53,7 @@ public sealed class SessionEndTests(ITestOutputHelper output)
     }
 
     [SdlWindowFact]
-    public unsafe void WindowsEndSessionMessagesReachOnlyThisHiddenWindow()
+    public void WindowsEndSessionMessagesReachOnlyThisHiddenWindow()
     {
         if (SdlWindowTestHost.Dispatch(typeof(SessionEndTests), methodName: nameof(WindowsEndSessionMessagesReachOnlyThisHiddenWindow), output: output))
         {
@@ -70,16 +70,96 @@ public sealed class SessionEndTests(ITestOutputHelper output)
             Suspending = () => saves++,
             SessionEnded = () => closes++,
         };
-        nint window = SDL_GetPointerProperty(SDL_GetWindowProperties(host.WindowForSessionEnd), name: SDL_PROP_WINDOW_WIN32_HWND_POINTER, default_value: 0);
+        nint window = WindowHandle();
         Assert.NotEqual(0, window);
 
         Assert.Equal(1, SdlWindowTestHost.SendSessionMessage(window, message: 0x0011, wParam: 0));
         Assert.Equal(1, saves);
-        Assert.Equal(1, closes);
-        Assert.True(host.IsClosed);
+        Assert.Equal(0, closes);
+        Assert.False(host.IsClosed);
         Assert.Equal(0, SdlWindowTestHost.SendSessionMessage(window, message: 0x0016, wParam: 1));
-        Assert.Equal(1, saves);
+        Assert.Equal(2, saves);
         Assert.Equal(1, closes);
+    }
+
+    [SdlWindowFact]
+    public void ACancelledWindowsShutdownKeepsTheGameOpen()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(SessionEndTests), methodName: nameof(ACancelledWindowsShutdownKeepsTheGameOpen), output: output))
+        {
+            return;
+        }
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        int saves = 0, closes = 0;
+        using SdlDisplayHost host = new("OpenAoW test", hidden: true)
+        {
+            Suspending = () => saves++,
+            SessionEnded = () => closes++,
+        };
+        Sink sink = new();
+        nint window = WindowHandle();
+        _ = SdlWindowTestHost.SendSessionMessage(window, message: 0x0011, wParam: 0);
+        _ = SdlWindowTestHost.SendSessionMessage(window, message: 0x0016, wParam: 0);
+        SendQuit();
+        host.PumpEvents(sink);
+        Assert.Equal(1, saves);
+        Assert.Equal(0, closes);
+        Assert.Equal(1, sink.Questions);
+        Assert.False(host.IsClosed);
+    }
+
+    [SdlWindowFact]
+    public void ACancelledMacShutdownMakesLaterCmdQOrdinary()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(SessionEndTests), methodName: nameof(ACancelledMacShutdownMakesLaterCmdQOrdinary), output: output))
+        {
+            return;
+        }
+
+        Func<nint, Action, Action, ISessionEndSource> previous = SessionEndSource.FactoryForTests;
+        SessionEndSource.ManualSource manual = new();
+        SessionEndSource.FactoryForTests = (_, _, _) => manual;
+        try
+        {
+            int saves = 0, closes = 0;
+            using SdlDisplayHost host = new("OpenAoW test", hidden: true)
+            {
+                Suspending = () => saves++,
+                SessionEnded = () => closes++,
+            };
+            Sink sink = new();
+            manual.End();
+            manual.Cancel();
+            SendQuit();
+            host.PumpEvents(sink);
+            Assert.Equal(0, saves);
+            Assert.Equal(0, closes);
+            Assert.Equal(1, sink.Questions);
+            Assert.False(host.IsClosed);
+        }
+        finally
+        {
+            SessionEndSource.FactoryForTests = previous;
+        }
+    }
+
+    private static unsafe nint WindowHandle()
+    {
+        int count;
+        SDL_Window** windows = SDL_GetWindows(&count);
+        try
+        {
+            Assert.Equal(1, count);
+            return SDL_GetPointerProperty(SDL_GetWindowProperties(windows[0]), name: SDL_PROP_WINDOW_WIN32_HWND_POINTER, default_value: 0);
+        }
+        finally
+        {
+            SDL_free(windows);
+        }
     }
 
     private static unsafe void SendQuit()

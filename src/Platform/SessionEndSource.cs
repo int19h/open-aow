@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using SDL;
 using static SDL.SDL3;
 
 namespace Aow.Platform;
@@ -7,16 +9,18 @@ namespace Aow.Platform;
 internal interface ISessionEndSource : IDisposable
 {
     bool IsEnding { get; }
+
+    void Cancel();
 }
 
 internal static unsafe class SessionEndSource
 {
-    internal static Func<SdlDisplayHost, Action, ISessionEndSource> FactoryForTests { get; set; } = Create;
+    internal static Func<nint, Action, Action, ISessionEndSource> FactoryForTests { get; set; } = Create;
 
-    internal static ISessionEndSource Create(SdlDisplayHost host, Action ending)
-        => OperatingSystem.IsWindows() ? new WindowsSource(host, ending)
-            : OperatingSystem.IsMacOS() ? new MacSource(ending)
-            : OperatingSystem.IsLinux() ? new LinuxSource()
+    internal static ISessionEndSource Create(nint nativeWindow, Action save, Action end)
+        => OperatingSystem.IsWindows() ? new WindowsSource(nativeWindow, save, end)
+            : OperatingSystem.IsMacOS() ? new MacSource(end)
+            : OperatingSystem.IsLinux() ? new LinuxSource(end)
             : new ManualSource();
 
     internal sealed class ManualSource : ISessionEndSource
@@ -24,6 +28,8 @@ internal static unsafe class SessionEndSource
         public bool IsEnding { get; private set; }
 
         public void End() => IsEnding = true;
+
+        public void Cancel() => IsEnding = false;
 
         public void Dispose() { }
     }
@@ -33,16 +39,21 @@ internal static unsafe class SessionEndSource
         private readonly PosixSignalRegistration _registration;
         private volatile bool _ending;
 
-        internal LinuxSource()
+        internal LinuxSource(Action end)
         {
+            _ = end;
             _registration = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
             {
                 _ending = true;
-                context.Cancel = false;
+                context.Cancel = true;
+                SDL_Event quit = new() { type = (uint)SDL_EventType.SDL_EVENT_QUIT };
+                _ = SDL_PushEvent(&quit);
             });
         }
 
         public bool IsEnding => _ending;
+
+        public void Cancel() { }
 
         public void Dispose() => _registration.Dispose();
     }
@@ -50,43 +61,38 @@ internal static unsafe class SessionEndSource
     private sealed class WindowsSource : ISessionEndSource
     {
         private const uint QueryEndSession = 0x0011, EndSession = 0x0016;
-        private const int UserData = -21;
+        private static WindowsSource? s_active;
         private readonly nint _window;
         private readonly nint _previous;
-        private readonly Action _ending;
-        private GCHandle _handle;
+        private readonly Action _save;
+        private readonly Action _end;
 
-        internal WindowsSource(SdlDisplayHost host, Action ending)
+        internal WindowsSource(nint nativeWindow, Action save, Action end)
         {
-            _ending = ending;
-            _window = SDL_GetPointerProperty(SDL_GetWindowProperties(host.WindowForSessionEnd), name: SDL_PROP_WINDOW_WIN32_HWND_POINTER, default_value: 0);
+            _save = save;
+            _end = end;
+            _window = nativeWindow;
             if (_window == 0)
             {
                 throw new InvalidOperationException("SDL did not supply the Win32 window handle.");
             }
-            _handle = GCHandle.Alloc(this);
-            _ = SetWindowLongPtr(_window, index: UserData, value: GCHandle.ToIntPtr(_handle));
-            nint procedure = SetWindowLongPtr(_window, index: -4, value: (nint)(delegate* unmanaged[Cdecl]<nint, uint, nuint, nint, nint>)&WindowProcedure);
-            if (procedure == 0)
-            {
-                _handle.Free();
-                throw new InvalidOperationException("The Win32 window procedure could not be subclassed.");
-            }
-            _previous = procedure;
+            s_active = this;
+            _previous = SetWindowLongPtr(_window, index: -4, value: (nint)(delegate* unmanaged[Cdecl]<nint, uint, nuint, nint, nint>)&WindowProcedure);
         }
 
         public bool IsEnding { get; private set; }
 
+        public void Cancel() => IsEnding = false;
+
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
         private static nint WindowProcedure(nint window, uint message, nuint wParam, nint lParam)
         {
-            nint data = GetWindowLongPtr(window, index: UserData);
-            if (data != 0 && GCHandle.FromIntPtr(data).Target is WindowsSource source)
+            if (s_active is { } source)
             {
                 if (message == QueryEndSession)
                 {
                     source.IsEnding = true;
-                    source._ending();
+                    source._save();
                     return 1;
                 }
                 if (message == EndSession)
@@ -94,7 +100,11 @@ internal static unsafe class SessionEndSource
                     if (wParam != 0)
                     {
                         source.IsEnding = true;
-                        source._ending();
+                        source._end();
+                    }
+                    else
+                    {
+                        source.Cancel();
                     }
                     return 0;
                 }
@@ -105,18 +115,12 @@ internal static unsafe class SessionEndSource
 
         public void Dispose()
         {
-            if (_handle.IsAllocated)
-            {
-                _ = SetWindowLongPtr(_window, index: -4, value: _previous);
-                _ = SetWindowLongPtr(_window, index: UserData, value: 0);
-                _handle.Free();
-            }
+            _ = SetWindowLongPtr(_window, index: -4, value: _previous);
+            s_active = null;
         }
 
         [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
         private static extern nint SetWindowLongPtr(nint window, int index, nint value);
-        [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-        private static extern nint GetWindowLongPtr(nint window, int index);
         [DllImport("user32.dll", EntryPoint = "CallWindowProcW")]
         private static extern nint CallWindowProc(nint previous, nint window, uint message, nuint wParam, nint lParam);
         [DllImport("user32.dll", EntryPoint = "DefWindowProcW")]
@@ -130,10 +134,11 @@ internal static unsafe class SessionEndSource
         private readonly nint _observer;
         private readonly nint _name;
         private nint _observerClass;
+        private long _powerOffDeadline;
 
-        internal MacSource(Action ending)
+        internal MacSource(Action end)
         {
-            _ = ending;
+            _ = end;
             s_active = GCHandle.Alloc(this);
             nint workspace = Send(GetClass("NSWorkspace"), selector: Selector("sharedWorkspace"));
             _center = Send(workspace, selector: Selector("notificationCenter"));
@@ -152,14 +157,16 @@ internal static unsafe class SessionEndSource
             _ = Send(_center, selector: Selector("addObserver:selector:name:object:"), first: _observer, second: Selector("openAoWWillPowerOff:"), third: _name, fourth: 0);
         }
 
-        public bool IsEnding { get; private set; }
+        public bool IsEnding => _powerOffDeadline > Stopwatch.GetTimestamp();
+
+        public void Cancel() => _powerOffDeadline = 0;
 
         [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
         private static void WillPowerOff(nint self, nint selector, nint notification)
         {
             if (s_active.IsAllocated && s_active.Target is MacSource source)
             {
-                source.IsEnding = true;
+                source._powerOffDeadline = Stopwatch.GetTimestamp() + (5 * Stopwatch.Frequency);
             }
         }
 
@@ -175,6 +182,7 @@ internal static unsafe class SessionEndSource
                 DisposeClass(_observerClass);
                 _observerClass = 0;
             }
+            Cancel();
             if (s_active.IsAllocated)
             {
                 s_active.Free();

@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Aow.Formats;
 using Aow.Game.Host;
+using Aow.Game.Magic.Spells;
 using Aow.Game.Saves;
 using Aow.Platform;
 using SDL;
@@ -103,6 +104,170 @@ public sealed class ResumeStartupTests(ITestOutputHelper output)
         finally
         {
             user.Delete(recursive: true);
+        }
+    }
+
+    [InstalledManifestWindowFact]
+    public Task SystemEndKeepsTheResumeForTheNextStart() => RunAlone(PlaySystemEnd);
+
+    private static void PlaySystemEnd(ITestOutputHelper output)
+    {
+        RunSystemEndCase(useWindowsMessages: false);
+        if (OperatingSystem.IsWindows())
+        {
+            RunSystemEndCase(useWindowsMessages: true);
+        }
+    }
+
+    private static void RunSystemEndCase(bool useWindowsMessages)
+    {
+        DirectoryInfo user = Directory.CreateTempSubdirectory("openaow-817-end-");
+        try
+        {
+            new JsonSettingsStore(user.FullName).Write(@"\Software\Triumph Studios\Age of Wonders\General\Skip Intro", value: true);
+            string staged = InstalledSave.Stage(user.FullName);
+            SessionEndSource.ManualSource manual = new();
+            Func<nint, Action, Action, ISessionEndSource> previous = SessionEndSource.FactoryForTests;
+            if (!useWindowsMessages)
+            {
+                SessionEndSource.FactoryForTests = (_, _, _) => manual;
+            }
+            string resume = Path.Combine(user.FullName, "Save", ResumeSave.FileName);
+            try
+            {
+                using (SdlHost host = new(InstalledSave.Root, userDirectory: user.FullName, scale: 1, fullscreen: false, hidden: true, vsync: false))
+                {
+                    RtlHost.InstallHost(host);
+                    MainForm form = MainForm.Create(host.Display, mute: true, audioOutput: false, allowsResume: true);
+                    form.UI.FileDialogWindow.LastFileName = staged;
+                    GameHost.DeferredSetupAction = DeferredSetupAction.OpenSelectedGame;
+                    Run(form, count: 12);
+                    form.UI.Engine.Hooks.SuppressAI = true;
+                    form.UI.NewTurnDialog.Window.Visible = false;
+                    Run(form, count: 4);
+                    Assert.True(ResumeSave.CanWrite(form.UI.Engine, hasOpenDialog: false));
+                    if (useWindowsMessages)
+                    {
+                        nint window = WindowHandle();
+                        _ = SdlWindowTestHost.SendSessionMessage(window, message: 0x0011, wParam: 0);
+                        Assert.False(form.IsClosed);
+                        _ = SdlWindowTestHost.SendSessionMessage(window, message: 0x0016, wParam: 1);
+                    }
+                    else
+                    {
+                        manual.End();
+                        Send(SDL_EventType.SDL_EVENT_QUIT);
+                    }
+                    Run(form, count: 1);
+                    form.Dispose();
+                    Assert.True(File.Exists(resume));
+                }
+
+                using (SdlHost host = new(InstalledSave.Root, userDirectory: user.FullName, scale: 1, fullscreen: false, hidden: true, vsync: false))
+                {
+                    RtlHost.InstallHost(host);
+                    using MainForm form = MainForm.Create(host.Display, mute: true, audioOutput: false, allowsResume: true);
+                    Assert.True(form.UI.ConfirmationDialog.Window.Visible);
+                }
+            }
+            finally
+            {
+                SessionEndSource.FactoryForTests = previous;
+            }
+        }
+        finally
+        {
+            user.Delete(recursive: true);
+        }
+    }
+
+    [InstalledManifestWindowFact]
+    public Task AChangedGameIsWrittenAgainEvenWhenTheOldFingerprintMatches() => RunAlone(PlayChangedGame);
+
+    private static void PlayChangedGame(ITestOutputHelper output)
+    {
+        DirectoryInfo user = Directory.CreateTempSubdirectory("openaow-817-change-");
+        try
+        {
+            new JsonSettingsStore(user.FullName).Write(@"\Software\Triumph Studios\Age of Wonders\General\Skip Intro", value: true);
+            string staged = InstalledSave.Stage(user.FullName);
+            using SdlHost host = new(InstalledSave.Root, userDirectory: user.FullName, scale: 1, fullscreen: false, hidden: true, vsync: false);
+            RtlHost.InstallHost(host);
+            using MainForm form = MainForm.Create(host.Display, mute: true, audioOutput: false, allowsResume: true);
+            form.UI.FileDialogWindow.LastFileName = staged;
+            GameHost.DeferredSetupAction = DeferredSetupAction.OpenSelectedGame;
+            Run(form, count: 12);
+            form.UI.Engine.Hooks.SuppressAI = true;
+            form.UI.NewTurnDialog.Window.Visible = false;
+            Run(form, count: 4);
+            string resume = Path.Combine(user.FullName, "Save", ResumeSave.FileName);
+            Send(SDL_EventType.SDL_EVENT_DID_ENTER_BACKGROUND);
+            byte[] first = File.ReadAllBytes(resume);
+            form.UI.Engine.StrategicMap.Players[form.UI.Engine.StrategicMap.SeatedPlayer].MagicControl.ResearchSpellId = SpellId.Flood;
+            Send(SDL_EventType.SDL_EVENT_DID_ENTER_BACKGROUND);
+            Assert.NotEqual(first, File.ReadAllBytes(resume));
+        }
+        finally
+        {
+            user.Delete(recursive: true);
+        }
+    }
+
+    [InstalledManifestWindowFact]
+    public Task AMissingRealSaveKeepsItsResumeAndAnUnsupportedVersionIsOnlyARefusal() => RunAlone(PlayRefusals);
+
+    private static void PlayRefusals(ITestOutputHelper output)
+    {
+        DirectoryInfo user = Directory.CreateTempSubdirectory("openaow-817-refusal-");
+        try
+        {
+            new JsonSettingsStore(user.FullName).Write(@"\Software\Triumph Studios\Age of Wonders\General\Skip Intro", value: true);
+            string staged = InstalledSave.Stage(user.FullName);
+            using (SdlHost host = new(InstalledSave.Root, userDirectory: user.FullName, scale: 1, fullscreen: false, hidden: true, vsync: false))
+            {
+                RtlHost.InstallHost(host);
+                using MainForm form = MainForm.Create(host.Display, argument: staged, mute: true, audioOutput: false);
+                Run(form, count: 12);
+                form.UI.Engine.Hooks.SuppressAI = true;
+                form.UI.NewTurnDialog.Window.Visible = false;
+                Run(form, count: 4);
+                ResumeSaveInfo written = ResumeSave.WriteSnapshot(form.UI.Engine);
+                File.Delete(staged);
+                ResumeSave.Reconcile(form.UI.Engine);
+                Assert.True(File.Exists(written.Path));
+                string text = File.ReadAllText(written.Path);
+                File.WriteAllText(written.Path, contents: text.Replace("\"$version\": 18", "\"$version\": 19", comparisonType: StringComparison.Ordinal));
+            }
+
+            using (SdlHost host = new(InstalledSave.Root, userDirectory: user.FullName, scale: 1, fullscreen: false, hidden: true, vsync: false))
+            {
+                RtlHost.InstallHost(host);
+                string? message = null;
+                LegacyApplication.MessageHandler = text => message = text;
+                using MainForm form = MainForm.Create(host.Display, mute: true, audioOutput: false, allowsResume: true);
+                Assert.False(form.UI.ConfirmationDialog.Window.Visible);
+                Assert.True(form.UI.TitleScene.Window.Visible);
+                Assert.Contains("cannot be continued", message, comparisonType: StringComparison.Ordinal);
+            }
+        }
+        finally
+        {
+            user.Delete(recursive: true);
+        }
+    }
+
+    private static unsafe nint WindowHandle()
+    {
+        int count;
+        SDL_Window** windows = SDL_GetWindows(&count);
+        try
+        {
+            Assert.Equal(1, count);
+            return SDL_GetPointerProperty(SDL_GetWindowProperties(windows[0]), name: SDL_PROP_WINDOW_WIN32_HWND_POINTER, default_value: 0);
+        }
+        finally
+        {
+            SDL_free(windows);
         }
     }
 

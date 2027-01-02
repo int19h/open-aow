@@ -107,6 +107,7 @@ public sealed class ResumeSaveTests
         _ = game.InstallScenario("atomic.oasg", day: 4);
         ResumeSaveInfo written = ResumeSave.WriteSnapshot(game.Engine);
         byte[] old = File.ReadAllBytes(written.Path);
+        game.Engine.StrategicMap.Day += 1;
         IFileSystem previous = RtlHost.Files;
         RtlHost.Files = new FailingFiles(previous, failure);
         try
