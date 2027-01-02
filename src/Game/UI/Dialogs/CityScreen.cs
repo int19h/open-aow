@@ -18,7 +18,7 @@ using Aow.Game.World.Structures;
 using Aow.Graphics;
 using Aow.Rtl;
 using Aow.Rtl.Host;
-using static Aow.Rtl.DelphiTextCompare;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.UI.Dialogs;
@@ -564,7 +564,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 string producingMerchandise = UI.Engine.TranslateResourceString(GameText.ProducingMerchandiseText);
                 ActiveActionLabel.Text = producingMerchandise;
                 string defaultText = UI.Engine.TranslateResourceString(GameText.DefaultText);
-                ActiveActionTurnsLabel.Text = $"({LowerCase(defaultText)})";
+                ActiveActionTurnsLabel.Text = $"({ShownCase.Lower(defaultText)})";
                 ActiveActionTurnsLabel.TextColor = new Color(118, 131, 103);
                 ActiveActionTurnsBar.Visible = false;
                 CurrentActionImage.CurrentImage = s_merchandise.ActivityImage(City);

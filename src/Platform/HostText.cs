@@ -4,7 +4,7 @@ namespace Aow.Platform;
 
 /// <summary>
 /// The sentences that the hosts show when the game starts or stops (docs/specs/deviations.md section 361). A start that fails
-/// before the settings are read shows them in English.
+/// before the settings are read shows them in the language of a start that saved none.
 /// </summary>
 [PortTexts]
 internal static class HostText

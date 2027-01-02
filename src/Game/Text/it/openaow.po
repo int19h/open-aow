@@ -887,3 +887,8 @@ msgstr "Destinatario: %s"
 #: ResStr
 msgid "Turn mode: %s"
 msgstr "Modalità turno: %s"
+
+#. not checked by a native speaker
+#: AoW/TCityScreen/QueueLB AoW/TProductionScreen/QueueLB
+msgid "Lists unit's abilities"
+msgstr "Mostra la coda di produzione."

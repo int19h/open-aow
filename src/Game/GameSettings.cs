@@ -287,15 +287,12 @@ public sealed partial class GameSettings : DelphiRegistry
         String("General", name: "Language Tag", value: ref tag, mode: ReadWriteMode.Write);
     }
 
-    /// <summary>The saved language. A settings file of the original has only the number.</summary>
-    public string ReadLanguageTag()
-    {
-        string tag = "";
-        String("General", name: "Language Tag", value: ref tag, mode: ReadWriteMode.Read);
-        int languageOrdinal = 0;
-        Int32("General", "Language", ref languageOrdinal, mode: ReadWriteMode.Read);
-        return LocalizationLanguage.IsTag(tag) ? tag : LocalizationLanguage.Tag(languageOrdinal);
-    }
+    /// <summary>The language in use. A settings file of the original has only the number. A file with neither uses the device.</summary>
+    public string ReadLanguageTag() => LocalizationRuntime.ReadTag(RtlHost.Settings);
+
+    /// <summary>The language saved for the next start, or null when the settings saved none.</summary>
+    public string? ReadSavedLanguageTag()
+        => RtlHost.Settings is null || RtlHost.Settings.HasNoSavedLanguage ? null : ReadLanguageTag();
 
     // AoWReg.pas:436
     public int ReadSoundQuality()

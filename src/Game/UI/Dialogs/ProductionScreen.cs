@@ -14,7 +14,7 @@ using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 using Aow.Graphics;
 using Aow.Rtl;
-using static Aow.Rtl.DelphiTextCompare;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.UI.Dialogs;
@@ -370,7 +370,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 string currentActivityText = Place.GetCurrentActivityText();
                 ActiveActionLabel.Text = currentActivityText;
                 string defaultText = UI.Engine.TranslateResourceString(GameText.DefaultText);
-                ActiveActionTurnsLabel.Text = $"({LowerCase(defaultText)})";
+                ActiveActionTurnsLabel.Text = $"({ShownCase.Lower(defaultText)})";
                 ActiveActionTurnsLabel.TextColor = new Color(118, 131, 103);
                 if (Place.HasCurrentActivity)
                 {

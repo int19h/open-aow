@@ -881,3 +881,8 @@ msgid "%s turn left"
 msgid_plural "%s turns left"
 msgstr[0] "Queda %s turno"
 msgstr[1] "Quedan %s turnos"
+
+#. not checked by a native speaker
+#: AoW/TCityScreen/QueueLB AoW/TProductionScreen/QueueLB
+msgid "Lists unit's abilities"
+msgstr "Muestra la cola de producción."

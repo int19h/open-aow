@@ -44,10 +44,44 @@ public static class LocalizationRuntime
     public static string TextFolder
         => DelphiPaths.Combine(StartupDirectory.Length == 0 ? RtlHost.Files.CurrentDirectory : StartupDirectory, name: "Text");
 
+    /// <summary>
+    /// Whether a language folder of the installed game holds text files. Empty means there is no folder. It stays settable
+    /// because the host installs the answer once the game files are in place, and a test installs its own. The folder is
+    /// not known when this type loads.
+    /// </summary>
+    internal static Func<string, bool>? TextFolderHasFiles { get; set; }
+
     /// <summary>The language of the settings. The tag comes first, and a settings file without one still has the number.</summary>
     public static string ReadTag(ISettingsStore? settings)
-        => settings?.Read(LanguageTagKey) is string tag && LocalizationLanguage.IsTag(tag) ? tag
-            : LocalizationLanguage.Tag(settings?.Read(LanguageKey) is int languageNumber ? languageNumber : 1);
+        => settings?.Read(LanguageTagKey) is string tag && LocalizationLanguage.IsTag(tag)
+            ? tag
+            : settings?.Read(LanguageKey) is int languageNumber
+                ? LocalizationLanguage.Tag(languageNumber)
+                : settings is null or { HasNoSavedLanguage: true }
+                    ? FirstStartTag()
+                    : LocalizationLanguage.Tag(1);
+
+    /// <summary>
+    /// The language of a start that saved none. The import screen, the texts shown before the settings are read, and the
+    /// game ask this one function, on each system. It is the language of the device when the port ships it, or when a
+    /// folder of the installed game stores that name, and English otherwise. A folder name is compared as on a file system
+    /// that tells capital letters apart. Before the game files are installed there is no Text folder, so the answer there
+    /// can differ only for a language that the port does not ship.
+    /// </summary>
+    /// <param name="device">The locale of the device. Empty reads <see cref="LocalizationLanguage.DeviceTag"/>.</param>
+    internal static string FirstStartTag(string? device = null)
+    {
+        string? tag = LocalizationLanguage.TagOf(device ?? LocalizationLanguage.DeviceTag());
+        for (; tag is not null; tag = LocalizationLanguage.Next(tag))
+        {
+            if (LocalizationLanguage.IsShipped(tag) || TextFolderHasFiles?.Invoke(tag) == true)
+            {
+                return tag;
+            }
+        }
+
+        return LocalizationLanguage.English;
+    }
 
     /// <summary>
     /// The language of the running game. It is the language of the settings until the player picks another one, and

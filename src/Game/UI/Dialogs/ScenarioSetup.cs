@@ -15,7 +15,6 @@ using Aow.Graphics;
 using Aow.Rtl;
 using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiStrings;
-using static Aow.Rtl.DelphiTextCompare;
 using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.UI.Dialogs;
@@ -513,7 +512,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         if (TurnTimeSlider.Position == 0)
         {
             string noTimer = UI.Engine.TranslateResourceString(s_noTimerText);
-            TurnTimeValueLabel.Text = LowerCase(noTimer);
+            TurnTimeValueLabel.Text = ShownCase.Lower(noTimer);
         }
         else
         {
@@ -531,7 +530,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         if (TurnsSlider.Position == 0)
         {
             string noLimit = UI.Engine.TranslateResourceString(s_noLimitText);
-            TurnsValueLabel.Text = LowerCase(noLimit);
+            TurnsValueLabel.Text = ShownCase.Lower(noLimit);
         }
         else
         {

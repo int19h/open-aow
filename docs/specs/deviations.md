@@ -3942,7 +3942,8 @@ English.
 The sentences that a host shows when the game starts or stops have the language of the game too (`HostText`): a start that
 failed, damaged files of the game or of the player, folders that cannot be made, and the sentence after an error that ends
 the game. A phone shows these sentences in a message box too. Its import screen, which asks for the game files and reports a
-failed import, is English. A failure before the settings are read shows English. The lines of the command line stay English.
+failed import, uses the language of a start that saved none (`texts.md`). A failure before the settings are read uses that
+same language. The lines of the command line stay English.
 
 | layer | handling |
 |---|---|
@@ -4246,4 +4247,16 @@ A message that goes into the logbook or a save is a finished sentence as before,
 |---|---|
 | product tests | `PluralTextTests` checks the rules, a language with three forms in the running game, the sentences in the five languages, and their width |
 | oracle, scenarios, frames | unaffected in English |
+| persistence | unaffected |
+
+## 375. Capitals, a first start, and the production queue (issue 536)
+
+**Original.** The code folds a translated word to small letters, so a German noun loses the capital its translator wrote. A settings value for the language is read and then forced to English. The production queue of the city screen and of the production screen carries the tooltip "Lists unit's abilities", the sentence of the ability list (`data/forms/AoW/CityScreen.txt` and `ProductionScreen.txt`, control `QueueLB`).
+
+**Port.** English still folds those words, so an English game matches the original. Another language keeps the case of its translation. A start with no saved language, including a settings file that was damaged and not adopted, uses one answer for the import screen, for the texts shown before the settings are read, and for the game. That answer is the language of the device, or a folder of that language in the installed game, and otherwise English. A locale of POSIX becomes a tag before the comparison, so `pt_BR.UTF-8` is `pt-BR`. The stored name of the folder is the tag, and a different capital is another folder. Before the game files are installed there is no `Text` folder, so the answer there can differ only for a language that the port does not ship. The message about the damaged file stays. A saved number keeps its old meaning, and 0 stays English. OK in the language row saves the language the row shows when no language is saved yet, also when the player left the row as it was. Cancel saves nothing. The queue says what it shows, in the five languages. The ability list and the lists in the leader setup keep the text of the original. An empty English cell of the dictionary is the source, so a repair written for one control does not replace the same sentence on another control. Each dictionary place keeps one entry. The repair of the queue is its own entry, and it names both places of the queue. A plural row keeps the entry of the port, because that row is another text. An English game shows the new queue sentence, so this one text differs from the original.
+
+| layer | handling |
+|---|---|
+| product tests | `ShownCaseSourceTests` keeps the fold in English and the written case in the other languages, and it reads the game, the platform and the two phone hosts one line at a time. `FirstStartLanguageTests` starts a missing file and a damaged file in the device language, a language folder of the install, a POSIX locale, and a folder whose capitals differ, and it saves the shown language on OK when nothing is saved. `ProductionQueueTextTests` reads the queue sentence in the five languages, keeps the ability list on the dictionary text, keeps one export entry for the queue repair, and keeps a port entry when the only row at that place is plural |
+| oracle, scenarios, frames | unaffected in English, apart from the queue tooltip, which those layers do not picture |
 | persistence | unaffected |

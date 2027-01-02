@@ -82,6 +82,9 @@ public sealed class JsonSettingsStore : ISettingsStore
 
     public bool IsFileUnread { get; }
 
+    public bool HasNoSavedLanguage
+        => !_values.ContainsKey("General/Language") && !_values.ContainsKey("General/Language Tag");
+
     public string? TakeUnreadFile()
     {
         bool isNew = IsFileUnread && !_isUnreadTaken;

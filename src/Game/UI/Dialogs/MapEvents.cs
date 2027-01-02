@@ -19,7 +19,7 @@ using Aow.Game.World.Structures;
 using Aow.Graphics;
 using Aow.Rtl;
 using Aow.Rtl.Host;
-using static Aow.Rtl.DelphiTextCompare;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.LegacyApplication;
 
 namespace Aow.Game.UI.Dialogs;
@@ -872,7 +872,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
                     if (!control.TargetMode.Contains(TargetSelectionModes.ValidateDistance))
                     {
                         string text = dialog.UI.Engine.TranslateResourceString(UnlimitedText);
-                        dialog.TargetLabel.Text = LowerCase(text);
+                        dialog.TargetLabel.Text = ShownCase.Lower(text);
                     }
                     else
                     {

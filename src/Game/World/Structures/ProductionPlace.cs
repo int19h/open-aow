@@ -18,9 +18,9 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiFormat;
 using static Aow.Rtl.DelphiRounding;
-using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.World.Structures;
 
@@ -210,7 +210,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                     : BaseIncome != 0
                         ? AbilityRules.TranslateResourceString(Engine, text: GameText.ProducingMerchandiseText)
                         : AbilityRules.TranslateResourceString(Engine, text: GameText.NoneText)
-                : LowerCase(AbilityRules.TranslateResourceString(Engine, text: GameText.NoneText));
+                : ShownCase.Lower(AbilityRules.TranslateResourceString(Engine, text: GameText.NoneText));
         }
         else
         {
@@ -486,7 +486,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
 
                 MagicSphere magicSphereForText = MagicSphere;
                 string magicSphereText = AbilityRules.TranslateResourceString(Engine, text: GameTables.MagicSphereTexts[(int)magicSphereForText]);
-                _ = names.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_sphereCountFormat), args: [picks.ToString(CultureInfo.InvariantCulture), LowerCase(magicSphereText)]));
+                _ = names.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_sphereCountFormat), args: [picks.ToString(CultureInfo.InvariantCulture), ShownCase.Lower(magicSphereText)]));
                 int spherePower = hasPower || GateSwitches.EmulateOriginalBugs ? picks * PowerPerSpherePick : 0;
                 _ = values.Add(spherePower.ToString(CultureInfo.InvariantCulture));
                 if (GateSwitches.EmulateOriginalBugs && ProducesMerchandise)
