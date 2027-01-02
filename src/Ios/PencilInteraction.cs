@@ -113,7 +113,7 @@ internal sealed class PencilInteraction : IDisposable
             {
                 UIPencilInteractionPhase.Began => PencilSqueezeAction.Begin,
                 UIPencilInteractionPhase.Ended or UIPencilInteractionPhase.Cancelled => PencilSqueezeAction.End,
-                _ => PencilSqueezeAction.Continue,
+                UIPencilInteractionPhase.Changed or _ => PencilSqueezeAction.Continue,
             };
             bool enabled = UIPencilInteraction.PreferredSqueezeAction != UIPencilPreferredAction.Ignore;
             display.PencilSqueeze(action, enabled);
