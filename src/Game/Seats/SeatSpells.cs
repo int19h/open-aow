@@ -168,7 +168,7 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
             Spell spell = cast.Spell;
             bool isNow = cast.DayCount == 0;
             string handle = HandleOf(cast);
-            string target = cast.Target is { } known ? $" {(isNow ? "on" : "for example on")} {known.Name}" : "";
+            string target = cast.Target is { } known ? $" {(isNow ? "on" : "for example on")} {known.Name}" : SeatText.NoSpellTarget;
             string price = caster.Casting() ? "already paid" : SeatView.Line($"{caster.CastingMana(spell)} mana");
             string upkeep = spell.ManaUpkeep > 0 ? SeatView.Line($" and {spell.ManaUpkeep} a day") : "";
             _lines.Add($"{handle} {spell.SpellName}{target}, {price}{upkeep}{(isNow ? "" : SeatView.Line($", ready in {cast.DayCount} days"))}{NoteOf(cast)}: {EffectOf(spell)}");

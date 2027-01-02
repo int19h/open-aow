@@ -833,24 +833,28 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
             return;
         }
 
+        const int requested = 2;
         using Window window = new(scale: 1);
-        window.Host.Scale = 2;
+        window.Host.Scale = requested;
         window.Pump();
-        Assert.Equal(2, window.Host.Scale);
-        Assert.Equal(2, window.Host.RequestedScale);
+        int scale = window.Host.Scale;
+        LogScale("next mouse event", requested: requested, scale: scale);
+        Assert.InRange(scale, low: 1, high: requested);
+        Assert.Equal(requested, window.Host.RequestedScale);
         float density = SDL_GetWindowPixelDensity(SdlWindow());
         SDL_WindowID id = SDL_GetWindowID(SdlWindow());
         SDL_Event motion = new() { motion = new SDL_MouseMotionEvent { type = SDL_EventType.SDL_EVENT_MOUSE_MOTION, windowID = id, x = 100 / density, y = 80 / density } };
         Assert.True(SDL_PushEvent(&motion), userMessage: SDL_GetError());
         window.Pump();
-        Assert.Equal((50, 40), window.Sink.Moves[^1]);
+        Assert.Equal((100 / scale, 80 / scale), window.Sink.Moves[^1]);
 
         window.Host.Scale = 1;
         window.Pump();
         SDL_Event secondMotion = new() { motion = new SDL_MouseMotionEvent { type = SDL_EventType.SDL_EVENT_MOUSE_MOTION, windowID = id, x = 400 / density, y = 400 / density } };
         Assert.True(SDL_PushEvent(&secondMotion), userMessage: SDL_GetError());
         window.Pump();
-        Assert.Equal((80, 160), window.Sink.Moves[^1]);
+        (int outputWidth, int outputHeight) = WindowPixels();
+        Assert.Equal((400 - ((outputWidth - 640) / 2), 400 - ((outputHeight - 480) / 2)), window.Sink.Moves[^1]);
     }
 
     private sealed class Dialogs : IDialogService
@@ -993,7 +997,7 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
             Assert.True(host.Display.Fullscreen);
             (int Width, int Height) mode = (host.Display.OutputSize.Width / ranScale, host.Display.OutputSize.Height / ranScale);
             Assert.Equal(mode, BackSurface());
-            Assert.Equal(ranScale, video.Scale);
+            Assert.Equal(ranScale, host.Display.RequestedScale);
             Assert.Equal(ranScale - 1, video.CurrentMode());
 
             // Clearing the box switches back, and the window returns at its size.

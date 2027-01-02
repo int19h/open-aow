@@ -588,6 +588,23 @@ screen on that hidden window and then call `Reveal`, and neither path waits on `
 run exercises the Wayland, X11 or macOS start. The Linux test image unsets `DISPLAY` and
 `WAYLAND_DISPLAY`, and the playtest build is Windows.
 
+A new size of the image keeps what the player looks at (issue 824, `deviations.md` section 380). It
+comes from a turned tablet, a pulled window corner, Alt+Enter, or another scale or mode.
+
+- The pixel of the map in the middle of the map window stays in its middle. The selected army, or the
+  selected unit of a battle, stays in the picture with a hex around it when it was in the picture. The
+  edges of the map limit both.
+- Every size starts from the view that the player chose last, so a row of sizes does not move the map.
+  The size of that view brings it back to the pixel. A scroll, a jump or another level is a new choice.
+- The open windows stay open with their content, in their order, at the places that they have on the new
+  image. A tool tip, and a menu that opened at the pointer, close.
+- The small map draws itself whole at once.
+- A list or a text at its end stays at its end, and every other one keeps its first row. A text that
+  wraps again keeps the line with its first character.
+- A finger that is on the glass does nothing more until it lifts. A tap whose finger lifted before is a
+  click at the place where it was pressed. The magnifier keeps its zoom and the point in the middle of
+  the glass.
+
 Fullscreen uses `SDL_WINDOW_FULLSCREEN` with borderless full screen and never changes the display's
 own video mode. Outside the title and explicit scenes such as the pyre, the back surface is the real
 full-screen output divided by the fitted scale. The picture is centered. Each axis has at most scale
@@ -617,25 +634,28 @@ The manager stays 640 wide, so the menus overflow a surface narrower than 640. N
 menus. The scrolling title image repeats across the full width. `General.ResetLayout` places the
 menu windows on that width. With Large Title Screen off, the full screen title has the game's
 chosen scale and picture size. A windowed title follows the window in both states. The desktop
-dialog disables the title box while full screen is off and keeps its state. Phones and iPads hide
-that box and reclaim its row.
+dialog disables the title box while full screen is off and keeps its state. A title pick waits for
+Apply and keeps the title scene, and closing the dialog discards it. Phones and iPads hide that box and reclaim its row.
 
 `Video/Scale` stores the preferred scale and `Video/Display Mode` stores the full-screen flag.
 `Video/Large Title Screen` stores the title choice. When that key is absent, the old
 `Allow Resolution Switches` value supplies it with the same 0 and 1 meaning. Saving writes only the new
 title key. Without a stored scale the desktop starts at 1 and a phone or tablet starts at its screen
-density. `--scale`, `--fullscreen`, `--windowed` and `--target-device` override the stored values
-for one run. Applying the dialog stores the choices. Alt+Enter stores the mode and leaves a forced
-scale alone.
+density. Default scale, mode and title values are not stored as player choices. Stored choices and
+migrated old choices persist. `--scale`, `--fullscreen`, `--windowed` and `--target-device` override
+the stored values for one run. Applying a real change in the dialog stores the changed choices, and
+untouched Apply records nothing. Alt+Enter stores the mode and leaves a forced scale alone.
 
 An old file without `Video/Scale` keeps its `Display Width` and `Display Height` for migration only.
-The startup takes the whole scale whose desktop division gives that size, or the nearest scale when
-none gives it. Thus 1920 by 1080 on 3840 by 2160 becomes scale 2 with the stored full-screen mode.
-A non-positive legacy size falls back to 640 by 480 before migration. The new writes store only the
-scale and mode. The old pair remains readable without an error and never rules a scene after the
-scale exists. A stored scale that does not fit is capped for the run without rewriting the stored
-preference, and applies again when the larger output returns. An explicit scene keeps the older fit
-rule of deviation 79.
+One normalization handles a missing, zero, negative or damaged pair as 640 by 480 before either
+mode is read. A windowed pair stays at scale 1 and keeps its window size, with dimensions below the
+minimum raised to 640 by 480. Full-screen migration takes the whole scale whose desktop division
+gives that size, or the nearest scale when none gives it. Thus 1920 by 1080 on 3840 by 2160 becomes
+scale 2 with the stored full-screen mode. Phones and tablets ignore the old pair, while a stored
+`Video/Scale` from the player applies on every device. The new writes store only choices and migrated choices. The old pair remains
+readable without an error and never rules a scene after the scale exists. A stored scale
+that does not fit is capped for the run without rewriting the stored preference, and applies again
+when the larger output returns. An explicit scene keeps the older fit rule of deviation 79.
 
 `ShowTitleScene` records that the scene is the title, in a window and in full screen. A switch to
 full screen computes the title size from the output at that moment. The same output check runs
@@ -674,7 +694,7 @@ of the box before Apply. Opening the dialog selects the scale in use and resets 
 stored states. While it stays open, every control follows the live state until the player picks a
 new value. A scale pick stays while its row remains in the list. When an output change removes that
 row, the pick is forgotten and the selection follows the scale in use again. Apply clears the picks,
-and Apply with no change does nothing. On a phone the mode box and its label are hidden and the window gives their
+and Apply with no change does nothing and records no player choice. On a phone the mode box and its label are hidden and the window gives their
 rows back to the layout. On an iPad `IDisplayHost.FullscreenForDialog` reads the system state and
 `FullscreenCapability.ReadOnly` makes the box read-only. A desktop has `Changeable`, a phone has
 `Hidden`. Scaling, Full Screen, Large Title Screen and its tooltip have translations in the port's

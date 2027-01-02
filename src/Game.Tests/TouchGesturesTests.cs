@@ -369,7 +369,7 @@ public sealed class TouchGesturesTests
     // The host releases a pending tap, then settles a hold. A drain with no queued event does both from one time.
     private static void Pump(TouchGestures touch, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
     {
-        touch.ReleasePendingTap(milliseconds, viewport, sink);
+        touch.ReleasePendingTap(milliseconds, sink);
         touch.SettleHold(milliseconds, viewport, sink);
     }
 

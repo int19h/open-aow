@@ -15,10 +15,8 @@ internal static class AppleIcon
     /// <summary>Type code and pixel edge. Two codes can share one PNG when one is the Retina size of a smaller point size.</summary>
     private static readonly (string Code, int Edge)[] s_elements =
     [
-        ("icp4", 16),
-        ("icp5", 32),
+        // macOS renders the small Retina PNGs correctly even at the non-Retina sizes.
         ("ic11", 32),
-        ("icp6", 64),
         ("ic12", 64),
         ("ic07", 128),
         ("ic08", 256),
@@ -28,7 +26,7 @@ internal static class AppleIcon
         ("ic10", 1_024),
     ];
 
-    public static IReadOnlyList<int> Edges { get; } = [16, 32, 64, 128, 256, 512, 1_024];
+    public static IReadOnlyList<int> Edges { get; } = [32, 64, 128, 256, 512, 1_024];
 
     public static byte[] FromDirectory(string iconDirectory)
     {

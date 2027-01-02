@@ -13,6 +13,8 @@
     <ProjectReference Include="../Rtl/Aow.Rtl.csproj" />
     <ProjectReference Include="../Formats/Aow.Formats.csproj" />
     <ProjectReference Include="../Game/Aow.Game.csproj" />
-    <ProjectReference Include="../Platform/Aow.Platform.csproj" />
+    <ProjectReference Include="../Platform/Aow.Platform.csproj">
+      <AdditionalProperties Condition="'$(RuntimeIdentifier)' != ''">AowTargetRid=$(RuntimeIdentifier)</AdditionalProperties>
+    </ProjectReference>
   </ItemGroup>
 </Project>

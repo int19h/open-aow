@@ -1,3 +1,4 @@
+using System.Globalization;
 using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -17,8 +18,12 @@ internal sealed class SeatTowns
     private readonly SeatPlaces _places;
     private readonly List<SeatOffer> _offers = [];
     private readonly List<SeatOffer> _rareOffers = [];
-    private readonly List<string> _works = [];
+    private readonly List<(string Text, bool IsInstallation)> _works = [];
     private readonly List<string> _rareWorks = [];
+
+    /// <summary>A danger names so many units of a town that are ready in time.</summary>
+    private const int LongestDefenseList = 2;
+
     private readonly Dictionary<int, (string Text, string List, string Handles)> _builds = [];
 
     /// <summary>The own places that build units and have no work, also the ones without a unit that they can build now.</summary>
@@ -50,8 +55,9 @@ internal sealed class SeatTowns
     /// <param name="named">The places that an order names. They stay in any case.</param>
     /// <param name="hasPoorSites">Whether the other places that pay nothing are in it.</param>
     /// <param name="hasRareWorks">Whether the works are in it that a town seldom needs.</param>
+    /// <param name="hasInstallations">Whether the towns offer to install a unit.</param>
     /// <param name="sharesBuildLists">Whether a town that builds the same units as an earlier one names that one.</param>
-    public void Read(SeatDangers dangers, IReadOnlySet<int> named, bool hasPoorSites, bool hasRareWorks, bool sharesBuildLists, List<string> lines, List<SeatOffer> offers)
+    public void Read(SeatDangers dangers, IReadOnlySet<int> named, bool hasPoorSites, bool hasRareWorks, bool hasInstallations, bool sharesBuildLists, List<string> lines, List<SeatOffer> offers)
     {
         List<string> otherSites = [];
         List<(int Number, string Text)> poorSites = [];
@@ -62,7 +68,7 @@ internal sealed class SeatTowns
             if (structure is City city)
             {
                 string garrison = SeatUnits.FindArmy(_scout.Map, location: site.Place) is null ? ", no army inside" : "";
-                lines.Add($"{SubjectOf(site)} City {city.GetName()} {place} {WorkText(city.Production)}{_places.PayText(site)}{garrison}{dangers.Text(site.Place)}{(builds.Length == 0 ? IdleText(city) : builds)}");
+                lines.Add($"{SubjectOf(site)} City {city.GetName()} {place} {WorkText(city.Production)}{_places.PayText(site)}{garrison}{UnrestText(city)}{dangers.Text(site.Place)}{(builds.Length == 0 ? IdleText(city) : builds)}");
                 continue;
             }
 
@@ -80,8 +86,8 @@ internal sealed class SeatTowns
 
         AddList("Your other sites", texts: otherSites, lines: lines);
         AddList("Your sites that pay nothing", texts: [.. poorSites.Where(entry => hasPoorSites || named.Contains(entry.Number)).Select(static entry => entry.Text)], lines: lines);
-        lines.AddRange(_works);
-        offers.AddRange(_offers);
+        lines.AddRange(_works.Where(work => hasInstallations || !work.IsInstallation).Select(static work => work.Text));
+        offers.AddRange(_offers.Where(offer => hasInstallations || offer is not SeatInstallOffer));
         if (hasRareWorks)
         {
             lines.AddRange(_rareWorks);
@@ -142,6 +148,25 @@ internal sealed class SeatTowns
         }
 
         return (builds.Count == 0 ? "" : $": {string.Join("; ", values: builds)}", List: string.Join("; ", values: units), Handles: string.Join(' ', values: handles));
+    }
+
+    // The window of the town says it in a word.
+    private static string UnrestText(City city)
+        => city.RebellionChance is not 0 and var chance ? string.Format(CultureInfo.InvariantCulture, format: SeatText.Unrest, arg0: chance) : "";
+
+    /// <summary>The orders at the town that bring walls or a unit within so many days.</summary>
+    public IReadOnlyList<string> DefensesOf(int town, int days, int longestList)
+    {
+        SeatSite site = _scout.FindSite(town)!;
+        SeatWorkOffer[] works = [.. _offers.OfType<SeatWorkOffer>().Where(offer => offer.Place == site.Place)];
+        ProductionControl? production = SeatWorkOffer.FindProduction(_scout.Map, place: site.Place, seat: _scout.Seat);
+        IEnumerable<(string Text, int Days)> builds = from build in works.OfType<SeatBuildOffer>()
+                                                      let time = production!.UnitProductionTime(build.Slot)
+                                                      where time <= days
+                                                      orderby production!.UnitProductionGold(build.Slot) descending
+                                                      select ($"{build.Handle} {build.UnitName}", time);
+        IEnumerable<(string Text, int Days)> walls = works.OfType<SeatWallOffer>().Select(wall => (wall.Handle, _scout.Map.MapContainer.GetField(site.Place.X, site.Place.Y, site.Place.MapLevel).FindNoneTransparentHexSprite<City>()!.FortifyTime())).Where(wall => wall.Item2 <= days);
+        return [.. walls.Concat(builds.Take(Math.Min(longestList, val2: LongestDefenseList))).Select(static work => SeatView.Line($"{work.Text} {work.Days}d"))];
     }
 
     // A town whose list of units is empty says why, so that nobody takes it for a town that works.
@@ -211,7 +236,7 @@ internal sealed class SeatTowns
             }
         }
 
-        AddWork("Install a unit for gold/days, so that the place can build it", texts: texts, dearTexts: dearTexts);
+        AddWork("Install a unit for gold/days, so that the place can build it", texts: texts, dearTexts: dearTexts, isInstallation: true);
     }
 
     private void AddStops(IReadOnlyList<(PlayerStructure Structure, SeatSite Site)> places)
@@ -337,12 +362,12 @@ internal sealed class SeatTowns
     private static IReadOnlyList<string> ByPrice(IEnumerable<(string Price, string Name)> works)
         => [.. works.GroupBy(static work => work.Price, elementSelector: static work => work.Name).Select(static group => $"{group.Key} {string.Join(' ', values: group)}")];
 
-    private void AddWork(string title, IReadOnlyList<string> texts, IReadOnlyList<string> dearTexts)
+    private void AddWork(string title, IReadOnlyList<string> texts, IReadOnlyList<string> dearTexts, bool isInstallation = false)
     {
         if (texts.Count + dearTexts.Count != 0)
         {
             string offered = texts.Count == 0 ? "" : $" {string.Join("; ", values: texts)}", dear = dearTexts.Count == 0 ? "" : $"{(texts.Count == 0 ? "" : ".")} Too dear now: {string.Join("; ", values: dearTexts)}";
-            _works.Add($"{title}:{offered}{dear}");
+            _works.Add(($"{title}:{offered}{dear}", isInstallation));
         }
     }
 

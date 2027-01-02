@@ -140,13 +140,11 @@ public sealed class SidePanelStack
                 continue;
             }
 
-            if (_isReturning)
+            bool isVisible = _isReturning ? panel.HasContent && panel.IsFullVisible : panel.Window.Visible && !panel.IsClosedByPlayer;
+            // A window that gets the same value again goes in front of the others.
+            if (panel.Window.Visible != isVisible)
             {
-                panel.Window.Visible = panel.HasContent && panel.IsFullVisible;
-            }
-            else if (panel.IsClosedByPlayer)
-            {
-                panel.Window.Visible = false;
+                panel.Window.Visible = isVisible;
             }
         }
     }

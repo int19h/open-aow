@@ -15,6 +15,7 @@
     </PackageReference>
     <PackageReference Include="Xunit.SkippableFact" Version="1.5.85" />
     <ProjectReference Include="../Rtl/Aow.Rtl.csproj" />
+    <ProjectReference Include="../Testing/Aow.TestSupport.csproj" />
     <ProjectReference Include="../Formats/Aow.Formats.csproj" />
     <ProjectReference Include="../Convert/Aow.Convert.csproj" />
     <Using Include="Xunit" />

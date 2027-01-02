@@ -14,6 +14,17 @@ namespace Aow.Game.Seats;
 /// <param name="HasSteps">Whether another army has the six fields around it in the view.</param>
 internal readonly record struct SeatArmyDetail(bool ShortensBusyArmies, int LongestWayList, bool HasSteps);
 
+/// <summary>An own army that can be in an own town after so many days.</summary>
+// Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
+internal readonly record struct SeatRelief(int Town, int DayCount, SeatGoOffer Offer)
+{
+    public bool Equals(SeatRelief other)
+        => throw new NotSupportedException("SeatRelief does not support value equality or identity hashing (issue 417).");
+
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatRelief does not support identity hashing on the game thread (issue 417).");
+}
+
 /// <summary>
 /// The part of a view about the armies of the seat: the search of a ruin, the steps, the places to go to, the attacks,
 /// the talks and what can reach them tonight.
@@ -52,7 +63,8 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
     private readonly Dictionary<MapCoordinate, List<SeatPrey>> _preyGoals = [];
     private readonly Dictionary<MapCoordinate, List<SeatParley>> _talkGoals = [];
     private readonly SortedSet<int> _namedBags = [];
-    private readonly List<string> _idleArmies = [];
+    private readonly List<string> _idleArmies = [], _movableArmies = [];
+    private readonly List<SeatRelief> _reliefs = [];
     private (SeatJourney Journey, Army? Army)[] _journeys = [];
     private int _leftOutWayCount;
     private int _leftOutStepCount;
@@ -69,6 +81,12 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
 
     /// <summary>The armies with a unit that has no order.</summary>
     public IReadOnlyList<string> IdleArmies => _idleArmies;
+
+    /// <summary>The ones of them with a unit that can still make a step today.</summary>
+    public IReadOnlyList<string> MovableArmies => _movableArmies;
+
+    /// <summary>The armies that can be in an own town in time that something can attack. A danger names the orders.</summary>
+    public IReadOnlyList<SeatRelief> Reliefs => _reliefs;
 
     /// <summary>The item bags that the lines name. The view describes each of them.</summary>
     public IReadOnlySet<int> NamedBags => _namedBags;
@@ -227,6 +245,10 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
         if (idle.Length != 0)
         {
             _idleArmies.Add(name);
+            if (CanMove(army))
+            {
+                _movableArmies.Add(name);
+            }
         }
 
         string ice = SeatIceRules.StandText(_scout, army: army);
@@ -261,12 +283,12 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
             if (journey.Goal is { Kind: var kind })
             {
                 string goalHandle = $"{journey.Group.Name}.stop", goal = $"{SeatGoals.WordOf(kind)} {(kind == SeatGoalKind.Explore ? "" : $"{journey.Target.Name} ")}";
-                _lines.Add($"{travelers} with the goal {goal}{(journey.StopReason is { } pause ? $"waits. {pause} END goes on with it, " : "goes on with each END, ")}{goalHandle} ends that");
+                _lines.Add($"{travelers} with the goal {goal}{(journey.StopText is { } pause ? $"waits. {pause} END goes on with it, " : "goes on with each END, ")}{goalHandle} ends that");
                 _offers.Add(new SeatHaltOffer(goalHandle, subject: name, target: journey.Target.Name, travelers: journey.Group.Units));
                 continue;
             }
 
-            if (journey.StopReason is { } reason)
+            if (journey.StopText is { } reason)
             {
                 _lines.Add($"{travelers} stopped on the way to {journey.Target.Name}. {reason} They wait for a new order");
                 continue;
@@ -315,10 +337,14 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
     // A player sees that an army stands still. A model that reads the same places each day takes them for the way of the army.
     private string IdleText(Army army)
     {
-        SeatJourney[] journeys = [.. JourneysOf(army)];
-        string[] idle = [.. army.Units.Index().Where(entry => !Array.Exists(journeys, journey => (journey.Goal is not null || journey.StopReason is null) && journey.Group.Units.Any(unit => unit.Id == entry.Item.UnitId)))
-            .Select(static entry => SeatView.Line($"{entry.Index}"))];
+        string[] idle = [.. IdleUnits(army).Select(static index => SeatView.Line($"{index}"))];
         return idle.Length == 0 ? "" : idle.Length == army.Units.Count ? ", no order" : $", units {string.Join(",", value: idle)} without an order stay here";
+    }
+
+    private int[] IdleUnits(Army army)
+    {
+        SeatJourney[] journeys = [.. JourneysOf(army)];
+        return [.. army.Units.Index().Where(entry => !Array.Exists(journeys, journey => (journey.Goal is not null || journey.StopReason is null) && journey.Group.Units.Any(unit => unit.Id == entry.Item.UnitId))).Select(static entry => entry.Index)];
     }
 
     // How many items each hero of the army has room for, besides the ones that the hero can wear.
@@ -383,25 +409,53 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
     /// </summary>
     private string? StepText(Army army, MapField field)
     {
-        MoveAction action = field.GetMoveAction(_scout.Seat);
-        if (action is MoveAction.Attack or MoveAction.Negotiate)
-        {
-            return null;
-        }
-
-        Army? joined = action == MoveAction.Combine ? field.FindArmyHexSprite()?.Army : null;
-        int[] ableUnits = [.. Enumerable.Range(0, count: army.Units.Count).Where(index => CanStep(TroopSelection.Of(army.Units, selected: [army.Units[index]])))];
+        int[] ableUnits = AbleUnits(army, field: field);
         TroopSelection all = TroopSelection.All(army);
-        return CanStep(all)
-            ? SeatView.Line($"{Cost(all)}")
-            : ableUnits.Length == 0
+        return ableUnits.Length == 0
             ? null
-            : SeatView.Line($"{Cost(TroopSelection.Of(army.Units, selected: ableUnits.Select(index => army.Units[index])))} only units {string.Join(",", values: ableUnits)}");
+            : CanStep(army, units: all, field: field)
+            ? SeatView.Line($"{StepCost(army, units: all, field: field)}")
+            : SeatView.Line($"{StepCost(army, units: TroopSelection.Of(army.Units, selected: ableUnits.Select(index => army.Units[index])), field: field)} only units {string.Join(",", values: ableUnits)}");
+    }
 
-        int Cost(TroopSelection units) => army.CreateMovePointTable(units).CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay);
+    private int[] AbleUnits(Army army, MapField field)
+        => field.GetMoveAction(_scout.Seat) is MoveAction.Attack or MoveAction.Negotiate
+            ? []
+            : [.. Enumerable.Range(0, count: army.Units.Count).Where(index => CanStep(army, units: TroopSelection.Of(army.Units, selected: [army.Units[index]]), field: field))];
 
-        bool CanStep(TroopSelection units)
-            => Cost(units) is var cost && cost != MovePoints.Impassable && cost <= army.MovePoints(units) && joined?.CanCombine(army, units: units) != false;
+    private bool CanStep(Army army, TroopSelection units, MapField field)
+        => StepCost(army, units: units, field: field) is var cost && cost != MovePoints.Impassable && cost <= army.MovePoints(units)
+            && (field.GetMoveAction(_scout.Seat) == MoveAction.Combine ? field.FindArmyHexSprite()?.Army : null)?.CanCombine(army, units: units) != false;
+
+    private static int StepCost(Army army, TroopSelection units, MapField field)
+        => army.CreateMovePointTable(units).CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay);
+
+    // A unit without an order can make one step onto a field that the seat sees.
+    private bool CanMove(Army army)
+    {
+        int[] idle = IdleUnits(army);
+        MapLevel level = _scout.Map.MapContainer[army.Location.MapLevel];
+        return _land.NeighborsOf(army.Location).Where(_scout.IsSeen).Any(place => AbleUnits(army, field: level.GetField(place.X, place.Y)).Intersect(idle).Any());
+    }
+
+    private void AddReliefs(Army army, SeatWalker walker, string name, IReadOnlyList<SeatUnit> units)
+    {
+        foreach (int number in _dangers.PressedTowns)
+        {
+            SeatSite town = _scout.FindSite(number)!;
+            if (town.Fields.Contains(army.Location) || SeatScout.Distance(army.Location, second: town.Place) > walker.PointsToday + (walker.PointsEachDay * SeatDangers.SumDays))
+            {
+                continue;
+            }
+
+            SeatTarget target = TargetOf(town);
+            SeatWayEnd end = SeatWayEnd.At(_scout, land: _land, target: target, units: units, walker: walker, isTaken: false);
+            if (_land.FindWay(army.Location, walker: walker, end: end) is { } way && way.Plan(walker) is { NightCount: <= SeatDangers.SumDays and var nightCount } && SeatIceRules.ProblemOf(_scout, army: army, group: TroopSelection.All(army), way: way) is null)
+            {
+                string handle = SeatView.Line($"{name}.go.P{number}");
+                _reliefs.Add(new SeatRelief(number, DayCount: nightCount, Offer: new SeatGoOffer(handle, subject: name, target: target, units: units)));
+            }
+        }
     }
 
     private void AddPlaces(Army army, string name, IReadOnlyList<SeatUnit> units)
@@ -412,6 +466,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
             return;
         }
 
+        AddReliefs(army, walker: walker, name: name, units: units);
         bool hasBuilder = HasBuilder(army);
         int enoughPlaces = _scout.Player.Armies.Count > ManyArmies ? EnoughPlacesOfMany : EnoughPlaces;
         MapCoordinate source = army.Location;
@@ -490,7 +545,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
             string handle = SeatView.Line($"{name}.attack.{(prey.Contact is null ? SeatView.Line($"P{prey.Site}") : prey.Name)}");
             (SeatRoute route, string? problem) = WayBeside(prey.Place, cheapest: cheapest);
             handle = problem is null ? handle : $"{handle}{RiskEnd}";
-            _lines.Add(SeatView.Line($"{handle} today, cost {route.Cost}{PreyText(prey)}{IceText(prey.Place)}{_scout.GroundAt(prey.Place).HarmText(army.Units)}{CarrierText(army, fields: route.Steps.Select(static step => step.Place))}{(problem is null ? "" : $". {problem}")}"));
+            _lines.Add(SeatView.Line($"{handle} today, cost {route.Cost}{PreyText(prey, army: army)}{IceText(prey.Place)}{_scout.GroundAt(prey.Place).HarmText(army.Units)}{CarrierText(army, fields: route.Steps.Select(static step => step.Place))}{(problem is null ? "" : $". {problem}")}"));
             _offers.Add(new SeatAttackOffer(handle, subject: name, prey: prey, units: units, takesIceRisk: problem is not null));
         }
 
@@ -555,7 +610,9 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
 
         void AddGoal(SeatGoalKind kind, SeatTarget target, string place)
         {
+            // An assault that cannot even start ends the goal at once, so the offer says it.
             string handle = $"{name}.{SeatGoals.WordOf(kind)}{place}";
+            string walls = kind == SeatGoalKind.Take && target.Site is { } site && _scout.FindSite(site) is { } closed && _scout.FindWallOutlook(closed, units: [.. army.Units]) is { HasBattle: false } ? _scout.WallText(closed, units: [.. army.Units]).TrimStart(',', ' ') : "";
             if (kind != SeatGoalKind.Explore)
             {
                 // Units that get beside the place and not into it have no such goal.
@@ -568,7 +625,8 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
                 {
                     string? reason = SeatIceRules.ProblemOf(_scout, army: army, group: TroopSelection.All(army), way: choice);
                     string soon = choice.NeedsRisk && way.Sooner is not null ? SeatView.Line($"there on day {_scout.Map.Day + choice.Plan(walker)!.Value.NightCount} and not on day {_scout.Map.Day + way.Plan(walker)!.Value.NightCount}. ") : "";
-                    Add(reason is null ? handle : $"{handle}{RiskEnd}", problem: reason is null ? "" : $" ({soon}{reason})", takesRisk: reason is not null);
+                    string problem = string.Join(". ", values: new[] { walls, reason is null ? "" : $"{soon}{reason}" }.Where(static text => text.Length != 0));
+                    Add(reason is null ? handle : $"{handle}{RiskEnd}", problem: problem.Length == 0 ? "" : $" ({problem})", takesRisk: reason is not null);
                 }
             }
             else
@@ -642,12 +700,12 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
     }
 
     // What a player sees at the target before the click.
-    private string PreyText(SeatPrey prey)
+    private string PreyText(SeatPrey prey, Army army)
     {
         SeatSite? site = _scout.Sites.FirstOrDefault(site => SeatLand.IsClosed(site, seat: _scout.Seat.Index) && site.Fields.Contains(prey.Place));
         int? owner = prey.Contact is { } number ? _scout.FindContact(number)?.Player : site?.Owner;
         string stranger = _scout.RelationTo(owner) == DiplomaticRelation.Unknown ? $", {string.Format(CultureInfo.InvariantCulture, format: SeatText.NoWarYet, arg0: _scout.NameOf(owner!.Value))}" : "";
-        return $"{(site is { HasWalls: true } ? ", walls" : "")}{(prey.UnitCount == 0 ? ", no army seen inside" : "")}{stranger}";
+        return $"{(site is { HasWalls: true } ? $", walls{_scout.WallText(site, units: [.. army.Units])}" : "")}{(prey.UnitCount == 0 ? ", no army seen inside" : "")}{stranger}";
     }
 
     // The unit that has to come along because it carries the others over some of the fields, or an empty text.

@@ -30,6 +30,12 @@ internal static class SeatNeeds
         return parts.Length == 0 ? null : string.Join(' ', values: parts);
     }
 
+    /// <summary>What the end of the turn leaves undone, or an empty text.</summary>
+    /// <param name="movableArmies">The armies that can still make a step and have units without an order.</param>
+    /// <param name="idleCount">How many armies have units without an order. The line before this one names them.</param>
+    public static string EndText(IReadOnlyList<string> movableArmies, int idleCount)
+        => movableArmies.Count > 1 && movableArmies.Count == idleCount ? ". All armies without an order can still move today." : string.Concat(ListOf(". Without an order, and they can still move today", names: movableArmies));
+
     private static IEnumerable<string> ListOf(string title, IReadOnlyList<string> names)
         => names.Count == 0 ? [] : [$"{title}: {string.Join(", ", values: names.Take(LongestNameList))}{(names.Count > LongestNameList ? SeatView.Line($" and {names.Count - LongestNameList} more") : "")}."];
 }

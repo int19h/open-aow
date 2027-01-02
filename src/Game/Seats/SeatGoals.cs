@@ -129,6 +129,8 @@ internal static class SeatGoals
     public static SeatJourney Renew(SeatJourney journey) => journey with
     {
         StopReason = null,
+        StopContact = null,
+        StopEnd = "",
         IsStopShown = false,
         IsStopReported = false,
         WalkedDay = null,
@@ -237,7 +239,7 @@ internal static class SeatGoals
         }
         else
         {
-            scout.Keep(journey with { IsUnderWay = false, StopReason = stop.Text, IsStopShown = false, IsStopReported = false, Goal = goal with { StoppedDay = day } });
+            scout.Keep(journey with { IsUnderWay = false, StopReason = stop.Text, StopContact = stop.Contact, StopEnd = "", IsStopShown = false, IsStopReported = false, Goal = goal with { StoppedDay = day } });
         }
     }
 
@@ -249,11 +251,14 @@ internal static class SeatGoals
         {
             SeatStopKind.PlaceGone => site is null or { IsRazed: true },
             SeatStopKind.Treaty => site is not null && (IsProtected(site.Owner) || scout.Contacts.Any(contact => contact.IsSeen && site.Fields.Contains(contact.Place) && IsProtected(contact.Player))),
-            SeatStopKind.Wall => site is { HasWalls: true } && site.Owner == closed.Target.Owner && !scout.SeesEmpty(site),
+            SeatStopKind.Wall => site is { HasWalls: true } && site.Owner == closed.Target.Owner && !(scout.SeesEmpty(site) && GetInside(site)),
             SeatStopKind.NoWay or SeatStopKind.NothingToExplore => !HasWay(site?.Fields ?? [closed.Target.Place]),
             SeatStopKind.Other or SeatStopKind.EnemyNear or SeatStopKind.UnitsApart or SeatStopKind.WayBlocked or SeatStopKind.WayLonger or SeatStopKind.NewOwner or SeatStopKind.PreyGone
                 or SeatStopKind.Stronger or SeatStopKind.Ice or SeatStopKind.BattleWithoutWinner or SeatStopKind.Movement or _ => throw new InvalidOperationException($"{closed.Stop} ends no goal at once."),
         };
+
+        bool GetInside(SeatSite town)
+            => SeatUnits.Find(scout.Map, seat: scout.Seat, units: units) is { Sprite.Army.Units: var all, Units: var selection } && scout.FindWallOutlook(town, units: [.. all.Where(selection.Contains)]) is { HasBattle: true };
 
         bool IsProtected(int? player) => player is { } owner && owner != scout.Seat.Index && !scout.IsHostile(owner);
 

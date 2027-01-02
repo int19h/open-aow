@@ -9,7 +9,7 @@
     <ApplicationId>org.int19h.OpenAoW</ApplicationId>
     <ApplicationTitle>OpenAoW</ApplicationTitle>
     <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
     <!-- The game reaches types through reflection, so nothing is trimmed until that is mapped. -->
     <MtouchLink>None</MtouchLink>
     <AppIcon>AppIcon</AppIcon>

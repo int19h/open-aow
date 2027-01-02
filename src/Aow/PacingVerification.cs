@@ -108,6 +108,7 @@ internal static class PacingVerification
     private sealed class NullPresenter : IDisplayHost, IDisplayEvents
     {
         public (int Width, int Height) ClientSize => (1, 1);
+        public (int Width, int Height) OutputSize => ClientSize;
         public bool Fullscreen { get; set; }
         public bool HasFocus => false;
 

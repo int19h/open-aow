@@ -63,6 +63,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     // The image is the back surface the game draws. Its preferred scale can change in the video
     // dialog, and the output fits it at every resize (graphics.md 7.4).
     private int _width, _height;
+    private (int Width, int Height)? _ordinaryOutputSize;
+    private WindowState? _stateBeforeFullscreen;
     private readonly int _minimumWidth, _minimumHeight;
     private readonly InputMapper _input;
     private readonly TouchGestures _touch;
@@ -230,6 +232,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             Check(SDL_SetRenderDrawColor(_renderer, r: 0, g: 0, b: 0, a: 255));
             SetMinimumWindowSize();
             CreateTexture();
+            CaptureOrdinaryWindowSize();
             if (HasFocus && !IsMobile)
             {
                 Check(SDL_StartTextInput(_window));
@@ -242,8 +245,13 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         }
     }
 
-    private static void ApplyWindowIcon(SDL_Window* window)
+    internal static void ApplyWindowIcon(SDL_Window* window)
     {
+        if (OperatingSystem.IsMacOS() && RunningInMacBundle())
+        {
+            return;
+        }
+
         try
         {
             if (FailIconLoadForTests)
@@ -261,6 +269,16 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         {
             HostLog.Warning(RtlHost.Logger, text: $"SDL: window icon unavailable: {exception.Message}");
         }
+    }
+
+    private static bool RunningInMacBundle()
+    {
+        string? executableDirectory = Path.GetDirectoryName(Environment.ProcessPath);
+        return executableDirectory is not null
+            && new DirectoryInfo(executableDirectory) is { Name: "MacOS" } directory
+            && directory.Parent is { Name: "Contents", Parent: { } bundle } contents
+            && bundle.Extension.Equals(".app", comparisonType: StringComparison.OrdinalIgnoreCase)
+            && File.Exists(Path.Combine(contents.FullName, "Info.plist"));
     }
 
     private static bool SetWindowIcon(SDL_Window* window)
@@ -295,6 +313,27 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         Check(SDL_GetWindowSizeInPixels(_window, w: &width, h: &height));
         return (width, height);
     }
+
+    private bool HasOrdinaryWindowState
+        => !IsMobile && !Fullscreen && (SDL_GetWindowFlags(_window) & (SDL_WindowFlags.SDL_WINDOW_MAXIMIZED | SDL_WindowFlags.SDL_WINDOW_MINIMIZED)) == 0;
+
+    private void CaptureOrdinaryWindowSize()
+    {
+        if (HasOrdinaryWindowState)
+        {
+            _ordinaryOutputSize = WindowPixelSize();
+        }
+    }
+
+    internal (int Width, int Height)? WindowSizeToStore
+        => IsMobile || FullscreenCapability != FullscreenCapability.Changeable || DisplayModeForced || ScaleForced || (SDL_GetWindowFlags(_window) & (SDL_WindowFlags.SDL_WINDOW_MAXIMIZED | SDL_WindowFlags.SDL_WINDOW_MINIMIZED)) != 0
+            ? null
+            : _ordinaryOutputSize;
+
+    internal WindowState CurrentWindowState => _stateBeforeFullscreen ?? StateFromFlags(SDL_GetWindowFlags(_window));
+
+    private static WindowState StateFromFlags(SDL_WindowFlags flags)
+        => (flags & SDL_WindowFlags.SDL_WINDOW_MAXIMIZED) != 0 ? WindowState.Maximized : WindowState.Normal;
 
     public (int Width, int Height) OutputSize
     {
@@ -632,13 +671,25 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             if (targetWidth != pixelWidth || targetHeight != pixelHeight)
             {
                 Check(SDL_SetWindowSize(_window, w: ToPoints(targetWidth), h: ToPoints(targetHeight)));
+                if (HasOrdinaryWindowState)
+                {
+                    _ordinaryOutputSize = (targetWidth, targetHeight);
+                }
             }
         }
 
         if (changed && _events is { } sink)
         {
-            CallHandler(() => _pen.DisplayChanged(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
+            GlassChanged(SDL_GetTicksNS() / 1_000_000, sink);
         }
+    }
+
+    // The place of a pen, a finger or a pinch belongs to the old image.
+    private void GlassChanged(ulong milliseconds, IDisplayEvents sink)
+    {
+        CallHandler(() => _pen.DisplayChanged(milliseconds, Viewport, sink));
+        CallHandler(() => _touch.DisplayChanged(milliseconds, Viewport, sink));
+        _view.ReleaseFingers();
     }
 
     public (int Width, int Height) DesktopSize
@@ -679,6 +730,48 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         _isShown = true;
     }
 
+    internal void SetWindowedOutputSize(int width, int height)
+    {
+        OnThread();
+        if (IsMobile)
+        {
+            return;
+        }
+
+        int maximumWidth = width, maximumHeight = height;
+        SDL_Rect usable;
+        if (SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(_window), rect: &usable))
+        {
+            (int top, int left, int bottom, int right, _) = WindowFrame();
+            float density = SDL_GetWindowPixelDensity(_window);
+            maximumWidth = (int)((usable.w - left - right) * density);
+            maximumHeight = (int)((usable.h - top - bottom) * density);
+        }
+
+        width = Math.Max(_minimumWidth, Math.Min(width, maximumWidth));
+        height = Math.Max(_minimumHeight, Math.Min(height, maximumHeight));
+        Check(SDL_SetWindowSize(_window, w: ToPoints(width), h: ToPoints(height)));
+        _ordinaryOutputSize = (width, height);
+        ApplyScale(growWindow: false);
+    }
+
+    internal void RememberWindowState(WindowState state)
+        => _stateBeforeFullscreen = state == WindowState.Minimized ? WindowState.Normal : state;
+
+    internal void RestoreWindowState(WindowState state)
+    {
+        OnThread();
+        if (IsMobile)
+        {
+            return;
+        }
+
+        if (state == WindowState.Maximized)
+        {
+            Check(SDL_MaximizeWindow(_window));
+        }
+    }
+
     public void ResizeImage(int newWidth, int newHeight)
     {
         OnThread();
@@ -697,7 +790,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         LogGeometry("picture size");
         if (_events is { } sink)
         {
-            CallHandler(() => _pen.DisplayChanged(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
+            GlassChanged(SDL_GetTicksNS() / 1_000_000, sink);
         }
 
         CreateTexture();
@@ -727,6 +820,12 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 return;
             }
 
+            if (value)
+            {
+                CaptureOrdinaryWindowSize();
+                _stateBeforeFullscreen ??= StateFromFlags(SDL_GetWindowFlags(_window));
+            }
+
             Check(SDL_SetWindowFullscreen(_window, fullscreen: value));
             // Wayland applies the state at the next configure. Wait for it so the first frame is not
             // presented in the old state. X11 reports a failed sync here, so only Wayland waits.
@@ -736,21 +835,38 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             }
 
             LogGeometry(value ? "entered full screen" : "left full screen");
+            if (!value && _stateBeforeFullscreen is { } state)
+            {
+                RestoreWindowState(state);
+            }
         }
     }
 
     /// <summary>True when this run's mode came from --fullscreen or --windowed.</summary>
     internal bool DisplayModeForced { get; init; }
 
-    /// <summary>True after the player chooses a mode with Alt+Enter or Apply in the video options.</summary>
+    /// <summary>True after the player changes the mode with Alt+Enter or Apply in the video options.</summary>
     internal bool DisplayModeChosenByPlayer { get; private set; }
+    internal bool DisplayModeChoiceMayBeStored { get; set; }
 
-    void IDisplayHost.NoteDisplayModeChosenByPlayer() => DisplayModeChosenByPlayer = true;
+    void IDisplayHost.NoteDisplayModeChosenByPlayer()
+    {
+        DisplayModeChosenByPlayer = true;
+        DisplayModeChoiceMayBeStored = true;
+    }
 
     internal bool ScaleForced { get; init; }
     internal bool ScaleChosenByPlayer { get; private set; }
+    internal bool ScaleChoiceMayBeStored { get; set; }
+    internal bool LargeTitleChoiceMayBeStored { get; set; }
 
-    void IDisplayHost.NoteScaleChosenByPlayer() => ScaleChosenByPlayer = true;
+    void IDisplayHost.NoteScaleChosenByPlayer()
+    {
+        ScaleChosenByPlayer = true;
+        ScaleChoiceMayBeStored = true;
+    }
+
+    void IDisplayHost.NoteLargeTitleChosenByPlayer() => LargeTitleChoiceMayBeStored = true;
 
     public bool CursorShown => _pen.IsHovering || !_touch.IsActive;
 
@@ -1390,7 +1506,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         SDL_Event sdlEvent;
         bool closeRequested = false;
         // A queued event is judged by its own time. A finger still down after the drain is judged by the present time.
-        CallHandler(() => _touch.ReleasePendingTap(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
+        CallHandler(() => _touch.ReleasePendingTap(SDL_GetTicksNS() / 1_000_000, sink));
         while (SDL_PollEvent(&sdlEvent))
         {
             if (sdlEvent.common.timestamp == 0)
@@ -1499,7 +1615,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     // Every resize that changes the pixels comes here, a change of pixel density too.
                     // Resize asks full screen to read the real output again.
                     ApplyScale(growWindow: false);
-                    CallHandler(() => _pen.DisplayChanged(queuedMilliseconds, Viewport, sink));
+                    CaptureOrdinaryWindowSize();
+                    GlassChanged(queuedMilliseconds, sink);
                     (int width, int height) = ClientSize;
                     CallHandler(() => sink.Resize(width, height));
                     LogGeometry("window size");
@@ -1649,6 +1766,12 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     CallHandler(sink.DesktopChanged);
                     break;
                 case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
+                    if (_stateBeforeFullscreen is { } state)
+                    {
+                        _stateBeforeFullscreen = null;
+                        RestoreWindowState(state);
+                    }
+
                     CallHandler(sink.DesktopChanged);
                     break;
                 case SDL_EVENT_WINDOW_DESTROYED:

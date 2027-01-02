@@ -16,8 +16,8 @@ as read on 2026-10-25. Section 7 gained the replacement primitive and the file l
    thread in a synchronous frame loop (`graphics.md` 7.2), and the host keeps that: SDL events are
    pumped where the original called `Application.ProcessMessages`, audio mixing is the only other
    thread and it never touches game state.
-2. The game root is a directory the user points the port at (the GOG or CD install), or a zip of it
-   on mobile. The port never writes into it: a user data directory overlays it for saves, user
+2. The game root is the directory of an installed game (GOG, Steam or the CD), or an installer or a zip of it
+   that the player picks and the port unpacks. Section 7 says how a start finds it. The port never writes into it: a user data directory overlays it for saves, user
    lists, e-mail folders and logs (section 7). File names are resolved case-insensitively with
    either separator, because the source spells the same directories three ways.
 3. Audio is rewritten behind the original's own abstraction. `Sound.pas` already defines an
@@ -102,7 +102,7 @@ to the screen. A later desired-scale change calls it before output fitting. The 
 with a larger window immediately, later or not at all. The running scale follows the output in each
 case, and an open dialog keeps an unapplied scale row while marking the fitted scale Current.
 
-The application id is `io.github.int19h.OpenAoW`. The macOS bundle identifier, the Linux desktop
+The application id is `org.int19h.OpenAoW`. The macOS bundle identifier, the Linux desktop
 file name, `StartupWMClass` and `SDL_APP_ID` all use that id. The host calls `SDL_SetAppMetadata`
 and sets `SDL_APP_ID` before `SDL_Init`. The window is created hidden, the host sets the icon
 from the embedded PNG, and then the host shows the window. A driver that declines the icon logs
@@ -692,6 +692,76 @@ Saves, maps, campaigns, the scenario set and the user lists pass through the gam
   apply, the validation outcome, the error code and diagnostic, and whether a preview came from
   the session cache. Paths appear in the log and in diagnostics, never in a document.
 
+### 7.1 How a start on a desktop finds the game files
+
+`DesktopGameFiles` takes the first place that applies, for a start that plays. The tools (`--verify`, `--fixture`,
+`--smoke-test`) keep their own rule, `--game-root` or `AOW_GAME_ROOT`, and never ask.
+
+1. `--game-root`.
+2. `AOW_GAME_ROOT`.
+3. The folder that the player chose before, `General/Game Folder` in the settings.
+4. The files that the port unpacked before, in `<user directory>-GameData`. This folder is beside the user directory, because
+   the two layers of the file system are apart.
+5. An installed copy. The first that passes the check is used without a question, and a line in the log names it:
+   - Windows, GOG: the value `path` of `SOFTWARE\GOG.com\Games\1207658883`, in the 32-bit view of the computer's registry.
+   - Windows, Steam: `InstallLocation` of the uninstall entry `Steam App 61500`, in both views. Then the libraries that
+     `steamapps/libraryfolders.vdf` lists below the folder of Steam, each with `appmanifest_61500.acf`.
+   - Windows, the original game: `Root Directory` in `HKCU\SOFTWARE\Triumph Studios\Age of Wonders\General`.
+   - Linux: the same libraries of Steam, below `.steam/steam`, `.steam/root`, `.local/share/Steam`,
+     `.steam/debian-installation`, the two places of the Flatpak and the one of the Snap.
+   - macOS: none. GOG and Steam have this game for Windows alone.
+6. The screen.
+
+The place of the first two is taken as it is. When it is wrong, the start ends with its error, and no other copy replaces it.
+Every other place passes the check of a phone's import first (`GameDataImporter`), and it has to be apart from the user
+directory. The registry and the folders of Steam are only read.
+
+The screen (`DesktopImportScreen`) says what the game needs and has a button for a folder and one for a file. Both open the
+dialogs of the system. SDL draws it with its small font, so it needs no file of the game. It follows the scale of the display.
+Tab and the arrow keys move between the buttons, Enter and the space bar press one. Escape cancels an import. Without one it
+ends the program without an error, as the close button does. The window cannot get smaller than its rows and buttons. A letter
+of a path that the font lacks loses its accent, or shows as a question mark, and then the title of the window has the path. A system without a display gets the error that names `--game-root`, as before.
+
+- **A folder** is used where it is, and the port never writes to it. A folder inside the game and a folder above it serve too,
+  when one game is there. Another folder is refused, and the sentence names what is missing.
+- **An installer of GOG or a zip file** is unpacked as on a phone, with the progress and a button that cancels.
+- **The choice stays** for the next starts. `--choose-game` shows the screen again, and the old place stays valid until the
+  player chooses another one. When the chosen folder is not there, the screen says so and offers to try again. No installed
+  copy takes its place, because a drive that is not connected comes back.
+- **One import at a time** over all processes. The open file `<user directory>-GameData.lock` is the lock. An import has it
+  alone, and the games that play from the unpacked files share it. A start that meets an import waits at the screen, which says
+  so, and plays when the files are ready. An import that meets a game that plays from the files is refused with that reason.
+  The system ends the lock with its process, so a process that died blocks nobody. The file itself stays.
+- **Damaged files** that the port unpacked are offered again at the next start, as on a phone. A folder of the player gets no mark.
+
+Inside a Flatpak the dialog of the system gives a path below `/run/user/<id>/doc`. The portal keeps the right to such a folder
+across sessions, so the path serves at the next start. No run inside a Flatpak has shown this yet.
+
+### 7.2 How a start tells why it ended
+
+A start that ends before the window of the game gives a sentence. `StartNotice` has the one rule for its place, and every
+message of a start goes through it:
+
+- **A box**, when nobody reads the output and the computer has a display.
+- **The error output**, when somebody reads it: a terminal, a file or another program.
+- **Never a box** in a run without a player: `--frames`, `--smoke-test`, `--fixture`, `--verify*` and `--help`. In a run with
+  `--frames` the boxes of the game do not show either. They go to the log and get their default answer.
+
+The box is the one of SDL. Without SDL it is the one of Windows, `osascript` on macOS, and `zenity`, `kdialog`, `xmessage` or
+`notify-send` on Linux. In that case the error output has the sentence too, because none of them is certain to show it, and the
+journal of the desktop keeps it.
+
+A run has one box at most. When its outcome is settled, such as after a finished game, an error while it cleans up goes to the
+error output alone.
+
+**Windows.** The program is a console program, so a start from a console writes to it. Its manifest (`src/Aow/app.manifest`) has
+`consoleAllocationPolicy` = `detached`, and Windows 11 24H2 and later open no console for a double click. On an older Windows
+the program lets go of a console in which it is alone. A file or a pipe has a reader, the null device has none.
+
+**macOS and Linux.** The null device, which Finder gives a program, and the journal of systemd have no reader. A program that
+a desktop entry started has none either when the desktop names it in `GIO_LAUNCHED_DESKTOP_FILE_PID`. Another desktop that
+sends the output to a file counts as a reader, and the sentence is in that file.
+
 ## 8. Settings
 
 `GameSettings` (transpiled) reads and writes these values through `rwInteger`, `rwBool`,
@@ -699,7 +769,7 @@ Saves, maps, campaigns, the scenario set and the user lists pass through the gam
 
 | section | values |
 |---|---|
-| `General` | `Debug Mode`, `Skip Intro`, `Auto Save`, `Auto Debug Save`, `Fast Movement Enabled`, `Log Token Events`, `Language`, `Language Tag` (of the port, `texts.md` section 5), `Root Directory`, `Startup Directory`, `Serial number`, `D`, and the binary blocks `Classic Window Popup Events`, `Simultaneous Window Popup Events`, `Combat Resolve Mode`, `Movement Speed`; plus the generic indexed stores `General\rectangles`, `booleans`, `strings`, `integers` used by the window layout and the multiplayer names |
+| `General` | `Debug Mode`, `Skip Intro`, `Auto Save`, `Auto Debug Save`, `Fast Movement Enabled`, `Log Token Events`, `Language`, `Language Tag` (of the port, `texts.md` section 5), `Game Folder` (of the port, section 7.1), `Root Directory`, `Startup Directory`, `Serial number`, `D`, and the binary blocks `Classic Window Popup Events`, `Simultaneous Window Popup Events`, `Combat Resolve Mode`, `Movement Speed`; plus the generic indexed stores `General\rectangles`, `booleans`, `strings`, `integers` used by the window layout and the multiplayer names |
 | `Video` | `Scale`, `Display Mode`, `Large Title Screen`, legacy `Display Width`, `Display Height`, legacy `Allow Resolution Switches`, `Shadows Enabled`, `Surface In VMem` |
 | `Sound` | `Sound Quality`, `Music Volume`, `Sfx Volume`, `Music Enabled`, `Sound Effects Enabled`, `Use DirectSound` |
 | `Workspace` | `Detail Level`, `Main Window State`, `Main Window Position`, `Map Window Position` |
@@ -717,13 +787,28 @@ preferred whole scale of issue 815. Legacy width and height migrate to it as `gr
 mode forced by `--fullscreen` or
 `--windowed`, and a scale forced by `--scale` or `--target-device`, apply to that run. A forced value
 that the player does not touch is not written at exit. Alt+Enter writes the mode. Apply in the video
-options writes both mode and scale. A run without those switches writes both at exit. The dialogs
-write their values when the player confirms them. The volumes, the sound quality, the sound switches,
+options writes changed values only, and untouched Apply records nothing. Large Title Screen waits
+for that Apply, while closing the dialog discards its pick. Default scale, mode and title values are
+not written as player choices. Stored choices and migrated old choices persist. Phones and tablets
+ignore legacy width and height during scale migration and keep the app's scale, while a stored
+`Video/Scale` from the player applies on every device. The dialogs write
+their values when the player confirms them. The volumes, the sound quality, the sound switches,
 the window layout, the main window state, the multiplayer name and address, and the mode and scale
 of the display wait for the exit. `MainForm.SaveSettings` writes them all. The exit calls it, and so does the way to
 the background, because a phone ends an application there without an exit (`deviations.md`
 section 324). The same callback writes the resume file of section 3 when the game state allows it. `Video/VSync`
 is the port's own setting, absent from the original: missing or nonzero means vsync on (section 3).
+
+`Workspace/Main Window Position` stores the ordinary output width and height, without the window
+frame, on exit and when the player enters full screen. A dragged size returns after full screen and
+at the next start. Startup raises it to the minimum and limits it to the usable desktop. Legacy width
+and height are the fallback when no valid stored size exists. Full-screen, maximized, minimized,
+command-line and mobile sizes are not stored. `Main Window State` restores maximized state and
+never stores or restores minimized state. A minimized close stores the state reported after
+restoration, and full screen keeps the state of the window before it. A stored Minimized starts as
+an ordinary window. A damaged position with missing numbers, text outside the integer range or an
+overflowing difference gives no stored size and never stops startup. Only the rectangle's dimensions
+are restored, not its screen position.
 
 A settings file that is there and cannot be read at the start stays as it is for the whole run. The session has none of its
 values, so a write would replace them with defaults. The player gets one message with the path (`HostText.SettingsUnread`). A file

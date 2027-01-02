@@ -215,6 +215,16 @@ public sealed class TrackerLibraryPresenceTests
     }
 
     [Fact]
+    public void AllBundledNamesPrecedeTheSystemSearch()
+    {
+        string directory = Path.GetTempPath();
+        string[] names = TrackerSong.LibraryFileNames();
+        Assert.Equal(
+            names.Select(name => (Path.Combine(directory, name), true)).Concat(names.Select(name => (name, false))),
+            TrackerSong.LibraryCandidates(directory));
+    }
+
+    [Fact]
     public void EachGatedAudioTestCarriesTheGuard()
     {
         MethodInfo[] methods =

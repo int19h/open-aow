@@ -4956,6 +4956,7 @@
             "Control._toolTipShown": 0,
             "Control._window": null,
             "ListBox.DoubleClicked": null,
+            "ListBox.EndsWithNewest": false,
             "ListBox.FirstShownItem": 0,
             "ListBox.HoverItem": 0,
             "ListBox.ItemDrawing": null,
@@ -4991,6 +4992,11 @@
             "ListBox._imageLibraryIndexTextureSelected": 0,
             "ListBox._imageLibraryTextureNormal": null,
             "ListBox._imageLibraryTextureSelected": null,
+            "ListBox._scrollAnchor": {
+              "$type": "Aow.Game.UI.Controls.ScrollAnchor",
+              "ScrollAnchor._drawnImage": null,
+              "ScrollAnchor._last": null
+            },
             "ListBox._scrollWidth": 0,
             "ListBox._selected": 0,
             "ListBox._textOnly": 0,
@@ -5111,6 +5117,7 @@
             "Control._toolTipShown": 0,
             "Control._window": null,
             "ListBox.DoubleClicked": null,
+            "ListBox.EndsWithNewest": false,
             "ListBox.FirstShownItem": 0,
             "ListBox.HoverItem": 0,
             "ListBox.ItemDrawing": null,
@@ -5146,6 +5153,11 @@
             "ListBox._imageLibraryIndexTextureSelected": 0,
             "ListBox._imageLibraryTextureNormal": null,
             "ListBox._imageLibraryTextureSelected": null,
+            "ListBox._scrollAnchor": {
+              "$type": "Aow.Game.UI.Controls.ScrollAnchor",
+              "ScrollAnchor._drawnImage": null,
+              "ScrollAnchor._last": null
+            },
             "ListBox._scrollWidth": 0,
             "ListBox._selected": 0,
             "ListBox._textOnly": 0,
@@ -5252,6 +5264,7 @@
               "Control._toolTipShown": 0,
               "Control._window": null,
               "ListBox.DoubleClicked": null,
+              "ListBox.EndsWithNewest": false,
               "ListBox.FirstShownItem": 0,
               "ListBox.HoverItem": 0,
               "ListBox.ItemDrawing": null,
@@ -5276,6 +5289,11 @@
               "ListBox._imageLibraryIndexTextureSelected": 0,
               "ListBox._imageLibraryTextureNormal": null,
               "ListBox._imageLibraryTextureSelected": null,
+              "ListBox._scrollAnchor": {
+                "$type": "Aow.Game.UI.Controls.ScrollAnchor",
+                "ScrollAnchor._drawnImage": null,
+                "ScrollAnchor._last": null
+              },
               "ListBox._scrollWidth": 0,
               "ListBox._selected": 0,
               "ListBox._textOnly": 0,
@@ -5400,6 +5418,7 @@
             "Memo.ColorList": [],
             "Memo.CursorChar": 124,
             "Memo.Editable": true,
+            "Memo.EndsWithNewest": false,
             "Memo.ItemDrawn": null,
             "Memo.ItemHeight": 0,
             "Memo.Lines": {
@@ -5441,9 +5460,15 @@
               "DelphiStringList._count": 0,
               "DelphiStringList._items": "$ref:$.Memo.Lines.DelphiStringList._items"
             },
+            "Memo._lineStarts": [],
             "Memo._numberVisible": 3,
             "Memo._realColumn": 0,
             "Memo._realLine": 0,
+            "Memo._scrollAnchor": {
+              "$type": "Aow.Game.UI.Controls.ScrollAnchor",
+              "ScrollAnchor._drawnImage": null,
+              "ScrollAnchor._last": null
+            },
             "Memo._scrollSet": false,
             "Memo._scrollWidth": 0,
             "Memo._topItem": 0,
@@ -5568,6 +5593,7 @@
             "Memo.ColorList": [],
             "Memo.CursorChar": 124,
             "Memo.Editable": true,
+            "Memo.EndsWithNewest": false,
             "Memo.ItemDrawn": null,
             "Memo.ItemHeight": 0,
             "Memo.Lines": {
@@ -5609,9 +5635,15 @@
               "DelphiStringList._count": 0,
               "DelphiStringList._items": "$ref:$.Memo.Lines.DelphiStringList._items"
             },
+            "Memo._lineStarts": [],
             "Memo._numberVisible": 3,
             "Memo._realColumn": 0,
             "Memo._realLine": 0,
+            "Memo._scrollAnchor": {
+              "$type": "Aow.Game.UI.Controls.ScrollAnchor",
+              "ScrollAnchor._drawnImage": null,
+              "ScrollAnchor._last": null
+            },
             "Memo._scrollSet": false,
             "Memo._scrollWidth": 0,
             "Memo._topItem": 0,
@@ -5722,6 +5754,7 @@
               "Memo.ColorList": null,
               "Memo.CursorChar": 0,
               "Memo.Editable": false,
+              "Memo.EndsWithNewest": false,
               "Memo.ItemDrawn": null,
               "Memo.ItemHeight": 0,
               "Memo.Lines": null,
@@ -5743,9 +5776,15 @@
                 "Rect.Top": 0
               },
               "Memo._items": null,
+              "Memo._lineStarts": [],
               "Memo._numberVisible": 0,
               "Memo._realColumn": 0,
               "Memo._realLine": 0,
+              "Memo._scrollAnchor": {
+                "$type": "Aow.Game.UI.Controls.ScrollAnchor",
+                "ScrollAnchor._drawnImage": null,
+                "ScrollAnchor._last": null
+              },
               "Memo._scrollSet": false,
               "Memo._scrollWidth": 0,
               "Memo._topItem": 0,
@@ -10964,6 +11003,7 @@
               "Rect.Right": 0,
               "Rect.Top": 0
             },
+            "MapWindow._drawnImage": null,
             "MapWindow._endTurnEHeld": false,
             "MapWindow._endTurnEnterHeld": false,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
@@ -13071,7 +13111,6 @@
             "VideoDialog.LargeTitleLabel": null,
             "VideoDialog.LargeTitleScreen": true,
             "VideoDialog.ModeChanged": false,
-            "VideoDialog.Scale": 1,
             "VideoDialog.ScalesLabel": null,
             "VideoDialog.ScalesPanel": null,
             "VideoDialog.Window": null,
@@ -13079,9 +13118,12 @@
             "VideoDialog._fullScreen": 0,
             "VideoDialog._isTitleScene": false,
             "VideoDialog._lastFullscreenMode": 0,
-            "VideoDialog._pendingFullscreen": false,
+            "VideoDialog._largeTitlePick": null,
+            "VideoDialog._pendingFullscreen": null,
+            "VideoDialog._pickedScale": null,
             "VideoDialog._sceneHeight": 0,
-            "VideoDialog._sceneWidth": 0
+            "VideoDialog._sceneWidth": 0,
+            "VideoDialog._shownScale": null
           }
         }
       },
@@ -20897,6 +20939,7 @@
             "HexSpriteMapViewer.StaticSurface": null,
             "HexSpriteMapViewer.StaticSurfaceValid": false,
             "HexSpriteMapViewer._hexSpriteMap": null,
+            "HexSpriteMapViewer._sceneAnchor": null,
             "HexSpriteMapViewer._sceneHeight": 0,
             "HexSpriteMapViewer._sceneL": 0,
             "HexSpriteMapViewer._sceneWidth": 0,
@@ -20928,6 +20971,7 @@
             "HexSpriteMapViewer.StaticSurface": null,
             "HexSpriteMapViewer.StaticSurfaceValid": false,
             "HexSpriteMapViewer._hexSpriteMap": null,
+            "HexSpriteMapViewer._sceneAnchor": null,
             "HexSpriteMapViewer._sceneHeight": 0,
             "HexSpriteMapViewer._sceneL": 0,
             "HexSpriteMapViewer._sceneWidth": 0,
@@ -20954,6 +20998,7 @@
               "HexSpriteMapViewer.StaticSurface": null,
               "HexSpriteMapViewer.StaticSurfaceValid": false,
               "HexSpriteMapViewer._hexSpriteMap": null,
+              "HexSpriteMapViewer._sceneAnchor": null,
               "HexSpriteMapViewer._sceneHeight": 0,
               "HexSpriteMapViewer._sceneL": 0,
               "HexSpriteMapViewer._sceneWidth": 0,

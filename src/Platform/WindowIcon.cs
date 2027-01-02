@@ -9,10 +9,11 @@ internal static class WindowIcon
 {
     public const string ResourceName = "Aow.Platform.WindowIcon.png";
 
-    public static IconBitmap Load()
+    public static IconBitmap Load(bool parchment = false)
     {
-        using Stream stream = typeof(WindowIcon).Assembly.GetManifestResourceStream(ResourceName)
-            ?? throw new InvalidOperationException($"The build did not embed {ResourceName}.");
+        string resourceName = parchment ? "Aow.Platform.MacWindowIcon.png" : ResourceName;
+        using Stream stream = typeof(WindowIcon).Assembly.GetManifestResourceStream(resourceName)
+            ?? throw new InvalidOperationException($"The build did not embed {resourceName}.");
         using MemoryStream copy = new();
         stream.CopyTo(copy);
         IconBitmap bitmap = PngImage.Decode(copy.GetBuffer().AsSpan(0, length: (int)copy.Length));
@@ -45,7 +46,7 @@ internal sealed unsafe class IconSurface : IDisposable
 
     public static IconSurface Create()
     {
-        IconBitmap bitmap = WindowIcon.Load();
+        IconBitmap bitmap = WindowIcon.Load(parchment: OperatingSystem.IsMacOS());
         SDL_Surface* surface = SDL_CreateSurface(bitmap.Width, bitmap.Height, format: IconFormat);
         if (surface is null)
         {
