@@ -96,6 +96,60 @@ public sealed class ScreenViewTests
     }
 
     // From 400 pixels apart to 800, about the point 1000, 540, which is the middle row.
+    // Issue 814. A trackpad gives steps of a factor about the pointer.
+    [Fact]
+    public void StepsOfAFactorKeepTheImagePointAtTheirPlace()
+    {
+        (float imageX, float imageY) = _view.ToImage(1000, 540);
+        for (int i = 0; i < 20; i++)
+        {
+            _view.Magnify(1.035f, 1000, 540, s_viewport);
+        }
+
+        _view.EndMagnify();
+        Assert.InRange(_view.Zoom, 1.98f, 2f);
+        (float x, float y) = _view.ToImage(1000, 540);
+        Assert.InRange(x, imageX - 1, imageX + 1);
+        Assert.InRange(y, imageY - 1, imageY + 1);
+        _view.Magnify(100, 1000, 540, s_viewport);
+        Assert.Equal(ScreenView.MaximumZoom, _view.Zoom);
+    }
+
+    [Fact]
+    public void APinchThatEndsCloseToTheWholeImageShowsTheWholeImage()
+    {
+        _view.Magnify(3, 2000, 900, s_viewport);
+        _view.Magnify(0.35f, 2000, 900, s_viewport);
+        Assert.InRange(_view.Zoom, 1.04f, 1.06f);
+        _view.EndMagnify();
+        Assert.Equal((0f, 60f, 2424f, 960f), _view.Place(s_viewport));
+        // A smaller image than the whole one does not exist.
+        _view.Magnify(0.5f, 2000, 900, s_viewport);
+        Assert.Equal((0f, 60f, 2424f, 960f), _view.Place(s_viewport));
+    }
+
+    // A finger on the glass holds the end of a pinch back, and its lift brings it. A lost focus does too.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AFingerBetweenTheEndOfAPinchLeavesNoSmallZoom(bool lifts)
+    {
+        _view.Magnify(1.05f, 1000, 540, s_viewport);
+        Assert.False(_view.Down(finger: 1, x: 700, y: 300, mayPinch: true));
+        _view.EndMagnify();
+        Assert.InRange(_view.Zoom, 1.04f, 1.06f);
+        if (lifts)
+        {
+            Assert.False(_view.Up(1));
+        }
+        else
+        {
+            _view.ReleaseFingers();
+        }
+
+        Assert.Equal((0f, 60f, 2424f, 960f), _view.Place(s_viewport));
+    }
+
     private void Pinch()
     {
         _ = _view.Down(finger: 1, x: 800, y: 540, mayPinch: true);

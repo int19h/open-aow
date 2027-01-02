@@ -24,6 +24,11 @@ public partial class Window
         return (child is not null && child.CheckMouseWheel(steps, shift, x, y)) || TurnPages(steps) || ScrollOwnedBar(steps);
     }
 
+    public override bool TurnsPagesAt(int x, int y)
+        => WindowManagerOrNull is not null && Visible && ContainsPoint(x, y) && (PageBack is not null || PageForward is not null) && !HasGripAt(x, y);
+
+    public override void TurnPage(bool isForward) => _ = TurnPages(steps: isForward ? -1 : 1);
+
     private bool TurnPages(int steps)
     {
         Button? button = steps > 0 ? PageBack : PageForward;

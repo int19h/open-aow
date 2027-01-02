@@ -15,11 +15,17 @@ public interface IDisplayEvents
     // Positive steps are a roll away from the user. A port addition the original does not have.
     void MouseWheel(int steps, ShiftStates shift, int x, int y) { }
 
-    // The fingers moved the map by this many pixels of the image. A port addition the original does not have.
+    // The fingers or the wheel moved the map by this many pixels of the image. A port addition the original does not have.
     void Pan(int x, int y) { }
 
-    // What one finger moves when it starts to move at this point. A port addition the original does not have.
+    // What a finger or a wheel moves when it starts to move at this point. A port addition the original does not have.
     FingerDrag DragAt(int x, int y) => default;
+
+    // Watches the place where a gesture of the wheel starts. A port addition the original does not have.
+    Func<GesturePlace> WatchPlace(int x, int y) => static () => GesturePlace.Same;
+
+    // A swipe to the side turned the page of the book at this point. A port addition the original does not have.
+    void TurnPage(bool isForward, int x, int y) { }
 
     void DoubleClick() { }
 

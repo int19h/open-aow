@@ -4259,4 +4259,15 @@ A message that goes into the logbook or a save is a finished sentence as before,
 |---|---|
 | product tests | `ShownCaseSourceTests` keeps the fold in English and the written case in the other languages, and it reads the game, the platform and the two phone hosts one line at a time. `FirstStartLanguageTests` starts a missing file and a damaged file in the device language, a language folder of the install, a POSIX locale, and a folder whose capitals differ, and it saves the shown language on OK when nothing is saved. `ProductionQueueTextTests` reads the queue sentence in the five languages, keeps the ability list on the dictionary text, keeps one export entry for the queue repair, and keeps a port entry when the only row at that place is plural |
 | oracle, scenarios, frames | unaffected in English, apart from the queue tooltip, which those layers do not picture |
+
+## 377. The wheel and two fingers on a trackpad move the map, turn pages and magnify (issue 814)
+
+**Original.** It knows no wheel. The map moves when the pointer is at the edge of the screen, with the arrow keys and with the small map.
+
+**Port.** Two fingers on a trackpad move the world map and the map of a battle in both directions, as two fingers on a touch screen do. The wheel of a mouse moves them up and down, and sideways with Shift or with a tilted wheel. The place where the gesture starts decides: over a list, a text or a page the wheel scrolls that, over the small map it does nothing, and under a dialog the map stands still. During a drag with a button the map stands still too. A scroll or a swipe of a finger to the side turns one page of the spell book or of the briefing of a campaign. A pinch on a trackpad magnifies the picture about the pointer, as two fingers on the glass do. Lists and pages scroll in the direction that the player set in the system. `platform.md` section 3 has the distances and the end of a gesture. No rule of the game reads the wheel, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `WheelScrollTests` checks the gesture and the unit of each system. `WheelMapTests` turns the wheel over the world map, a battle, a list, a dialog and the small map. `BookSwipeTests` and `TouchGesturesTests` turn the pages. `ScreenViewTests` and `TrackpadPinchTests` magnify. `DesktopWindowTests` sends the events of SDL |
+| oracle, scenarios, frames | unaffected, they have no wheel |
 | persistence | unaffected |

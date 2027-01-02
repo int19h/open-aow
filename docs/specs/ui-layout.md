@@ -336,7 +336,9 @@ with a Windows virtual key code, and `CheckKeyPress(Key)` with a code page 1252 
 (`platform.md` maps SDL events to these). `RestoreWindowLayout` and `General.SaveLayout` read and
 write window positions through the registry wrapper (`rtl-shim.md`, settings store).
 
-The mouse wheel is a port addition the original does not have. The host calls
+The mouse wheel is a port addition the original does not have. A turn that starts over the map moves
+the map, and a turn to the side over a book turns its page (`platform.md` section 3). Neither comes
+here. For every other turn the host calls
 `CheckMouseWheel(Steps, Shift, X, Y)` in back-surface pixels. Positive Steps is a roll away from the
 user. The window manager gives the wheel to the topmost visible window at or above `OverlayPriority`
 that contains the pointer. A window below `OverlayPriority` is left out, on the same rule as a mouse
