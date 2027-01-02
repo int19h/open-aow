@@ -136,6 +136,14 @@ public sealed partial class EngineFixture
         public bool IsExternalPath(string path) => _files.IsExternalPath(path);
         public string Layer(string path) => _files.Layer(path);
 
+        public string? SaveFolder => ((IFileSystem)_files).SaveFolder;
+
+        public void DeleteOwnCopy(string path)
+        {
+            Record("DeleteOwnCopy", argument: path);
+            ((IFileSystem)_files).DeleteOwnCopy(Checked(path));
+        }
+
         public string? UserDirectory => ((IFileSystem)_files).UserDirectory;
 
         public string HostPath(string path) => ((IFileSystem)_files).HostPath(path);

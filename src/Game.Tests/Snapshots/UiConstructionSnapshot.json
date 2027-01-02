@@ -10124,6 +10124,7 @@
             "Component._children": [],
             "Component._freeNotifies": null,
             "FileDialogWindow.DateList": null,
+            "FileDialogWindow.DeleteButton": null,
             "FileDialogWindow.Directories": null,
             "FileDialogWindow.Directory": "",
             "FileDialogWindow.DriveComboBox": null,
@@ -10162,8 +10163,11 @@
             "FileDialogWindow._attemptStartedMap": null,
             "FileDialogWindow._campaignOverlay": 0,
             "FileDialogWindow._campaignOverlayRaised": false,
+            "FileDialogWindow._deleteQuestion": null,
             "FileDialogWindow._done": null,
             "FileDialogWindow._hasLayout": false,
+            "FileDialogWindow._questionOverlay": 0,
+            "FileDialogWindow._questionOverlayRaised": false,
             "FileDialogWindow._rows": [],
             "FileDialogWindow._saveErrorRows": null,
             "FileDialogWindow._saveEvent": null,
@@ -11045,12 +11049,12 @@
             "MessageDialog.MessageMemo": null,
             "MessageDialog.OKCancelPanel": null,
             "MessageDialog.OKPanel": null,
+            "MessageDialog.ShownEvent": null,
             "MessageDialog.TitleLabel": null,
             "MessageDialog.Window": null,
             "MessageDialog.YesNoCancelPanel": null,
             "MessageDialog.YesNoPanel": null,
             "MessageDialog._done": null,
-            "MessageDialog._event": null,
             "MessageDialog._finishing": false,
             "MessageDialog._heldDone": null,
             "MessageDialog._heldEvent": null,
@@ -15574,6 +15578,7 @@
             "UIComponent._winWidth": 0,
             "Window.CutRows": 0,
             "Window.EmptyBottomRows": 0,
+            "Window.PlacedByPlayer": null,
             "Window.TouchAreas": null,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
@@ -16332,6 +16337,7 @@
             "UIComponent._winWidth": 0,
             "Window.CutRows": 0,
             "Window.EmptyBottomRows": 0,
+            "Window.PlacedByPlayer": null,
             "Window.TouchAreas": null,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
@@ -17085,6 +17091,7 @@
               "UIComponent._winWidth": 0,
               "Window.CutRows": 0,
               "Window.EmptyBottomRows": 0,
+              "Window.PlacedByPlayer": null,
               "Window.TouchAreas": null,
               "WindowControl.BackRectangle": {
                 "$type": "Aow.Game.Draw.SizedRectangle",
@@ -20008,6 +20015,7 @@
             "UserWindow.SurfaceDrawing": null,
             "Window.CutRows": 0,
             "Window.EmptyBottomRows": 0,
+            "Window.PlacedByPlayer": null,
             "Window.TouchAreas": null,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
@@ -20181,6 +20189,7 @@
             "UserWindow.SurfaceDrawing": null,
             "Window.CutRows": 0,
             "Window.EmptyBottomRows": 0,
+            "Window.PlacedByPlayer": null,
             "Window.TouchAreas": null,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
@@ -20349,6 +20358,7 @@
               "UserWindow.SurfaceDrawing": null,
               "Window.CutRows": 0,
               "Window.EmptyBottomRows": 0,
+              "Window.PlacedByPlayer": null,
               "Window.TouchAreas": null,
               "WindowControl.BackRectangle": {
                 "$type": "Aow.Game.Draw.SizedRectangle",
@@ -20521,6 +20531,7 @@
             "UIComponent._winWidth": 0,
             "Window.CutRows": 0,
             "Window.EmptyBottomRows": 0,
+            "Window.PlacedByPlayer": null,
             "Window.TouchAreas": null,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
@@ -20693,6 +20704,7 @@
             "UIComponent._winWidth": 0,
             "Window.CutRows": 0,
             "Window.EmptyBottomRows": 0,
+            "Window.PlacedByPlayer": null,
             "Window.TouchAreas": null,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
@@ -20860,6 +20872,7 @@
               "UIComponent._winWidth": 0,
               "Window.CutRows": 0,
               "Window.EmptyBottomRows": 0,
+              "Window.PlacedByPlayer": null,
               "Window.TouchAreas": null,
               "WindowControl.BackRectangle": {
                 "$type": "Aow.Game.Draw.SizedRectangle",

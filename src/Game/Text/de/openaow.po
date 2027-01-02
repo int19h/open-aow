@@ -123,6 +123,21 @@ msgid "Something here has this name already, and the game is not allowed to read
 msgstr "Diesen Namen gibt es hier schon, und das Spiel darf den Inhalt nicht lesen. Wählen Sie einen anderen Namen."
 
 #. not checked by a native speaker
+#: OpenAoW/PortText.DeleteSave
+msgid "Delete"
+msgstr "Löschen"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.DeleteSaveTitle
+msgid "Delete a save"
+msgstr "Einen Spielstand löschen"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.DeleteSaveQuestion
+msgid "Delete the save %0:s?"
+msgstr "Möchten Sie den Spielstand %0:s löschen?"
+
+#. not checked by a native speaker
 #: OpenAoW/PortText.NoHumanPlayer
 msgid "The program failed to read the file: The first campaign scenario has no human player."
 msgstr "Das Programm konnte die Datei nicht lesen: Das erste Szenario der Kampagne hat keinen menschlichen Spieler."

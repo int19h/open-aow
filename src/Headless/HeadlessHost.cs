@@ -212,6 +212,10 @@ internal sealed class RunFiles(string gameRoot, string runDirectory, string? inp
 
     public string HostPath(string path) => IsInput(path) ? _input! : _files.HostPath(Target(path));
     public string? UserFolder(string path) => _files.UserFolder(path);
+
+    public string? SaveFolder => _files.SaveFolder;
+
+    public void DeleteOwnCopy(string path) => _files.DeleteOwnCopy(Target(path));
     public bool FileExists(string path) => IsInput(path) ? File.Exists(_input) : _files.FileExists(Target(path));
     public bool DirectoryExists(string path) => _files.DirectoryExists(path);
     public NamePresence PresenceOf(string path) => IsInput(path) ? PhysicalFileSystem.HostPresence(_input!) : _files.PresenceOf(Target(path));

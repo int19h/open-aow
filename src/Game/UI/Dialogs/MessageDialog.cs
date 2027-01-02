@@ -27,7 +27,10 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
     private const int ShortMessagePadLength = 80;
 
     private ExecuteDoneEvent? _done;
-    private MessageEventLog? _event;
+
+    /// <summary>The question this window shows. A notice has none.</summary>
+    internal MessageEventLog? ShownEvent { get; private set; }
+
     private ExecuteDoneEvent? _heldDone;
     private MessageEventLog? _heldEvent;
     private bool _finishing;
@@ -37,9 +40,9 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
     {
         _heldEvent = null;
         _heldDone = null;
-        if (_event is not null)
+        if (ShownEvent is not null)
         {
-            _event = null;
+            ShownEvent = null;
             _done = null;
             Window.Visible = false;
         }
@@ -56,7 +59,7 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
-        if (_event is null)
+        if (ShownEvent is null)
         {
             if (_heldEvent is not null)
             {
@@ -70,12 +73,12 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
         try
         {
             ExecuteDoneEvent? done = _done;
-            MessageEventLog log = _event;
+            MessageEventLog log = ShownEvent;
             _done = null;
-            _event = null;
+            ShownEvent = null;
             Window.Visible = false;
             done?.Invoke(log);
-            if (_event is null && _heldEvent is not null)
+            if (ShownEvent is null && _heldEvent is not null)
             {
                 ShowHeldMessage();
             }
@@ -93,7 +96,7 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
     public void YesBtnClick()
     {
         // Only a message with an event shows this button.
-        if (_event!.Yes())
+        if (ShownEvent!.Yes())
         {
             Window.Visible = false;
         }
@@ -103,7 +106,7 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
     public void NoBtnClick()
     {
         // Only a message with an event shows this button.
-        if (_event!.No())
+        if (ShownEvent!.No())
         {
             Window.Visible = false;
         }
@@ -112,9 +115,9 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
     // AoWMessageDlg.pas:98
     public void OKBtnClick()
     {
-        if (_event is not null)
+        if (ShownEvent is not null)
         {
-            if (!_event.Ok())
+            if (!ShownEvent.Ok())
             {
                 return;
             }
@@ -136,7 +139,7 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
     public void OKBtn2Click()
     {
         // Only a message with an event shows this button.
-        if (_event!.Ok())
+        if (ShownEvent!.Ok())
         {
             Window.Visible = false;
         }
@@ -146,7 +149,7 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
     public void CancelBtnClick()
     {
         // Only a message with an event shows this button.
-        if (_event!.Cancel())
+        if (ShownEvent!.Cancel())
         {
             Window.Visible = false;
         }
@@ -191,7 +194,7 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
     internal static void ShowMessageEvent(MessageDialog dialog, MessageEventLog eventLog, ExecuteDoneEvent? done)
     {
         // A notice with no event, such as the dropped-object list, stays until the player dismisses it.
-        if (dialog.Window.Visible && dialog._event is null && dialog._heldEvent is null && dialog.MessageMemo.Items.Count > 0)
+        if (dialog.Window.Visible && dialog.ShownEvent is null && dialog._heldEvent is null && dialog.MessageMemo.Items.Count > 0)
         {
             dialog._heldDone = done;
             dialog._heldEvent = eventLog;
@@ -199,6 +202,26 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
         }
 
         PresentMessageEvent(dialog, eventLog, done);
+    }
+
+    /// <summary>True when this dialog is showing <paramref name="log"/> or holding it behind a notice.</summary>
+    internal bool Holds(MessageEventLog log) => ReferenceEquals(ShownEvent, log) || ReferenceEquals(_heldEvent, log);
+
+    /// <summary>Answers No for a question that is waiting behind a notice, and leaves the notice up.</summary>
+    internal void DeclineHeld(MessageEventLog log)
+    {
+        if (!ReferenceEquals(_heldEvent, log))
+        {
+            return;
+        }
+
+        ExecuteDoneEvent? done = _heldDone;
+        _heldEvent = null;
+        _heldDone = null;
+        if (log.No())
+        {
+            done?.Invoke(log);
+        }
     }
 
     private void ShowHeldMessage()
@@ -213,11 +236,11 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
 
     private static void PresentMessageEvent(MessageDialog dialog, MessageEventLog eventLog, ExecuteDoneEvent? done)
     {
-        EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog._event is not null, finish: dialog.FinishDialog);
+        EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.ShownEvent is not null, finish: dialog.FinishDialog);
         ResetMessageDialog(dialog);
         dialog._done = done;
-        dialog._event = eventLog;
-        MessageEventLog log = dialog._event;
+        dialog.ShownEvent = eventLog;
+        MessageEventLog log = dialog.ShownEvent;
         dialog.TitleLabel.Text = log.Title;
         switch (log.Layout)
         {

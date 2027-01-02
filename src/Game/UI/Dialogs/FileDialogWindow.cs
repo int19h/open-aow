@@ -37,6 +37,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // InitializeComponent sets every layout member before the module runs.
     public Window Window { get; private set; } = null!;
     public Button OpenButton { get; private set; } = null!;
+    public Button DeleteButton { get; private set; } = null!;
     public Label TitleLabel { get; private set; } = null!;
     public ListBox<FileTime> FileList { get; set; } = null!;
     public Edit FileNameEdit { get; set; } = null!;
@@ -779,6 +780,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         PathEdit.Text = ShownDrive is { } shown ? $"{shown.Root}{directory[RtlHost.Files.VirtualDrive.Length..]}\\" : $"{directory}\\";
         ShowListedFiles();
         RestoreSortOrder();
+        ShowDeleteButton();
     }
 
     // AoWFileDialog.pas:296
@@ -1163,6 +1165,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         ScenarioPlayersLabel.Text = SavedPlayersLabel.Text;
         ScenarioSizeLabel.Text = SavedSizeLabel.Text;
         ScenarioTownsLabel.Text = SavedTownsLabel.Text;
+        ShowDeleteButton();
     }
 
     // AoWFileDialog.pas:586
@@ -1261,6 +1264,8 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         {
             ShowClosedFolder();
         }
+
+        ShowDeleteButton();
     }
 
     // AoWFileDialog.pas:511
@@ -1297,11 +1302,32 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     public void SSBarChange() => SaveList.ListOffset = SaveScrollBar.Position;
 
     // AoWFileDialog.pas:575
-    public void FileDialogHide() => FinishDialog();
+    public void FileDialogHide()
+    {
+        CloseDeleteQuestionAsNo();
+        FinishDialog();
+    }
 
     // AoWFileDialog.pas:580
     public void FileDialogKeyDown(in VirtualKey key, ShiftStates shift)
     {
+        if (DeleteQuestionIsOpen())
+        {
+            if (key is VirtualKey.Enter or VirtualKey.Escape)
+            {
+                AnswerDeleteQuestionNo();
+            }
+
+            return;
+        }
+
+        // The name field edits its own text. The list, and a dialog with no field, ask to delete.
+        if (key == VirtualKey.Delete && DeleteButton is { CaptureInput: true } && !NameFieldEdits())
+        {
+            AskToDelete();
+            return;
+        }
+
         if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
@@ -1784,6 +1810,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         SaveFileNameEdit.Text = "";
         FileNameEdit.Text = "";
         ShowListedFiles();
+        ShowDeleteButton();
     }
 
     private static bool IsPlayerFolder(string directory)

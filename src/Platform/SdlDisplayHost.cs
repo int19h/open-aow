@@ -54,6 +54,9 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
     // True after the fault border has failed once. Later frames stay quiet.
     private bool _reportedBorder;
+
+    // True from the first picture on.
+    private bool _hasPresented;
     private bool _reportedInputThisDrain;
 
     private readonly int _thread = Environment.CurrentManagedThreadId;
@@ -1285,6 +1288,19 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         if (InputFault.StateUnknown)
         {
             Check(SDL_SetRenderDrawColor(_renderer, r: 0, g: 0, b: 0, a: 255));
+        }
+
+        // OpenGL under X11 learns a new window size at a buffer swap. The scale, the stored size and full
+        // screen change the window before the first swap, and the first picture lands cut in a buffer of the
+        // old size. One swap of a black frame before it gives this picture the real size.
+        if (!_hasPresented)
+        {
+            _hasPresented = true;
+            if (SDL_GetCurrentVideoDriver() == "x11")
+            {
+                Check(SDL_RenderClear(_renderer));
+                Check(SDL_RenderPresent(_renderer));
+            }
         }
 
         Check(SDL_RenderClear(_renderer));
