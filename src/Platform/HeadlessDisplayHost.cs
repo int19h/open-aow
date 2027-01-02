@@ -10,20 +10,101 @@ namespace Aow.Platform;
 public sealed class HeadlessDisplayHost(string directory, int width = 640, int height = 480, long captureFrame = 0) : IDisplayHost
 {
     private (int Width, int Height)? _desktopSize;
+    private (int Width, int Height)? _outputSize;
+    private int _smallestScale;
     private readonly List<PresentedView> _presented = [];
 
     public (int Width, int Height) ClientSize { get; private set; } = (width, height);
 
-    /// <summary>The desktop the full screen letterbox is fitted to. Unset, it follows the client, as the interface default does. A test sets it after construction when the desktop changes.</summary>
-    public (int Width, int Height) DesktopSize
+    private int AppliedScale { get; set; } = 1;
+
+    public (int Width, int Height) OutputSize
     {
-        get => _desktopSize ?? ClientSize;
-        set => _desktopSize = value;
+        get => _outputSize ?? (Fullscreen ? DesktopSize : ClientSize);
+        set
+        {
+            _outputSize = value;
+            FitWindowToOutput();
+        }
     }
 
-    /// <summary>Integer-scale sizes of a set desktop. Unset, the video dialog keeps its fixed list.</summary>
+    public int Scale
+    {
+        get => AppliedScale;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, other: 1);
+            RequestedScale = value;
+            FitWindowToOutput();
+        }
+    }
+
+    public int RequestedScale { get; private set; } = 1;
+
+    public ISystemWindow? SystemWindow
+    {
+        get;
+        set
+        {
+            field = value;
+            _smallestScale = DesiredScale;
+            value?.SetSmallest(MinimumImage.Width * _smallestScale, MinimumImage.Height * _smallestScale);
+            FitWindowToOutput();
+        }
+    }
+
+    public bool FullscreenForDialog => SystemWindow?.FillsScreen ?? Fullscreen;
+
+    private int DesiredScale => SystemWindow is null
+        ? RequestedScale
+        : VideoScale.Fit(RequestedScale, DesktopSize.Width, DesktopSize.Height, MinimumImage.Width, MinimumImage.Height);
+
+    private void SetSystemSmallest()
+    {
+        int desired = DesiredScale;
+        if (desired == _smallestScale)
+        {
+            return;
+        }
+
+        _smallestScale = desired;
+        SystemWindow?.SetSmallest(MinimumImage.Width * desired, MinimumImage.Height * desired);
+    }
+
+    private void FitWindowToOutput()
+    {
+        SetSystemSmallest();
+        if (_outputSize is not { } output)
+        {
+            AppliedScale = RequestedScale;
+            return;
+        }
+
+        AppliedScale = VideoScale.Fit(RequestedScale, output.Width, output.Height, MinimumImage.Width, MinimumImage.Height);
+        if (!Fullscreen)
+        {
+            ClientSize = (Math.Max(MinimumImage.Width, output.Width / AppliedScale), Math.Max(MinimumImage.Height, output.Height / AppliedScale));
+        }
+    }
+
+    public FullscreenCapability FullscreenCapability { get; init; } = FullscreenCapability.Changeable;
+
+    /// <summary>The desktop available for scale choices and window growth. Unset, it follows the client, as the interface default does. A test sets it after construction when the desktop changes.</summary>
+    public (int Width, int Height) DesktopSize
+    {
+        get => SystemWindow?.ScreenPixels ?? _desktopSize ?? ClientSize;
+        set
+        {
+            _desktopSize = value;
+            FitWindowToOutput();
+        }
+    }
+
+    /// <summary>Integer-scale sizes for explicit scenes, from real output in full screen and the desktop otherwise. Unset, the video dialog keeps its fixed list.</summary>
     public IReadOnlyList<(int Width, int Height)>? FullscreenSizes
-        => _desktopSize is null ? null : PixelFormats.IntegerScaleSizes(_desktopSize.Value.Width, _desktopSize.Value.Height);
+        => _desktopSize is null ? null : Fullscreen
+            ? PixelFormats.IntegerScaleSizes(OutputSize.Width, OutputSize.Height)
+            : PixelFormats.IntegerScaleSizes(_desktopSize.Value.Width, _desktopSize.Value.Height);
 
     /// <summary>Each present, in order, with the scale and letterbox of the SDL host.</summary>
     public IReadOnlyList<PresentedView> Presented => _presented;
@@ -38,6 +119,8 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
     public bool CursorShown { get; set; } = true;
 
     private readonly InputMapper _input = new();
+    private WheelScroll? _wheel;
+    private ulong _wheelTime;
 
     public (int X, int Y, bool Inside) PointerPosition() => HasFocus && Mouse.X >= 0 && Mouse.Y >= 0 && Mouse.X < ClientSize.Width && Mouse.Y < ClientSize.Height ? (Mouse.X, Mouse.Y, true) : (-1, -1, false);
 
@@ -52,12 +135,22 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
 
     public void PumpEvents(IDisplayEvents sink) { }
 
-    // The same mapper entry the SDL host uses, over a 1:1 view of the client, so a test can roll the wheel.
-    public void Wheel(float y, int direction, float x, float yPosition, IDisplayEvents sink)
+    /// <summary>What a unit of <see cref="Wheel"/> means. It is the same on every system that runs the tests.</summary>
+    public WheelUnit WheelUnit { get; init; } = new(Points: 10, NotchParts: 1);
+
+    /// <summary>The modifier keys of SDL that <see cref="Wheel"/> finds held.</summary>
+    public int Modifiers { get; set; }
+
+    // The same wheel entry the SDL host uses, over a 1:1 view of the client, so a test can roll the wheel.
+    // Without a time each call is a gesture of its own.
+    public void Wheel(float y, float x, float yPosition, IDisplayEvents sink, float sideways = 0, ulong? milliseconds = null)
     {
         (int clientWidth, int clientHeight) = ClientSize;
         DisplayViewport viewport = new(clientWidth, clientHeight, Scale: 1, 0, 0, clientWidth, clientHeight);
-        _input.Wheel(y, direction, x, yPosition, viewport, sink);
+        _wheelTime = milliseconds ?? (_wheelTime + WheelScroll.GestureMilliseconds + 1);
+        _wheel ??= new WheelScroll(_input, unit: WheelUnit, view: new ScreenView());
+        _input.SetModifiers(Modifiers);
+        _wheel.Turn(new WheelTurn(sideways, y, x, yPosition, Milliseconds: _wheelTime), pixelsPerPoint: 1, viewport, sink);
     }
 
     public void Present(in LockedSurface surface)
@@ -68,12 +161,12 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
         }
 
         // Read the output before the present stores the image size as the client. Full screen fits
-        // the desktop. A window that holds the image uses scale 1, centered, the same rule as SDL.
-        (int outputWidth, int outputHeight) = Fullscreen ? DesktopSize : ClientSize;
-        bool isScaledToFit = Fullscreen || outputWidth < surface.Width || outputHeight < surface.Height;
+        // the real output. A window that holds the image uses the fitted scale, centered as SDL does.
+        (int outputWidth, int outputHeight) = OutputSize;
+        bool isScaledToFit = Fullscreen || outputWidth < surface.Width * Scale || outputHeight < surface.Height * Scale;
         DisplayViewport viewport = isScaledToFit
             ? DisplayViewport.Fit(surface.Width, surface.Height, outputWidth, outputHeight)
-            : new(surface.Width, surface.Height, Scale: 1, Left: (outputWidth - surface.Width) / 2, Top: (outputHeight - surface.Height) / 2, OutputWidth: outputWidth, OutputHeight: outputHeight);
+            : new(surface.Width, surface.Height, Scale: Scale, Left: (outputWidth - (surface.Width * Scale)) / 2, Top: (outputHeight - (surface.Height * Scale)) / 2, OutputWidth: outputWidth, OutputHeight: outputHeight);
         _presented.Add(new PresentedView(surface.Width, SourceHeight: surface.Height, Scale: viewport.Scale, Left: viewport.Left, Top: viewport.Top, OutputWidth: viewport.OutputWidth, OutputHeight: viewport.OutputHeight));
 
         ClientSize = (surface.Width, surface.Height);

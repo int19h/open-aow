@@ -21,7 +21,7 @@ public sealed record Loot : ProductionOrder
     private const int PartialCancelRelationChange = 20;
 
     // The gold of a finished loot is this many times the city's income.
-    private const int GoldIncomes = 3;
+    public const int GoldIncomes = 3;
 
     public override (int Kind, int Parameter, int GroupId) ToFields() => (Kind, 0, 0);
 

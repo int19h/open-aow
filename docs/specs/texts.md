@@ -22,7 +22,7 @@ The user directory is where the game keeps its saves:
 | Linux | `$XDG_DATA_HOME/openaow/Text/xy`, by default `.local/share/openaow/Text/xy` in the home directory |
 | macOS | `Library/Application Support/OpenAoW/Text/xy` in the home directory |
 | iPhone and iPad | `Text/xy` in the folder of the app. Open the Files app, then On My iPhone or On My iPad, then OpenAoW, then Text |
-| Android | `Android/data/io.github.int19h.openaow/files/user/Text/xy` on the shared storage. This is the folder `user` of the app, and a computer reaches it over USB |
+| Android | `Android/data/org.int19h.openaow/files/user/Text/xy` on the shared storage. This is the folder `user` of the app, and a computer reaches it over USB |
 
 On a phone or a tablet the first start makes the empty folder `Text`, so the player sees where a language goes. It
 changes nothing until it holds a language.
@@ -161,7 +161,14 @@ the folders in the order of their names. A language of the settings whose folder
 game shows English for it.
 
 The settings keep the tag in `Language Tag` and the number of the original in `Language` (`platform.md` section 8). The
-tag is the stronger one. A settings file with the number alone keeps its meaning.
+tag is the stronger one. A settings file with the number alone keeps its meaning. A start with no settings file, or with
+a file that was not adopted, uses one answer for the import screen, for the texts shown before the settings are read, and
+for the game. That answer is the language of the device. A locale of POSIX becomes a tag in that one place, so
+`pt_BR.UTF-8` is `pt-BR`, `zh_TW` is `zh-TW` and `de_DE@euro` is `de-DE`. A device language the port does not ship uses a
+folder of that language in the installed game, and otherwise English. The stored name of the folder is the tag, and a
+different capital is another folder. Before the game files are installed there is no `Text` folder, so the answer there
+can differ only for a language that the port does not ship. OK in the language row saves the language the row shows when
+no language is saved yet, also when the player did not change the row. Cancel saves nothing.
 
 ## 6. What the log says
 
@@ -174,7 +181,7 @@ because an iPhone and an iPad do not show the log, and on Android a computer has
 | Linux | `$XDG_DATA_HOME/openaow`, by default `.local/share/openaow` in the home directory |
 | macOS | `Library/Application Support/OpenAoW` in the home directory |
 | iPhone and iPad | `Library/Application Support/OpenAoW` of the app. The Files app does not show this folder |
-| Android | `Android/data/io.github.int19h.openaow/files/user` on the shared storage |
+| Android | `Android/data/org.int19h.openaow/files/user` on the shared storage |
 
 On a desktop `--user-data` and `--single-directory` move the log together with the files of the player, and the
 environment variable `OPENAOW_LOG_DIRECTORY` moves the log alone.
@@ -246,7 +253,7 @@ language of the running game. So a save opens in every language.
 | the texts of the port in the five languages | `src/Game/Text` |
 | the sentences of the hosts at the start and the stop | `src/Platform/HostText.cs` |
 | the sentences for a file that was not read or written | `src/Game/Text/FileErrorText.cs` |
-| the screen of a phone that asks for the game files | `src/Platform/Import/ImportText.cs` |
+| the screen that asks for the game files, on a phone and on a desktop | `src/Platform/Import/ImportText.cs` |
 | the code of an English text | `src/Rtl/Host/Localize/TextCode.cs` |
 | the writer of PO files | `src/Formats/Texts/PoDocument.cs` |
 | the tool `aowmod` | `src/ModTool` |

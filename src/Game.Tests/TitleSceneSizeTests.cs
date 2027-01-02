@@ -1,887 +1,532 @@
-using System.Reflection;
-using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
+using Aow.Game.Host;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
-using Aow.Game.World.Map;
-using Aow.Graphics;
 using Aow.Platform;
 using Aow.Rtl.Localize;
 using Microsoft.Extensions.Logging;
-using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
-/// <summary>
-/// Issue 579. The full screen title scene takes the size the rules give, the frames before the
-/// title draw are a whole-number letterbox, the scroll image covers the width, and the menus sit
-/// on that width. The host is headless: a null display, no window, no sound.
-/// </summary>
-public sealed class TitleSceneSizeTests(ITestOutputHelper output)
+/// <summary>The title keeps its wide full-screen rule. Other scenes use the shared scale model.</summary>
+public sealed class TitleSceneSizeTests
 {
     [InstalledFact]
-    public void FullScreenOptionOffStartsAtTheChosenDisplaySize()
-        => Boot(fullscreen: true, allowSwitches: false, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) => Exercise(form, displayHost, expectedWidth: 1_280, expectedHeight: 720, outputWidth: 1_920, outputHeight: 1_080, allowSwitches: false, cover: false));
-
-    [InstalledFact]
-    public void FullScreenOptionOnUsesWideTitleOn1080()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) => Exercise(form, displayHost, expectedWidth: 960, expectedHeight: 480, outputWidth: 1_920, outputHeight: 1_080, allowSwitches: true, cover: true));
-
-    [InstalledFact]
-    public void FullScreenOptionOnUses853On1440()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 2_560, desktopHeight: 1_440, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) => Exercise(form, displayHost, expectedWidth: 853, expectedHeight: 480, outputWidth: 2_560, outputHeight: 1_440, allowSwitches: true, cover: true));
-
-    [InstalledFact]
-    public void WidestDisplayListTitleCoversTheWidth()
+    public void FullScreenTitleFollowsTheLegacySwitchWhenTheNewKeyIsAbsent()
     {
-        IReadOnlyList<(int Width, int Height)> sizes = PixelFormats.IntegerScaleSizes(3_840, 2_160);
-        (int widestWidth, int widestHeight) = sizes[^1];
-        output.WriteLine($"widest {widestWidth}x{widestHeight} of {sizes.Count}");
-        Boot(fullscreen: true, allowSwitches: false, displayWidth: widestWidth, displayHeight: widestHeight, desktopWidth: 3_840, desktopHeight: 2_160, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) => Exercise(form, displayHost, expectedWidth: widestWidth, expectedHeight: widestHeight, outputWidth: 3_840, outputHeight: 2_160, allowSwitches: false, cover: true));
+        foreach (bool allowSwitches in new[] { true, false })
+        {
+            Boot(fullscreen: true, 1_920, 1_080, allowSwitches: allowSwitches, body: (form, host) =>
+            {
+                AssertSurface(form, allowSwitches ? 960 : 1_920, allowSwitches ? 480 : 1_080);
+                Step(form);
+                AssertTitleHit(form);
+                Assert.Equal(1_920, host.Presented[^1].OutputWidth);
+                Assert.Equal(1_080, host.Presented[^1].OutputHeight);
+            });
+        }
     }
 
     [InstalledFact]
-    public void AShownTitleLightsTheButtonUnderTheMouse()
-        => Boot(fullscreen: false, allowSwitches: false, displayWidth: 640, displayHeight: 480, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480, body: (form, _) =>
+    public void FullScreenTitleUses853On1440()
+        => Boot(fullscreen: true, 2_560, 1_440, body: (form, _) => AssertSurface(form, 853, 480));
+
+    [InstalledFact]
+    public void TinyDesktopKeepsTheTitleRuleAndCropsOnlyRows()
+        => Boot(fullscreen: true, 600, 400, body: (form, host) =>
         {
-            FieldInfo detail = MemberNames.Field(typeof(GameEngine), name: nameof(GameEngine.AnimationDetail))!;
-            int previousDetail = (int)detail.GetValue(form.UI.Engine)!;
-            detail.SetValue(form.UI.Engine, value: 0);
-            try
+            AssertSurface(form, 600, 480);
+            PresentedView view = host.Presented[^1];
+            Assert.Equal((1, 0, -40), (view.Scale, view.Left, view.Top));
+        });
+
+    [InstalledFact]
+    public void DialogOpenResetsSelectionAndUntouchedApplyDoesNothing()
+        => Boot(fullscreen: false, 3_840, 2_160, windowWidth: 640, windowHeight: 480, storedScale: 2, body: (form, host) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            Assert.Equal((2, 1, 4), (host.Scale, video.CurrentMode(), video.DisplayModesList.Items.Count));
+            Assert.Equal(1, video.DisplayModesList.Selected);
+            video.DisplayModesList.Selected = 3;
+            video.CloseButClick();
+            video.ShowModes();
+            Assert.Equal(1, video.DisplayModesList.Selected);
+            int resets = form.UI.General.LayoutResetCount;
+            video.ApplyBtnClick();
+            Assert.Equal(2, host.RequestedScale);
+            Assert.Equal(2, host.Scale);
+            Assert.Equal(resets, form.UI.General.LayoutResetCount);
+
+            video.DisplayModesList.Selected = 3;
+            host.OutputSize = (2_560, 1_920);
+            form.DesktopChanged();
+            Assert.Equal(3, video.DisplayModesList.Selected);
+            video.CloseButClick();
+            video.ShowModes();
+            Assert.Equal(1, video.DisplayModesList.Selected);
+            Assert.Equal(1, video.CurrentMode());
+        });
+
+    [InstalledFact]
+    public void UntouchedApplyKeepsRequestedScaleWhenOutputFitsLess()
+        => Boot(fullscreen: false, 3_840, 2_160, outputSize: (2_560, 1_440), storedScale: 4, body: (form, host) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            Assert.Equal(3, host.Scale);
+            video.ShowModes();
+            video.ApplyBtnClick();
+            Assert.Equal(4, host.RequestedScale);
+            Assert.Equal(3, host.Scale);
+        });
+
+    [InstalledFact]
+    public void CappedScaleStaysListedAndCurrentFollowsTheFittedScale()
+        => Boot(fullscreen: false, 2_402, 1_280, outputSize: (1_201, 640), storedScale: 1,
+            minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight), capability: FullscreenCapability.ReadOnly,
+            body: (form, host) =>
             {
-                Assert.Equal(640, form.Display.BackSurfaceWidth);
-                Assert.Equal(480, form.Display.BackSurfaceHeight);
-                Step(form);
-                form.MouseMove(shift: default, x: 320, y: 420);
-                Step(form);
-                AssertLitButton(form);
-            }
-            finally
+                VideoSettingsTests.SystemWindowDouble systemWindow = new() { ScreenPixels = (2_402, 1_280) };
+                host.SystemWindow = systemWindow;
+                VideoDialog video = form.UI.VideoDialog;
+                video.ShowModes();
+                Assert.Equal(1, host.Scale);
+                Assert.Equal(0, video.CurrentMode());
+                Assert.Equal(0, video.DisplayModesList.Selected);
+
+                systemWindow.Resize = size => host.OutputSize = size;
+                host.Scale = 4;
+                form.DesktopChanged();
+                Assert.Equal(3, host.Scale);
+                Assert.Equal(4, host.RequestedScale);
+                Assert.Equal(2, video.CurrentMode());
+                Assert.Equal(2, video.DisplayModesList.Selected);
+                Assert.EndsWith("(current)", Entry(video, index: 2), comparisonType: StringComparison.Ordinal);
+            });
+
+    [InstalledFact]
+    public void LargeTitleOffUsesTheChosenScaleOnBothDesktops()
+    {
+        AssertOff(1_920, 1_080, scale: 1, expectedWidth: 1_920, expectedHeight: 1_080);
+        AssertOff(3_840, 2_160, scale: 2, expectedWidth: 1_920, expectedHeight: 1_080);
+
+        static void AssertOff(int desktopWidth, int desktopHeight, int scale, int expectedWidth, int expectedHeight)
+            => Boot(fullscreen: true, desktopWidth, desktopHeight, storedScale: scale, fitOutput: true,
+                prepare: (_, settings) => settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen", value: false),
+                body: (form, _) => AssertSurface(form, expectedWidth, expectedHeight));
+    }
+
+    [InstalledFact]
+    public void LargeTitleOffFollowsDesktopChange()
+        => Boot(fullscreen: true, 1_920, 1_080, fitOutput: true,
+            prepare: (_, settings) => settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen", value: false),
+            body: (form, host) =>
             {
-                detail.SetValue(form.UI.Engine, value: previousDetail);
+                AssertSurface(form, 1_920, 1_080);
+                host.DesktopSize = (3_840, 2_160);
+                host.OutputSize = (3_840, 2_160);
+                form.DesktopChanged();
+                Step(form);
+                Step(form);
+                AssertSurface(form, 3_840, 2_160);
+            });
+
+    [InstalledFact]
+    public void LargeTitleOffSurvivesAltEnterInBothDirections()
+        => Boot(fullscreen: false, 1_920, 1_080, windowWidth: 800, windowHeight: 600,
+            prepare: (_, settings) => settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen", value: false),
+            body: (form, host) =>
+            {
+                form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
+                Step(form);
+                Assert.True(host.Fullscreen);
+                AssertSurface(form, 1_920, 1_080);
+                form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
+                form.Display.ResizeBackSurfaces(800, 600);
+                Step(form);
+                Assert.False(host.Fullscreen);
+                AssertSurface(form, 800, 600);
+            });
+
+    [InstalledFact]
+    public void LargeTitleOffOnTinyDesktopUsesTheGameScale()
+        => Boot(fullscreen: true, 600, 400,
+            prepare: (_, settings) => settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen", value: false),
+            body: (form, _) => AssertSurface(form, 600, 400));
+
+    [InstalledFact]
+    public void LargeTitleWaitsForApplyAndCloseForgetsThePick()
+    {
+        MemorySettingsStore settings = new();
+        Boot(fullscreen: true, 1_920, 1_080, settings: settings, body: (form, _) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            video.LargeTitleCheckBox.Checked = false;
+            video.LargeTitleCBChange(video.LargeTitleCheckBox);
+            Assert.True(video.LargeTitleScreen);
+            Step(form);
+            AssertSurface(form, 960, 480);
+            video.CloseButClick();
+            video.ShowModes();
+            Assert.True(video.LargeTitleCheckBox.Checked);
+            video.LargeTitleCheckBox.Checked = false;
+            video.LargeTitleCBChange(video.LargeTitleCheckBox);
+            video.ApplyBtnClick();
+            Step(form);
+            Assert.False(video.LargeTitleScreen);
+            AssertSurface(form, 1_920, 1_080);
+        });
+        Assert.Equal(false, settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen"));
+    }
+
+    [InstalledFact]
+    public void LargeTitleChoiceAppliesToTheCurrentTitleAndKeepsStateWhenDisabled()
+        => Boot(fullscreen: true, 1_920, 1_080,
+            prepare: (_, settings) => settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen", value: false),
+            body: (form, _) =>
+            {
+                VideoDialog video = form.UI.VideoDialog;
+                AssertSurface(form, 1_920, 1_080);
+                video.ShowModes();
+                video.LargeTitleCheckBox.Checked = true;
+                video.LargeTitleCBChange(video.LargeTitleCheckBox);
+                video.ApplyBtnClick();
+                Step(form);
+                AssertSurface(form, 960, 480);
+                video.FullscreenCheckBox.Checked = false;
+                video.FullscreenCBChange(video.FullscreenCheckBox);
+                Assert.False(video.LargeTitleCheckBox.Valid);
+                Assert.True(video.LargeTitleCheckBox.Checked);
+                video.LargeTitleCheckBox.Checked = false;
+                video.LargeTitleCBChange(video.LargeTitleCheckBox);
+                video.FullscreenCheckBox.Checked = true;
+                video.FullscreenCBChange(video.FullscreenCheckBox);
+                video.ApplyBtnClick();
+                Step(form);
+                AssertSurface(form, 1_920, 1_080);
+            });
+
+    [InstalledFact]
+    public void WindowedTitleFollowsTheWindow()
+        => Boot(fullscreen: false, 1_920, 1_080, windowWidth: 800, windowHeight: 600, body: (form, _) =>
+        {
+            AssertSurface(form, 800, 600);
+            Step(form);
+            AssertTitleHit(form);
+        });
+
+    [InstalledFact]
+    public void FullScreenPlayUsesTheScaleMigratedFromTheLegacySize()
+        => Boot(fullscreen: true, 3_840, 2_160, displayWidth: 1_920, displayHeight: 1_080, body: (form, host) =>
+        {
+            Assert.Equal(2, host.Scale);
+            Assert.Equal(2, host.RequestedScale);
+            form.UI.VideoDialog.SetPlayScene();
+            VideoDialog.SetVideoMode(form.UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Game);
+            Step(form);
+            AssertSurface(form, 1_920, 1_080);
+        });
+
+    [InstalledFact]
+    public void StoredScaleIsFittedForTheRunAndRestoredWhenTheDesktopGrows()
+        => Boot(fullscreen: true, 1_280, 720, storedScale: 3, fitOutput: true, body: (form, host) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.SetPlayScene();
+            VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
+            Step(form);
+            Assert.Equal(1, host.Scale);
+            Assert.Equal(3, host.RequestedScale);
+            Assert.Equal(3, host.RequestedScale);
+            AssertSurface(form, 1_280, 720);
+
+            host.DesktopSize = (3_840, 2_160);
+            host.OutputSize = (3_840, 2_160);
+            form.DesktopChanged();
+            Step(form);
+            Step(form);
+            Assert.Equal(3, host.Scale);
+            Assert.Equal(3, host.RequestedScale);
+            AssertSurface(form, 1_280, 720);
+        });
+
+    [InstalledFact]
+    public void VideoListUsesTheWindowAndThenTheDesktopBeforeApply()
+        => Boot(fullscreen: false, 1_920, 1_080, windowWidth: 800, windowHeight: 600, body: (form, _) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            Assert.Equal(2, video.DisplayModesList.Items.Count);
+            Assert.StartsWith("1x (800x600)", Entry(video, index: 0), comparisonType: StringComparison.Ordinal);
+            Assert.StartsWith("2x (640x480)", Entry(video, index: 1), comparisonType: StringComparison.Ordinal);
+            Assert.EndsWith("(current)", Entry(video, index: 0), comparisonType: StringComparison.Ordinal);
+
+            video.FullscreenCheckBox.Checked = true;
+            video.FullscreenCBChange(video.FullscreenCheckBox);
+            Assert.Equal(2, video.DisplayModesList.Items.Count);
+            Assert.StartsWith("1x (1920x1080)", Entry(video, index: 0), comparisonType: StringComparison.Ordinal);
+            Assert.StartsWith("2x (960x540)", Entry(video, index: 1), comparisonType: StringComparison.Ordinal);
+            Assert.False(form.Display.Host.Fullscreen);
+        });
+
+    [InstalledFact]
+    public void ApplyingScaleInFullScreenChangesTheRunningLayout()
+        => Boot(fullscreen: true, 1_920, 1_080, fitOutput: true, body: (form, host) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.SetPlayScene();
+            VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
+            Step(form);
+            AssertSurface(form, 1_920, 1_080);
+
+            video.ShowModes();
+            video.DisplayModesList.Selected = 1;
+            video.ApplyBtnClick();
+            Step(form);
+            Assert.Equal(2, host.Scale);
+            AssertSurface(form, 960, 540);
+            Assert.Equal((960, 540), (form.UI.General.Manager.WinWidth, form.UI.General.Manager.WinHeight));
+        });
+
+    [InstalledFact]
+    public void FullScreenUsesRealOutputAtEveryScale()
+        => Boot(fullscreen: true, 3_420, 2_214, outputSize: (3_420, 2_140), body: (form, host) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.SetPlayScene();
+            VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
+            Step(form);
+            for (int scale = 1; scale <= 4; scale++)
+            {
+                video.ShowModes();
+                Assert.Equal(4, video.DisplayModesList.Items.Count);
+                Assert.StartsWith($"{scale}x ({3_420 / scale}x{2_140 / scale})", Entry(video, index: scale - 1), comparisonType: StringComparison.Ordinal);
+                video.DisplayModesList.Selected = scale - 1;
+                video.ApplyBtnClick();
+                Step(form);
+                Assert.Equal(scale, host.Scale);
+                AssertSurface(form, 3_420 / scale, 2_140 / scale);
+                PresentedView view = host.Presented[^1];
+                Assert.Equal(scale, view.Scale);
+                Assert.Equal((3_420, 2_140), (view.OutputWidth, view.OutputHeight));
+                Assert.InRange(view.Left, 0, scale - 1);
+                Assert.InRange(view.Top, 0, scale - 1);
             }
         });
 
     [InstalledFact]
-    public void TitleAt640CoversAndPlacesMenus()
-        => Boot(fullscreen: true, allowSwitches: false, displayWidth: 640, displayHeight: 480, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) => Exercise(form, displayHost, expectedWidth: 640, expectedHeight: 480, outputWidth: 1_920, outputHeight: 1_080, allowSwitches: false, cover: true));
+    public void FullScreenOutputChangeResizesTheGameAndTheTitle()
+        => Boot(fullscreen: true, 3_420, 2_214, outputSize: (3_420, 2_140), storedScale: 2, body: (form, host) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.SetPlayScene();
+            VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
+            Step(form);
+            AssertSurface(form, 1_710, 1_070);
+
+            host.OutputSize = (2_560, 1_440);
+            form.DesktopChanged();
+            Step(form);
+            Step(form);
+            AssertSurface(form, 1_280, 720);
+
+            host.OutputSize = (3_420, 1_800);
+            video.SetTitleScene();
+            VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Title);
+            form.DesktopChanged();
+            Step(form);
+            Step(form);
+            AssertSurface(form, 1_140, 480);
+        });
 
     [InstalledFact]
-    public void WindowedTitleFollowsTheWindowWithTheOptionOff()
-        => Boot(fullscreen: false, allowSwitches: false, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: (form, displayHost) => Exercise(form, displayHost, expectedWidth: 800, expectedHeight: 600, outputWidth: 800, outputHeight: 600, allowSwitches: false, cover: false));
-
-    [InstalledFact]
-    public void WindowedTitleFollowsTheWindowWithTheOptionOn()
-        => Boot(fullscreen: false, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: (form, displayHost) => Exercise(form, displayHost, expectedWidth: 800, expectedHeight: 600, outputWidth: 800, outputHeight: 600, allowSwitches: true, cover: false));
-
-    // Issue 663. The toolkit is laid out for the window, and never for less than the minimum image:
-    // 640 by 480 unless the run sets another one.
-    [InstalledFact]
-    public void TheLayoutIsNeverBelow640By480ByDefault()
-    {
-        AssertLayout(minimumImage: null, windowWidth: 500, windowHeight: 400, expectedWidth: 640, expectedHeight: 480);
-        AssertLayout(minimumImage: null, windowWidth: 734, windowHeight: 372, expectedWidth: 734, expectedHeight: 480);
-        AssertLayout(minimumImage: null, windowWidth: 640, windowHeight: 480, expectedWidth: 640, expectedHeight: 480);
-        AssertLayout(minimumImage: null, windowWidth: 800, windowHeight: 600, expectedWidth: 800, expectedHeight: 600);
-    }
-
-    [InstalledFact]
-    public void TheLayoutFollowsAnotherMinimumImage()
-    {
-        AssertLayout(minimumImage: (734, 372), windowWidth: 734, windowHeight: 372, expectedWidth: 734, expectedHeight: 372);
-        AssertLayout(minimumImage: (734, 372), windowWidth: 640, windowHeight: 480, expectedWidth: 734, expectedHeight: 480);
-        AssertLayout(minimumImage: (1_000, 700), windowWidth: 800, windowHeight: 600, expectedWidth: 1_000, expectedHeight: 700);
-    }
-
-    // The panels of the title menus are 480 high and slide in, so on a lower image a redraw reaches
-    // past the bottom of the surface.
-    [InstalledFact]
-    public void AMenuThatSlidesInDrawsOnAnImageLowerThanItsPanel()
-        => Boot(fullscreen: false, allowSwitches: false, displayWidth: 640, displayHeight: 480, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 734, windowHeight: 372,
-            minimumImage: (734, 372),
+    public void PhoneHidesTheModeControlAndCollapsesItsSpace()
+        => Boot(fullscreen: false, 2_556, 1_179, outputSize: (2_556, 1_179), storedScale: 3,
+            minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight), capability: FullscreenCapability.Hidden,
             body: (form, _) =>
             {
-                Step(form);
-                form.UI.MultiWindow.Execute("");
-                for (int i = 0; i < 60; i++)
-                {
-                    Step(form);
-                }
-
-                Assert.True(form.UI.MultiWindow.GamePanel.Visible);
-                Assert.Equal(0, form.UI.MultiWindow.GamePanel.WinTop);
+                AssertSurface(form, 852, 393);
+                VideoDialog video = form.UI.VideoDialog;
+                video.ShowModes();
+                Assert.False(video.FullscreenCheckBox.Visible);
+                Assert.False(video.FullscreenLabel.Visible);
+                Assert.False(video.LargeTitleCheckBox.Visible);
+                Assert.False(video.LargeTitleLabel.Visible);
+                Assert.Equal(248, video.Window.WinHeight);
+                Assert.Equal(50, video.ScalesPanel.Alignment.BottomOffset);
+                Assert.Equal(3, video.DisplayModesList.Items.Count);
+                Assert.StartsWith("3x (852x393)", Entry(video, index: 2), comparisonType: StringComparison.Ordinal);
             });
 
-    // A finger is the pointer without a cursor. The game still knows where it is.
     [InstalledFact]
-    public void AFingerHasNoCursor()
-        => Boot(fullscreen: false, allowSwitches: false, displayWidth: 640, displayHeight: 480, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) =>
+    public void TabletShowsFullScreenReadOnly()
+        => Boot(fullscreen: true, 2_752, 2_064, outputSize: (2_752, 2_064), storedScale: 2,
+            minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight), capability: FullscreenCapability.ReadOnly,
+            body: (form, _) =>
             {
-                displayHost.Mouse = (100, 100);
-                Step(form);
-                Assert.NotEqual(default, actual: form.FLastCursorRectangle);
-                displayHost.CursorShown = false;
-                Step(form);
-                Assert.Equal(default, actual: form.FLastCursorRectangle);
-                Assert.Equal(new PixelPoint(100, 100), actual: form.Display.GetMousePosition());
-                displayHost.CursorShown = true;
-                Step(form);
-                Assert.NotEqual(default, actual: form.FLastCursorRectangle);
+                VideoDialog video = form.UI.VideoDialog;
+                video.ShowModes();
+                Assert.True(video.FullscreenCheckBox.Visible);
+                Assert.True(video.FullscreenCheckBox.Checked);
+                Assert.False(video.FullscreenCheckBox.Valid);
+                Assert.True(video.FullscreenLabel.Visible);
+                Assert.False(video.LargeTitleCheckBox.Visible);
+                Assert.False(video.LargeTitleLabel.Visible);
+                Assert.Equal(280, video.Window.WinHeight);
+                Assert.Equal(4, video.DisplayModesList.Items.Count);
+                Assert.StartsWith("4x (688x516)", Entry(video, index: 3), comparisonType: StringComparison.Ordinal);
             });
 
-    // The minimum image is the window's. Full screen takes its image from the video settings, and a
-    // layout wider or higher than that image would put the task bar and the scanner off the screen.
     [InstalledFact]
-    public void FullScreenIgnoresTheMinimumImageOfTheWindow()
-    {
-        RoundTrip(minimumWidth: 734, minimumHeight: 372);
-        RoundTrip(minimumWidth: 800, minimumHeight: 600);
+    public void SystemWindowStateAndOrientationRefreshAnOpenDialog()
+        => Boot(fullscreen: false, 2_752, 2_064, outputSize: (2_752, 2_064), storedScale: 2,
+            minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight), capability: FullscreenCapability.ReadOnly,
+            body: (form, host) =>
+            {
+                VideoSettingsTests.SystemWindowDouble systemWindow = new() { ScreenPixels = (2_752, 2_064) };
+                host.SystemWindow = systemWindow;
+                VideoDialog video = form.UI.VideoDialog;
+                video.ShowModes();
+                Assert.False(video.FullscreenCheckBox.Checked);
+                Assert.Equal(4, video.DisplayModesList.Items.Count);
 
-        void RoundTrip(int minimumWidth, int minimumHeight)
-            => Boot(fullscreen: false, allowSwitches: false, displayWidth: 640, displayHeight: 480, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: minimumWidth, windowHeight: minimumHeight,
-                minimumImage: (minimumWidth, minimumHeight),
-                loadSave: true,
-                body: (form, displayHost) =>
+                systemWindow.FillsScreen = true;
+                form.DesktopChanged();
+                Assert.True(video.FullscreenCheckBox.Checked);
+                systemWindow.ScreenPixels = (2_064, 2_752);
+                form.DesktopChanged();
+                Assert.Equal(3, video.DisplayModesList.Items.Count);
+                Assert.StartsWith("3x (688x917)", Entry(video, index: 2), comparisonType: StringComparison.Ordinal);
+            });
+
+    [InstalledFact]
+    public void OrientationWithoutATouchRestoresTheCurrentSelection()
+        => BootMiniTablet((form, host, systemWindow) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            Assert.Equal(2, video.DisplayModesList.Selected);
+            TurnUpright(form, host, systemWindow);
+            Assert.Equal(1, video.DisplayModesList.Selected);
+            TurnLandscape(form, host, systemWindow);
+            Assert.Equal(2, video.DisplayModesList.Selected);
+            int resets = form.UI.General.LayoutResetCount;
+            video.ApplyBtnClick();
+            Assert.Equal(3, host.RequestedScale);
+            Assert.Equal(resets, form.UI.General.LayoutResetCount);
+        });
+
+    [InstalledFact]
+    public void OrientationKeepsAValidPlayerPick()
+        => BootMiniTablet((form, host, systemWindow) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            video.DisplayModesList.Selected = 0;
+            TurnUpright(form, host, systemWindow);
+            Assert.Equal(0, video.DisplayModesList.Selected);
+            TurnLandscape(form, host, systemWindow);
+            Assert.Equal(0, video.DisplayModesList.Selected);
+            video.ApplyBtnClick();
+            Assert.Equal(1, host.RequestedScale);
+        });
+
+    [InstalledFact]
+    public void OrientationForgetsAPlayerPickThatLeavesTheList()
+        => BootMiniTablet((form, host, systemWindow) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            video.DisplayModesList.Selected = 2;
+            TurnUpright(form, host, systemWindow);
+            Assert.Equal(1, video.DisplayModesList.Selected);
+            TurnLandscape(form, host, systemWindow);
+            Assert.Equal(2, video.DisplayModesList.Selected);
+            video.ApplyBtnClick();
+            Assert.Equal(3, host.RequestedScale);
+        });
+
+    [InstalledFact]
+    public void AltEnterKeepsCheckboxPicksUntilApply()
+        => Boot(fullscreen: false, 1_920, 1_080, windowWidth: 800, windowHeight: 600, body: (form, host) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            video.FullscreenCBChange(video.FullscreenCheckBox);
+            video.LargeTitleCheckBox.Checked = false;
+            video.LargeTitleCBChange(video.LargeTitleCheckBox);
+            form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
+            Step(form);
+            Assert.True(host.Fullscreen);
+            Assert.False(video.FullscreenCheckBox.Checked);
+            Assert.False(video.LargeTitleCheckBox.Checked);
+            video.ApplyBtnClick();
+            Step(form);
+            Assert.False(host.Fullscreen);
+            form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
+            Step(form);
+            Assert.True(video.FullscreenCheckBox.Checked);
+        });
+
+    private static void BootMiniTablet(Action<MainForm, HeadlessDisplayHost, VideoSettingsTests.SystemWindowDouble> body)
+        => Boot(fullscreen: true, 2_266, 1_488, outputSize: (2_266, 1_488), storedScale: 3,
+            minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight), capability: FullscreenCapability.ReadOnly,
+            body: (form, host) =>
+            {
+                VideoSettingsTests.SystemWindowDouble systemWindow = new() { FillsScreen = true, ScreenPixels = (2_266, 1_488) };
+                host.SystemWindow = systemWindow;
+                form.UI.VideoDialog.SetPlayScene();
+                VideoDialog.SetVideoMode(form.UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Game);
+                Step(form);
+                body(form, host, systemWindow);
+            });
+
+    private static void TurnUpright(MainForm form, HeadlessDisplayHost host, VideoSettingsTests.SystemWindowDouble systemWindow)
+    {
+        systemWindow.ScreenPixels = (1_488, 2_266);
+        host.OutputSize = systemWindow.ScreenPixels;
+        form.DesktopChanged();
+        Assert.Equal(2, host.Scale);
+    }
+
+    private static void TurnLandscape(MainForm form, HeadlessDisplayHost host, VideoSettingsTests.SystemWindowDouble systemWindow)
+    {
+        systemWindow.ScreenPixels = (2_266, 1_488);
+        host.OutputSize = systemWindow.ScreenPixels;
+        form.DesktopChanged();
+        Assert.Equal(3, host.Scale);
+    }
+
+    [InstalledFact]
+    public void LayoutNeverGoesBelowTheWindowMinimum()
+    {
+        AssertLayout(null, 500, 400, 640, 480);
+        AssertLayout(null, 800, 600, 800, 600);
+        AssertLayout(734, 734, 372, 734, 372);
+
+        static void AssertLayout(int? minimumWidth, int windowWidth, int windowHeight, int expectedWidth, int expectedHeight)
+            => Boot(fullscreen: false, 1_920, 1_080, windowWidth, windowHeight,
+                minimumImage: minimumWidth is int width ? (width, 372) : null,
+                body: (form, _) =>
                 {
-                    Step(form);
-                    AssertManager(form, expectedWidth: minimumWidth, expectedHeight: minimumHeight);
-                    ToggleFullScreen(form, displayHost, label: "to full screen");
-                    Assert.True(displayHost.Fullscreen);
-                    AssertManager(form, expectedWidth: 640, expectedHeight: 480);
-                    ToggleFullScreen(form, displayHost, label: "back to the window");
-                    Assert.False(displayHost.Fullscreen);
-                    // The headless host keeps one size, so the window's comes back by hand, as in AltEnterRoundTrip.
-                    form.Display.ResizeBackSurfaces(minimumWidth, minimumHeight);
-                    Step(form);
-                    AssertManager(form, expectedWidth: minimumWidth, expectedHeight: minimumHeight);
+                    form.DisplayResizeBackSurface(windowWidth, windowHeight);
+                    Assert.Equal((expectedWidth, expectedHeight), (form.UI.General.Manager.WinWidth, form.UI.General.Manager.WinHeight));
                 });
     }
 
-    private static void AssertManager(MainForm form, int expectedWidth, int expectedHeight)
+    private static string Entry(VideoDialog video, int index) => DrawnTexts.Unmarked(video.DisplayModesList.Items[index]);
+
+    internal static void Step(MainForm form) => form.Run((int)form.Display.PresentedFrames + 1);
+
+    private static void AssertSurface(MainForm form, int width, int height)
     {
-        Assert.Equal((expectedWidth, expectedHeight), (form.Display.BackSurfaceWidth, form.Display.BackSurfaceHeight));
-        Assert.Equal((expectedWidth, expectedHeight), (form.UI.General.Manager.WinWidth, form.UI.General.Manager.WinHeight));
+        Assert.Equal((width, height), (form.Display.BackSurfaceWidth, form.Display.BackSurfaceHeight));
+        Assert.Equal((Math.Max(form.Display.Host.Fullscreen ? 640 : form.Display.Host.MinimumImage.Width, width), Math.Max(form.Display.Host.Fullscreen ? 480 : form.Display.Host.MinimumImage.Height, height)),
+            (form.UI.General.Manager.WinWidth, form.UI.General.Manager.WinHeight));
     }
 
-    private void AssertLayout((int Width, int Height)? minimumImage, int windowWidth, int windowHeight, int expectedWidth, int expectedHeight)
-        => Boot(fullscreen: false, allowSwitches: false, displayWidth: 640, displayHeight: 480, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: windowWidth, windowHeight: windowHeight,
-            minimumImage: minimumImage,
-            body: (form, _) =>
-            {
-                form.DisplayResizeBackSurface(windowWidth, windowHeight);
-                Assert.Equal((windowWidth, windowHeight), (form.Display.BackSurfaceWidth, form.Display.BackSurfaceHeight));
-                Assert.Equal((expectedWidth, expectedHeight), (form.UI.General.Manager.WinWidth, form.UI.General.Manager.WinHeight));
-            });
-
-    // Windowed title, option on. Alt+Enter, then the play scene General.StartGame stores, then
-    // the return to the title and Alt+Enter again.
-    [InstalledFact]
-    public void AltEnterAfterReturnFromThePlaySceneWithOptionOn()
-        => Boot(fullscreen: false, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: (form, displayHost) => AltEnterRoundTrip(form, displayHost, fullWidth: 960, fullHeight: 480));
-
-    [InstalledFact]
-    public void AltEnterRoundTripFromWindowedTitleWithOptionOff()
-        => Boot(fullscreen: false, allowSwitches: false, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: (form, displayHost) => AltEnterRoundTrip(form, displayHost, fullWidth: 1_280, fullHeight: 720));
-
-    // Recheck M1: a windowed title on 1920 by 1080 moves to a 2560 by 1440 desktop, then Alt+Enter.
-    [InstalledFact]
-    public void RecheckDesktopChangeBeforeAltEnterToWider()
-        => Boot(fullscreen: false, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: (form, displayHost) => DesktopChangeBeforeAltEnter(form, displayHost, newWidth: 2_560, newHeight: 1_440, ruleWidth: 853, ruleHeight: 480));
-
-    // Recheck M2: the same start, then an 800 by 600 desktop, then Alt+Enter.
-    [InstalledFact]
-    public void RecheckDesktopChangeBeforeAltEnterToNarrower()
-        => Boot(fullscreen: false, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: (form, displayHost) => DesktopChangeBeforeAltEnter(form, displayHost, newWidth: 800, newHeight: 600, ruleWidth: 800, ruleHeight: 480));
-
-    // In play, option on, a full screen entry chosen from a window replaces the scene stored at the start.
-    [InstalledFact]
-    public void ChosenFullScreenEntryFromAWindowReplacesTheStartupScene()
-        => Boot(fullscreen: false, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: ChooseFullScreenEntryDuringPlay);
-
-    // In play, option on, already full screen. The chosen entry stays across two Alt+Enter presses.
-    [InstalledFact]
-    public void ChosenFullScreenEntryWhileFullScreenStaysAcrossAltEnter()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480,
-            body: ChooseFullScreenEntryWhileFullScreen);
-
-    // Full screen title, option on. The desktop changes while the game stays full screen.
-    [InstalledFact]
-    public void FullScreenTitleFollowsDesktopChangeTo800By600()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) => FullScreenDesktopChange(form, displayHost, newWidth: 800, newHeight: 600, ruleWidth: 800, ruleHeight: 480));
-
-    [InstalledFact]
-    public void FullScreenTitleFollowsDesktopChangeTo2560By1440()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) => FullScreenDesktopChange(form, displayHost, newWidth: 2_560, newHeight: 1_440, ruleWidth: 853, ruleHeight: 480));
-
-    // The video dialog's full screen list follows a desktop change, and an old entry is not applied.
-    [InstalledFact]
-    public void VideoListAfterDesktopChangeOffersOnlyTheCurrentDesktop()
-        => Boot(fullscreen: false, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: VideoListAfterDesktopChange);
-
-    // Issue 579, fold 4 (B1): a stored size larger than the current desktop fits the desktop and
-    // leaves the stored setting intact.
-    [InstalledFact]
-    public void FullScreenStartWithStoredSizeLargerThanTheDesktopFitsTheDesktop()
-        => Boot(fullscreen: true, allowSwitches: false, displayWidth: 1_920, displayHeight: 1_080, desktopWidth: 1_280, desktopHeight: 720, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) =>
-            {
-                Step(form);
-                Log(form, displayHost, label: "start larger stored");
-                Assert.True(displayHost.Fullscreen);
-                AssertSurface(form, expectedWidth: 1_280, expectedHeight: 720, label: "start larger stored");
-                AssertFittedDesktop(form, displayHost, desktopWidth: 1_280, desktopHeight: 720, label: "start larger stored");
-                AssertLetterbox(displayHost, outputWidth: 1_280, outputHeight: 720);
-                Assert.Equal((1_920, 1_080), actual: (form.UI.VideoDialog.DisplayWidth, form.UI.VideoDialog.DisplayHeight));
-            });
-
-    [InstalledFact]
-    public void PlaySceneFitsWhenTheDesktopShrinksWhileFullScreen()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_920, displayHeight: 1_080, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) =>
-            {
-                Step(form);
-                VideoDialog video = form.UI.VideoDialog;
-                video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
-                VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
-                Step(form);
-                AssertSurface(form, expectedWidth: 1_920, expectedHeight: 1_080, label: "play before shrink");
-                AssertFittedDesktop(form, displayHost, desktopWidth: 1_920, desktopHeight: 1_080, label: "play before shrink");
-                displayHost.DesktopSize = (1_280, 720);
-                form.Resize(1_280, 720);
-                Step(form);
-                Step(form);
-                Log(form, displayHost, label: "play after full screen shrink");
-                Assert.True(displayHost.Fullscreen);
-                AssertSurface(form, expectedWidth: 1_280, expectedHeight: 720, label: "play after full screen shrink");
-                AssertFittedDesktop(form, displayHost, desktopWidth: 1_280, desktopHeight: 720, label: "play after full screen shrink");
-                Assert.Equal((1_920, 1_080), actual: (video.DisplayWidth, video.DisplayHeight));
-            });
-
-    [InstalledFact]
-    public void PlaySceneFitsOnAltEnterAfterTheDesktopShrinksWhileWindowed()
-        => Boot(fullscreen: false, allowSwitches: true, displayWidth: 1_920, displayHeight: 1_080, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: (form, displayHost) =>
-            {
-                Step(form);
-                VideoDialog video = form.UI.VideoDialog;
-                video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
-                VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
-                Step(form);
-                displayHost.DesktopSize = (1_280, 720);
-                form.DesktopChanged();
-                form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
-                Step(form);
-                Log(form, displayHost, label: "play after windowed shrink and alt-enter");
-                Assert.True(displayHost.Fullscreen);
-                AssertSurface(form, expectedWidth: 1_280, expectedHeight: 720, label: "play after windowed shrink and alt-enter");
-                AssertFittedDesktop(form, displayHost, desktopWidth: 1_280, desktopHeight: 720, label: "play after windowed shrink and alt-enter");
-                Assert.Equal((1_920, 1_080), actual: (video.DisplayWidth, video.DisplayHeight));
-            });
-
-    [InstalledFact]
-    public void StoredDisplaySizeSurvivesShrinkAndAppliesWhenTheDesktopGrowsBack()
-        => Boot(fullscreen: true, allowSwitches: false, displayWidth: 1_920, displayHeight: 1_080, desktopWidth: 1_280, desktopHeight: 720, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) =>
-            {
-                Step(form);
-                VideoDialog video = form.UI.VideoDialog;
-                AssertSurface(form, expectedWidth: 1_280, expectedHeight: 720, label: "start shrunk");
-                AssertFittedDesktop(form, displayHost, desktopWidth: 1_280, desktopHeight: 720, label: "start shrunk");
-                Assert.Equal((1_920, 1_080), actual: (video.DisplayWidth, video.DisplayHeight));
-
-                displayHost.DesktopSize = (1_920, 1_080);
-                form.DesktopChanged();
-                Step(form);
-                Step(form);
-                Log(form, displayHost, label: "title after grow back");
-                AssertSurface(form, expectedWidth: 1_920, expectedHeight: 1_080, label: "title after grow back");
-                AssertFittedDesktop(form, displayHost, desktopWidth: 1_920, desktopHeight: 1_080, label: "title after grow back");
-                Assert.Equal((1_920, 1_080), actual: (video.DisplayWidth, video.DisplayHeight));
-
-                video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
-                VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
-                Step(form);
-                displayHost.DesktopSize = (1_280, 720);
-                form.Resize(1_280, 720);
-                Step(form);
-                Step(form);
-                AssertSurface(form, expectedWidth: 1_280, expectedHeight: 720, label: "play shrunk");
-                Assert.Equal((1_920, 1_080), actual: (video.DisplayWidth, video.DisplayHeight));
-
-                displayHost.DesktopSize = (1_920, 1_080);
-                form.Resize(1_920, 1_080);
-                Step(form);
-                Step(form);
-                Log(form, displayHost, label: "play after grow back");
-                AssertSurface(form, expectedWidth: 1_920, expectedHeight: 1_080, label: "play after grow back");
-                AssertFittedDesktop(form, displayHost, desktopWidth: 1_920, desktopHeight: 1_080, label: "play after grow back");
-                Assert.Equal((1_920, 1_080), actual: (video.DisplayWidth, video.DisplayHeight));
-            });
-
-    [InstalledFact]
-    public void FullScreenOptionOffOnTinyDesktopFallsBackToTitleRuleSize()
-        => Boot(fullscreen: true, allowSwitches: false, displayWidth: 1_920, displayHeight: 1_080, desktopWidth: 600, desktopHeight: 400, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) =>
-            {
-                Step(form);
-                Log(form, displayHost, label: "tiny desktop option off");
-                AssertSurface(form, expectedWidth: 600, expectedHeight: 480, label: "tiny desktop option off");
-                Assert.Equal((1_920, 1_080), actual: (form.UI.VideoDialog.DisplayWidth, form.UI.VideoDialog.DisplayHeight));
-                PresentedView lastView = displayHost.Presented[^1];
-                Assert.True(lastView.SourceWidth == 600 && lastView.SourceHeight == 480 && lastView.Scale == 1 && lastView.Left == 0 && lastView.Top == -40,
-                    userMessage: $"frame {lastView.SourceWidth}x{lastView.SourceHeight} scale {lastView.Scale} at {lastView.Left},{lastView.Top}");
-            });
-
-    [InstalledFact]
-    public void FullScreenAfterAltEnterRoundTripStaysFullScreenOnDesktopChange()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_920, displayHeight: 1_080, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) =>
-            {
-                Step(form);
-                VideoDialog video = form.UI.VideoDialog;
-                video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
-                VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
-                Step(form);
-                ToggleFullScreen(form, displayHost, label: "round trip windowed");
-                form.Display.ResizeBackSurfaces(800, 600);
-                Step(form);
-                ToggleFullScreen(form, displayHost, label: "round trip full");
-                displayHost.DesktopSize = (1_280, 720);
-                form.Resize(1_280, 720);
-                Step(form);
-                Step(form);
-                Log(form, displayHost, label: "round trip after desktop shrink");
-                Assert.True(displayHost.Fullscreen, userMessage: "desktop change left full screen after Alt+Enter round trip");
-                AssertSurface(form, expectedWidth: 1_280, expectedHeight: 720, label: "round trip after desktop shrink");
-                AssertFittedDesktop(form, displayHost, desktopWidth: 1_280, desktopHeight: 720, label: "round trip after desktop shrink");
-                Assert.Equal((1_920, 1_080), actual: (video.DisplayWidth, video.DisplayHeight));
-            });
-
-    // Issue 579, fold 5 (B1): a desktop event that leaves the applied size unchanged does not mark
-    // ModeChanged or run General.ResetLayout, so open windows in play stay open.
-    [InstalledFact]
-    public void DesktopEventWithUnchangedDesktopInFullScreenPlayKeepsOpenWindows()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) =>
-            {
-                OpenMagicWindowInLoadedGame(form);
-                AssertSurface(form, expectedWidth: 1_280, expectedHeight: 720, label: "unchanged desktop before");
-                form.DesktopChanged();
-                Assert.False(form.UI.VideoDialog.ModeChanged, userMessage: "DesktopChanged marked ModeChanged when the applied size did not change");
-                form.Resize(1_280, 720);
-                Assert.False(form.UI.VideoDialog.ModeChanged, userMessage: "Resize marked ModeChanged when the applied size did not change");
-                Step(form);
-                Step(form);
-                Log(form, displayHost, label: "unchanged desktop after");
-                Assert.True(displayHost.Fullscreen);
-                AssertSurface(form, expectedWidth: 1_280, expectedHeight: 720, label: "unchanged desktop after");
-                Assert.True(form.UI.MagicWindow.Window.Visible, userMessage: "open magic window closed after an unchanged desktop event");
-            }, loadSave: true);
-
-    [InstalledFact]
-    public void DesktopGrowWhileStoredSizeFitsInFullScreenPlayKeepsOpenWindows()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) =>
-            {
-                OpenMagicWindowInLoadedGame(form);
-                AssertSurface(form, expectedWidth: 1_280, expectedHeight: 720, label: "grow while fitting before");
-                displayHost.DesktopSize = (2_560, 1_440);
-                form.DesktopChanged();
-                Assert.False(form.UI.VideoDialog.ModeChanged, userMessage: "DesktopChanged marked ModeChanged when the larger desktop still fits the stored size");
-                form.Resize(1_280, 720);
-                Assert.False(form.UI.VideoDialog.ModeChanged, userMessage: "Resize marked ModeChanged when the larger desktop still fits the stored size");
-                Step(form);
-                Step(form);
-                Log(form, displayHost, label: "grow while fitting after");
-                Assert.True(displayHost.Fullscreen);
-                AssertSurface(form, expectedWidth: 1_280, expectedHeight: 720, label: "grow while fitting after");
-                Assert.True(form.UI.MagicWindow.Window.Visible, userMessage: "open magic window closed after the desktop grew while the stored size fit");
-            }, loadSave: true);
-
-    [InstalledFact]
-    public void WindowedPlaySameSizeResizeAndDesktopEventKeepOpenWindows()
-        => Boot(fullscreen: false, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: (form, displayHost) =>
-            {
-                OpenMagicWindowInLoadedGame(form);
-                AssertSurface(form, expectedWidth: 800, expectedHeight: 600, label: "windowed before");
-                form.DesktopChanged();
-                form.Resize(800, 600);
-                Step(form);
-                Step(form);
-                Log(form, displayHost, label: "windowed after");
-                Assert.False(displayHost.Fullscreen);
-                AssertSurface(form, expectedWidth: 800, expectedHeight: 600, label: "windowed after");
-                Assert.True(form.UI.MagicWindow.Window.Visible, userMessage: "open magic window closed in windowed play after a same-size resize or desktop event");
-            }, loadSave: true);
-
-    // Review repro R3: portrait desktop, option on, full screen.
-    [InstalledFact]
-    public void ReviewPortraitDesktopWithOptionOn()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_080, desktopHeight: 1_920, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) =>
-            {
-                Step(form);
-                Log(form, displayHost, label: "portrait 1080x1920");
-                AssertSurface(form, expectedWidth: 1_080, expectedHeight: 480, label: "portrait");
-                AssertOne(displayHost.Presented[^1], outputWidth: 1_080, outputHeight: 1_920);
-                AssertMenuWidth(form, expectedWidth: 1_080);
-            });
-
-    [InstalledFact]
-    public void PortraitDesktop1440By2560WithOptionOn()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_440, desktopHeight: 2_560, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) =>
-            {
-                Step(form);
-                Log(form, displayHost, label: "portrait 1440x2560");
-                AssertSurface(form, expectedWidth: 720, expectedHeight: 480, label: "1440x2560");
-                AssertOne(displayHost.Presented[^1], outputWidth: 1_440, outputHeight: 2_560);
-                AssertMenuWidth(form, expectedWidth: 720);
-            });
-
-    [InstalledFact]
-    public void NarrowDesktop1200By960WithOptionOn()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 1_200, desktopHeight: 960, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) =>
-            {
-                Step(form);
-                Log(form, displayHost, label: "narrow 1200x960");
-                AssertSurface(form, expectedWidth: 1_200, expectedHeight: 480, label: "1200x960");
-                AssertOne(displayHost.Presented[^1], outputWidth: 1_200, outputHeight: 960);
-                AssertMenuWidth(form, expectedWidth: 1_200);
-            });
-
-    // Outside the rule (below 640 by 480): the surface stays W by 480 and crops at scale 1.
-    [InstalledFact]
-    public void TinyDesktop600By400WithOptionOnCropsAtScaleOne()
-        => Boot(fullscreen: true, allowSwitches: true, displayWidth: 1_280, displayHeight: 720, desktopWidth: 600, desktopHeight: 400, windowWidth: 640, windowHeight: 480,
-            body: (form, displayHost) =>
-            {
-                Step(form);
-                Log(form, displayHost, label: "tiny 600x400");
-                AssertSurface(form, expectedWidth: 600, expectedHeight: 480, label: "600x400");
-                Assert.NotEmpty(displayHost.Presented);
-                foreach (PresentedView view in displayHost.Presented)
-                {
-                    Assert.True(view.SourceWidth == 600 && view.SourceHeight == 480 && view.Scale == 1
-                        && view.Left == 0 && view.Top == -40 && view.OutputWidth == 600 && view.OutputHeight == 400,
-                        userMessage: $"frame {view.SourceWidth}x{view.SourceHeight} scale {view.Scale} at {view.Left},{view.Top} on {view.OutputWidth}x{view.OutputHeight}");
-                }
-
-                Assert.Equal(640, actual: form.UI.General.Manager.WinWidth);
-                Assert.Equal(480, actual: form.UI.General.Manager.WinHeight);
-            });
-
-    // Review repro R5: stored display width 0, windowed start, option off, Alt+Enter to full screen.
-    [InstalledFact]
-    public void ReviewAltEnterWithStoredWidthZero()
-        => Boot(fullscreen: false, allowSwitches: false, displayWidth: 0, displayHeight: 480, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: AltEnterWithInvalidStoredSize);
-
-    [InstalledFact]
-    public void AltEnterWithStoredNegativeWidth()
-        => Boot(fullscreen: false, allowSwitches: false, displayWidth: -800, displayHeight: 480, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: AltEnterWithInvalidStoredSize);
-
-    [InstalledFact]
-    public void FullScreenWithStoredNegativeHeightUsesDefaultSize()
-        => Boot(fullscreen: true, allowSwitches: false, displayWidth: 1_280, displayHeight: -720, desktopWidth: 1_920, desktopHeight: 1_080, windowWidth: 800, windowHeight: 600,
-            body: (form, displayHost) =>
-            {
-                Step(form);
-                Log(form, displayHost, label: "full screen negative height");
-                Assert.True(displayHost.Fullscreen, userMessage: "full screen run left full screen");
-                AssertSurface(form, expectedWidth: 640, expectedHeight: 480, label: "negative height");
-                AssertOne(displayHost.Presented[^1], outputWidth: 1_920, outputHeight: 1_080);
-            });
-
-    private void AltEnterRoundTrip(MainForm form, HeadlessDisplayHost displayHost, int fullWidth, int fullHeight)
-    {
-        Step(form);
-        Log(form, displayHost, label: "windowed");
-        Assert.False(displayHost.Fullscreen);
-        AssertSurface(form, expectedWidth: 800, expectedHeight: 600, label: "windowed");
-        AssertOne(displayHost.Presented[^1], outputWidth: 800, outputHeight: 600);
-
-        ToggleFullScreen(form, displayHost, label: "alt-enter full");
-        AssertSurface(form, expectedWidth: fullWidth, expectedHeight: fullHeight, label: "alt-enter full");
-        AssertOne(displayHost.Presented[^1], outputWidth: 1_920, outputHeight: 1_080);
-
-        ToggleFullScreen(form, displayHost, label: "alt-enter windowed");
-        Assert.False(displayHost.Fullscreen);
-        // The headless host stores one size for both image and window. Restore the 800 by 600
-        // window that SDL reads from the OS after leaving full screen.
-        form.Display.ResizeBackSurfaces(800, 600);
-        Step(form);
-        AssertSurface(form, expectedWidth: 800, expectedHeight: 600, label: "alt-enter windowed");
-        AssertOne(displayHost.Presented[^1], outputWidth: 800, outputHeight: 600);
-
-        form.Display.ResizeBackSurfaces(800, 600);
-        // General.StartGame stores the chosen display size as the play scene (General.cs:1019)
-        // and leaves the title. The return has to mark the title again. A path that left the
-        // play scene in place enters full screen at 1280 by 720 with the option on.
-        VideoDialog video = form.UI.VideoDialog;
-        video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
-        VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
-        form.UI.General.ReturnToTitle();
-        Step(form);
-        Log(form, displayHost, label: "windowed return");
-        AssertSurface(form, expectedWidth: 800, expectedHeight: 600, label: "windowed return");
-
-        ToggleFullScreen(form, displayHost, label: "alt-enter after return");
-        AssertSurface(form, expectedWidth: fullWidth, expectedHeight: fullHeight, label: "alt-enter after return");
-        AssertOne(displayHost.Presented[^1], outputWidth: 1_920, outputHeight: 1_080);
-        AssertHit(form);
-    }
-
-    private void ToggleFullScreen(MainForm form, HeadlessDisplayHost displayHost, string label)
-    {
-        bool wasFullscreen = displayHost.Fullscreen;
-        form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
-        Step(form);
-        Log(form, displayHost, label: label);
-        Assert.Equal(!wasFullscreen, actual: displayHost.Fullscreen);
-    }
-
-    private void DesktopChangeBeforeAltEnter(MainForm form, HeadlessDisplayHost displayHost, int newWidth, int newHeight, int ruleWidth, int ruleHeight)
-    {
-        Step(form);
-        Log(form, displayHost, label: "windowed before desktop change");
-        AssertSurface(form, expectedWidth: 800, expectedHeight: 600, label: "windowed before desktop change");
-        displayHost.DesktopSize = (newWidth, newHeight);
-        Assert.Equal((ruleWidth, ruleHeight), actual: form.UI.VideoDialog.FullscreenTitleSize());
-        form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
-        Step(form);
-        Log(form, displayHost, label: "after desktop change");
-        Assert.True(displayHost.Fullscreen);
-        AssertSurface(form, expectedWidth: ruleWidth, expectedHeight: ruleHeight, label: "after desktop change");
-        AssertOne(displayHost.Presented[^1], outputWidth: newWidth, outputHeight: newHeight);
-    }
-
-    private void ChooseFullScreenEntryDuringPlay(MainForm form, HeadlessDisplayHost displayHost)
-    {
-        Step(form);
-        VideoDialog video = form.UI.VideoDialog;
-        video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
-        VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
-        Assert.Equal((1_280, 720), actual: (video.DisplayWidth, video.DisplayHeight));
-        video.ShowModes();
-        IReadOnlyList<(int Width, int Height)> sizes = displayHost.FullscreenSizes ?? throw new InvalidOperationException("The desktop list is missing.");
-        int sizeIndex = -1;
-        for (int i = 0; i < sizes.Count; i++)
-        {
-            if (sizes[i].Width == 1_920 && sizes[i].Height == 1_080)
-            {
-                sizeIndex = i;
-            }
-        }
-
-        Assert.True(sizeIndex >= 0, userMessage: "1920 by 1080 is not in the full screen list");
-        video.DisplayModesList.Selected = sizeIndex + 1;
-        video.ApplyBtnClick();
-        Step(form);
-        Log(form, displayHost, label: "chosen entry");
-        Assert.True(displayHost.Fullscreen);
-        Assert.Equal((1_920, 1_080), actual: (video.DisplayWidth, video.DisplayHeight));
-        AssertSurface(form, expectedWidth: 1_920, expectedHeight: 1_080, label: "chosen entry");
-        ToggleFullScreen(form, displayHost, label: "chosen entry window");
-        form.Display.ResizeBackSurfaces(800, 600);
-        Step(form);
-        ToggleFullScreen(form, displayHost, label: "chosen entry again");
-        AssertSurface(form, expectedWidth: 1_920, expectedHeight: 1_080, label: "chosen entry again");
-    }
-
-    private void ChooseFullScreenEntryWhileFullScreen(MainForm form, HeadlessDisplayHost displayHost)
-    {
-        Step(form);
-        Log(form, displayHost, label: "full screen title before the choice");
-        AssertSurface(form, expectedWidth: 960, expectedHeight: 480, label: "full screen title before the choice");
-        VideoDialog video = form.UI.VideoDialog;
-        video.SetSceneSize(video.DisplayWidth, height: video.DisplayHeight);
-        VideoDialog.SetVideoMode(video, fullScreen: VideoDialog.ScreenMode.Game);
-        Step(form);
-        Assert.Equal((1_280, 720), actual: (video.DisplayWidth, video.DisplayHeight));
-        AssertSurface(form, expectedWidth: 1_280, expectedHeight: 720, label: "play scene");
-        video.ShowModes();
-        int selected = FullScreenListIndex(video, width: 1_920, height: 1_080);
-        video.DisplayModesList.Selected = selected;
-        video.ApplyBtnClick();
-        Step(form);
-        Log(form, displayHost, label: "chosen while full screen");
-        Assert.True(displayHost.Fullscreen);
-        Assert.Equal((1_920, 1_080), actual: (video.DisplayWidth, video.DisplayHeight));
-        AssertSurface(form, expectedWidth: 1_920, expectedHeight: 1_080, label: "chosen while full screen");
-        ToggleFullScreen(form, displayHost, label: "chosen while full screen window");
-        // The headless host stores one size for the image and the window. The created window is
-        // 640 by 480, which SDL restores when full screen ends.
-        form.Display.ResizeBackSurfaces(640, 480);
-        Step(form);
-        ToggleFullScreen(form, displayHost, label: "chosen while full screen again");
-        Assert.True(displayHost.Fullscreen);
-        AssertSurface(form, expectedWidth: 1_920, expectedHeight: 1_080, label: "chosen while full screen again");
-        AssertOne(displayHost.Presented[^1], outputWidth: 1_920, outputHeight: 1_080);
-    }
-
-    private void FullScreenDesktopChange(MainForm form, HeadlessDisplayHost displayHost, int newWidth, int newHeight, int ruleWidth, int ruleHeight)
-    {
-        Step(form);
-        Log(form, displayHost, label: "full screen before desktop change");
-        AssertSurface(form, expectedWidth: 960, expectedHeight: 480, label: "full screen before desktop change");
-        displayHost.DesktopSize = (newWidth, newHeight);
-        form.Resize(newWidth, newHeight);
-        Step(form);
-        Step(form);
-        Log(form, displayHost, label: "full screen after desktop change");
-        Assert.True(displayHost.Fullscreen);
-        Assert.Equal((ruleWidth, ruleHeight), actual: form.UI.VideoDialog.FullscreenTitleSize());
-        AssertSurface(form, expectedWidth: ruleWidth, expectedHeight: ruleHeight, label: "full screen after desktop change");
-        Assert.NotEmpty(displayHost.Presented);
-        AssertOne(displayHost.Presented[^1], outputWidth: newWidth, outputHeight: newHeight);
-        Assert.Equal(ruleWidth, actual: displayHost.Presented[^1].SourceWidth);
-        Assert.Equal(ruleHeight, actual: displayHost.Presented[^1].SourceHeight);
-        PresentedView last = displayHost.Presented[^1];
-        if ((newWidth, newHeight) == (800, 600))
-        {
-            Assert.Equal(1, actual: last.Scale);
-            Assert.Equal(0, actual: last.Left);
-            Assert.Equal(60, actual: last.Top);
-        }
-        else if ((newWidth, newHeight) == (2_560, 1_440))
-        {
-            Assert.Equal(3, actual: last.Scale);
-            Assert.Equal(0, actual: last.Left);
-            Assert.Equal(0, actual: last.Top);
-        }
-    }
-
-    private void VideoListAfterDesktopChange(MainForm form, HeadlessDisplayHost displayHost)
-    {
-        Step(form);
-        displayHost.DesktopSize = (800, 600);
-        VideoDialog video = form.UI.VideoDialog;
-        video.ShowModes();
-        List<string> entries = [];
-        for (int i = 0; i < video.DisplayModesList.Items.Count; i++)
-        {
-            entries.Add(video.DisplayModesList.Items[i]);
-        }
-
-        string line = $"list on desktop 800x600: {string.Join(separator: " | ", values: entries)}";
-        output.WriteLine(line);
-        Assert.Equal(2, video.DisplayModesList.Items.Count);
-        Assert.Contains(entries, filter: entry => entry.Contains("800x600", comparisonType: StringComparison.Ordinal));
-        Assert.DoesNotContain(entries, filter: entry => entry.Contains("1920", comparisonType: StringComparison.Ordinal));
-        Assert.DoesNotContain(entries, filter: entry => entry.Contains("1280x720", comparisonType: StringComparison.Ordinal));
-        Assert.DoesNotContain(entries, filter: entry => entry.Contains("960x540", comparisonType: StringComparison.Ordinal));
-        video.DisplayModesList.Selected = FullScreenListIndex(video, width: 800, height: 600);
-        video.ApplyBtnClick();
-        Step(form);
-        Log(form, displayHost, label: "applied list entry");
-        Assert.True(displayHost.Fullscreen);
-        Assert.Equal((800, 600), actual: (video.DisplayWidth, video.DisplayHeight));
-        AssertSurface(form, expectedWidth: 800, expectedHeight: 600, label: "applied list entry");
-    }
-
-    private static int FullScreenListIndex(VideoDialog video, int width, int height)
-    {
-        for (int i = 0; i < video.DisplayModesList.Items.Count; i++)
-        {
-            if (video.DisplayModesList.Items[i].Contains($"{width}x{height}", comparisonType: StringComparison.Ordinal))
-            {
-                return i;
-            }
-        }
-
-        throw new InvalidOperationException($"{width} by {height} is not in the full screen list.");
-    }
-
-    private void AltEnterWithInvalidStoredSize(MainForm form, HeadlessDisplayHost displayHost)
-    {
-        Step(form);
-        AssertSurface(form, expectedWidth: 800, expectedHeight: 600, label: "windowed invalid stored");
-        Assert.Equal((640, 480), actual: (form.UI.VideoDialog.DisplayWidth, form.UI.VideoDialog.DisplayHeight));
-        Exception? error = Record.Exception(() => ToggleFullScreen(form, displayHost, label: "alt-enter invalid stored"));
-        Assert.Null(error);
-        Assert.True(displayHost.Fullscreen);
-        AssertSurface(form, expectedWidth: 640, expectedHeight: 480, label: "alt-enter invalid stored");
-        AssertOne(displayHost.Presented[^1], outputWidth: 1_920, outputHeight: 1_080);
-    }
-
-    private static void AssertMenuWidth(MainForm form, int expectedWidth)
-    {
-        string line = $"back {form.Display.BackSurfaceWidth}x{form.Display.BackSurfaceHeight} manager {form.UI.General.Manager.WinWidth}x{form.UI.General.Manager.WinHeight} title window {form.UI.TitleScene.Window.WinWidth}x{form.UI.TitleScene.Window.WinHeight}";
-        Assert.True(form.Display.BackSurfaceWidth >= 640 && form.UI.General.Manager.WinWidth == expectedWidth && form.UI.TitleScene.Window.WinWidth == expectedWidth, userMessage: line);
-    }
-
-    private static void AssertFittedDesktop(MainForm form, HeadlessDisplayHost displayHost, int desktopWidth, int desktopHeight, string label)
-    {
-        Assert.NotEmpty(displayHost.Presented);
-        PresentedView lastView = displayHost.Presented[^1];
-        string detail = $"{label}: desktop {desktopWidth}x{desktopHeight} back {form.Display.BackSurfaceWidth}x{form.Display.BackSurfaceHeight} last {lastView.SourceWidth}x{lastView.SourceHeight} scale {lastView.Scale} at {lastView.Left},{lastView.Top} on {lastView.OutputWidth}x{lastView.OutputHeight} manager {form.UI.General.Manager.WinWidth}x{form.UI.General.Manager.WinHeight}";
-        Assert.True(lastView.Left >= 0 && lastView.Top >= 0
-            && form.Display.BackSurfaceWidth <= desktopWidth && form.Display.BackSurfaceHeight <= desktopHeight
-            && form.UI.General.Manager.WinWidth == Math.Max(640, form.Display.BackSurfaceWidth)
-            && form.UI.General.Manager.WinHeight == Math.Max(480, form.Display.BackSurfaceHeight),
-            userMessage: detail);
-        AssertOne(lastView, outputWidth: desktopWidth, outputHeight: desktopHeight);
-    }
-
-    private void Exercise(MainForm form, HeadlessDisplayHost displayHost, int expectedWidth, int expectedHeight, int outputWidth, int outputHeight, bool allowSwitches, bool cover)
-    {
-        Log(form, displayHost, label: "startup");
-        Assert.Multiple(
-            () => AssertFirst(displayHost, expectedWidth, expectedHeight, outputWidth, outputHeight),
-            () => AssertLetterbox(displayHost, outputWidth, outputHeight),
-            () => AssertSurface(form, expectedWidth, expectedHeight, label: "startup"),
-            () =>
-            {
-                Step(form);
-                Log(form, displayHost, label: "drawn");
-                if (cover)
-                {
-                    AssertScrollCovers(form);
-                }
-
-                AssertHit(form);
-            },
-            () => AssertFileDialog(form, expectedWidth, expectedHeight),
-            () => AssertMultiplayer(form, expectedWidth, expectedHeight),
-            () => AssertReturn(form, expectedWidth, expectedHeight, label: "win"),
-            () => AssertLoss(form, displayHost, expectedWidth, expectedHeight, allowSwitches: allowSwitches),
-            () => AssertQuit(form, expectedWidth, expectedHeight),
-            () => AssertFactionClose(form, expectedWidth, expectedHeight),
-            () => AssertLetterbox(displayHost, outputWidth, outputHeight));
-    }
-
-    private void Log(MainForm form, HeadlessDisplayHost displayHost, string label)
-    {
-        string frames = string.Join(separator: " | ", values: displayHost.Presented.Select(static view => $"{view.SourceWidth}x{view.SourceHeight} scale {view.Scale} at {view.Left},{view.Top} on {view.OutputWidth}x{view.OutputHeight}"));
-        string line = $"{label} back {form.Display.BackSurfaceWidth}x{form.Display.BackSurfaceHeight} frames [{frames}]";
-        output.WriteLine(line);
-        Console.WriteLine(line);
-    }
-
-    private static void AssertFirst(HeadlessDisplayHost displayHost, int expectedWidth, int expectedHeight, int outputWidth, int outputHeight)
-    {
-        Assert.NotEmpty(displayHost.Presented);
-        PresentedView firstView = displayHost.Presented[0];
-        Assert.True(firstView.SourceWidth == expectedWidth && firstView.SourceHeight == expectedHeight,
-            userMessage: $"first frame {firstView.SourceWidth}x{firstView.SourceHeight} scale {firstView.Scale} at {firstView.Left},{firstView.Top} on {firstView.OutputWidth}x{firstView.OutputHeight}, expected {expectedWidth}x{expectedHeight} on {outputWidth}x{outputHeight}");
-        AssertOne(firstView, outputWidth, outputHeight);
-    }
-
-    private static void AssertLetterbox(HeadlessDisplayHost displayHost, int outputWidth, int outputHeight)
-    {
-        Assert.NotEmpty(displayHost.Presented);
-        foreach (PresentedView view in displayHost.Presented)
-        {
-            AssertOne(view, outputWidth, outputHeight);
-        }
-    }
-
-    private static void AssertOne(PresentedView view, int outputWidth, int outputHeight)
-    {
-        int destinationWidth = view.SourceWidth * view.Scale;
-        int destinationHeight = view.SourceHeight * view.Scale;
-        Assert.True(view.Scale >= 1 && destinationWidth <= view.OutputWidth && destinationHeight <= view.OutputHeight
-            && view.Left == (view.OutputWidth - destinationWidth) / 2 && view.Top == (view.OutputHeight - destinationHeight) / 2
-            && view.OutputWidth == outputWidth && view.OutputHeight == outputHeight,
-            userMessage: $"frame {view.SourceWidth}x{view.SourceHeight} scale {view.Scale} at {view.Left},{view.Top} dest {destinationWidth}x{destinationHeight} on {view.OutputWidth}x{view.OutputHeight}, output {outputWidth}x{outputHeight}");
-    }
-
-    private static void AssertSurface(MainForm form, int expectedWidth, int expectedHeight, string label)
-        => Assert.True(form.Display.BackSurfaceWidth == expectedWidth && form.Display.BackSurfaceHeight == expectedHeight,
-            userMessage: $"{label} back {form.Display.BackSurfaceWidth}x{form.Display.BackSurfaceHeight}, expected {expectedWidth}x{expectedHeight}");
-
-    private static void AssertFileDialog(MainForm form, int expectedWidth, int expectedHeight)
-    {
-        form.UI.FileDialogWindow.Window.Visible = true;
-        Step(form);
-        int left = form.UI.FileDialogWindow.Window.WinLeft;
-        int width = form.UI.FileDialogWindow.Window.WinWidth;
-        Assert.True(left == (expectedWidth - width) / 2, userMessage: $"file dialog left {left} width {width} on {expectedWidth}");
-        AssertSurface(form, expectedWidth, expectedHeight, label: "load-open");
-        form.UI.FileDialogWindow.CloseClick();
-        Step(form);
-        Assert.False(form.UI.FileDialogWindow.Window.Visible);
-        AssertSurface(form, expectedWidth, expectedHeight, label: "load-cancel");
-    }
-
-    private static void AssertMultiplayer(MainForm form, int expectedWidth, int expectedHeight)
-    {
-        form.UI.MultiWindow.Execute("");
-        Step(form);
-        int left = form.UI.MultiWindow.MultiPanel.WinLeft;
-        int width = form.UI.MultiWindow.MultiPanel.WinWidth;
-        Assert.True(form.UI.MultiWindow.MultiPanel.Visible, userMessage: "multiplayer panel hidden");
-        Assert.True(left == (expectedWidth - width) / 2, userMessage: $"multi panel left {left} width {width} on {expectedWidth}");
-        AssertSurface(form, expectedWidth, expectedHeight, label: "multi");
-        Assert.True(form.UI.TitleScene.Window.WinWidth == expectedWidth, userMessage: $"title window {form.UI.TitleScene.Window.WinWidth} on {expectedWidth}");
-    }
-
-    private static void AssertReturn(MainForm form, int expectedWidth, int expectedHeight, string label)
-    {
-        form.Display.ResizeBackSurfaces(800, 600);
-        form.UI.General.ReturnToTitle();
-        Step(form);
-        AssertSurface(form, expectedWidth, expectedHeight, label: label);
-    }
-
-    private static void AssertLoss(MainForm form, HeadlessDisplayHost displayHost, int expectedWidth, int expectedHeight, bool allowSwitches)
-    {
-        form.UI.VideoDialog.SetSceneSize(640, height: 480);
-        VideoDialog.SetVideoMode(form.UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Title);
-        form.UI.VideoDialog.ApplyMode();
-        if (displayHost.Fullscreen && allowSwitches)
-        {
-            AssertSurface(form, expectedWidth: 640, expectedHeight: 480, label: "pyre");
-        }
-
-        form.UI.General.ReturnToTitle();
-        Step(form);
-        AssertSurface(form, expectedWidth, expectedHeight, label: "loss");
-    }
-
-    private static void AssertQuit(MainForm form, int expectedWidth, int expectedHeight)
-    {
-        form.Display.ResizeBackSurfaces(800, 600);
-        form.UI.General.ReturnToTitle();
-        Step(form);
-        AssertSurface(form, expectedWidth, expectedHeight, label: "quit");
-    }
-
-    private static void AssertFactionClose(MainForm form, int expectedWidth, int expectedHeight)
-    {
-        form.Display.ResizeBackSurfaces(800, 600);
-        form.UI.FactionSelectionWindow.FactionPanel.Visible = true;
-        Step(form);
-        int left = form.UI.FactionSelectionWindow.FactionPanel.WinLeft;
-        int width = form.UI.FactionSelectionWindow.FactionPanel.WinWidth;
-        Assert.True(left == (expectedWidth - width) / 2, userMessage: $"faction panel left {left} width {width} on {expectedWidth}");
-        form.UI.FactionSelectionWindow.CloseSelection();
-        Step(form);
-        Assert.False(form.UI.FactionSelectionWindow.FactionPanel.Visible);
-        AssertSurface(form, expectedWidth, expectedHeight, label: "faction-close");
-    }
-
-    private static void AssertHit(MainForm form)
+    private static void AssertTitleHit(MainForm form)
     {
         LibraryImage buttonImage = form.UI.TitleScene.TitleSceneImages[10] ?? throw new InvalidOperationException("The title button image is missing.");
         int sceneWidth = form.Display.BackSurfaceWidth;
@@ -889,201 +534,31 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
         int origin = ((buttonImage.Width + sceneWidth) / 2) - 320;
         int x = origin + (120 * 2) + (buttonImage.Width / 2);
         int y = sceneTop + 400;
-        form.UI.TitleScene.WindowMouseMove(shift: default, x: x, y: y);
-        Assert.True(form.UI.TitleScene.HitTest() == TitleScene.TitleButton.Tutorial, userMessage: $"hit {form.UI.TitleScene.HitTest()} at {x},{y} on {sceneWidth}");
+        form.UI.TitleScene.WindowMouseMove(shift: default, x, y);
+        Assert.Equal(TitleScene.TitleButton.Tutorial, form.UI.TitleScene.HitTest());
     }
 
-    private static void AssertScrollCovers(MainForm form)
+    internal static void Boot(
+        bool fullscreen,
+        int desktopWidth,
+        int desktopHeight,
+        int windowWidth = 640,
+        int windowHeight = 480,
+        Action<MainForm, HeadlessDisplayHost>? body = null,
+        bool loadSave = false,
+        (int Width, int Height)? minimumImage = null,
+        GameSettings.Language language = GameSettings.Language.English,
+        MemorySettingsStore? settings = null,
+        Action<string, ISettingsStore>? prepare = null,
+        bool allowSwitches = true,
+        int? displayWidth = null,
+        int? displayHeight = null,
+        int? storedScale = null,
+        (int Width, int Height)? outputSize = null,
+        bool fitOutput = false,
+        FullscreenCapability capability = FullscreenCapability.Changeable)
     {
-        LibraryImage image = form.UI.TitleScene.TitleSceneImages[0] ?? throw new InvalidOperationException("The title scroll image is missing.");
-        int imageWidth = image.Width;
-        int imageHeight = image.Height;
-        Surface surface = form.WinDisplayController.GetSurface(1) ?? throw new InvalidOperationException("The title back surface is missing.");
-        Assert.True(imageWidth > 0 && imageHeight > 0, userMessage: $"title image {imageWidth}x{imageHeight}");
-        SurfaceLock surfaceLock = surface.Lock();
-        Assert.Equal(GraphicsResult.Ok, surfaceLock.Result);
-        LockedSurface lockedSurface = surfaceLock.SurfaceOrDefault;
-        try
-        {
-            int sceneTop = (lockedSurface.Height / 2) - 240;
-            int origin = -(490 % imageWidth);
-            int contentRow = -1;
-            int band = Math.Min(10, imageHeight);
-            for (int row = 0; row < band && contentRow < 0; row++)
-            {
-                int y = sceneTop + row;
-                if (y < 0 || y >= lockedSurface.Height)
-                {
-                    continue;
-                }
-
-                int limit = Math.Min(imageWidth, lockedSurface.Width);
-                for (int column = 0; column < limit; column++)
-                {
-                    if (Pixel(lockedSurface, column, y) != 0)
-                    {
-                        contentRow = y;
-                        break;
-                    }
-                }
-            }
-
-            string note = $"title-image {imageWidth}x{imageHeight} surface {lockedSurface.Width}x{lockedSurface.Height} origin {origin} row {contentRow}";
-            Console.WriteLine(note);
-            Assert.True(contentRow >= 0, userMessage: $"no scroll pixel in the top {band} rows, {note}");
-            int mismatches = 0;
-            int firstX = -1;
-            for (int x = 0; x < lockedSurface.Width; x++)
-            {
-                int imageColumn = Mod(x - origin, modulus: imageWidth);
-                int reference = imageColumn + origin;
-                if (reference < 0)
-                {
-                    reference += imageWidth;
-                }
-
-                if (reference < 0 || reference >= lockedSurface.Width)
-                {
-                    continue;
-                }
-
-                if (Pixel(lockedSurface, x, contentRow) != Pixel(lockedSurface, reference, contentRow))
-                {
-                    mismatches++;
-                    if (firstX < 0)
-                    {
-                        firstX = x;
-                    }
-                }
-            }
-
-            Assert.True(mismatches == 0, userMessage: $"scroll gaps {mismatches} first x {firstX}, {note}");
-        }
-        finally
-        {
-            _ = surface.Unlock();
-        }
-    }
-
-    private static void AssertLitButton(MainForm form)
-    {
-        TitleScene scene = form.UI.TitleScene;
-        Assert.Equal(TitleScene.TitleButton.Tutorial, scene.HitTest());
-        LibraryImage face = scene.TitleSceneImages[10] ?? throw new InvalidOperationException("The title button image is missing.");
-        LibraryImage plain = scene.TitleSceneImages[16] ?? throw new InvalidOperationException("The plain title button is missing.");
-        LibraryImage lit = scene.TitleSceneImages[17] ?? throw new InvalidOperationException("The lit title button is missing.");
-        int sceneTop = (form.Display.BackSurfaceHeight / 2) - 240;
-        int origin = ((face.Width + form.Display.BackSurfaceWidth) / 2) - 320;
-        int drawX = origin + (120 * 2);
-        int drawY = sceneTop + 355;
-        int width = plain.Width;
-        int height = plain.Height;
-        Assert.True(width > 0 && height > 0, userMessage: $"button face {width}x{height}");
-        Dib16Surface plainSurface = new(width, height, pixelFormatId: PixelFormat.Rgb555);
-        Dib16Surface litSurface = new(width, height, pixelFormatId: PixelFormat.Rgb555);
-        Assert.Equal(GraphicsResult.Ok, plainSurface.Clear(Color.Black));
-        Assert.Equal(GraphicsResult.Ok, litSurface.Clear(Color.Black));
-        Surface back = form.WinDisplayController.GetSurface(1) ?? throw new InvalidOperationException("The title back surface is missing.");
-        SurfaceLock plainLock = plainSurface.Lock();
-        SurfaceLock litLock = litSurface.Lock();
-        SurfaceLock backLock = back.Lock();
-        Assert.Equal(GraphicsResult.Ok, plainLock.Result);
-        Assert.Equal(GraphicsResult.Ok, litLock.Result);
-        Assert.Equal(GraphicsResult.Ok, backLock.Result);
-        try
-        {
-            plain.Show(0, 0, lockedSurface: plainLock.SurfaceOrDefault);
-            lit.Show(0, 0, lockedSurface: litLock.SurfaceOrDefault);
-            int litMatches = 0;
-            int plainMatches = 0;
-            LockedSurface shown = backLock.SurfaceOrDefault;
-            for (int y = 0; y < height; y++)
-            {
-                int surfaceY = drawY + y;
-                if ((uint)surfaceY >= (uint)shown.Height)
-                {
-                    continue;
-                }
-
-                for (int x = 0; x < width; x++)
-                {
-                    int litPixel = ReadFacePixel(litLock.SurfaceOrDefault, x, y);
-                    int plainPixel = ReadFacePixel(plainLock.SurfaceOrDefault, x, y);
-                    if (litPixel == plainPixel)
-                    {
-                        continue;
-                    }
-
-                    int surfaceX = drawX + x;
-                    if ((uint)surfaceX >= (uint)shown.Width)
-                    {
-                        continue;
-                    }
-
-                    int pixel = ReadFacePixel(shown, surfaceX, surfaceY);
-                    if (pixel == litPixel)
-                    {
-                        litMatches++;
-                    }
-
-                    if (pixel == plainPixel)
-                    {
-                        plainMatches++;
-                    }
-                }
-            }
-
-            Assert.True(litMatches > plainMatches && litMatches > 100, userMessage: $"lit {litMatches} plain {plainMatches} at {drawX},{drawY}");
-        }
-        finally
-        {
-            _ = plainSurface.Unlock();
-            _ = litSurface.Unlock();
-            _ = back.Unlock();
-        }
-    }
-
-    private static int ReadFacePixel(in LockedSurface surface, int x, int y)
-    {
-        int index = surface.DataIndex + (y * surface.Pitch) + (x * 2);
-        return surface.Data![index] | (surface.Data[index + 1] << 8);
-    }
-
-    private static int Pixel(in LockedSurface surface, int x, int y)
-    {
-        int index = surface.DataIndex + (y * surface.Pitch) + (x * 2);
-        return surface.Data![index] | (surface.Data[index + 1] << 8);
-    }
-
-    private static int Mod(int value, int modulus)
-    {
-        int remainder = value % modulus;
-        return remainder < 0 ? remainder + modulus : remainder;
-    }
-
-    private static void OpenMagicWindowInLoadedGame(MainForm form)
-    {
-        for (int i = 0; i < 60 && form.UI.Engine.StrategicMap is null; i++)
-        {
-            Step(form);
-        }
-
-        Assert.NotNull(form.UI.Engine.StrategicMap);
-        Step(form);
-        Step(form);
-        TaskBar.ShowMagicWindow(form.UI.MagicWindow);
-        Step(form);
-        Assert.True(form.UI.MagicWindow.Window.Visible, userMessage: "magic window did not open in the loaded game");
-    }
-
-    internal static void Step(MainForm form) => form.Run((int)form.Display.PresentedFrames + 1);
-
-    internal static void Boot(bool fullscreen, bool allowSwitches, int displayWidth, int displayHeight, int desktopWidth, int desktopHeight, int windowWidth, int windowHeight, Action<MainForm, HeadlessDisplayHost> body, bool loadSave = false, (int Width, int Height)? minimumImage = null, GameSettings.Language language = GameSettings.Language.English, MemorySettingsStore? settings = null, Action<string, ISettingsStore>? prepare = null)
-    {
-        // The Engine collection fixture writes the ImageLib and Sound marks back with the statics
-        // it restores, so a later boot in this process initializes those units again. The host
-        // installed for the boot is put back afterwards, so its file system does not stay.
-        DirectoryInfo userDirectory = Directory.CreateTempSubdirectory("openaow-g579-");
+        DirectoryInfo userDirectory = Directory.CreateTempSubdirectory("openaow-k815-");
         InstalledGameGuard guard = new(InstalledSave.Root);
         IFileSystem previousFiles = RtlHost.Files;
         IClock previousClock = RtlHost.Clock;
@@ -1094,23 +569,29 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
         ILoggerFactory previousLoggerFactory = RtlHost.GlobalLoggerFactory;
         string previousExecutable = LegacyApplication.Application.ExeName;
         Action<string> previousMessage = LegacyApplication.MessageHandler;
-        Func<(int Width, int Height)> previousDesktop = VideoDialog.DesktopSize;
-        Func<IReadOnlyList<(int Width, int Height)>?> previousSizes = VideoDialog.FullscreenSizes;
         try
         {
             LayeredFileSystem files = new(InstalledSave.Root, userDirectory: userDirectory.FullName);
-            // A second boot with the settings of the first one is a restart of the game.
             settings ??= new();
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\General\Skip Intro", value: true);
             settings.Write(LocalizationRuntime.LanguageKey, value: (int)language);
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\Sound\Music Enabled", value: false);
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\Sound\Sound Effects Enabled", value: false);
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Display Mode", value: fullscreen ? 1 : 0);
-            settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width", value: displayWidth);
-            settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Display Height", value: displayHeight);
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Allow Resolution Switches", value: allowSwitches);
+            if (displayWidth is int legacyWidth && displayHeight is int legacyHeight)
+            {
+                settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width", value: legacyWidth);
+                settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Display Height", value: legacyHeight);
+            }
+
+            if (storedScale is int scale)
+            {
+                settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Scale", value: scale);
+            }
+
             prepare?.Invoke(userDirectory.FullName, settings);
-            QuietHost host = new(InstalledSave.Root, files, settings: settings);
+            QuietHost host = new(InstalledSave.Root, files, settings);
             RtlHost.InstallHost(host);
             HeadlessDisplayHost displayHost = new(userDirectory.FullName, width: windowWidth, height: windowHeight)
             {
@@ -1118,11 +599,24 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
                 Fullscreen = fullscreen,
                 DesktopSize = (desktopWidth, desktopHeight),
                 MinimumImage = minimumImage ?? (640, 480),
+                FullscreenCapability = capability,
             };
+            if (outputSize is { } output)
+            {
+                displayHost.OutputSize = output;
+            }
+            else if (fitOutput)
+            {
+                displayHost.OutputSize = (desktopWidth, desktopHeight);
+            }
+
+            displayHost.Scale = storedScale ?? (displayWidth is int width && displayHeight is int height
+                ? VideoScale.FromLegacySize(width, height, desktopWidth, desktopHeight, displayHost.MinimumImage.Width, displayHost.MinimumImage.Height, fullscreen: true).Scale
+                : 1);
             using MainForm form = loadSave
                 ? MainForm.Create(displayHost, argument: InstalledSave.Stage(userDirectory.FullName), mute: true, audioOutput: false)
                 : MainForm.Create(displayHost, mute: true, audioOutput: false);
-            body(form, displayHost);
+            body?.Invoke(form, displayHost);
             guard.Verify();
         }
         finally
@@ -1136,11 +630,13 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
             RtlHost.GlobalLoggerFactory = previousLoggerFactory;
             LegacyApplication.Application.ExeName = previousExecutable;
             LegacyApplication.MessageHandler = previousMessage;
-            VideoDialog.DesktopSize = previousDesktop;
-            VideoDialog.FullscreenSizes = previousSizes;
             userDirectory.Delete(recursive: true);
         }
     }
+
+    internal static void Boot(bool fullscreen, bool allowSwitches, int displayWidth, int displayHeight, int desktopWidth, int desktopHeight, int windowWidth, int windowHeight, Action<MainForm, HeadlessDisplayHost> body, bool loadSave = false, (int Width, int Height)? minimumImage = null, GameSettings.Language language = GameSettings.Language.English, MemorySettingsStore? settings = null, Action<string, ISettingsStore>? prepare = null)
+        => Boot(fullscreen: fullscreen, desktopWidth: desktopWidth, desktopHeight: desktopHeight, windowWidth: windowWidth, windowHeight: windowHeight, body: body, loadSave: loadSave, minimumImage: minimumImage, language: language, settings: settings, prepare: prepare, allowSwitches: allowSwitches,
+            displayWidth: displayWidth > 0 && displayHeight > 0 ? displayWidth : null, displayHeight: displayWidth > 0 && displayHeight > 0 ? displayHeight : null, storedScale: 1);
 
     private sealed class QuietHost(string gameRoot, LayeredFileSystem files, MemorySettingsStore settings) : IRtlHost, IDialogService, IClock
     {

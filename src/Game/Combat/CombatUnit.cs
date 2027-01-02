@@ -704,32 +704,34 @@ public class CombatUnit : CombatObject
     public void UpdateWallCombatFeatures()
     {
         Troop? troop = TroopOrNull;
-        if (troop is not null && !Status.Contains(CombatObjectStatuses.Destroyed))
-        {
-            WallCombatFeaturesValue = troop.GetWallCombatFeatures();
-            // Issue 409 (docs/specs/deviations.md section 8): wall passing in a battle is the wall's own rule
-            // on the battle location's terrain, which the fast battle's siege registration and wall checks
-            // read here. The original takes abilities 1, 165, 36 and 66 on any terrain (Unit.PAS:181-184),
-            // and the gate's emulation keeps that.
-            if (!GateSwitches.EmulateOriginalBugs && CombatOrNull is not null)
-            {
-                WallCombatFeaturesValue &= ~Game.Combat.WallCombatFeatures.WallPassing;
-                if (CityWall.CanCross(troop, terrainNumber: Combat.CombatData.TerrainAndOverlayTypes[0]))
-                {
-                    WallCombatFeaturesValue |= Game.Combat.WallCombatFeatures.WallPassing | Game.Combat.WallCombatFeatures.Participate;
-                }
-            }
-
-            if (Troop.GetAbilityEnabled(AbilityId.SpellCasting) && Engine.GamePack.AbilityControl.GetAbility<SpellCastingAbility>(AbilityId.SpellCasting).CanCastBreachWallSpell(Troop))
-            {
-                WallCombatFeaturesValue |= Game.Combat.WallCombatFeatures.WallBreaching;
-            }
-        }
-        else
-        {
-            WallCombatFeaturesValue = Game.Combat.WallCombatFeatures.None;
-        }
+        WallCombatFeaturesValue = troop is not null && !Status.Contains(CombatObjectStatuses.Destroyed)
+            ? FindWallFeatures(troop, terrainNumber: !GateSwitches.EmulateOriginalBugs && CombatOrNull is not null ? Combat.CombatData.TerrainAndOverlayTypes[0] : null)
+            : Game.Combat.WallCombatFeatures.None;
     }
+
+    /// <summary>What the troop can do about a wall in a battle on this terrain, or on any terrain as the original reads it.</summary>
+    protected static WallCombatFeatures FindWallFeatures(Troop troop, int? terrainNumber)
+    {
+        WallCombatFeatures features = troop.GetWallCombatFeatures();
+        // Issue 409 (docs/specs/deviations.md section 8): wall passing in a battle is the wall's own rule
+        // on the battle location's terrain, which the fast battle's siege registration and wall checks
+        // read here. The original takes abilities 1, 165, 36 and 66 on any terrain (Unit.PAS:181-184),
+        // and the gate's emulation keeps that.
+        if (terrainNumber is { } terrain)
+        {
+            features &= ~Game.Combat.WallCombatFeatures.WallPassing;
+            if (CityWall.CanCross(troop, terrainNumber: terrain))
+            {
+                features |= Game.Combat.WallCombatFeatures.WallPassing | Game.Combat.WallCombatFeatures.Participate;
+            }
+        }
+
+        return CanCastWallSiegeSpell(troop) ? features | Game.Combat.WallCombatFeatures.WallBreaching : features;
+    }
+
+    // AIGroup.pas:6803
+    protected static bool CanCastWallSiegeSpell(Troop troop)
+        => troop.GetAbilityEnabled(AbilityId.SpellCasting) && troop.Engine.GamePack.AbilityControl.GetAbility<SpellCastingAbility>(AbilityId.SpellCasting).CanCastBreachWallSpell(troop);
 
     // Combat.pas:1303
     public void SetParty(CombatParty? party)

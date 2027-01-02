@@ -4,7 +4,7 @@ namespace Aow.Platform;
 
 /// <summary>
 /// The sentences that the hosts show when the game starts or stops (docs/specs/deviations.md section 361). A start that fails
-/// before the settings are read shows them in English.
+/// before the settings are read shows them in the language of a start that saved none.
 /// </summary>
 [PortTexts]
 internal static class HostText
@@ -13,6 +13,7 @@ internal static class HostText
     internal const string LogFolder = "The log is in this folder:";
     internal const string FoldersNotCreated = "The game folders cannot be created in %0:s.";
     internal const string NotStarted = "The game did not start.";
+    internal const string LibraryIsMissing = "A part of OpenAoW is missing or does not fit this computer. Download OpenAoW again.";
     internal const string FilesCanBeAddedAgain = "The game files can be added again at the next start if they are the cause.";
     internal const string NextStartOffersFiles = "The next start offers to add the game files again.";
     internal const string GameFilesNotRead = "The Age of Wonders game files cannot be read.";

@@ -174,6 +174,24 @@ public partial class Spell(SpellId spellId, CustomNode? owner) : EngineObject(ow
     /// </summary>
     public virtual Verdict ActivateWithVerdict(Troop source) => Activate(source) ? Verdict.Allow : new Verdict.Refused();
 
+    /// <summary>How far a spell with a place on the map reaches.</summary>
+    private protected const int MapTargetRange = 12;
+
+    /// <summary>What a cast on the map is good for.</summary>
+    public virtual SpellPurpose Purpose => SpellPurpose.Other;
+
+    /// <summary>Whether the map accepts this target for the spell. The price and the caster have their own test.</summary>
+    /// <param name="target">The unit of a spell on units, or null.</param>
+    /// <param name="place">The field of the target. A spell without a target gets the field of its caster.</param>
+    internal virtual bool AllowsTarget(Troop source, Troop? target, MapCoordinate place) => true;
+
+    /// <summary>Casts on a known target, so no window asks for it. Only after <see cref="AllowsTarget"/> agreed.</summary>
+    /// <returns>Whether the cast is on its way.</returns>
+    internal virtual bool CastAt(Troop source, Troop? target, MapCoordinate place) => ActivateWithVerdict(source).IsAllowed;
+
+    private protected static bool IsInReach(Troop source, MapCoordinate place, int range)
+        => source.Location is var location && location.MapLevel == place.MapLevel && HexGeometry.DeltaHexToRadius(location.X, location.Y, place.X, place.Y) <= range;
+
     // Spells.PAS:90
     public virtual bool ActivateCombat(Troop source)
     {

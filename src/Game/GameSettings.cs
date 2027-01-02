@@ -248,16 +248,43 @@ public sealed partial class GameSettings : DelphiRegistry
     // AoWReg.pas:368
     public void WriteDisplayHeight(int height) => Int32("Video", "Display Height", ref height, mode: ReadWriteMode.Write);
 
+    /// <summary>The stored whole scale, or null when an old settings file has only a display size.</summary>
+    public int? ReadDisplayScale()
+    {
+        int? result = null;
+        if (OpenKey(@"\Software\Triumph Studios\Age of Wonders\Video", create: true))
+        {
+            if (ValueExists("Scale"))
+            {
+                result = ReadInteger("Scale");
+            }
+
+            CloseKey();
+        }
+
+        return result;
+    }
+
+    public void WriteDisplayScale(int scale) => Int32("Video", "Scale", ref scale, mode: ReadWriteMode.Write);
+
     // AoWReg.pas:384
     public bool ReadAllowResolutionSwitches()
     {
-        bool result = false;
+        bool result = true;
         Boolean("Video", name: "Allow Resolution Switches", value: ref result, mode: ReadWriteMode.Read);
         return result;
     }
 
     // AoWReg.pas:390
-    public void WriteAllowResolutionSwitches(bool enabled) => Boolean("Video", name: "Allow Resolution Switches", value: ref enabled, mode: ReadWriteMode.Write);
+    /// <summary>The title sizing choice, falling back to the original switch when the new key is absent.</summary>
+    public bool ReadLargeTitleScreen()
+    {
+        bool result = ReadAllowResolutionSwitches();
+        Boolean("Video", name: "Large Title Screen", value: ref result, mode: ReadWriteMode.Read);
+        return result;
+    }
+
+    public void WriteLargeTitleScreen(bool enabled) => Boolean("Video", name: "Large Title Screen", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:395
     public bool ReadDebugMode()
@@ -287,15 +314,12 @@ public sealed partial class GameSettings : DelphiRegistry
         String("General", name: "Language Tag", value: ref tag, mode: ReadWriteMode.Write);
     }
 
-    /// <summary>The saved language. A settings file of the original has only the number.</summary>
-    public string ReadLanguageTag()
-    {
-        string tag = "";
-        String("General", name: "Language Tag", value: ref tag, mode: ReadWriteMode.Read);
-        int languageOrdinal = 0;
-        Int32("General", "Language", ref languageOrdinal, mode: ReadWriteMode.Read);
-        return LocalizationLanguage.IsTag(tag) ? tag : LocalizationLanguage.Tag(languageOrdinal);
-    }
+    /// <summary>The language in use. A settings file of the original has only the number. A file with neither uses the device.</summary>
+    public string ReadLanguageTag() => LocalizationRuntime.ReadTag(RtlHost.Settings);
+
+    /// <summary>The language saved for the next start, or null when the settings saved none.</summary>
+    public string? ReadSavedLanguageTag()
+        => RtlHost.Settings is null || RtlHost.Settings.HasNoSavedLanguage ? null : ReadLanguageTag();
 
     // AoWReg.pas:436
     public int ReadSoundQuality()
@@ -606,7 +630,7 @@ public sealed partial class GameSettings : DelphiRegistry
     // Automatic and English retain the shipped forcing behavior.
     public Language ReadLanguage() => (Language)LocalizationLanguage.FromTag(ReadLanguageTag());
 
-    private static Rect StringToRectangle(string rectangleText)
+    internal static Rect StringToRectangle(string rectangleText)
     {
         Rect result = default;
         int commaPosition = Pos(",", haystack: rectangleText);

@@ -2050,6 +2050,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 _castingPoints = (_castingPoints - mana).TruncateToSByte();
             }
         }
+
+        Engine.StrategicMap.Players[Player].MagicControl.RaiseSpellCast(this, spell: spellId);
     }
 
     // Hero.PAS:2104

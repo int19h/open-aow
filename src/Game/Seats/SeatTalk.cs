@@ -74,7 +74,8 @@ internal sealed record SeatParley(string Name, MapCoordinate Place, int? Contact
 }
 
 /// <summary>Talks to independents that are ready to join and pays what they ask.</summary>
-internal sealed class SeatTalkOffer(string handle, string subject, SeatParley parley, IReadOnlyList<SeatUnit> units) : SeatErrandOffer(handle)
+/// <param name="takesIceRisk">Whether the units can end the day on magic ice that melts under them.</param>
+internal sealed class SeatTalkOffer(string handle, string subject, SeatParley parley, IReadOnlyList<SeatUnit> units, bool takesIceRisk = false) : SeatErrandOffer(handle)
 {
     public override IReadOnlyList<SeatUnit> Units => units;
 
@@ -82,18 +83,21 @@ internal sealed class SeatTalkOffer(string handle, string subject, SeatParley pa
 
     public SeatParley Parley => parley;
 
+    public bool TakesIceRisk => takesIceRisk;
+
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.TalkDescription, parley.Name, string.Join(", ", values: units.Select(static unit => unit.Name)), parley.Gold);
 
     internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
         => SeatUnits.Find(scout.Map, seat: scout.Seat, units: units) is not { Sprite.Army: var army, Units: var selection }
             ? SeatText.UnitsAreGone
-            : parley.FindChange(scout) ?? SeatUnits.ApproachProblem(scout, army: army, units: selection, target: parley.Place);
+            : parley.FindChange(scout) ?? SeatUnits.ApproachProblem(scout, army: army, units: selection, target: parley.Place)
+                ?? (takesIceRisk ? null : SeatIceRules.ApproachProblem(scout, army: army, group: selection, target: parley.Place));
 
     // The units also take their place there. The game forgets that step in a save, and the errand makes it up.
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => scout.FindUnits(units) == parley.Place ? parley.FindOutcome(scout) : null;
 
     private protected override SeatErrand CreateErrand(SeatScout scout, IReadOnlyList<SeatUnit> units, bool isResumed)
-        => new SeatTalk(scout, parley: parley, journey: SeatMarch.TakeJourney(scout, units: units, target: new SeatTarget(parley.Name, Place: parley.Place), isResumed: isResumed));
+        => new SeatTalk(scout, parley: parley, journey: SeatMarch.TakeJourney(scout, units: units, target: new SeatTarget(parley.Name, Place: parley.Place), isResumed: isResumed, takesIceRisk: takesIceRisk));
 }
 
 /// <summary>

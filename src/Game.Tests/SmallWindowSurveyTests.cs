@@ -34,6 +34,30 @@ public sealed partial class SmallWindowSurveyTests
             SortedDictionary<string, List<string>> sizes = [with(StringComparer.Ordinal)];
             foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
             {
+                Survey(width, height);
+            }
+
+            manager.WinWidth = 640;
+            manager.WinHeight = 480;
+            Assert.Equal(full.Order(comparer: StringComparer.Ordinal), Faults(manager, windows, hidden: hidden).Distinct().Order(comparer: StringComparer.Ordinal));
+            foreach ((int width, int height) in s_portraitImages)
+            {
+                Survey(width, height);
+            }
+
+            ImmutableArray<string> actual = [.. sizes.Select(static fault => $"{fault.Key}: {string.Join(' ', values: fault.Value)}")];
+            if (Environment.GetEnvironmentVariable("AOW_LAYOUT_PICTURES") is { Length: > 0 } directory)
+            {
+                _ = Directory.CreateDirectory(directory);
+                File.WriteAllLines(Path.Combine(directory, "survey.txt"), contents: actual);
+            }
+
+            string[] known = KnownFaults.Split('\n', options: StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            string[] differences = [.. actual.Except(known).Select(static line => "new: " + line), .. known.Except(actual).Select(static line => "gone, remove the line: " + line)];
+            Assert.True(differences.Length == 0, userMessage: string.Join('\n', values: differences));
+
+            void Survey(int width, int height)
+            {
                 manager.WinWidth = width;
                 manager.WinHeight = height;
                 foreach (string fault in Faults(manager, windows, hidden: hidden).Where(fault => !full.Contains(fault)).Distinct())
@@ -47,20 +71,6 @@ public sealed partial class SmallWindowSurveyTests
                     sizesOfFault.Add($"{width}x{height}");
                 }
             }
-
-            manager.WinWidth = 640;
-            manager.WinHeight = 480;
-            ImmutableArray<string> actual = [.. sizes.Select(static fault => $"{fault.Key}: {string.Join(' ', values: fault.Value)}")];
-            if (Environment.GetEnvironmentVariable("AOW_LAYOUT_PICTURES") is { Length: > 0 } directory)
-            {
-                _ = Directory.CreateDirectory(directory);
-                File.WriteAllLines(Path.Combine(directory, "survey.txt"), contents: actual);
-            }
-
-            string[] known = KnownFaults.Split('\n', options: StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            string[] differences = [.. actual.Except(known).Select(static line => "new: " + line), .. known.Except(actual).Select(static line => "gone, remove the line: " + line)];
-            Assert.True(differences.Length == 0, userMessage: string.Join('\n', values: differences));
-            Assert.Equal(full.Order(comparer: StringComparer.Ordinal), Faults(manager, windows, hidden: hidden).Distinct().Order(comparer: StringComparer.Ordinal));
         });
 
     private static IEnumerable<string> Faults(WindowManager manager, BaseWindow[] windows, HashSet<UIComponent> hidden)

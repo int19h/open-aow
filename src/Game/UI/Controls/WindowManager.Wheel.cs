@@ -19,6 +19,8 @@ public sealed partial class WindowManager
 
     public override int WheelStepHeight(int x, int y) => WindowUnder(x, y)?.WheelStepHeight(x, y) ?? 0;
 
+    public override bool TurnsPagesAt(int x, int y) => WindowUnder(x, y) is { } window && window.TurnsPagesAt(x, y);
+
     /// <summary>The topmost visible window at the point, or null where there is none or a modal window keeps the pointer.</summary>
     public UIComponent? WindowUnder(int x, int y)
     {

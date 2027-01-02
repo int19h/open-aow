@@ -6,7 +6,6 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
-using Aow.Game.World.Structures;
 
 namespace Aow.Game.Seats;
 
@@ -17,6 +16,14 @@ namespace Aow.Game.Seats;
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(SeatBuildOffer), typeDiscriminator: "build")]
+[JsonDerivedType(typeof(SeatInstallOffer), typeDiscriminator: "install")]
+[JsonDerivedType(typeof(SeatWallOffer), typeDiscriminator: "wall")]
+[JsonDerivedType(typeof(SeatUpgradeOffer), typeDiscriminator: "upgrade")]
+[JsonDerivedType(typeof(SeatMigrateOffer), typeDiscriminator: "migrate")]
+[JsonDerivedType(typeof(SeatLootOffer), typeDiscriminator: "loot")]
+[JsonDerivedType(typeof(SeatRazeOffer), typeDiscriminator: "raze")]
+[JsonDerivedType(typeof(SeatRebuildOffer), typeDiscriminator: "rebuild")]
+[JsonDerivedType(typeof(SeatStopWorkOffer), typeDiscriminator: "stopWork")]
 [JsonDerivedType(typeof(SeatStepOffer), typeDiscriminator: "step")]
 [JsonDerivedType(typeof(SeatGoOffer), typeDiscriminator: "go")]
 [JsonDerivedType(typeof(SeatAttackOffer), typeDiscriminator: "attack")]
@@ -26,11 +33,18 @@ namespace Aow.Game.Seats;
 [JsonDerivedType(typeof(SeatHireOffer), typeDiscriminator: "hire")]
 [JsonDerivedType(typeof(SeatLevelOffer), typeDiscriminator: "level")]
 [JsonDerivedType(typeof(SeatStudyOffer), typeDiscriminator: "study")]
+[JsonDerivedType(typeof(SeatCastOffer), typeDiscriminator: "cast")]
+[JsonDerivedType(typeof(SeatPrepareOffer), typeDiscriminator: "prepare")]
+[JsonDerivedType(typeof(SeatStopCastOffer), typeDiscriminator: "stopCast")]
+[JsonDerivedType(typeof(SeatPowerOffer), typeDiscriminator: "power")]
+[JsonDerivedType(typeof(SeatDismissOffer), typeDiscriminator: "dismiss")]
 [JsonDerivedType(typeof(SeatGoalOffer), typeDiscriminator: "goal")]
 [JsonDerivedType(typeof(SeatAnswerOffer), typeDiscriminator: "answer")]
+[JsonDerivedType(typeof(SeatOvertureOffer), typeDiscriminator: "overture")]
 [JsonDerivedType(typeof(SeatHaltOffer), typeDiscriminator: "halt")]
 [JsonDerivedType(typeof(SeatSurrenderOffer), typeDiscriminator: "surrender")]
 [JsonDerivedType(typeof(SeatEndOffer), typeDiscriminator: "end")]
+[JsonDerivedType(typeof(SeatUnknownOffer), typeDiscriminator: "unknown")]
 public abstract class SeatOffer(string handle)
 {
     public string Handle => handle;
@@ -44,6 +58,9 @@ public abstract class SeatOffer(string handle)
 
     [JsonIgnore]
     public virtual bool EndsTurn => false;
+
+    /// <summary>The id of a unit that leaves the seat with this order, or null. No later order of the reply has this unit.</summary>
+    public virtual int? LeavingUnit => null;
 
     /// <summary>Whether a reply with this order holds no other one.</summary>
     [JsonIgnore]
@@ -92,53 +109,6 @@ public abstract class SeatOffer(string handle)
     private protected static SeatProgress Started(bool isAccepted) => isAccepted ? SeatProgress.Running() : SeatProgress.Refused(SeatText.OrderHadNoEffect);
 
     private protected static string Format(string text, params object[] arguments) => string.Format(CultureInfo.InvariantCulture, format: text, args: arguments);
-}
-
-/// <summary>Starts to build one unit in an idle city.</summary>
-internal sealed class SeatBuildOffer(string handle, string subject, MapCoordinate city, string cityName, int slot, int unitIndex, string unitName) : SeatOffer(handle)
-{
-    public override string Subject => subject;
-
-    public MapCoordinate City => city;
-
-    public string CityName => cityName;
-
-    public int Slot => slot;
-
-    public int UnitIndex => unitIndex;
-
-    public string UnitName => unitName;
-
-    public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.BuildDescription, unitName, cityName);
-
-    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
-    {
-        if (FindCity(scout.Map) is not { } target || target.Player != scout.Seat)
-        {
-            return SeatText.CityIsGone;
-        }
-
-        ProductionControl production = target.Production;
-        return production.Queue.Count != 0
-            ? SeatText.CityIsBusy
-            : slot >= production.UnitProductions.Count || production.UnitProductions[slot].UnitIndex != unitIndex
-            ? SeatText.UnitIsNotOffered
-            : CanBuild(target, slot: slot) is { IsAllowed: false } verdict ? verdict.Text ?? SeatText.CityRefuses : null;
-    }
-
-    internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units) => Started(FindCity(scout.Map)!.Produce(slot, queue: false));
-
-    internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units)
-        => Ended(FindCity(scout.Map) is { Production: { Queue.Count: not 0, Status: ProductionControlStatus.Producing } production } target
-            && target.Player == scout.Seat
-            && production.Queue[0].Order is ProduceUnit order
-            && order.Index == slot
-            && production.UnitProductions[slot].UnitIndex == unitIndex);
-
-    /// <summary>Whether the city starts this unit now. The city itself also queues a unit that the player cannot pay, and it waits there.</summary>
-    internal static Verdict CanBuild(City city, int slot) => city.CanProduce(slot, queue: false) is { IsAllowed: false } refusal ? refusal : new ProduceUnit(slot, GroupId: 0).CanExecute(city.Production);
-
-    private City? FindCity(StrategicMap map) => map.MapContainer.GetField(city.X, city.Y, city.MapLevel).FindNoneTransparentHexSprite<City>();
 }
 
 /// <summary>Moves chosen units of one army to a neighbor field.</summary>
@@ -240,13 +210,16 @@ internal abstract class SeatErrandOffer(string handle) : SeatOffer(handle)
 }
 
 /// <summary>Sends chosen units of one army to a place. What does not fit into this day goes on when the seat ends its turns.</summary>
-internal sealed class SeatGoOffer(string handle, string subject, SeatTarget target, IReadOnlyList<SeatUnit> units) : SeatErrandOffer(handle)
+/// <param name="takesIceRisk">Whether a day of the way can end on magic ice that melts under the units.</param>
+internal sealed class SeatGoOffer(string handle, string subject, SeatTarget target, IReadOnlyList<SeatUnit> units, bool takesIceRisk = false) : SeatErrandOffer(handle)
 {
     public override IReadOnlyList<SeatUnit> Units => units;
 
     public override string Subject => subject;
 
     public SeatTarget Target => target;
+
+    public bool TakesIceRisk => takesIceRisk;
 
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.GoDescription, string.Join(", ", values: units.Select(static unit => unit.Name)), target.Name);
 
@@ -258,22 +231,24 @@ internal sealed class SeatGoOffer(string handle, string subject, SeatTarget targ
         }
 
         SeatLand land = new(scout);
-        return SeatUnits.CarrierProblem(army, units: selection, hasWay: walker => land.FindRoute(army.Location, walker: walker, isGoal: field => target.IsReached(scout, land: land, field: field, units: units)) is not null);
+        return SeatUnits.CarrierProblem(army, units: selection, hasWay: walker => land.HasRoute(army.Location, walker: walker, isGoal: field => target.IsReached(scout, land: land, field: field, units: units)))
+            ?? (takesIceRisk ? null : SeatIceRules.ProblemOf(scout, army: army, group: selection, units: units, target: target, entersTarget: false));
     }
 
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units)
         => scout.FindUnits(units) is not { } place || scout.FindJourney(units) is not { } journey
             ? null
             : scout.FindAlarm(journey with { Place = place }) is { } contact
-            ? SeatProgress.Stopped(SeatScout.AlarmText(contact))
+            ? SeatProgress.Stopped(SeatScout.AlarmStop(contact))
             : target.IsReached(scout, land: new SeatLand(scout), field: place, units: units) ? SeatProgress.Done(SeatTravel.ArrivalText(place)) : null;
 
     private protected override SeatErrand CreateErrand(SeatScout scout, IReadOnlyList<SeatUnit> units, bool isResumed)
-        => new SeatTravel(scout, journey: SeatMarch.TakeJourney(scout, units: units, target: target, isResumed: isResumed));
+        => new SeatTravel(scout, journey: SeatMarch.TakeJourney(scout, units: units, target: target, isResumed: isResumed, takesIceRisk: takesIceRisk));
 }
 
 /// <summary>Attacks a target that the seat sees, with a fast battle.</summary>
-internal sealed class SeatAttackOffer(string handle, string subject, SeatPrey prey, IReadOnlyList<SeatUnit> units) : SeatErrandOffer(handle)
+/// <param name="takesIceRisk">Whether the units can end the day on magic ice that melts under them.</param>
+internal sealed class SeatAttackOffer(string handle, string subject, SeatPrey prey, IReadOnlyList<SeatUnit> units, bool takesIceRisk = false) : SeatErrandOffer(handle)
 {
     public override IReadOnlyList<SeatUnit> Units => units;
 
@@ -281,17 +256,20 @@ internal sealed class SeatAttackOffer(string handle, string subject, SeatPrey pr
 
     public SeatPrey Prey => prey;
 
+    public bool TakesIceRisk => takesIceRisk;
+
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.AttackDescription, prey.Name, string.Join(", ", values: units.Select(static unit => unit.Name)));
 
     internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
         => SeatUnits.Find(scout.Map, seat: scout.Seat, units: units) is not { Sprite.Army: var army, Units: var selection }
             ? SeatText.UnitsAreGone
-            : prey.FindChange(scout)?.Text ?? SeatUnits.ApproachProblem(scout, army: army, units: selection, target: prey.Place);
+            : prey.FindChange(scout)?.Text ?? SeatUnits.ApproachProblem(scout, army: army, units: selection, target: prey.Place)
+                ?? (takesIceRisk ? null : SeatIceRules.ApproachProblem(scout, army: army, group: selection, target: prey.Place));
 
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => prey.FindOutcome(scout, units: units);
 
     private protected override SeatErrand CreateErrand(SeatScout scout, IReadOnlyList<SeatUnit> units, bool isResumed)
-        => new SeatAssault(scout, prey: prey, journey: SeatMarch.TakeJourney(scout, units: units, target: new SeatTarget(prey.Name, Place: prey.Place), isResumed: isResumed));
+        => new SeatAssault(scout, prey: prey, journey: SeatMarch.TakeJourney(scout, units: units, target: new SeatTarget(prey.Name, Place: prey.Place), isResumed: isResumed, takesIceRisk: takesIceRisk));
 }
 
 /// <summary>Ends a journey. The units stay where they are.</summary>
@@ -336,6 +314,27 @@ internal sealed class SeatSurrenderOffer() : SeatOffer(SurrenderHandle)
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units) => Started(scout.Player.Surrender());
 
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => Ended(scout.Player.GameOverStatus == GameOverStatus.Lost);
+}
+
+/// <summary>
+/// An order of a reply with a name that the view did not have. It is refused when its place in the reply comes, and the
+/// other orders run without it. Only the end of the turn waits, so the seat reads about it on the same day.
+/// </summary>
+internal sealed class SeatUnknownOffer(string handle) : SeatOffer(handle)
+{
+    /// <summary>The longest part of the name that the receipt repeats.</summary>
+    private const int LongestName = 40;
+
+    // The name alone can be the one of a city or an army, and its other orders do not wait for this one.
+    public override string Subject => $"?{Handle}";
+
+    public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.UnknownDescription, Handle.Length <= LongestName ? Handle : $"{Handle[..LongestName]}...");
+
+    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units) => SeatText.NoSuchOffer;
+
+    internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units) => throw new InvalidOperationException($"{Handle} is no offer.");
+
+    internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => null;
 }
 
 /// <summary>Walks the journeys and ends the turn of the seat. It waits for every order before it.</summary>

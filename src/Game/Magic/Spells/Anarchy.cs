@@ -16,6 +16,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class Anarchy : CityTargetSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Raid;
+
     // CitySpells.pas:849
     public Anarchy(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Anarchy)
     {

@@ -16,8 +16,8 @@ as read on 2026-10-25. Section 7 gained the replacement primitive and the file l
    thread in a synchronous frame loop (`graphics.md` 7.2), and the host keeps that: SDL events are
    pumped where the original called `Application.ProcessMessages`, audio mixing is the only other
    thread and it never touches game state.
-2. The game root is a directory the user points the port at (the GOG or CD install), or a zip of it
-   on mobile. The port never writes into it: a user data directory overlays it for saves, user
+2. The game root is the directory of an installed game (GOG, Steam or the CD), or an installer or a zip of it
+   that the player picks and the port unpacks. Section 7 says how a start finds it. The port never writes into it: a user data directory overlays it for saves, user
    lists, e-mail folders and logs (section 7). File names are resolved case-insensitively with
    either separator, because the source spells the same directories three ways.
 3. Audio is rewritten behind the original's own abstraction. `Sound.pas` already defines an
@@ -80,18 +80,29 @@ transpiled code, and the setting stays writable for a user who keeps data elsewh
 
 ## 3. Window, presenter and input
 
-The window is created at the minimum image, 640 by 480 game pixels by default, times the scale the
-run took (`graphics.md` 7.4),
-title from `Application.Title`, resizable, with `SDL_WINDOW_HIGH_PIXEL_DENSITY` on so that the scale
-counts real pixels. A resize changes the game's resolution, never the scale. `IDisplayHost`
-(`graphics.md` section 8) is implemented over an `SDL_Renderer` with a streaming
-XRGB8888 texture, expanded from the 555 frame. `Present` uploads and draws. `ClientSize` reports the window's
-size in pixels divided by the scale when windowed, and the image size in full screen.
+The window is created at the minimum image times the fitted scale (`graphics.md` 7.4), with the
+title from `Application.Title`, resizable, and with `SDL_WINDOW_HIGH_PIXEL_DENSITY` on so that the
+scale counts real pixels. The desktop minimum is 640 by 480, and phones and tablets share 640 by
+320. A resize changes the game's resolution and fits the preferred scale to the output, restoring
+that scale when room returns. `IDisplayHost` (`graphics.md` section 8) is implemented over an
+`SDL_Renderer` with a streaming XRGB8888 texture, expanded from the 555 frame. `Present` uploads
+and draws. `ClientSize` reports the window's size in pixels divided by the fitted scale when
+windowed, and the image size in full screen. Full-screen picture sizes come from the renderer's
+real output, not the desktop panel. A pixel-size event after a mode change fits that output again.
+Each mode or size change logs the desktop, window points and pixels, picture and scale.
 `PointerPosition` maps the pointer through the scale and the margin around the image, a margin point
 to the nearest edge pixel (`graphics.md` 7.4). `HasFocus` is the keyboard focus flag.
 `ShowSystemCursor` toggles `SDL_ShowCursor`.
 
-The application id is `io.github.int19h.OpenAoW`. The macOS bundle identifier, the Linux desktop
+On iOS `SdlDisplayHost.SystemWindow` holds the one `ISystemWindow`. Its `FillsScreen` supplies the
+read-only state of the dialog through `FullscreenForDialog`, and its `ScreenPixels` supplies the
+live desktop through a turn. `IDisplayHost.Fullscreen` stays false there, so desktop full-screen
+sizing never runs. Assigning the interface calls `SetSmallest` with the preferred minimum capped
+to the screen. A later desired-scale change calls it before output fitting. The system can answer
+with a larger window immediately, later or not at all. The running scale follows the output in each
+case, and an open dialog keeps an unapplied scale row while marking the fitted scale Current.
+
+The application id is `org.int19h.OpenAoW`. The macOS bundle identifier, the Linux desktop
 file name, `StartupWMClass` and `SDL_APP_ID` all use that id. The host calls `SDL_SetAppMetadata`
 and sets `SDL_APP_ID` before `SDL_Init`. The window is created hidden, the host sets the icon
 from the embedded PNG, and then the host shows the window. A driver that declines the icon logs
@@ -137,13 +148,15 @@ and one at each audio output.
 
 `--fullscreen` forces full screen for that run and `--windowed` forces a window. With neither
 flag the saved `Display Mode` decides (section 8). The two flags together are refused. The
-process prints the usage text and exits with code 1.
+process prints the usage text and exits with code 1. `--scale` likewise overrides `Video/Scale`
+for one run. Without a stored scale the desktop starts at 1 and a phone or tablet starts at its
+screen density. Applying the video dialog stores scale and mode. Alt+Enter stores only the mode.
 
 `--min-size WIDTHxHEIGHT` sets the minimum image, and `--target-device NAME` sets the defaults of
 `--min-size`, `--scale` and the display mode from the table in `TargetDevice.All` (issue 663). An
-explicit switch wins over the device. `--min-size` takes 320x200 to 16384x16384. The mode of a device counts as forced for that run, as
-`--windowed` does. An unknown name or a malformed size prints the reason and the usage text, and
-the process exits with code 1.
+explicit switch wins over the device. `--min-size` takes 320x200 to 16384x16384. The scale and
+mode of a device count as forced for that run. An unknown name or a malformed size prints the
+reason and the usage text, and the process exits with code 1.
 
 `Present` waits for the vertical blank (`SDL_SetRenderVSync` with interval 1), so a scrolled frame
 never tears. The game's limiter (`graphics.md` 7.2) keeps its 33 ms target, which is two refreshes
@@ -158,7 +171,7 @@ The headless host (section 10) has no renderer and is unaffected.
 | mouse button down | `DisplayMouseDown(Sender, Button, Shift, X, Y)` with `mbLeft` or `mbRight` (the game tests both, 32 sites each; the middle button is ignored as the original ignored it), `Shift` with `ssLeft` or `ssRight` plus `ssShift`, `ssCtrl`, `ssAlt` from the modifier state, and `ssDouble` on the second press of a double click. A double click is a second press of the same button within the system double-click time (500 ms) and 4 pixels of the first; the VCL then sent `DblClick` before the second `MouseDown`, so the host calls `DisplayDblClick` and then `DisplayMouseDown` with `ssDouble` |
 | mouse button up | `DisplayMouseUp` with the same conventions |
 | mouse motion | `DisplayMouseMove(Sender, Shift, X, Y)`; when the pointer leaves the image, one `MouseMove([], -1, -1)` as the display control did |
-| mouse wheel | `MouseWheel(steps, shift, x, y)` on `IDisplayEvents` at the pointer mapped through the viewport. Positive steps is a roll away from the user. A flipped wheel is corrected before the steps are counted. Fractional y accumulates until it reaches a whole step. A roll whose sign differs from the remainder clears the remainder first. A point outside the output is ignored and does not add to the remainder. This is a port addition the original does not have. `HeadlessDisplayHost.Wheel` uses the same mapper. Section 7 of `ui-layout.md` says where the wheel goes |
+| mouse wheel, two fingers on a trackpad | `Pan(x, y)` on `IDisplayEvents` when the gesture starts over the map, see "The wheel and the trackpad" below. Elsewhere `MouseWheel(steps, shift, x, y)` at the pointer mapped through the viewport. Positive steps is a roll away from the user. The mark for a flipped wheel is not read, see below. Fractional y accumulates until it reaches a whole step. A roll whose sign differs from the remainder clears the remainder first. A point outside the output is ignored and does not add to the remainder. This is a port addition the original does not have. `HeadlessDisplayHost.Wheel` uses the same code. Section 7 of `ui-layout.md` says where the wheel goes |
 | key down | `DisplayKeyDown(Sender, Key, Shift)` with a Windows virtual key code. The game tests `VK_ESCAPE` (23 sites), the arrows, `VK_SPACE`, `VK_RETURN`, `VK_DELETE`, `VK_PRIOR`, `VK_NEXT` and `VK_F1`, `F3` to `F8`, `F11`, `F12`, and compares letter keys against `Ord('A')` style constants, so the mapping covers the full virtual key set: letters and digits from the SDL keycode (upper-cased ASCII), the rest from a table of SDL scancodes to `VK_*` values. Key repeat is delivered as the original received `WM_KEYDOWN` repeats |
 | text input | `DisplayKeyPress(Sender, Key)` with the character converted from UTF-8 to code page 1252; a character outside the code page is dropped. The control characters the VCL delivered through `WM_CHAR` are synthesized from key down: `#13` for Return, `#8` for Backspace, `#27` for Escape, `#9` for Tab |
 | window resize, focus gained or lost, close requested | `CustomDisplay.Resize` (Delphi `TCustomDisplay`), `Application.Active`, `FormCloseQuery` |
@@ -166,6 +179,117 @@ The headless host (section 10) has no renderer and is unaffected.
 
 `ScrollMap` scrolls when the pointer is at the window edge and `Application.Active`; the host's
 focus flag is that value. Text input is enabled while the window has focus.
+
+The wheel and the trackpad. This is a port addition (issue 814). SDL sends one kind of event for the
+wheel of a mouse and for two fingers on a trackpad, with fractions on both axes. `WheelScroll` decides
+at the start of a gesture who takes it, with the question that a finger asks (`DragAt`):
+
+| place where the gesture starts | effect |
+|---|---|
+| the world map or a battle | both axes move the map, through `Pan`, with its limits: no movement under a dialog, steps of two pixels, no scroll past the edge |
+| the pages of a book | the horizontal axis turns a page, see below. The vertical axis rolls the wheel there, for a wheel and for a trackpad |
+| a list, a text, a slider | the vertical axis rolls the wheel there (`InputMapper.Wheel`), and the horizontal axis does nothing |
+| the small map, a button, any other panel | nothing |
+| anywhere, while a button is held | a list under the pointer scrolls, and the map stays still |
+| outside of the output | nothing |
+
+The gesture stays with its first place while the pointer moves. It ends after 300 ms without an event.
+SDL reports no start and no end. A lost focus and a held button end it too. When its window closes, or
+another window covers the place, the events that follow do nothing, because they are mostly those that
+a trackpad sends after the fingers left. This lasts until a pause of 300 ms, or one second at most, and
+then the place is asked again. Another map, battle, day or player at the screen asks again at once
+(`WatchPlace`).
+
+The time of each event counts, and not the time of the pump, so a slow frame changes no gesture. An event
+without a time gets the present one in `PumpEvents`. The source of the time, from SDL at ea7a2da:
+
+| driver | wheel | button, finger and pen |
+|---|---|---|
+| `cocoa`, `wayland`, `windows`, `kmsdrm` | the event of the system, moved to the clock of SDL | the same |
+| `uikit` | the moment when `GCMouse` calls, on a thread of its own | the event of the system |
+| `android` | none. `SDL_PushEvent` adds the present time, on the thread of the Java part, which the game does not hold up | the same |
+| `x11` | a scroll has the milliseconds of the X server where SDL means nanoseconds, and `WheelUnit.Milliseconds` reads them so. A wheel that X11 sends as a button has the moment of the pump | the moment of the pump |
+
+The counter of the X server has 32 bits and starts again after 49 days. A time that goes back by more than
+300 ms ends the gesture. The moment of the pump loses the way between two events that wait for the same slow
+frame. So on X11 two clicks or taps at one place in such a frame are a double click, and a hold that starts
+and ends in it is a tap. SDL passes no better time on. A pinch reads no time.
+
+With Shift the whole turn moves the map sideways, and a turn toward the user shows what is to the
+right. macOS turns the axis for Shift itself, and that turn is not turned back. A tilted wheel moves
+the map sideways on every system.
+
+The direction is the one that the player set in the system, for the map, a list and a page alike. With
+natural scrolling the content goes with the fingers. The numbers of SDL already have that direction on
+every system: macOS, Windows, X11 and Wayland turn them before SDL reads them, and SDL turns those of
+`GCMouse` on iOS itself. `SDL_MOUSEWHEEL_FLIPPED` says only that natural scrolling is on, so the host
+does not read it. Before issue 814 the host turned y back for it, and lists went against the fingers on
+macOS, iOS and Wayland. SDL does not mark the events of X11 and Windows.
+
+An event does not say which device it is from, so its numbers tell. A fraction that no wheel gives makes
+the whole gesture one of a trackpad. A trackpad moves the map by the way of the fingers in points, times
+the output pixels of a point, divided by the scale of the image. A notch of a wheel moves it by 96
+pixels of the image (`WheelUnit.NotchDistance`), three hexes. A whole number can be of both. So the map
+goes no farther than the fingers until the device is clear: after the second number of a wheel in a
+gesture, or at the first one when the gesture before was of a wheel. A wrong guess makes a wheel slow for
+one event and the map does not jump. `WheelUnit.Find` has the points for each video driver, from the
+source of SDL at ea7a2da, the revision of the package:
+
+| driver | one unit of a trackpad | one notch of a wheel | points | numbers of a wheel |
+|---|---|---|---|---|
+| `cocoa` | 10 points (`scrollingDelta` times 0.1) | whole lines, one or more with acceleration | 10 | whole |
+| `uikit` | the number of `GCMouse`, whose unit Apple does not name | the same number | 10 | none, every event counts as a trackpad |
+| `wayland` | 10 points (`WAYLAND_WHEEL_AXIS_UNIT`) | 1 | 10 | whole, and eighths that are no half |
+| `x11` | the scroll increment that the driver of the device names. It is 10 points with Xwayland and 15 with libinput, and SDL does not pass it on, so the smaller one counts | 1 | 10 | whole, and eighths that are no half |
+| `windows` | `WHEEL_DELTA`, for which a program scrolls three lines, about 100 points | 1 | 100 | whole |
+| `android` | `AXIS_VSCROLL`, 64 points for the views of Android | 1 | 64 | whole |
+| any other, with a line in the log | not known | not known | 10 | whole |
+
+A wheel with fine steps sends parts of a notch. On Windows they count as fingers, and a notch makes 100
+points, which is about the same way. On Wayland and X11 such a wheel gives eighths. Fingers go by whole
+points or by any fraction, and they give an eighth that is no half about once in 300 events. So two of
+them in a gesture without another fraction are a wheel, with its speed. A wheel with other parts of a
+notch is slow there: 10 points for a notch. On macOS the system turns the fine steps into points itself.
+
+`Pan` adds to two numbers and draws nothing, so all events of a pump cost one drawing of the map.
+
+A pinch on a trackpad magnifies the picture about the pointer, as two fingers on the glass do about
+their midpoint (`ScreenView`), up to four times. A pinch the other way goes back to the whole picture,
+and a picture below 1.08 at the end of a pinch shows whole. While the picture is magnified, two fingers
+over the map move the picture first, and the map takes the way that is left at the end of the picture.
+A held button or a finger on the glass stops the pinch. A picture that is then below 1.08 shows whole
+when the finger lifts, and at a lost focus.
+
+| system | events of SDL at ea7a2da | scale of an event |
+|---|---|---|
+| macOS | `SDL_EVENT_PINCH_*` without a window and a place | the change since the last event |
+| X11, Wayland | `SDL_EVENT_PINCH_*` without a place | the size since the start of the pinch, against the comment in the header of SDL. `TrackpadPinch` makes steps of it |
+| Android | `SDL_EVENT_PINCH_*` of the points of a touch, which come as fingers too | not read while the fingers are down, or the picture grows twice |
+| Windows | none. Windows gives a pinch to a program without touch input as Ctrl with the wheel, and the game reads that as a wheel | |
+| iOS | the recognizer of SDL stops the game for a trackpad (issue 813). The part of iOS calls `SdlDisplayHost.Magnify` and `EndMagnify` | the step that the caller gives |
+
+The pages of a book. A scroll to the side with a trackpad, a tilted wheel, Shift with the wheel and a
+swipe of a finger to the side turn a page (`TurnPage`), after 40 pixels of the image
+(`PageScroll.PageDistance`). The page goes with the fingers, so a swipe to the left shows the next one.
+This holds for each window with buttons for its pages (`Window.PageBack`, `Window.PageForward`): the
+spell book and the briefing of a campaign. The third book, the transfer between two scenarios of a
+campaign, has one page. `TurnPage` calls the handler of the button, so at the first and the last page
+nothing happens and no sound plays. While the page before it still turns, the next one ends that
+animation, as a click does.
+
+- One gesture turns one page. A trackpad sends events after the fingers left it, and they get weaker.
+  They belong to the gesture, which ends by the rule above. A new swipe in the middle of them has no
+  mark. It counts after the way in 50 ms was below a third of its highest value for 200 ms, and when it
+  is at least three quarters of that value again (`PageScroll`). So one swipe never turns two pages, and
+  the price is this: a second swipe that is gentler than the first is lost while the events of the
+  first go on.
+- The longer axis counts. A way up or down goes to the book as the wheel always did: a text scrolls,
+  and where there is no text a whole step turns a page, while the animation holds back the ones that
+  come during it. The scroll bar of a text keeps every movement.
+- A finger decides when it leaves the place of its press. To the side it turns the page, also from a
+  spell or a bookmark, and presses nothing. Up or down it scrolls or drags as before. A finger that
+  starts to the side and then goes twice as far up or down, before a page turned, does that too, from
+  the place of its press. A tap and a hold stay as they are.
 
 Pen input. SDL 3.5.0 sends both pen events and a companion finger contact for an Apple Pencil. The
 host takes the contact from the finger stream and hover from the pen stream. Pen contact on Windows,
@@ -560,6 +684,76 @@ Saves, maps, campaigns, the scenario set and the user lists pass through the gam
   apply, the validation outcome, the error code and diagnostic, and whether a preview came from
   the session cache. Paths appear in the log and in diagnostics, never in a document.
 
+### 7.1 How a start on a desktop finds the game files
+
+`DesktopGameFiles` takes the first place that applies, for a start that plays. The tools (`--verify`, `--fixture`,
+`--smoke-test`) keep their own rule, `--game-root` or `AOW_GAME_ROOT`, and never ask.
+
+1. `--game-root`.
+2. `AOW_GAME_ROOT`.
+3. The folder that the player chose before, `General/Game Folder` in the settings.
+4. The files that the port unpacked before, in `<user directory>-GameData`. This folder is beside the user directory, because
+   the two layers of the file system are apart.
+5. An installed copy. The first that passes the check is used without a question, and a line in the log names it:
+   - Windows, GOG: the value `path` of `SOFTWARE\GOG.com\Games\1207658883`, in the 32-bit view of the computer's registry.
+   - Windows, Steam: `InstallLocation` of the uninstall entry `Steam App 61500`, in both views. Then the libraries that
+     `steamapps/libraryfolders.vdf` lists below the folder of Steam, each with `appmanifest_61500.acf`.
+   - Windows, the original game: `Root Directory` in `HKCU\SOFTWARE\Triumph Studios\Age of Wonders\General`.
+   - Linux: the same libraries of Steam, below `.steam/steam`, `.steam/root`, `.local/share/Steam`,
+     `.steam/debian-installation`, the two places of the Flatpak and the one of the Snap.
+   - macOS: none. GOG and Steam have this game for Windows alone.
+6. The screen.
+
+The place of the first two is taken as it is. When it is wrong, the start ends with its error, and no other copy replaces it.
+Every other place passes the check of a phone's import first (`GameDataImporter`), and it has to be apart from the user
+directory. The registry and the folders of Steam are only read.
+
+The screen (`DesktopImportScreen`) says what the game needs and has a button for a folder and one for a file. Both open the
+dialogs of the system. SDL draws it with its small font, so it needs no file of the game. It follows the scale of the display.
+Tab and the arrow keys move between the buttons, Enter and the space bar press one. Escape cancels an import. Without one it
+ends the program without an error, as the close button does. The window cannot get smaller than its rows and buttons. A letter
+of a path that the font lacks loses its accent, or shows as a question mark, and then the title of the window has the path. A system without a display gets the error that names `--game-root`, as before.
+
+- **A folder** is used where it is, and the port never writes to it. A folder inside the game and a folder above it serve too,
+  when one game is there. Another folder is refused, and the sentence names what is missing.
+- **An installer of GOG or a zip file** is unpacked as on a phone, with the progress and a button that cancels.
+- **The choice stays** for the next starts. `--choose-game` shows the screen again, and the old place stays valid until the
+  player chooses another one. When the chosen folder is not there, the screen says so and offers to try again. No installed
+  copy takes its place, because a drive that is not connected comes back.
+- **One import at a time** over all processes. The open file `<user directory>-GameData.lock` is the lock. An import has it
+  alone, and the games that play from the unpacked files share it. A start that meets an import waits at the screen, which says
+  so, and plays when the files are ready. An import that meets a game that plays from the files is refused with that reason.
+  The system ends the lock with its process, so a process that died blocks nobody. The file itself stays.
+- **Damaged files** that the port unpacked are offered again at the next start, as on a phone. A folder of the player gets no mark.
+
+Inside a Flatpak the dialog of the system gives a path below `/run/user/<id>/doc`. The portal keeps the right to such a folder
+across sessions, so the path serves at the next start. No run inside a Flatpak has shown this yet.
+
+### 7.2 How a start tells why it ended
+
+A start that ends before the window of the game gives a sentence. `StartNotice` has the one rule for its place, and every
+message of a start goes through it:
+
+- **A box**, when nobody reads the output and the computer has a display.
+- **The error output**, when somebody reads it: a terminal, a file or another program.
+- **Never a box** in a run without a player: `--frames`, `--smoke-test`, `--fixture`, `--verify*` and `--help`. In a run with
+  `--frames` the boxes of the game do not show either. They go to the log and get their default answer.
+
+The box is the one of SDL. Without SDL it is the one of Windows, `osascript` on macOS, and `zenity`, `kdialog`, `xmessage` or
+`notify-send` on Linux. In that case the error output has the sentence too, because none of them is certain to show it, and the
+journal of the desktop keeps it.
+
+A run has one box at most. When its outcome is settled, such as after a finished game, an error while it cleans up goes to the
+error output alone.
+
+**Windows.** The program is a console program, so a start from a console writes to it. Its manifest (`src/Aow/app.manifest`) has
+`consoleAllocationPolicy` = `detached`, and Windows 11 24H2 and later open no console for a double click. On an older Windows
+the program lets go of a console in which it is alone. A file or a pipe has a reader, the null device has none.
+
+**macOS and Linux.** The null device, which Finder gives a program, and the journal of systemd have no reader. A program that
+a desktop entry started has none either when the desktop names it in `GIO_LAUNCHED_DESKTOP_FILE_PID`. Another desktop that
+sends the output to a file counts as a reader, and the sentence is in that file.
+
 ## 8. Settings
 
 `GameSettings` (transpiled) reads and writes these values through `rwInteger`, `rwBool`,
@@ -567,8 +761,8 @@ Saves, maps, campaigns, the scenario set and the user lists pass through the gam
 
 | section | values |
 |---|---|
-| `General` | `Debug Mode`, `Skip Intro`, `Auto Save`, `Auto Debug Save`, `Fast Movement Enabled`, `Log Token Events`, `Language`, `Language Tag` (of the port, `texts.md` section 5), `Root Directory`, `Startup Directory`, `Serial number`, `D`, and the binary blocks `Classic Window Popup Events`, `Simultaneous Window Popup Events`, `Combat Resolve Mode`, `Movement Speed`; plus the generic indexed stores `General\rectangles`, `booleans`, `strings`, `integers` used by the window layout and the multiplayer names |
-| `Video` | `Display Mode`, `Display Width`, `Display Height`, `Allow Resolution Switches`, `Shadows Enabled`, `Surface In VMem` |
+| `General` | `Debug Mode`, `Skip Intro`, `Auto Save`, `Auto Debug Save`, `Fast Movement Enabled`, `Log Token Events`, `Language`, `Language Tag` (of the port, `texts.md` section 5), `Game Folder` (of the port, section 7.1), `Root Directory`, `Startup Directory`, `Serial number`, `D`, and the binary blocks `Classic Window Popup Events`, `Simultaneous Window Popup Events`, `Combat Resolve Mode`, `Movement Speed`; plus the generic indexed stores `General\rectangles`, `booleans`, `strings`, `integers` used by the window layout and the multiplayer names |
+| `Video` | `Scale`, `Display Mode`, `Large Title Screen`, legacy `Display Width`, `Display Height`, legacy `Allow Resolution Switches`, `Shadows Enabled`, `Surface In VMem` |
 | `Sound` | `Sound Quality`, `Music Volume`, `Sfx Volume`, `Music Enabled`, `Sound Effects Enabled`, `Use DirectSound` |
 | `Workspace` | `Detail Level`, `Main Window State`, `Main Window Position`, `Map Window Position` |
 | `Email` | `SMTP Server`, `POP3 Server`, `POP3 UserName`, `POP3 Password`, `Local Email Address`, `Attachment Directory`, `Check Email Frequency` |
@@ -578,17 +772,35 @@ value's kind (integer, boolean, string, rectangle, bytes). A rectangle that is n
 is refused with the other bad settings, so a later write does not throw. A missing value reads as
 the original's default, which the transpiled getters supply. `AssociateMapFiles` (file association under
 `\Software\Classes`), `RegisterDPlayLobbyServer` and `GetDeveloper`'s GUID key are no-ops.
-`Display Mode` 1 maps to the fullscreen flag, `Use DirectSound` is read and ignored. A mode forced
-by `--fullscreen` or `--windowed` applies to that run. A forced run that the player does not touch
-writes neither the mode nor the size at exit. Alt+Enter and Apply in the video options are the player
-choosing a mode, the mode already on screen included, and that run writes the mode and the size.
-A run with neither flag writes the mode and the size at exit. The dialogs write their
-values when the player confirms them. The volumes, the sound quality, the sound switches, the window
-layout, the main window state, the multiplayer name and address, and the mode and size of the display
-wait for the exit. `MainForm.SaveSettings` writes them all. The exit calls it, and so does the way to
+`Display Mode` 1 maps to the fullscreen flag, `Use DirectSound` is read and ignored. `Scale` is the
+preferred whole scale of issue 815. Legacy width and height migrate to it as `graphics.md` section
+7.4 says. `Large Title Screen` controls the full-screen title rule. When it is absent, legacy
+`Allow Resolution Switches` supplies the same 0 and 1 meaning. Saving writes only the new key. A
+mode forced by `--fullscreen` or
+`--windowed`, and a scale forced by `--scale` or `--target-device`, apply to that run. A forced value
+that the player does not touch is not written at exit. Alt+Enter writes the mode. Apply in the video
+options writes changed values only, and untouched Apply records nothing. Large Title Screen waits
+for that Apply, while closing the dialog discards its pick. Default scale, mode and title values are
+not written as player choices. Stored choices and migrated old choices persist. Phones and tablets
+ignore legacy width and height during scale migration and keep the app's scale, while a stored
+`Video/Scale` from the player applies on every device. The dialogs write
+their values when the player confirms them. The volumes, the sound quality, the sound switches,
+the window layout, the main window state, the multiplayer name and address, and the mode and scale
+of the display wait for the exit. `MainForm.SaveSettings` writes them all. The exit calls it, and so does the way to
 the background, because a phone ends an application there without an exit (`deviations.md`
 section 324). `Video/VSync`
 is the port's own setting, absent from the original: missing or nonzero means vsync on (section 3).
+
+`Workspace/Main Window Position` stores the ordinary output width and height, without the window
+frame, on exit and when the player enters full screen. A dragged size returns after full screen and
+at the next start. Startup raises it to the minimum and limits it to the usable desktop. Legacy width
+and height are the fallback when no valid stored size exists. Full-screen, maximized, minimized,
+command-line and mobile sizes are not stored. `Main Window State` restores maximized state and
+never stores or restores minimized state. A minimized close stores the state reported after
+restoration, and full screen keeps the state of the window before it. A stored Minimized starts as
+an ordinary window. A damaged position with missing numbers, text outside the integer range or an
+overflowing difference gives no stored size and never stops startup. Only the rectangle's dimensions
+are restored, not its screen position.
 
 A settings file that is there and cannot be read at the start stays as it is for the whole run. The session has none of its
 values, so a write would replace them with defaults. The player gets one message with the path (`HostText.SettingsUnread`). A file

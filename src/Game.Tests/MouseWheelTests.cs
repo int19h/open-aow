@@ -51,17 +51,17 @@ public sealed class MouseWheelTests
     }
 
     [Fact]
-    public void MapperCountsWholeStepsFlipsDirectionAndMapsThePointer()
+    public void MapperCountsWholeStepsAndMapsThePointer()
     {
         InputMapper mapper = new();
         Sink sink = new();
         DisplayViewport view = new(100, 100, Scale: 2, 10, 20, 220, 240);
         mapper.SetModifiers(1);
-        mapper.Wheel(2, direction: 0, 20, 34, viewport: view, sink);
-        mapper.Wheel(2, direction: 1, 20, 34, viewport: view, sink);
+        mapper.Wheel(2, 20, 34, viewport: view, sink);
+        mapper.Wheel(-2, 20, 34, viewport: view, sink);
         // The margin around the image is still inside the output, so it lands on the nearest edge.
-        mapper.Wheel(1, direction: 0, 0, 20, viewport: view, sink);
-        mapper.Wheel(1, direction: 0, -1, 20, viewport: view, sink);
+        mapper.Wheel(1, 0, 20, viewport: view, sink);
+        mapper.Wheel(1, -1, 20, viewport: view, sink);
         Assert.Equal([(2, true, 5, 7), (-2, true, 5, 7), (1, true, 0, 0)], sink.Rolls.Select(r => (r.Steps, r.Shift.Contains(ShiftStates.Shift), r.X, r.Y)));
     }
 
@@ -71,18 +71,18 @@ public sealed class MouseWheelTests
         InputMapper mapper = new();
         Sink sink = new();
         DisplayViewport view = new(100, 100, Scale: 1, 0, 0, 100, 100);
-        mapper.Wheel(0.5f, direction: 0, 10, 10, viewport: view, sink);
-        mapper.Wheel(0.5f, direction: 0, 10, 10, viewport: view, sink);
-        mapper.Wheel(0.5f, direction: 1, 10, 10, viewport: view, sink);
-        mapper.Wheel(0.5f, direction: 1, 10, 10, viewport: view, sink);
-        mapper.Wheel(0.5f, direction: 0, -1, 10, viewport: view, sink);
-        mapper.Wheel(0.5f, direction: 0, 10, 10, viewport: view, sink);
+        mapper.Wheel(0.5f, 10, 10, viewport: view, sink);
+        mapper.Wheel(0.5f, 10, 10, viewport: view, sink);
+        mapper.Wheel(-0.5f, 10, 10, viewport: view, sink);
+        mapper.Wheel(-0.5f, 10, 10, viewport: view, sink);
+        mapper.Wheel(0.5f, -1, 10, viewport: view, sink);
+        mapper.Wheel(0.5f, 10, 10, viewport: view, sink);
         // The leftover +0.5 is dropped when the roll reverses, so the next two halves make one step down.
-        mapper.Wheel(-0.5f, direction: 0, 10, 10, viewport: view, sink);
-        mapper.Wheel(-0.5f, direction: 0, 10, 10, viewport: view, sink);
+        mapper.Wheel(-0.5f, 10, 10, viewport: view, sink);
+        mapper.Wheel(-0.5f, 10, 10, viewport: view, sink);
         mapper.Reset();
-        mapper.Wheel(0.5f, direction: 0, 10, 10, viewport: view, sink);
-        mapper.Wheel(0.5f, direction: 0, 10, 10, viewport: view, sink);
+        mapper.Wheel(0.5f, 10, 10, viewport: view, sink);
+        mapper.Wheel(0.5f, 10, 10, viewport: view, sink);
         Assert.Equal([1, -1, -1, 1], sink.Rolls.Select(r => r.Steps));
     }
 
@@ -91,11 +91,11 @@ public sealed class MouseWheelTests
     {
         HeadlessDisplayHost host = new(Path.Combine(Path.GetTempPath(), "open-aow-wheel-unused"));
         Sink sink = new();
-        host.Wheel(0.5f, direction: 0, 12, 34, sink);
-        host.Wheel(0.5f, direction: 0, 12, 34, sink);
-        host.Wheel(3, direction: 1, 12, 34, sink);
-        host.Wheel(4, direction: 0, -1, 34, sink);
-        host.Wheel(1, direction: 0, 640, 10, sink);
+        host.Wheel(0.5f, 12, 34, sink);
+        host.Wheel(0.5f, 12, 34, sink);
+        host.Wheel(-3, 12, 34, sink);
+        host.Wheel(4, -1, 34, sink);
+        host.Wheel(1, 640, 10, sink);
         Assert.Equal([(1, 12, 34), (-3, 12, 34)], sink.Rolls.Select(r => (r.Steps, r.X, r.Y)));
     }
 

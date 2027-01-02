@@ -130,15 +130,31 @@ public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBa
     public Task TheViewWarnsBeforeUnpaidUnitsDesert() => RunAlone(isSmallMap: true, play: static (form, rival) =>
     {
         _ = rival.WaitForRequest(form);
+        Press(form, button: TakeOverButton);
         StrategicMap map = form.UI.Engine.StrategicMap;
         Player player = map.Players[s_seat];
         SeatScout scout = Watch(map);
         player.SetArmyUpkeep(player.Income + 10);
-        foreach ((int gold, string end) in new[] { (160, $" mana {player.MagicControl.Mana}"), (35, " and the gold pays it for 3 more days."), (9, " units with low morale desert. The first paid day ends that.") })
+        foreach ((int gold, string end) in new[] { (160, " The upkeep is 10 gold a day above the income."), (35, " and the gold pays it for 3 more days."), (9, " units with low morale desert. The first paid day ends that.") })
         {
             player.SetGems(gold);
-            Assert.EndsWith(end, Assert.Single(Facts(scout), static line => line.StartsWith("Day 1 gold ", comparisonType: StringComparison.Ordinal)));
+            Assert.EndsWith(end, Assert.Single(Facts(scout), static line => line.StartsWith("Day 1 gold ", comparisonType: StringComparison.Ordinal)).Split(" To dismiss")[0]);
         }
+
+        // The units that the seat builds cost their upkeep once they are ready.
+        player.SetGems(5_000);
+        player.SetArmyUpkeep(player.Income - 1);
+        Assert.EndsWith(". After the upkeep 1 gold a day stay.", HeadLine());
+        City town = CitiesOf(map).First(static city => city.Player == s_seat);
+        ProductionControl production = town.Production;
+        SeatBuildOffer build = SeatView.Read(scout, play: 1, decision: 1).Offers.OfType<SeatBuildOffer>().First(offer => offer.Place == PlaceOf(town));
+        int upkeep = production.UnitProductionGoldUpkeep(build.Slot);
+        Assert.Equal(SeatOrderState.Done, actual: Carry(form, scout: scout, offer: build).State);
+        player.SetArmyUpkeep(player.Income - 1);
+        Assert.EndsWith($". After the upkeep 1 gold a day stay, and {1 - upkeep} once the units that you build now are ready.", HeadLine());
+        player.SetArmyUpkeep(1);
+        Assert.EndsWith($" mana {player.MagicControl.Mana}", HeadLine());
+        string HeadLine() => Assert.Single(Facts(scout), static line => line.StartsWith("Day 1 gold ", comparisonType: StringComparison.Ordinal));
 
         Assert.DoesNotContain(Facts(scout), static line => line.Contains("near desertion", comparisonType: StringComparison.Ordinal));
         player.Armies[0].Units[1].MoraleValue = 40;
@@ -178,8 +194,11 @@ public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBa
         GiveSite(map, site: site, player: s_seat);
         SeatScout scout = Watch(map);
         string name = $"P{scout.FindSite(PlaceOf(site))!.Number}";
+
+        // Without the removal the old field still has the army, and it meets the new owner.
+        map.Remove(outpost);
         Put(map, sprite: outpost, place: away);
-        Assert.Contains(Facts(scout), line => line.StartsWith("Your other sites: ", comparisonType: StringComparison.Ordinal) && line.Contains($"{name} ", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(Facts(scout), line => line.StartsWith("Your sites that pay nothing: ", comparisonType: StringComparison.Ordinal) && line.Contains($"{name} ", comparisonType: StringComparison.Ordinal));
 
         map.Day = 2;
         GiveSite(map, site: site, player: s_enemy);
@@ -187,7 +206,7 @@ public sealed class SeatPlayNewsTests(ITestOutputHelper output) : SeatPlayTestBa
         string[] lost = Facts(scout);
         string line = Assert.Single(lost, line => line.StartsWith($"{name} ", comparisonType: StringComparison.Ordinal));
         Assert.Contains("you lost it on day 2, owner unknown, last seen day 1, army unknown", line);
-        Assert.DoesNotContain(lost, static line => line.StartsWith("Your other sites: ", comparisonType: StringComparison.Ordinal));
+        Assert.DoesNotContain(lost, static line => line.StartsWith("Your sites that pay nothing: ", comparisonType: StringComparison.Ordinal));
         GiveSite(map, site: site, player: PlayerId.Player3);
         Assert.Equal(lost, actual: Facts(scout));
 

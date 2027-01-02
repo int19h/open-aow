@@ -1,0 +1,68 @@
+name: MSIX installation probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [impl/pack]
+    paths:
+      - .github/workflows/packaging-probe.yml
+      - packaging/msix/**
+      - src/IconTool/**
+      - Directory.Build.props
+
+permissions:
+  contents: read
+
+jobs:
+  msix:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Build and install a test bundle
+        shell: powershell
+        run: |
+          [xml]$props = Get-Content -Raw -LiteralPath Directory.Build.props
+          $version = $props.Project.PropertyGroup.Version | Where-Object { $_ }
+          $packageVersion = "$version.0"
+          $work = Join-Path $env:RUNNER_TEMP 'msix-probe'
+          New-Item -ItemType Directory -Path $work | Out-Null
+          Start-Transcript -LiteralPath "$work/msix.log"
+          foreach ($rid in 'win-x64', 'win-arm64') {
+            dotnet publish src/Aow -c Release -r $rid --self-contained true -p:AowVcpkgTriplet=none -p:ArtifactsPath="$work/build" -p:DebugType=embedded -o "$work/$rid"
+            if ($LASTEXITCODE -ne 0) { throw "Publish failed for $rid" }
+          }
+          $sdk = Get-ChildItem -LiteralPath "${env:ProgramFiles(x86)}/Windows Kits/10/bin" -Directory |
+            Sort-Object Name -Descending |
+            Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'x64/makeappx.exe') } |
+            Select-Object -First 1
+          $tools = Join-Path $sdk.FullName 'x64'
+          $notices = (New-Item -ItemType Directory -Path "$work/notices").FullName
+          Set-Content -LiteralPath "$notices/PROBE.txt" -Value 'Disposable installation probe.'
+          $icons = "$work/build/obj/Aow.IconTool/release/aow-icon/256.png"
+          $publisher = 'CN=OpenAoW Prototype'
+          ./packaging/msix/build.ps1 -X64 "$work/win-x64" -Arm64 "$work/win-arm64" -Icon $icons -Notices $notices -Out "$work/bundle" -Version $packageVersion -MakeAppx "$tools/makeappx.exe"
+          $bundle = "$work/bundle/OpenAoW-$packageVersion.msixbundle"
+          $certificate = New-SelfSignedCertificate -Subject $publisher -Type CodeSigningCert -CertStoreLocation Cert:\CurrentUser\My
+          $store = [Security.Cryptography.X509Certificates.X509Store]::new('TrustedPeople', 'LocalMachine')
+          $store.Open([Security.Cryptography.X509Certificates.OpenFlags]::ReadWrite)
+          try { $store.Add($certificate) } finally { $store.Close() }
+          & "$tools/signtool.exe" sign /fd SHA256 /sha1 $certificate.Thumbprint $bundle
+          if ($LASTEXITCODE -ne 0) { throw 'Test signing failed' }
+          Add-AppxPackage -Path $bundle
+          $package = Get-AppxPackage -Name OpenAoW
+          if ($package.Version -ne $packageVersion -or $package.Architecture -ne 'X64') { throw 'Wrong installed package' }
+          $package | Select-Object Name, Architecture, Version
+          Remove-AppxPackage -Package $package.PackageFullName
+          if (Get-AppxPackage -Name OpenAoW) { throw 'Package remains installed' }
+          Stop-Transcript
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pack-probe-msix
+          path: ${{ runner.temp }}/msix-probe/msix.log

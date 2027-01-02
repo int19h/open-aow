@@ -323,6 +323,11 @@ msgid "The game did not start."
 msgstr "El juego no se ha iniciado."
 
 #. not checked by a native speaker
+#: OpenAoW/HostText.LibraryIsMissing
+msgid "A part of OpenAoW is missing or does not fit this computer. Download OpenAoW again."
+msgstr "Una parte de OpenAoW falta o no es compatible con este ordenador. Descarga OpenAoW otra vez."
+
+#. not checked by a native speaker
 #: OpenAoW/HostText.FilesCanBeAddedAgain
 msgid "The game files can be added again at the next start if they are the cause."
 msgstr "Si la causa son los archivos del juego, podrá añadirlos de nuevo en el próximo inicio."
@@ -628,6 +633,81 @@ msgid "The import failed."
 msgstr "La importación ha fallado."
 
 #. not checked by a native speaker
+#: OpenAoW/ImportText.InstalledFolder
+msgid "the folder of an installed game"
+msgstr "la carpeta de un juego instalado"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FolderStays
+msgid "OpenAoW uses a folder where it is and never writes to it."
+msgstr "OpenAoW usa una carpeta donde está y nunca escribe en ella."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.ChooseFolder
+msgid "Choose Folder…"
+msgstr "Elegir carpeta…"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.TryAgain
+msgid "Try Again"
+msgstr "Reintentar"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.Cancel
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.NoDialog
+msgid "The system cannot show its window for choosing files. Start OpenAoW with --game-root and the folder of the game."
+msgstr "El sistema no puede mostrar su ventana para elegir archivos. Inicia OpenAoW con --game-root y la carpeta del juego."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FolderIsGone
+msgid "The folder with the game files is not there: %0:s. Connect its drive and try again, or choose the game files again."
+msgstr "La carpeta con los archivos del juego no está: %0:s. Conecta su unidad e inténtalo otra vez, o elige de nuevo los archivos del juego."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FolderWithoutGame
+msgid "This folder holds no installed Age of Wonders. Choose the whole game folder, the one with the folders Release, Images and Scenario."
+msgstr "Esta carpeta no contiene ningún Age of Wonders instalado. Elige toda la carpeta del juego, la que tiene las carpetas Release, Images y Scenario."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.SeveralGames
+msgid "This folder holds more than one Age of Wonders. Choose the folder of one of them."
+msgstr "Esta carpeta contiene más de un Age of Wonders. Elige la carpeta de uno de ellos."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.IncompleteFolder
+msgid "This copy of the game is not complete. Missing: %0:s."
+msgstr "Esta copia del juego no está completa. Falta: %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FolderOfPlayer
+msgid "The folder of the game and the folder with your saved games have to be separate: %0:s."
+msgstr "La carpeta del juego y la carpeta de tus partidas guardadas tienen que estar separadas: %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.ImportRuns
+msgid "Another OpenAoW unpacks the game files at this moment."
+msgstr "Otro OpenAoW está descomprimiendo los archivos del juego."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.StartsAfterImport
+msgid "This one starts when they are ready."
+msgstr "Este empieza cuando estén listos."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FilesInUse
+msgid "Another OpenAoW plays with the game files. Close it and choose the file again."
+msgstr "Otro OpenAoW está usando los archivos del juego. Ciérralo y elige el archivo otra vez."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.NotUnpacked
+msgid "OpenAoW cannot unpack the game files."
+msgstr "OpenAoW no puede descomprimir los archivos del juego."
+
+#. not checked by a native speaker
 #: OpenAoW/HostText.SettingsUnreadClosed
 msgid "The settings file cannot be read. The game starts with the standard settings, and changes of the settings are not kept this time."
 msgstr "El archivo de ajustes no se puede leer. El juego empieza con los ajustes estándar, y los cambios de los ajustes no se guardan esta vez."
@@ -881,3 +961,43 @@ msgid "%s turn left"
 msgid_plural "%s turns left"
 msgstr[0] "Queda %s turno"
 msgstr[1] "Quedan %s turnos"
+
+#. not checked by a native speaker
+#: AoW/TCityScreen/QueueLB AoW/TProductionScreen/QueueLB
+msgid "Lists unit's abilities"
+msgstr "Muestra la cola de producción."
+
+#. not checked by a native speaker
+#: AoW/TVideoDialog/VideoLbl
+msgid "Scaling"
+msgstr "Escalado"
+
+#. not checked by a native speaker
+#: AoW/TVideoDialog/ResCB
+msgid "Shows the game on the whole desktop instead of in a window."
+msgstr "Muestra el juego en todo el escritorio en lugar de en una ventana."
+
+#. not checked by a native speaker
+#: AoW/TVideoDialog/ResSwLbl
+msgid "Full Screen"
+msgstr "Pantalla completa"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.VideoScale
+msgid "%0:dx (%1:dx%2:d)"
+msgstr "%0:dx (%1:dx%2:d)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.VideoScaleCurrent
+msgid "%0:dx (%1:dx%2:d) (%3:s)"
+msgstr "%0:dx (%1:dx%2:d) (%3:s)"
+
+#. not checked by a native speaker
+#: AoW/TVideoDialog/LargeTitleLbl
+msgid "Large Title Screen"
+msgstr "Pantalla de título grande"
+
+#. not checked by a native speaker
+#: AoW/TVideoDialog/LargeTitleCB
+msgid "In full screen, the title screen is as large as it fits. Otherwise it has the same scale as the game."
+msgstr "A pantalla completa, la pantalla de título es tan grande como cabe. En caso contrario, usa la misma escala que el juego."

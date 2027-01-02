@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Rtl\Aow.Rtl.csproj" />
+    <ProjectReference Include="../Testing/Aow.TestSupport.csproj" />
     <ProjectReference Include="..\Formats\Aow.Formats.csproj" />
     <!-- The built-in unit mappings and game validators (own-formats.md 3.1). -->
     <ProjectReference Include="..\Game\Aow.Game.csproj" />

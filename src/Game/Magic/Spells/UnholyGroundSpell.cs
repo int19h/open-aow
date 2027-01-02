@@ -14,6 +14,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class UnholyGroundSpell : GlobalTargetSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Block;
+
     public UnholyGroundSpell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.EvilWoods)
     {
         SpellName = AbilityRules.TranslateResourceString(Engine, text: s_unholyGroundsText);

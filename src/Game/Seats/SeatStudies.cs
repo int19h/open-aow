@@ -28,7 +28,7 @@ internal static class SeatStudies
         }
 
         string choices = string.Join("; ", values: spells.Select(spell => SeatView.Line($"{HandleOf(spell)} {spell.SpellName}, {spell.MagicSphere} level {spell.SpellLevel} {spell.SpellType}, {spell.ResearchCost} points, {TurnsText(magic.ResearchTurns(power, points: spell.ResearchCost))}")));
-        return $"Research: none, {share}, and it becomes mana. Choices: {choices}";
+        return $"Research: none, {share}, and it becomes mana. Learn one of these: {choices}";
     }
 
     public static IEnumerable<Spell> SpellsFor(PlayerMagicControl magic)

@@ -29,13 +29,57 @@ public sealed unsafe class TrackerSong : IDisposable
                         ? [Path.Combine("Frameworks", "openmpt.framework", "openmpt")]
                         : ["libopenmpt.0.dylib", "libopenmpt.dylib"];
 
-    // The resolver keeps the handle. A probe passes release and drops it. One load serves both.
-    internal static bool TryLoad(Assembly assembly, DllImportSearchPath? path, bool release, out nint handle)
+    internal static IEnumerable<(string Name, bool Bundled)> LibraryCandidates(string directory)
     {
-        foreach (string file in LibraryFileNames())
+        string[] names = LibraryFileNames();
+        foreach (string name in names)
         {
-            if (NativeLibrary.TryLoad(Path.Combine(AppContext.BaseDirectory, file), handle: out handle)
-                || NativeLibrary.TryLoad(file, assembly: assembly, searchPath: path, handle: out handle))
+            yield return (Path.Combine(directory, name), true);
+        }
+
+        foreach (string name in names)
+        {
+            yield return (name, false);
+        }
+    }
+
+    private static nint LoadBundled(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return 0;
+        }
+
+        try
+        {
+            return NativeLibrary.Load(path);
+        }
+        catch (Exception error) when (error is DllNotFoundException or BadImageFormatException)
+        {
+            HostLog.FallbackWithText(RtlHost.Logger, error: error, text: $"Cannot load bundled tracker library {path}", location: nameof(TrackerSong));
+            return 0;
+        }
+    }
+
+    // The resolver keeps the handle. A probe passes release and drops it. One load serves both.
+    internal static bool TryLoad(Assembly assembly, DllImportSearchPath? path, bool release, out nint handle, bool bundledOnly = false)
+    {
+        foreach ((string name, bool bundled) in LibraryCandidates(AppContext.BaseDirectory))
+        {
+            if (bundled)
+            {
+                handle = LoadBundled(name);
+            }
+            else if (bundledOnly)
+            {
+                break;
+            }
+            else
+            {
+                _ = NativeLibrary.TryLoad(name, assembly: assembly, searchPath: path, handle: out handle);
+            }
+
+            if (handle != 0)
             {
                 if (release)
                 {
@@ -49,6 +93,24 @@ public sealed unsafe class TrackerSong : IDisposable
 
         handle = 0;
         return false;
+    }
+
+    /// <summary>Checks the shipped tracker library without opening an audio device.</summary>
+    public static void VerifyBundledLibrary()
+    {
+        if (!TryLoad(typeof(TrackerSong).Assembly, path: null, release: false, handle: out nint handle, bundledOnly: true))
+        {
+            throw new DllNotFoundException("No bundled libopenmpt could be loaded.");
+        }
+
+        try
+        {
+            _ = NativeLibrary.GetExport(handle, name: "openmpt_module_create_from_memory2");
+        }
+        finally
+        {
+            NativeLibrary.Free(handle);
+        }
     }
 
     private static nint Resolve(string name, Assembly assembly, DllImportSearchPath? path)

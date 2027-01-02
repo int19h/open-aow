@@ -9,6 +9,7 @@
          without the extension. <configuration> is the MSBuild configuration in lower case. -->
     <UseArtifactsOutput>true</UseArtifactsOutput>
     <TargetFramework>net11.0</TargetFramework>
+    <Version>0.1.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

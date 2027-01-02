@@ -1,20 +1,18 @@
 # OpenAoW
 
-A source port of Age of Wonders (1999, version 1.36) to C# on .NET, built from the recovered
-Delphi 3 source of the game. Desktop first, including Linux, with mobile platforms planned after
-the desktop release.
+OpenAoW plays Age of Wonders (1999) on the computers, phones and tablets of today. It runs on
+Windows, Linux, macOS, iPhone, iPad and Android, in a window of any size or in full screen, with a
+mouse, a trackpad or touch. It loads the campaigns, the maps and the saves of the original game.
 
-The port ships none of the game's files. It needs a copy of the original game (the GOG release
-is the reference) and reads its images, sounds, dictionaries, maps and saves in place.
+It contains none of the original game's files and needs your own copy of the game, for example from
+GOG or Steam. On a computer it reads the images, sounds, maps and texts from the installed game and
+changes nothing there. On a phone or a tablet it unpacks them from the Windows installer of GOG or
+from a zip file of the installed game.
 
-State: the translated game plays on Windows and Linux, and the idiomatic rewrite is under way.
-`docs/design.md` holds the decisions, `docs/specs/` the specifications, `docs/milestones.md` the
-order of work and `docs/process.md` how the work is done. The .NET solution is under `src/`.
-
-The plan has two stages. The first translates the recovered source mechanically and proves the
-result against the rebuilt original, turn for turn on seeded games and pixel for pixel on rendered
-frames. The second rewrites the translated tree into idiomatic C# piece by piece, with the same
-oracle after every step.
+OpenAoW is written in C# on .NET, from the recovered Delphi 3 source of version 1.36. The code is
+under `src/`, `docs/design.md` describes the design and `docs/specs/` the details.
+`src/Ios/README.md` and `src/Android/README.md` say how to build and install the game for a phone or
+a tablet.
 
 License: GNU General Public License version 3 (`LICENSE`). The license covers the port's own code
 and documents, not the original game's files, which the port never contains. The decoder of the intro
@@ -164,34 +162,41 @@ Publish the game, then run that build:
 
 ```sh
 dotnet publish src/Aow -c Release
-dotnet artifacts/publish/Aow/release/OpenAoW.dll --game-root <install directory>
+dotnet artifacts/publish/Aow/release/OpenAoW.dll
 ```
 
 ```sh
-dotnet run -c Release --project src/Aow -- --game-root "<install directory>"
+dotnet run -c Release --project src/Aow
 ```
+
+The game looks for an installed Age of Wonders from GOG or Steam and uses it in place. When it finds
+none, a screen asks for the folder of an installed game, for the Windows installer from GOG or for a
+zip file of an installed game. OpenAoW keeps that choice. `--choose-game` asks again, and
+`--game-root "<install directory>"` names a folder for one run.
 
 `play.sh` and `play.cmd` run that command and pass every argument through. They change to the
 repository root first. Run them by their path. From the repository root that path is `./play.sh`
 or `.\play.cmd`.
 
 ```sh
-./play.sh --game-root "<install directory>"
+./play.sh
 ```
 
 ```bat
-.\play.cmd --game-root "<install directory>"
+.\play.cmd
 ```
 
 From another directory, use the full path to the script. The prefix stands for your own clone
 location:
 
 ```sh
-"<clone directory>/play.sh" --game-root "<install directory>"
+"<clone directory>/play.sh"
 ```
 
 Flags, one per line:
 
+- `--game-root "<install directory>"`
+- `--choose-game`
 - `--scale 2`
 - `--fullscreen`
 - `--windowed`
@@ -211,7 +216,8 @@ install both work.
 Saves and settings go to a separate user directory, never into the install:
 `%LOCALAPPDATA%\OpenAoW` on Windows, `$XDG_DATA_HOME/openaow` (by default
 `~/.local/share/openaow`) on Linux, and `~/Library/Application Support/OpenAoW` on macOS.
-`--user-data "<directory>"` picks another one.
+`--user-data "<directory>"` picks another one. The game files from an installer or a zip file go to a
+folder beside it with `-GameData` at the end of its name.
 
 ## Play by e-mail
 
@@ -242,11 +248,12 @@ A translation of the game into another language is a folder of PO files in the u
 
 The game ships as a Windows installer. On GOG, the game page has "Download offline backup game
 installers", which gives `setup_age_of_wonders_1.36.0053_(22161).exe` (version 1.36.0053,
-185 MB).
+185 MB). Start the game and choose this file, and OpenAoW unpacks it. A copy that Steam installed is
+found without a question.
 
-Install the `innoextract` package (Debian, Ubuntu, Fedora and Arch). Unpack the installer with
-the file name quoted. The parentheses are shell syntax. If the build number in parentheses on
-your download differs from 22161, use the downloaded file name.
+To unpack the installer yourself instead, install the `innoextract` package (Debian, Ubuntu, Fedora
+and Arch). Unpack the installer with the file name quoted. The parentheses are shell syntax. If the
+build number in parentheses on your download differs from 22161, use the downloaded file name.
 
 ```sh
 innoextract --exclude-temp -d ~/Games/AgeOfWonders "$HOME/Downloads/setup_age_of_wonders_1.36.0053_(22161).exe"
@@ -298,9 +305,10 @@ does not appear yet (#54).
 
 The game ships as the same Windows installer. On GOG, the game page has "Download offline backup
 game installers", which gives `setup_age_of_wonders_1.36.0053_(22161).exe` (version 1.36.0053,
-185 MB).
+185 MB). Start the game and choose this file, and OpenAoW unpacks it.
 
-Homebrew is a prerequisite. Install it with the command from <https://brew.sh>:
+To unpack the installer yourself instead, use innoextract from Homebrew. Install Homebrew with the
+command from <https://brew.sh>:
 
 ```sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -376,7 +384,7 @@ dotnet publish src/Aow -c Release -r osx-x64
 `OpenAoW.app/Contents/MacOS` holds the published game.
 `OpenAoW.app/Contents/Resources/OpenAoW.icns` is the icon, built from the PNGs.
 `OpenAoW.app/Contents/Info.plist` sets `CFBundleName` to OpenAoW, `CFBundleIdentifier` to
-`io.github.int19h.OpenAoW`, the version, the executable `OpenAoW`, the icon file and
+`org.int19h.OpenAoW`, the version, the executable `OpenAoW`, the icon file and
 `LSMinimumSystemVersion` 15.0. `NSHighResolutionCapable` is true.
 A publish on macOS signs the bundle with an ad-hoc signature as its last step.
 A bundle built on Windows or Linux has no signature. On the Mac, before the first launch, run
@@ -391,7 +399,7 @@ publish directory:
 dotnet publish src/Aow -c Release -r linux-x64
 ```
 
-`io.github.int19h.OpenAoW.desktop` uses that id as `StartupWMClass` and as the icon name. The game
+`org.int19h.OpenAoW.desktop` uses that id as `StartupWMClass` and as the icon name. The game
 sets the same id with `SDL_APP_ID` before it creates the window, so X11 and Wayland match the
 running game to this entry. The PNGs are under `icons/hicolor/<size>/apps/`. `README-linux.txt`
 in the publish directory gives the install commands. From the publish directory, for the current
@@ -403,7 +411,7 @@ data="${XDG_DATA_HOME:-$HOME/.local/share}"
 install -d "$data/applications" "$data/icons"
 exec_path="$(pwd)/OpenAoW"
 escaped=$(printf '%s' "$exec_path" | sed 's/[\\"$`]/\\&/g')
-dest="$data/applications/io.github.int19h.OpenAoW.desktop"
+dest="$data/applications/org.int19h.OpenAoW.desktop"
 : > "$dest"
 while IFS= read -r line
 do
@@ -413,7 +421,7 @@ do
   else
     printf '%s\n' "$line" >> "$dest"
   fi
-done < io.github.int19h.OpenAoW.desktop
+done < org.int19h.OpenAoW.desktop
 cp -a icons/hicolor/. "$data/icons/hicolor/"
 if command -v update-desktop-database >/dev/null 2>&1
 then

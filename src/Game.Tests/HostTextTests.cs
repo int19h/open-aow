@@ -24,7 +24,7 @@ public sealed class HostTextTests
     public void SentenceOfAFailedStartHasTheLanguageOfTheGame()
     {
         using SavedLanguage german = new(GameSettings.Language.German);
-        Assert.Equal("Das Spiel ist nicht gestartet.\n\nThe disk is full.", ImportScreenText.DesktopOuterMessage(playing: true, error: new IOException("The disk is full.")));
+        Assert.Equal("Das Spiel ist nicht gestartet.\n\nThe disk is full.", ImportScreenText.DesktopOuterMessage(starting: true, error: new IOException("The disk is full.")));
         Assert.StartsWith("Die Spieldateien von Age of Wonders ", ImportScreenText.FailedStartMessage(), comparisonType: StringComparison.Ordinal);
     }
 

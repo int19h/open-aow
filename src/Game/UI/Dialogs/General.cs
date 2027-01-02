@@ -458,9 +458,12 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         Abilities = [];
     }
 
+    internal int LayoutResetCount { get; private set; }
+
     // AoWWinMan.pas:231
     public void ResetLayout()
     {
+        LayoutResetCount++;
         BeginLayoutReset();
         // Every window that keeps space free for the panels takes their width.
         SidePanelSizes sizes = FirstSidePanelSizes(Manager.WinHeight);
@@ -980,6 +983,6 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         controller.UI.TaskBar.WorldClockDelay = 0;
         controller.UI.TaskBar.ChatButton.ImageLibraryIndexUp = 14;
         controller.UI.TaskBar.ChatFlash = 0;
-        controller.UI.VideoDialog.SetSceneSize(controller.UI.VideoDialog.DisplayWidth, height: controller.UI.VideoDialog.DisplayHeight);
+        controller.UI.VideoDialog.SetPlayScene();
     }
 }

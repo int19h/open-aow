@@ -15,7 +15,10 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <ProjectReference Include="../Rtl/Aow.Rtl.csproj" />
-    <ProjectReference Include="../Platform/Aow.Platform.csproj" />
+    <ProjectReference Include="../Testing/Aow.TestSupport.csproj" />
+    <ProjectReference Include="../Platform/Aow.Platform.csproj">
+      <AdditionalProperties Condition="'$(RuntimeIdentifier)' != ''">AowTargetRid=$(RuntimeIdentifier)</AdditionalProperties>
+    </ProjectReference>
     <Using Include="Xunit" />
     <Using Include="Aow.Rtl.Host" />
   </ItemGroup>

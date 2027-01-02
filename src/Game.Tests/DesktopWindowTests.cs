@@ -61,6 +61,14 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
 
         public void MouseMove(ShiftStates shift, int x, int y) => Moves.Add((x, y));
         public void MouseDown(MouseButton button, ShiftStates shift, int x, int y) => Presses.Add((x, y));
+
+        public FingerDrag Drag { get; set; }
+        public List<(int X, int Y)> Pans { get; } = [];
+        public List<int> Rolls { get; } = [];
+
+        public FingerDrag DragAt(int x, int y) => Drag;
+        public void Pan(int x, int y) => Pans.Add((x, y));
+        public void MouseWheel(int steps, ShiftStates shift, int x, int y) => Rolls.Add(steps);
     }
 
     private sealed class Window : IDisposable
@@ -339,6 +347,168 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
         }
 
         static void Push(SDL_Event sdlEvent) => Assert.True(SDL_PushEvent(&sdlEvent), userMessage: SDL_GetError());
+    }
+
+    // Issue 814. Both axes of a wheel event reach the map, a notch as 96 pixels and a fraction by the unit of the driver.
+    [SdlWindowFact]
+    public unsafe void TheWheelMovesTheMapOnBothAxes()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopWindowTests), methodName: nameof(TheWheelMovesTheMapOnBothAxes), output: _output))
+        {
+            return;
+        }
+
+        using Window window = new(scale: 1);
+        LogDensity("wheel");
+        window.Sink.Drag = new FingerDrag(FingerDragTarget.Map);
+        Push(1, -2, atMilliseconds: 1_000);
+        window.Pump();
+        // The first notch goes no farther than the fingers, and the next one three hexes.
+        (int firstX, _) = Fine(1, 0);
+        int first = Math.Min(-firstX, 96);
+        Assert.Equal([(-first, -2 * first)], window.Sink.Pans);
+        window.Sink.Pans.Clear();
+        Push(1, -2, atMilliseconds: 1_010);
+        window.Pump();
+        Assert.Equal([(-96, -192)], window.Sink.Pans);
+
+        // The next gesture, in one pump.
+        window.Sink.Pans.Clear();
+        for (int i = 0; i < 200; i++)
+        {
+            Push(-0.37f, 0.13f, atMilliseconds: 5_000 + ((ulong)i * 5));
+        }
+
+        window.Pump();
+        (int wayX, int wayY) = Fine(-0.37f * 200, 0.13f * 200);
+        Assert.InRange(window.Sink.Pans.Sum(pan => pan.X), low: wayX - 1, high: wayX + 1);
+        Assert.InRange(window.Sink.Pans.Sum(pan => pan.Y), low: wayY - 1, high: wayY + 1);
+        Assert.Empty(window.Sink.Rolls);
+
+        // The time of the event counts, so the same pump also has the next gesture, on a list.
+        window.Sink.Drag = new FingerDrag(FingerDragTarget.List, StepHeight: 20);
+        window.Sink.Pans.Clear();
+        Push(0, 1, atMilliseconds: 6_100);
+        Push(0, 1, atMilliseconds: 7_000);
+        window.Pump();
+        _ = Assert.Single(window.Sink.Pans);
+        Assert.Equal([1], window.Sink.Rolls);
+
+        // Natural scrolling turned the numbers around already, and the mark of it changes nothing.
+        window.Sink.Rolls.Clear();
+        Push(0, 1, atMilliseconds: 8_000, direction: SDL_MouseWheelDirection.SDL_MOUSEWHEEL_FLIPPED);
+        window.Pump();
+        Assert.Equal([1], window.Sink.Rolls);
+        window.Sink.Drag = new FingerDrag(FingerDragTarget.Map);
+        window.Sink.Pans.Clear();
+        Push(0, 1, atMilliseconds: 9_000, direction: SDL_MouseWheelDirection.SDL_MOUSEWHEEL_FLIPPED);
+        window.Pump();
+        Assert.True(Assert.Single(window.Sink.Pans).Y > 0);
+
+        static (int X, int Y) Fine(float x, float y)
+        {
+            float pixels = (WheelUnit.Find(SDL_GetCurrentVideoDriver()) ?? WheelUnit.Unknown).Points * SDL_GetWindowDisplayScale(SdlWindow());
+            return ((int)(-x * pixels), (int)(y * pixels));
+        }
+
+        static void Push(float x, float y, ulong atMilliseconds, SDL_MouseWheelDirection direction = SDL_MouseWheelDirection.SDL_MOUSEWHEEL_NORMAL)
+        {
+            SDL_Event wheel = new() { wheel = new SDL_MouseWheelEvent { type = SDL_EventType.SDL_EVENT_MOUSE_WHEEL, timestamp = atMilliseconds * 1_000_000, windowID = SDL_GetWindowID(SdlWindow()), x = x, y = y, direction = direction, mouse_x = 50, mouse_y = 50 } };
+            Assert.True(SDL_PushEvent(&wheel), userMessage: SDL_GetError());
+        }
+    }
+
+    // Issue 814. An event without a time counts from its arrival, so a gesture ends. SDL gives an event its time in
+    // SDL_PushEvent, and SDL_PeepEvents adds it as it is.
+    [SdlWindowFact]
+    public unsafe void AWheelEventWithoutATimeEndsItsGesture()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopWindowTests), methodName: nameof(AWheelEventWithoutATimeEndsItsGesture), output: _output))
+        {
+            return;
+        }
+
+        using Window window = new(scale: 1);
+        foreach (bool isPushed in (bool[])[true, false])
+        {
+            window.Sink.Drag = new FingerDrag(FingerDragTarget.List, StepHeight: 20);
+            window.Sink.Rolls.Clear();
+            window.Sink.Pans.Clear();
+            Send(isPushed);
+            window.Pump();
+            Assert.Equal([1], window.Sink.Rolls);
+            SDL_Delay(WheelScroll.GestureMilliseconds + 50);
+            window.Sink.Drag = new FingerDrag(FingerDragTarget.Map);
+            Send(isPushed);
+            window.Pump();
+            Assert.Equal([1], window.Sink.Rolls);
+            _ = Assert.Single(window.Sink.Pans);
+            SDL_Delay(WheelScroll.GestureMilliseconds + 50);
+        }
+
+        static void Send(bool isPushed)
+        {
+            SDL_Event wheel = new() { wheel = new SDL_MouseWheelEvent { type = SDL_EventType.SDL_EVENT_MOUSE_WHEEL, windowID = SDL_GetWindowID(SdlWindow()), y = 1, mouse_x = 50, mouse_y = 50 } };
+            Assert.True(isPushed ? SDL_PushEvent(&wheel) : SDL_PeepEvents(&wheel, numevents: 1, action: SDL_EventAction.SDL_ADDEVENT, minType: 0, maxType: 0) == 1, userMessage: SDL_GetError());
+        }
+    }
+
+    // Issue 814. A pinch on a trackpad magnifies the picture about its place, and a second one shows the whole picture again.
+    [SdlWindowFact]
+    public unsafe void APinchOnATrackpadMagnifiesThePicture()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopWindowTests), methodName: nameof(APinchOnATrackpadMagnifiesThePicture), output: _output))
+        {
+            return;
+        }
+
+        using Window window = new(scale: 1);
+        LogDensity("pinch");
+        (int X, int Y) center = PointAt(100, 100), whole = PointAt(150, 130), other = PointAt(200, 160);
+        PushPinch(2);
+        Near(whole, PointAt(200, 160));
+        // The place of the pinch stays.
+        Near(center, PointAt(100, 100));
+        PushPinch(0.5f);
+        Assert.Equal(other, PointAt(200, 160));
+        // The shared method, for the recognizer of iOS.
+        float x, y;
+        SDL_Renderer* renderer = SDL_GetRenderer(SdlWindow());
+        Assert.True(SDL_RenderCoordinatesFromWindow(renderer, window_x: 100, window_y: 100, &x, &y));
+        window.Host.Magnify(2, x, y);
+        window.Host.EndMagnify();
+        Near(whole, PointAt(200, 160));
+        window.Host.Magnify(float.NaN, x, y);
+        window.Host.Magnify(0, x, y);
+        Near(whole, PointAt(200, 160));
+        window.Host.Magnify(0.52f, x, y);
+        window.Host.EndMagnify();
+        Assert.Equal(other, PointAt(200, 160));
+
+        static void Near((int X, int Y) expected, (int X, int Y) actual)
+        {
+            Assert.InRange(actual.X, low: expected.X - 1, high: expected.X + 1);
+            Assert.InRange(actual.Y, low: expected.Y - 1, high: expected.Y + 1);
+        }
+
+        (int X, int Y) PointAt(float x, float y)
+        {
+            SDL_Event motion = new() { motion = new SDL_MouseMotionEvent { type = SDL_EventType.SDL_EVENT_MOUSE_MOTION, windowID = SDL_GetWindowID(SdlWindow()), x = x, y = y } };
+            Assert.True(SDL_PushEvent(&motion), userMessage: SDL_GetError());
+            window.Pump();
+            return window.Sink.Moves[^1];
+        }
+
+        void PushPinch(float scale)
+        {
+            foreach (SDL_EventType type in new[] { SDL_EventType.SDL_EVENT_PINCH_BEGIN, SDL_EventType.SDL_EVENT_PINCH_UPDATE, SDL_EventType.SDL_EVENT_PINCH_END })
+            {
+                SDL_Event pinch = new() { pinch = new SDL_PinchFingerEvent { type = type, windowID = SDL_GetWindowID(SdlWindow()), scale = scale, focus_x = 100, focus_y = 100 } };
+                Assert.True(SDL_PushEvent(&pinch), userMessage: SDL_GetError());
+            }
+
+            window.Pump();
+        }
     }
 
     // The owner's decision on issue 454 (graphics.md 7.4): a start scale whose 640 by 480 minimum
@@ -655,6 +825,38 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
         Assert.True(nextWidth > width && nextHeight > height);
     }
 
+    [SdlWindowFact]
+    public unsafe void ChangingScaleMapsTheNextMouseEventWithTheNewScale()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopWindowTests), methodName: nameof(ChangingScaleMapsTheNextMouseEventWithTheNewScale), output: _output))
+        {
+            return;
+        }
+
+        const int requested = 2;
+        using Window window = new(scale: 1);
+        window.Host.Scale = requested;
+        window.Pump();
+        int scale = window.Host.Scale;
+        LogScale("next mouse event", requested: requested, scale: scale);
+        Assert.InRange(scale, low: 1, high: requested);
+        Assert.Equal(requested, window.Host.RequestedScale);
+        float density = SDL_GetWindowPixelDensity(SdlWindow());
+        SDL_WindowID id = SDL_GetWindowID(SdlWindow());
+        SDL_Event motion = new() { motion = new SDL_MouseMotionEvent { type = SDL_EventType.SDL_EVENT_MOUSE_MOTION, windowID = id, x = 100 / density, y = 80 / density } };
+        Assert.True(SDL_PushEvent(&motion), userMessage: SDL_GetError());
+        window.Pump();
+        Assert.Equal((100 / scale, 80 / scale), window.Sink.Moves[^1]);
+
+        window.Host.Scale = 1;
+        window.Pump();
+        SDL_Event secondMotion = new() { motion = new SDL_MouseMotionEvent { type = SDL_EventType.SDL_EVENT_MOUSE_MOTION, windowID = id, x = 400 / density, y = 400 / density } };
+        Assert.True(SDL_PushEvent(&secondMotion), userMessage: SDL_GetError());
+        window.Pump();
+        (int outputWidth, int outputHeight) = WindowPixels();
+        Assert.Equal((400 - ((outputWidth - 640) / 2), 400 - ((outputHeight - 480) / 2)), window.Sink.Moves[^1]);
+    }
+
     private sealed class Dialogs : IDialogService
     {
         public List<string> Texts { get; } = [];
@@ -664,6 +866,12 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
             Texts.Add(request.Text);
             return request.DefaultResult;
         }
+    }
+
+    private static unsafe void PushWindowModeEvent(SDL_EventType type)
+    {
+        SDL_Event sdlEvent = new() { window = new SDL_WindowEvent { type = type, windowID = SDL_GetWindowID(SdlWindow()) } };
+        Assert.True(SDL_PushEvent(&sdlEvent), userMessage: SDL_GetError());
     }
 
     // Alt+Return as SDL delivers it, through the host's event pump and input mapper.
@@ -778,25 +986,28 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
             Assert.Equal((1_000, 700), BackSurface());
             Assert.Equal((1_000, 700), (form.UI.General.Manager.WinWidth, form.UI.General.Manager.WinHeight));
 
-            // A full screen entry of the video dialog switches to full screen at its size.
+            // The full screen box switches modes, and the scale list keeps the running scale.
             video.ShowModes();
-            Assert.True(video.DisplayModesList.Items.Count > 1);
-            (int Width, int Height) mode = host.Display.FullscreenSizes[0];
-            video.DisplayModesList.Selected = 1;
+            Assert.True(video.DisplayModesList.Items.Count > 0);
+            video.DisplayModesList.Selected = ranScale - 1;
+            video.FullscreenCheckBox.Checked = true;
+            video.FullscreenCBChange(video.FullscreenCheckBox);
             video.ApplyBtnClick();
             Frames(2);
             Assert.True(host.Display.Fullscreen);
+            (int Width, int Height) mode = (host.Display.OutputSize.Width / ranScale, host.Display.OutputSize.Height / ranScale);
             Assert.Equal(mode, BackSurface());
-            Assert.Equal(mode, (video.DisplayWidth, video.DisplayHeight));
-            Assert.Equal(1, video.CurrentMode());
+            Assert.Equal(ranScale, host.Display.RequestedScale);
+            Assert.Equal(ranScale - 1, video.CurrentMode());
 
-            // The desktop window entry switches back, and the window returns at its size.
-            video.DisplayModesList.Selected = 0;
+            // Clearing the box switches back, and the window returns at its size.
+            video.FullscreenCheckBox.Checked = false;
+            video.FullscreenCBChange(video.FullscreenCheckBox);
             video.ApplyBtnClick();
             Frames(2);
             Assert.False(host.Display.Fullscreen);
             Assert.Equal((1_000, 700), BackSurface());
-            Assert.Equal(0, video.CurrentMode());
+            Assert.Equal(ranScale - 1, video.CurrentMode());
 
             // Alt+Return swaps to the chosen full screen size and back to the window.
             PushAltReturn();
@@ -808,6 +1019,17 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
             Assert.False(host.Display.Fullscreen);
             Assert.Equal((1_000, 700), BackSurface());
             Assert.Equal(ranScale, host.Display.Scale);
+
+            video.ShowModes();
+            Assert.False(video.FullscreenCheckBox.Checked);
+            host.Display.Fullscreen = true;
+            PushWindowModeEvent(SDL_EventType.SDL_EVENT_WINDOW_ENTER_FULLSCREEN);
+            Frames(2);
+            Assert.True(video.FullscreenCheckBox.Checked);
+            host.Display.Fullscreen = false;
+            PushWindowModeEvent(SDL_EventType.SDL_EVENT_WINDOW_LEAVE_FULLSCREEN);
+            Frames(2);
+            Assert.False(video.FullscreenCheckBox.Checked);
             Assert.Empty(dialogs.Texts);
             guard.Verify();
         }

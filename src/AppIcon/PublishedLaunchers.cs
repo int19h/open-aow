@@ -143,8 +143,8 @@ internal static class PublishedLaunchers
     private static void WriteMacBundle(string publishDirectory, string iconDirectory, string shortVersion, string bundleVersion)
     {
         RequireDistinctBundleName();
-        RequireIconSet(iconDirectory);
         RequireExecutable(publishDirectory);
+        byte[] icon = AppleIcon.FromDirectory(Path.Combine(iconDirectory, ApplicationIdentity.MacIconDirectory));
         string bundle = Path.Combine(publishDirectory, $"{ApplicationIdentity.Name}.app");
         RefuseLink(bundle);
         string publishFull = Path.GetFullPath(publishDirectory);
@@ -160,7 +160,11 @@ internal static class PublishedLaunchers
             _ = Directory.CreateDirectory(macOs);
             _ = Directory.CreateDirectory(resources);
             CopyTree(publishDirectory, destination: macOs);
-            File.WriteAllBytes(Path.Combine(resources, ApplicationIdentity.MacIconFile), bytes: AppleIcon.FromDirectory(iconDirectory));
+            if (OperatingSystem.IsMacOS())
+            {
+                OrganizeMacPayload(macOs, resources);
+            }
+            File.WriteAllBytes(Path.Combine(resources, ApplicationIdentity.MacIconFile), bytes: icon);
             File.WriteAllText(
                 Path.Combine(staging, "Contents", "Info.plist"),
                 contents: InfoPlist(shortVersion, bundleVersion: bundleVersion),
@@ -171,6 +175,62 @@ internal static class PublishedLaunchers
         finally
         {
             DeleteTree(staging);
+        }
+    }
+
+    private static void OrganizeMacPayload(string macOs, string resources)
+    {
+        // .NET looks beside its app host. Keep those paths as relative links while
+        // placing native libraries and managed resources in their bundle locations.
+        string contents = Path.GetDirectoryName(macOs)!;
+        string frameworks = Path.Combine(contents, "Frameworks");
+        string managed = Path.Combine(resources, "Runtime");
+        _ = Directory.CreateDirectory(frameworks);
+        _ = Directory.CreateDirectory(managed);
+        foreach (string entry in Directory.GetFileSystemEntries(macOs))
+        {
+            string name = Path.GetFileName(entry);
+            if (name is ApplicationIdentity.ExecutableName or "createdump")
+            {
+                continue;
+            }
+
+            string directory = name.EndsWith(".dylib", comparisonType: StringComparison.Ordinal) ? frameworks : managed;
+            string destination = Path.Combine(directory, name);
+            string link = Path.GetRelativePath(macOs, path: destination);
+            if (Directory.Exists(entry))
+            {
+                Directory.Move(entry, destDirName: destination);
+                _ = Directory.CreateSymbolicLink(entry, pathToTarget: link);
+            }
+            else
+            {
+                File.Move(entry, destFileName: destination);
+                _ = File.CreateSymbolicLink(entry, pathToTarget: link);
+                if (directory == frameworks)
+                {
+                    _ = File.CreateSymbolicLink(
+                        Path.Combine(managed, name),
+                        pathToTarget: Path.GetRelativePath(managed, path: destination));
+                }
+            }
+        }
+
+        // CoreCLR resolves its own location before looking for these two files.
+        string coreLibrary = Path.Combine(managed, "System.Private.CoreLib.dll");
+        if (File.Exists(coreLibrary))
+        {
+            _ = File.CreateSymbolicLink(
+                Path.Combine(frameworks, "System.Private.CoreLib.dll"),
+                pathToTarget: Path.GetRelativePath(frameworks, path: coreLibrary));
+        }
+
+        string dumpHelper = Path.Combine(macOs, "createdump");
+        if (File.Exists(dumpHelper))
+        {
+            _ = File.CreateSymbolicLink(
+                Path.Combine(frameworks, "createdump"),
+                pathToTarget: Path.GetRelativePath(frameworks, path: dumpHelper));
         }
     }
 
@@ -208,7 +268,7 @@ internal static class PublishedLaunchers
 
         byte[] icns = File.ReadAllBytes(Path.Combine(bundle, "Contents", "Resources", ApplicationIdentity.MacIconFile));
         IReadOnlyList<AppleIconElement> elements = AppleIcon.Read(icns);
-        (string Code, int Edge)[] expected = [("icp4", 16), ("ic08", 256), ("ic10", 1_024)];
+        (string Code, int Edge)[] expected = [("ic11", 32), ("ic08", 256), ("ic10", 1_024)];
         foreach ((string code, int edge) in expected)
         {
             if (!elements.Any(element => element.Code == code && element.Edge == edge))
@@ -327,7 +387,6 @@ internal static class PublishedLaunchers
         using Process process = new();
         process.StartInfo.FileName = "codesign";
         process.StartInfo.ArgumentList.Add("--force");
-        process.StartInfo.ArgumentList.Add("--deep");
         process.StartInfo.ArgumentList.Add("--sign");
         process.StartInfo.ArgumentList.Add("-");
         process.StartInfo.ArgumentList.Add(bundle);

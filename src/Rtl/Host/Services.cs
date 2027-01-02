@@ -100,6 +100,9 @@ public interface ISettingsStore
 
     // A settings file that was read and refused, with the host path of its copy, once. The player gets a message about it.
     (string File, string Copy)? TakeRefusedFile() => null;
+
+    // No saved language. The file is missing, damaged, or it never stored one. A store that keeps values only in memory answers false.
+    bool HasNoSavedLanguage => false;
 }
 
 public sealed class MemorySettingsStore : ISettingsStore

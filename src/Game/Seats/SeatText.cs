@@ -48,6 +48,8 @@ public static class SeatText
     public const string UnaskedReply = "The record has a reply for request {0} on day {1}, and this run never asked for it. The run is not the recorded one.";
     public const string NoRecordedSeat = "The record names no seat.";
     public const string UnknownOffer = "Order {0}: this view has no offer {1}.";
+    public const string NoSuchOffer = "The view had no such offer, so nothing of this order ran.";
+    public const string UnknownDescription = "The unknown order {0}";
     public const string TwiceOffered = "Order {0}: {1} is in the reply twice.";
     public const string NoUnitsExpected = "Order {0}: {1} takes no units.";
     public const string UnknownUnit = "Order {0}: {1} has no unit {2}, or it is named twice.";
@@ -63,10 +65,30 @@ public static class SeatText
     public const string CancelledByLeaving = "The player left this game.";
     public const string CancelledByTurn = "The turn ended before it.";
     public const string CancelledByEnd = "The match ended.";
-    public const string CityIsGone = "The city is not yours anymore.";
-    public const string CityIsBusy = "The city already builds something.";
-    public const string UnitIsNotOffered = "The city does not offer this unit anymore.";
-    public const string CityRefuses = "The city refuses this unit.";
+    public const string NaturalIce = "on natural ice";
+    public const string MagicIceWord = "magic ice";
+    public const string MagicIce = $"on {MagicIceWord}";
+    public const string IceLegend = "magic ice: it melts again at the start of a turn, and the units on it that neither swim nor fly drown. Your own ice holds for the night after you made it. The day here is the first one that can melt it, so leave the ice on the day before. An order with .risk can end a day on ice that melts.";
+    public const string HarmlessIce = ", nobody of it drowns when it melts";
+    public const string DeepIce = ", it does not melt under an army down here";
+    public const string FrostIce = ", safe while {0} lives, else it can melt {1}";
+    public const string IceMelts = " that can melt {0}";
+    public const string IceMeltDay = "on day {0}";
+    public const string IceOfUnknownAge = " of unknown age that can melt tonight";
+    public const string Tonight = "tonight";
+    public const string NightOnIce = "a night on ice that can melt";
+    public const string AllDrown = "All units drown then";
+    public const string UnitsDrown = "Units {0} drown then";
+    public const string WayEndsOnIce = "The way ends day {0} at {1} on magic ice{2}. {3}.";
+    public const string StaysOnIce = "Units that do not get in end day {0} at {1} on magic ice{2}. {3}.";
+    public const string CityIsGone = "The place is not yours anymore.";
+    public const string CityIsBusy = "The place already works.";
+    public const string UnitIsNotOffered = "The place does not offer this unit anymore.";
+    public const string CityRefuses = "The rules do not allow this work now.";
+    public const string UnitIsNotInstalled = "The place has not installed this unit.";
+    public const string NothingToStop = "Nothing is at work there.";
+    public const string PlaceDoesNotBurn = "This place does not burn.";
+    public const string NothingToRebuild = "No razed place is there that waits for a builder.";
     public const string UnitsAreGone = "The units are not together in one army anymore.";
     public const string TargetIsHidden = "The target is out of sight.";
     public const string TargetIsTaken = "Somebody holds the target, and a step does not attack or negotiate.";
@@ -80,6 +102,10 @@ public static class SeatText
     public const string NoKnownWay = "No way over known land leads there now.";
     public const string WayIsLonger = "The way is longer than planned. The arrival is now on day {0}.";
     public const string StoppedByContact = "E{0} came near, at {1},{2}.";
+
+    /// <summary>What became of that army before the next view, when its number has no line there.</summary>
+    public const string ContactJoined = " It is a part of E{0} now.";
+    public const string ContactFell = " It fell.";
     public const string TargetIsGone = "The target is not there anymore.";
     public const string TargetHasNewOwner = "The place has another owner now.";
     public const string TargetHasTreaty = "A treaty protects the target.";
@@ -132,6 +158,14 @@ public static class SeatText
     public const string PassengersNeedCarrier = "Unit {0} {1} carries the units that stay, so it does not go without them.";
 
     public const string BuildDescription = "Build {0} in {1}";
+    public const string InstallDescription = "Let {0} install {1}";
+    public const string WallDescription = "Build a wall around {0}";
+    public const string UpgradeDescription = "Upgrade {0}";
+    public const string MigrateDescription = "Bring {1} into {0}";
+    public const string LootDescription = "Plunder {0}";
+    public const string RazeDescription = "Burn {0} down";
+    public const string RebuildDescription = "{0} builds {1} again";
+    public const string StopWorkDescription = "Stop the work of {0}";
     public const string StepDescription = "Move {0} to {1},{2}";
     public const string GoDescription = "Send {0} to {1}";
     public const string AttackDescription = "Attack {0} with {1}";
@@ -153,18 +187,54 @@ public static class SeatText
     public const string YesDescription = "Say yes to {0}: {1}";
     public const string NoDescription = "Say no to {0}: {1}";
     public const string ProposalIsOver = "This proposal has an answer already, or it is over.";
+    public const string OvertureIsOver = "The diplomacy window does not have this for this player anymore.";
+    public const string NobodyPassesWalls = "no unit for its walls";
+
+    /// <summary>The same for units that only shoot or cast over walls.</summary>
+    public const string NobodyPassesEmptyWalls = "no unit for its walls while nobody is inside";
+
+    public const string FewPassWalls = "only {0} of {1} units get at somebody behind its walls";
+    public const string OneOfferEachDay = "You made an offer today, and a player takes one each day";
+    public const string AnswerComes = "The answer comes before your next turn.";
     public const string TakeDescription = "Pick up the items at {0},{1}";
     public const string HireDescription = "Take {0} for {1} gold";
     public const string LevelDescription = "Teach {0}: {1}";
     public const string StudyDescription = "Learn {0}";
+    public const string CastDescription = "Cast {0}";
+    public const string CastOnDescription = "Cast {0} on {1}";
+    public const string PrepareDescription = "Prepare {0}";
+    public const string StopCastDescription = "Give up {0}";
+    public const string PowerDescription = "Use {0} percent of the power for research";
+    public const string CasterIsGone = "The hero who casts is not on the map anymore.";
+    public const string SpellIsUnknown = "You do not have this spell now.";
+    public const string SpellIsRefused = "The hero cannot cast this spell now.";
+    public const string SpellTargetIsGone = "The target is out of sight, out of reach or not fit for this spell anymore.";
+    public const string OwnUnitsAreNear = "Your own units stand too near to the target, and the spell harms them too.";
+    public const string NoSuchPreparation = "The hero does not prepare this spell.";
+    public const string ManaLeft = "{0} mana left.";
+    public const string SpellIsPrepared = "Ready in {0} days. Nobody casts it by itself. Then a second order does.";
+    public const string UpkeepIsAbove = ". The upkeep is {0} gold a day above the income.";
+    public const string UpkeepIsNear = ". After the upkeep {0} gold a day stay";
+    public const string UpkeepIsNearer = ", and {0} once the units that you build now are ready";
+    public const string Unrest = ", unrest: each day it leaves you with a chance of {0}%, a strong garrison, walls and upgrades lower that";
+    public const string NoSpellTarget = " without a target";
+    public const string DismissNote = "To dismiss a unit for good: {0} gold a day.";
+    public const string DismissDescription = "Dismiss {0}";
+    public const string UnitStays = "The unit is not yours anymore, or it cannot leave you now.";
+    public const string LastUnitStays = "The unit is the last one of its army, and it holds its place.";
+    public const string UpkeepNow = "Income {0}, upkeep {1} now.";
+    public const string NotesTitle = "Your notes: ";
     public const string SurrenderDescription = "Give the game up";
     public const string SurrenderNote = "gives the game up, a defeat. It is the only order of its reply.";
     public const string HaltDescription = "Stop the way to {0}";
     public const string EndDescription = "End the turn";
 
     // The first lines of each view. They tell the reader what to do and how to answer.
-    public const string Goal = "Play one classic turn. Protect your leader. Scout for towns and take them. Avoid blind attacks. Leave a garrison.";
-    public const string ReplyForm = "Reply with JSON: {\"request\": \"the request id\", \"orders\": [{\"offer\": \"S3.0\"}, {\"offer\": \"A7.go.U1\", \"units\": [1]}, {\"offer\": \"END\"}], \"why\": \"one sentence\"}.";
+    public const string Goal = "Play one classic turn. {0} Scout for towns and take them. Avoid blind attacks. Leave a garrison.";
+    public const string WithLeader = "You lose the game when your leader dies. A strong army around him counts.";
+    public const string WithoutLeader = "This map has no leader for you, and you lose with your last army.";
+    public const string NoCaster = "No unit of yours can cast now.";
+    public const string ReplyForm = "Reply with JSON: {\"request\": \"the request id\", \"orders\": [{\"offer\": \"a name from this view\"}, {\"offer\": \"another name\", \"units\": [1]}, {\"offer\": \"END\"}], \"why\": \"one sentence\", \"notes\": \"your plan\"}. Your notes come back in each view, at most 400 characters. Without new notes the old ones stay.";
     public const string OrderRules = "Orders run in this order. Each offer and each unit has one order at most. Without units the whole army goes. A go order lasts until the arrival: END walks its next part each day. It stops, and the turn stays open, when an enemy comes near or the way changes. Only an attack or a search starts a fight, a fast battle. END ends the turn. Without END a new view follows.";
 
     public const string MatchEnds = "The match ends after day {0}. Without a winner the score is the mean of two shares among the players who are still in the game: your share of their towns and of the value of their units.";
@@ -176,7 +246,7 @@ public static class SeatText
     public const string NoWarYet = "no war with {0} yet";
 
     public const string LeaderMark = "Leader ";
-    public const string Legend = "Offset x,y,level. News: what the game told you since your last view. S your towns, numbered like the places P: builds unit gold/upkeep/days. E foreign armies: unit/HP, sums of HP, attack and defense. An old sighting and an army seen now can be the same army. ready to talk: independents that join without a fight for that gold. talk: pays and takes them, offered when you can pay. search: a second order once the army stands on a ruin. A hero of the army with a free place takes the items, the others stay on the ground. Prisoners join. H heroes: hire takes one for that gold, level spends its points, both today. R your research. P places. I items on the ground, pick picks them up. D proposals of other players: yes or no, both today. goals to choose: none of them runs before you order it. A group works on its goal with each END until stop or another order for it. take goes to the place and attacks who is in it, hold goes there and stays, explore goes from edge to edge. A goal keeps the turn open once a day when an enemy comes near or more units are in the place than your last view showed. It ends when it is reached, when waiting does not help, or when the same thing stops it on 3 days in a row, and the next view says so. U edges of the land that you never saw. A your armies, numbered after their oldest unit: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. harms: what takes HP of these units on the field. go: arrival and field tonight. reach: armies without a treaty, seen in the last 3 days, that can walk over known land to your field of tonight or your town, d with the day of an old sighting. No reach means only that none of these can. Older sightings, hidden units and enemies that you never saw are not in it. unseen: fields within 10 steps of it, about the walk of one day, that you do not see now, left out for none. An army that you never saw can come from there. Only a name with a point, such as A7.1, A7.go.P2 or S3.0, takes an order.";
+    public const string Legend = "Offset x,y,level. News: what the game told you since your last view. S your towns, numbered like the places P: builds unit gold/upkeep/days. pays: gold or power for you each day. At a place that is not yours it is what you get once you own it without any work there, as you saw it last, and about when that can change out of sight. Power becomes mana and research. A town pays 5 for each part of its size and 2 for each crop field, a farm 2 for each field. A town or a guild without work pays a quarter more. Walls: a battle needs a unit that gets past them or breaks them, such as a ram or a catapult, or one that shoots or casts at somebody inside. The others fight only who comes out. E foreign armies: unit/HP, sums of HP, attack and defense. ready to talk: independents that join without a fight for that gold. talk: pays and takes them, offered when you can pay. search: a second order once the army stands on a ruin. Prisoners join, and a hero with a free place takes the items. H heroes: hire takes one for that gold, level spends its points, both today. R research. M splits your power between mana and research from the next day on. C your heroes who cast: the best casts on the map now, with target, price and effect. A cast takes the points of the hero for today, also for his battles. ready in days: the hero pays the mana at once and casts nothing else until it is cast. A fast battle casts by itself. P places. I items on the ground, pick picks them up. D proposals of other players: yes or no, both today. L the other players that you met. An offer with G or M adds that gold or mana. You pay at once, and a refusal gives it back. They answer before your next turn. One offer to a player each day. war starts at once, and a player with a treaty can only be attacked after it. goals to choose: none of them runs before you order it. A group works on its goal with each END until stop or another order for it. take goes to the place and attacks who is in it, hold goes there and stays, explore goes from edge to edge. A goal keeps the turn open once a day when an enemy comes near or more units are in the place than your last view showed. It ends when it is reached, when waiting does not help, or when the same thing stops it on 3 days in a row, and the next view says so. U edges of the land that you never saw. A your armies, numbered after their oldest unit: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. harms: what takes HP of these units on the field. go: arrival and field tonight. reach: armies without a treaty, seen in the last 3 days, that can walk over known land to your field of tonight or your town, d with the day of an old sighting. Older sightings, hidden units and enemies that you never saw are not in it. unseen: fields within 10 steps of it, about the walk of one day, that you do not see now, left out for none. An army that you never saw can come from there. Danger: the armies that can arrive there within 2 days, seen now or in the last 3 days, and their sums against yours without independents that stand still. Against it: orders in time, 0d is today. dismiss: the unit leaves you for good and can stand against you. Only a name with a point in it takes an order. Copy the whole name.";
 
     /// <summary>The relation of the seat to another player. The screen calls the last one unknown.</summary>
     public static string RelationName(DiplomaticRelation relation) => relation switch
@@ -187,6 +257,61 @@ public static class SeatText
         DiplomaticRelation.Unknown => "no relation yet",
         _ => throw new ArgumentOutOfRangeException(nameof(relation)),
     };
+
+    /// <summary>The name of an overture in a handle.</summary>
+    internal static string OvertureWord(SeatOverture overture) => overture switch
+    {
+        SeatOverture.Peace => "peace",
+        SeatOverture.Alliance => "alliance",
+        SeatOverture.Gift => "give",
+        SeatOverture.War => "war",
+        SeatOverture.Break => "break",
+        _ => throw new ArgumentOutOfRangeException(nameof(overture)),
+    };
+
+    /// <summary>What an overture does, for the view.</summary>
+    internal static string OvertureNote(SeatOverture overture) => overture switch
+    {
+        SeatOverture.Peace => "offers peace",
+        SeatOverture.Alliance => "offers an alliance",
+        SeatOverture.Gift => "gives that and asks for nothing",
+        SeatOverture.War => "declares war",
+        SeatOverture.Break => "ends the alliance, and peace stays",
+        _ => throw new ArgumentOutOfRangeException(nameof(overture)),
+    };
+
+    /// <summary>What an overture does, for the panel and the receipts.</summary>
+    internal static string OvertureDescription(SeatOverture overture) => overture switch
+    {
+        SeatOverture.Peace => "Offer peace to {0}",
+        SeatOverture.Alliance => "Offer an alliance to {0}",
+        SeatOverture.Gift => "Make a gift to {0}",
+        SeatOverture.War => "Declare war on {0}",
+        SeatOverture.Break => "End the alliance with {0}",
+        _ => throw new ArgumentOutOfRangeException(nameof(overture)),
+    };
+
+    internal static string GiftText(int gold, int mana) => SeatView.Line($"{(gold == 0 ? "" : SeatView.Line($" with {gold} gold"))}{(mana == 0 ? "" : SeatView.Line($" with {mana} mana"))}");
+
+    /// <summary>One offer of the last days between the seat and another player.</summary>
+    internal static string ProposalLine(SeatProposal proposal)
+    {
+        string what = proposal.Kind switch
+        {
+            OfferPeace.Kind => "peace",
+            ProposeAlliance.Kind => "an alliance",
+            _ => "a gift",
+        };
+        string answer = proposal.Answer switch
+        {
+            DiplomaticActionReaction.Accept => "accepted",
+            DiplomaticActionReaction.Reject => "refused",
+            DiplomaticActionReaction.Ignore => "no answer",
+            DiplomaticActionReaction.None => "no answer yet",
+            _ => throw new InvalidOperationException($"{proposal.Answer} is no answer."),
+        };
+        return SeatView.Line($"Day {proposal.Day} {(proposal.IsOwn ? "you" : "they")} offered {what}{GiftText(proposal.Gold, mana: proposal.Mana)}: {answer}");
+    }
 
     /// <summary>The words of the screen for what harms units on a field.</summary>
     public static string HazardName(FieldHazards hazard) => hazard switch

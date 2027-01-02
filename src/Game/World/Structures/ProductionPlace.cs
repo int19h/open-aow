@@ -18,9 +18,9 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiFormat;
 using static Aow.Rtl.DelphiRounding;
-using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.World.Structures;
 
@@ -210,7 +210,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                     : BaseIncome != 0
                         ? AbilityRules.TranslateResourceString(Engine, text: GameText.ProducingMerchandiseText)
                         : AbilityRules.TranslateResourceString(Engine, text: GameText.NoneText)
-                : LowerCase(AbilityRules.TranslateResourceString(Engine, text: GameText.NoneText));
+                : ShownCase.Lower(AbilityRules.TranslateResourceString(Engine, text: GameText.NoneText));
         }
         else
         {
@@ -350,7 +350,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         {
             if (ProducesMerchandise)
             {
-                income += Round(income * 0.25);
+                income = WithTrade(income);
             }
         }
         else if (!GateSwitches.EmulateOriginalBugs)
@@ -369,19 +369,14 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     private const int PowerPerSpherePick = 5;
 
     // PrdPlace.pas:358
-    public override int GetPower()
+    public override int GetPower() => Player is { } owner && PlayerIdExtensions.ToOriginal(owner) > 0 && !IsRazed && !Building ? PowerFor(owner) : 0;
+
+    public override int PowerFor(PlayerId player)
     {
         // { The original tests msCosmos, rather than msNone, here. }
-        if (PlayerIdExtensions.ToOriginal(Player) > 0 && MagicSphere != MagicSphere.Cosmos && !IsRazed && !Building)
-        {
-            MagicSphere magicSphere = MagicSphere;
-            int result = Engine.StrategicMap.Players[Player].GetSpherePicks(magicSphere);
-            return result != 0 ? (result * PowerPerSpherePick) + BaseNodePower : 0;
-        }
-        else
-        {
-            return 0;
-        }
+        MagicSphere magicSphere = MagicSphere;
+        int picks = magicSphere == MagicSphere.Cosmos ? 0 : Engine.StrategicMap.Players[player].GetSpherePicks(magicSphere);
+        return picks != 0 ? (picks * PowerPerSpherePick) + BaseNodePower : 0;
     }
 
     // PrdPlace.pas:543
@@ -448,7 +443,11 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     }
 
     // PrdPlace.pas:369
-    public virtual int BaseIncome => RazedState != 1 && !Building ? 10 : 0;
+    public virtual int BaseIncome => RazedState != 1 && !Building ? WorkingIncome : 0;
+
+    private const int WorkingIncome = 10;
+
+    public override int PayWithoutWork(int cropCount) => MagicSphere == MagicSphere.None ? WithTrade(WorkingIncome) : 0;
 
     // PrdPlace.pas:303
     public virtual MagicSphere MagicSphere => MagicSphere.None;
@@ -486,7 +485,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
 
                 MagicSphere magicSphereForText = MagicSphere;
                 string magicSphereText = AbilityRules.TranslateResourceString(Engine, text: GameTables.MagicSphereTexts[(int)magicSphereForText]);
-                _ = names.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_sphereCountFormat), args: [picks.ToString(CultureInfo.InvariantCulture), LowerCase(magicSphereText)]));
+                _ = names.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_sphereCountFormat), args: [picks.ToString(CultureInfo.InvariantCulture), ShownCase.Lower(magicSphereText)]));
                 int spherePower = hasPower || GateSwitches.EmulateOriginalBugs ? picks * PowerPerSpherePick : 0;
                 _ = values.Add(spherePower.ToString(CultureInfo.InvariantCulture));
                 if (GateSwitches.EmulateOriginalBugs && ProducesMerchandise)

@@ -93,7 +93,11 @@ internal sealed record HostRequest
 
     public int ViewportHeight { get; init; } = 937;
 
-    /// <summary>The AI plays every human seat. The seat stays Human. Off, a seated human still blocks.</summary>
+    /// <summary>
+    /// The AI plays every human seat. The seat stays Human. Off, a seated human still blocks. Such a seat is no measure of
+    /// a computer player: a human seat has no budgets, so it spends almost no gold. For that measure, the map names a
+    /// computer player in the seat.
+    /// </summary>
     public bool CpuHumans { get; init; }
 
     /// <summary>The next scenario node of a campaign that is between maps.</summary>

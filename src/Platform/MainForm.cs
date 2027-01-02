@@ -60,8 +60,6 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     /// on the title scene, whatever the settings say.</param>
     public static MainForm Create(IDisplayHost host, string argument = "", bool mute = true, bool audioOutput = false, bool playIntro = false, Action<GameEngine>? engineCreated = null)
     {
-        VideoDialog.DesktopSize = () => host.DesktopSize;
-        VideoDialog.FullscreenSizes = () => host.FullscreenSizes;
         Startup.InitializeAll();
         // The engine takes the input before the context exists, and the input reads the context at each choice.
         UIContext? ui = null;
@@ -161,16 +159,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             AudioPlayback.SetMusicVolume(UI.SoundDialog.MusicVolumeSlider.Position);
             AudioPlayback.SetSfxVolume(UI.SoundDialog.EffectsVolumeSlider.Position);
         }
-        int displayWidth = UI.Engine.Registry.ReadDisplayWidth();
-        int displayHeight = UI.Engine.Registry.ReadDisplayHeight();
-        if (displayWidth <= 0 || displayHeight <= 0)
-        {
-            // A non-positive stored size takes the original's absent-setting default (AoWReg.pas:353,
-            // 364). Every reader of the chosen size then sees a valid pair.
-            displayWidth = 640;
-            displayHeight = 480;
-        }
-        VideoDialog.SetVideoSize(UI.VideoDialog, displayWidth, displayHeight);
+        UI.VideoDialog.LargeTitleScreen = UI.Engine.Registry.ReadLargeTitleScreen();
         VideoDialog.SetVideoMode(UI.VideoDialog, fullScreen: _host.Fullscreen ? VideoDialog.ScreenMode.Game : VideoDialog.ScreenMode.Windowed);
         if (_host.Fullscreen)
         {
@@ -253,6 +242,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     // to the window (TWindowsDC.Activate). The one controller runs this after the host switched.
     private void DisplaySwapDisplayController()
     {
+        SaveWindowedOutputSize();
         if (_host.Fullscreen)
         {
             UI.VideoDialog.RestoreFullscreenMode();
@@ -263,12 +253,18 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         {
             VideoDialog.SetVideoMode(UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Windowed);
         }
+
+        if (UI.VideoDialog.Window.Visible)
+        {
+            UI.VideoDialog.ShowModes();
+        }
     }
 
     public void DisplayResizeBackSurface(int width, int height)
     {
-        // The host's minimum image is the window's. The full screen image comes from the video settings.
-        (int minimumWidth, int minimumHeight) = _host.Fullscreen ? (640, 480) : _host.MinimumImage;
+        // Desktop full screen keeps 640 by 480. Phones and tablets use their shared minimum in
+        // every system mode, including the read-only full screen of an iPad.
+        (int minimumWidth, int minimumHeight) = _host.FullscreenCapability == FullscreenCapability.Changeable && _host.Fullscreen ? (640, 480) : _host.MinimumImage;
         UI.General.Manager.WinWidth = Math.Max(minimumWidth, Display.BackSurfaceWidth);
         UI.General.Manager.WinHeight = Math.Max(minimumHeight, Display.BackSurfaceHeight);
         UI.General.ResetLayout();
@@ -634,15 +630,36 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
     private bool MapFollowsFingers => UI.Engine.StrategicMapOrNull is not null && !General.HasModalWindow(UI.General);
 
-    /// <summary>One finger moves the map or the list under it. Elsewhere it is the left button of a mouse.</summary>
+    /// <summary>One finger, two fingers on a trackpad and a wheel move the map or the list under them. Elsewhere a finger is the left button of a mouse.</summary>
     public FingerDrag DragAt(int x, int y)
+        => TargetAt(x, y) with { TurnsPages = UI.General.Manager.TurnsPagesAt(x, y) };
+
+    /// <summary>A swipe to the side turns the page of a book. The first and the last page stay.</summary>
+    public void TurnPage(bool isForward, int x, int y) => UI.General.Manager.WindowUnder(x, y)?.TurnPage(isForward);
+
+    /// <summary>Tells later whether the window at this point is still the one there, in the same scene and turn.</summary>
+    public Func<GesturePlace> WatchPlace(int x, int y)
+    {
+        UIComponent? window = UI.General.Manager.WindowUnder(x, y);
+        (StrategicMap? Map, CombatMap? Battle, PlayerId? Player, PlayerId? Fighter, int Day) scene = Scene();
+        return () => Scene() != scene ? GesturePlace.SceneChanged
+            : ReferenceEquals(UI.General.Manager.WindowUnder(x, y), objB: window) ? GesturePlace.Same
+            : GesturePlace.WindowGone;
+
+        (StrategicMap?, CombatMap?, PlayerId?, PlayerId?, int) Scene()
+            => UI.Engine.StrategicMapOrNull is { } map
+                ? (map, map.CombatMap, map.SeatedPlayer, map.CombatMap?.SeatedPlayer, map.Day)
+                : default;
+    }
+
+    private FingerDrag TargetAt(int x, int y)
         => UI.General.Manager.WheelStepHeight(x, y) is > 0 and var stepHeight
             ? new FingerDrag(FingerDragTarget.List, stepHeight)
             : MapFollowsFingers && ReferenceEquals(UI.General.Manager.WindowUnder(x, y), objB: UI.MapWindow.MainWindow)
                 ? new FingerDrag(FingerDragTarget.Map)
                 : default;
 
-    /// <summary>The map follows the fingers, where no dialog is above it.</summary>
+    /// <summary>The map follows the fingers and the wheel, where no dialog is above it.</summary>
     public void Pan(int x, int y)
     {
         if (!MapFollowsFingers)
@@ -753,7 +770,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             }
         }
 
-        // A pixel-size change, including a density change. Full screen reads the desktop again.
+        // A pixel-size change, including a density change. Full screen reads the real output again.
         UI.VideoDialog.DesktopChanged();
     }
 
@@ -813,23 +830,49 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
     }
 
+    private void SaveWindowedOutputSize()
+    {
+        if (_host is SdlDisplayHost display && display.WindowSizeToStore is { } size)
+        {
+            UI.Engine.Registry.WriteMainWindowPosition(new Rect(0, 0, size.Width, size.Height));
+        }
+    }
+
     // The settings that no dialog writes when it closes. The exit and the way to the background both save them here.
     private void SaveSettings()
     {
         UI.Engine.EmailGames.SaveAgain();
         UI.General.SaveLayout();
         GameSettings registry = UI.Engine.Registry;
+        if (_host is SdlDisplayHost currentDisplay)
+        {
+            _windowState = currentDisplay.CurrentWindowState;
+            SaveWindowedOutputSize();
+        }
+
         registry.WriteMainWindowState(_windowState);
         registry.WriteString(0, value: UI.MultiWindow.TcpNameEdit.Text);
         registry.WriteString(1, value: UI.MultiWindow.IPAddressEdit.Text);
-        // A mode from --fullscreen or --windowed applies to this run. The write keeps the saved mode
-        // and size unless the player chose a mode.
-        bool forcedAndUntouched = _host is SdlDisplayHost display && display.DisplayModeForced && !display.DisplayModeChosenByPlayer;
-        if (!forcedAndUntouched)
+        // Command-line values apply to this run. Applying a real change in the dialog saves the
+        // changed choices. Alt+Enter saves the mode and leaves a forced scale for this run only.
+        bool modeForcedAndUntouched = _host is SdlDisplayHost display && display.DisplayModeForced && !display.DisplayModeChosenByPlayer;
+        bool scaleForcedAndUntouched = _host is SdlDisplayHost scaleDisplay && scaleDisplay.ScaleForced && !scaleDisplay.ScaleChosenByPlayer;
+        bool modeMayBeStored = _host is not SdlDisplayHost modeDisplay || modeDisplay.DisplayModeChoiceMayBeStored;
+        bool scaleMayBeStored = _host is not SdlDisplayHost scaleChoiceDisplay || scaleChoiceDisplay.ScaleChoiceMayBeStored;
+        bool largeTitleMayBeStored = _host is not SdlDisplayHost largeTitleDisplay || largeTitleDisplay.LargeTitleChoiceMayBeStored;
+        if (!modeForcedAndUntouched && modeMayBeStored)
         {
-            registry.WriteDisplayWidth(UI.VideoDialog.DisplayWidth);
-            registry.WriteDisplayHeight(UI.VideoDialog.DisplayHeight);
             registry.WriteDisplayMode(_host.Fullscreen ? 1 : 0);
+        }
+
+        if (!scaleForcedAndUntouched && scaleMayBeStored)
+        {
+            registry.WriteDisplayScale(_host.RequestedScale);
+        }
+
+        if (largeTitleMayBeStored)
+        {
+            registry.WriteLargeTitleScreen(UI.VideoDialog.LargeTitleScreen);
         }
         registry.WriteUseDirectSound(UI.SoundDialog.Settings.UseDirectSound);
         registry.WriteSfxEnabled(UI.SoundDialog.Settings.SfxEnabled);

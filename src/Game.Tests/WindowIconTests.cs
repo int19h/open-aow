@@ -33,7 +33,7 @@ public sealed class WindowIconTests
     [Fact]
     public unsafe void SurfaceUsesTheIconPixelsWithoutAWindow()
     {
-        IconBitmap bitmap = WindowIcon.Load();
+        IconBitmap bitmap = WindowIcon.Load(parchment: OperatingSystem.IsMacOS());
         ReadOnlySpan<byte> rgba = bitmap.Rgba.Span;
         int pixel = -1;
         for (int i = 0; i + 3 < rgba.Length; i += 4)
@@ -228,7 +228,7 @@ public sealed class AppIconPackagingTests
             string plist = File.ReadAllText(Path.Combine(bundle, "Contents", "Info.plist"));
             Assert.StartsWith("<?xml", plist);
             Assert.Contains("<key>CFBundleName</key>\n<string>OpenAoW</string>", plist);
-            Assert.Contains("<key>CFBundleIdentifier</key>\n<string>io.github.int19h.OpenAoW</string>", plist);
+            Assert.Contains("<key>CFBundleIdentifier</key>\n<string>org.int19h.OpenAoW</string>", plist);
             Assert.Contains("<key>CFBundleShortVersionString</key>\n<string>1.2.3</string>", plist);
             Assert.Contains("<key>CFBundleVersion</key>\n<string>1.2.3</string>", plist);
             Assert.Contains($"<key>CFBundleExecutable</key>\n<string>{ApplicationIdentity.ExecutableName}</string>", plist);
@@ -249,10 +249,7 @@ public sealed class AppIconPackagingTests
             IReadOnlyList<AppleIconElement> elements = AppleIcon.Read(icns);
             (string Code, int Edge)[] expected =
             [
-                ("icp4", 16),
-                ("icp5", 32),
                 ("ic11", 32),
-                ("icp6", 64),
                 ("ic12", 64),
                 ("ic07", 128),
                 ("ic08", 256),
@@ -362,7 +359,7 @@ public sealed class AppIconPackagingTests
             string bundle = Path.Combine(publish, "OpenAoW.app");
             _ = Directory.CreateDirectory(bundle);
             File.WriteAllText(Path.Combine(bundle, "marker.txt"), contents: "old");
-            File.Delete(Path.Combine(icons, "22.png"));
+            File.Delete(Path.Combine(icons, ApplicationIdentity.MacIconDirectory, "32.png"));
             _ = Assert.Throws<FileNotFoundException>(() => PublishedLaunchers.Integrate(
                 publishDirectory: publish,
                 runtimeIdentifier: "osx-arm64",
@@ -386,15 +383,13 @@ public sealed class AppIconPackagingTests
                 runtimeIdentifier: "osx-arm64",
                 iconDirectory: icons,
                 version: "1.0.0");
-            string copied = Path.Combine(publish, "OpenAoW.app", "Contents", "MacOS", "linked.txt");
-            FileInfo info = new(copied);
-            if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
+            // The name beside the program can be a link to the file among the resources. Each link stays inside of the bundle.
+            string bundle = Path.Combine(publish, "OpenAoW.app");
+            string copied = Path.Combine(bundle, "Contents", "MacOS", "linked.txt");
+            Assert.Equal("payload", File.ReadAllText(copied));
+            if (File.ResolveLinkTarget(copied, returnFinalTarget: true) is { } target)
             {
-                Assert.Equal("payload.txt", info.LinkTarget);
-            }
-            else
-            {
-                Assert.Equal("payload", File.ReadAllText(copied));
+                Assert.StartsWith(Path.GetFullPath(bundle) + Path.DirectorySeparatorChar, actualString: target.FullName);
             }
         });
     }
@@ -558,14 +553,19 @@ public sealed class AppIconPackagingTests
     {
         string root = Path.Combine(Path.GetTempPath(), "openaow-icon-" + Guid.NewGuid().ToString("N"));
         string icons = Path.Combine(root, "icons");
+        string macIcons = Path.Combine(icons, ApplicationIdentity.MacIconDirectory);
         string publish = Path.Combine(root, "publish");
-        _ = Directory.CreateDirectory(icons);
+        _ = Directory.CreateDirectory(macIcons);
         _ = Directory.CreateDirectory(publish);
         try
         {
             foreach (int edge in ApplicationIdentity.IconEdges)
             {
                 File.WriteAllBytes(Path.Combine(icons, $"{edge}.png"), bytes: Solid(edge));
+            }
+            foreach (int edge in AppleIcon.Edges)
+            {
+                File.WriteAllBytes(Path.Combine(macIcons, $"{edge}.png"), bytes: Solid(edge));
             }
 
             body(publish, icons);

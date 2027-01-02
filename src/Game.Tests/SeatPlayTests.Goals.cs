@@ -27,11 +27,11 @@ public sealed class SeatPlayGoalTests(ITestOutputHelper output) : SeatPlayTestBa
         SeatScout scout = Watch(map);
         string[] before = Facts(scout);
         Assert.Contains(before, static line => line.StartsWith("goals to choose A", comparisonType: StringComparison.Ordinal));
-        Assert.Contains(before, line => line.StartsWith($"{SeatGroup.Of(army).Name} ", comparisonType: StringComparison.Ordinal) && line.EndsWith(", no order, stays here", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(before, line => line.StartsWith($"{SeatGroup.Of(army).Name} ", comparisonType: StringComparison.Ordinal) && line.EndsWith(", no order", comparisonType: StringComparison.Ordinal));
         SeatGoalOffer explore = Assert.Single(SeatView.Read(scout, play: 1, decision: 1).Offers.OfType<SeatGoalOffer>(), static offer => offer.Goal == SeatGoalKind.Explore);
         Assert.Equal(SeatProgress.Done(SeatText.GoalStands), actual: explore.Start(scout, units: units));
         string name = new SeatGroup(units).Name;
-        Assert.DoesNotContain(Facts(scout), static line => line.Contains("stays here", comparisonType: StringComparison.Ordinal));
+        Assert.DoesNotContain(Facts(scout), static line => line.Contains(", no order", comparisonType: StringComparison.Ordinal));
         Assert.Contains(Facts(scout), line => line.EndsWith($" with the goal explore goes on with each END, {name}.stop ends that", comparisonType: StringComparison.Ordinal));
 
         // An order for one of them leaves the goal with the others, and an order for most of them ends it.
@@ -95,6 +95,13 @@ public sealed class SeatPlayGoalTests(ITestOutputHelper output) : SeatPlayTestBa
         PlayerId enemy = PlayerId.Player10;
         SeatScout scout = Watch(map);
         GiveSite(map, site: mine, player: s_seat);
+
+        // An own mine is a place to go to and to hold, like an own town.
+        SeatScout ownScout = Watch(map);
+        int ownNumber = ownScout.FindSite(PlaceOf(mine))!.Number;
+        string[] handles = [.. SeatView.Read(ownScout, play: 1, decision: 1).Offers.Select(static offer => offer.Handle)];
+        Assert.Contains(handles, handle => handle.EndsWith($".go.P{ownNumber}", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(handles, handle => handle.EndsWith($".hold.P{ownNumber}", comparisonType: StringComparison.Ordinal));
         scout.Observe();
         GiveSite(map, site: mine, player: enemy);
         scout.Observe();

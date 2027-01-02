@@ -1,0 +1,4897 @@
+{
+  "$format": "OpenAoW",
+  "$version": 18,
+  "$kind": "save",
+  "$container": {
+    "profile": "world-hsm",
+    "compression": "cfs",
+    "level": 2
+  },
+  "root": {
+    "$class": "StrategicMap",
+    "HssFileName": "RELEASE\\RELEASE.HSS",
+    "ViewPixelX": -192,
+    "ViewPixelY": 471,
+    "Description": [
+      "A small map for the tests of a seat of another program."
+    ],
+    "CurrentPlayer": "Player[1]",
+    "TurnOrder": [
+      "Player[0]", "Player[1]", "Player[2]", "Player[3]", "Player[4]", "Player[5]", "Player[6]",
+      "Player[7]", "Player[8]", "Player[9]", "Player[10]", "Player[11]", "Player[12]"
+    ],
+    "Day": 5,
+    "Players": {
+      "Player[0]": {
+        "Race": "None",
+        "PlayerType": "Independent",
+        "InitialGold": 250,
+        "Status": "Playing",
+        "Gems": 44,
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "EndTurnEventLog",
+              "Day": 3,
+              "Id": 6
+            },
+            {
+              "$class": "EndTurnEventLog",
+              "Day": 4,
+              "Id": 7
+            },
+            {
+              "$class": "EndTurnEventLog",
+              "Day": 5,
+              "Id": 8
+            }
+          ],
+          "NextId": 8
+        },
+        "AIControl": {
+          "DefenseStrengthMultiplier": 0.5
+        },
+        "MagicControl": {
+          "ResearchPercentage": 50,
+          "NextEnchantmentId": 1
+        },
+        "Day": 4,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 180,
+              "Structures": 4,
+              "ArmyStrength": 101524
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 128,
+              "Structures": 3,
+              "ArmyStrength": 81994
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 82,
+              "Structures": 3,
+              "ArmyStrength": 81994
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 44,
+              "Structures": 3,
+              "ArmyStrength": 81994
+            }
+          ]
+        },
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "Gold": 44,
+              "DayGoldMax": 25,
+              "DayManaMax": 15,
+              "DayGold": 25,
+              "DayMana": 15
+            }
+          ],
+          "GoldUpkeep": -42
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "StructureOrder": ["Structure[1]", "Structure[3]", "Structure[8]"],
+        "HeroesOrder": [],
+        "GroupOrder": ["AIGroup[20]", "AIGroup[5]", "AIGroup[21]", "AIGroup[6]", "AIGroup[7]"],
+        "ArmyOrder": [33, 32, 21, 30, 36],
+        "$original": {
+          "$absent": ["LeaderSetup"],
+          "AIValidAttackPlayers": {
+            "count": 13
+          }
+        }
+      },
+      "Player[1]": {
+        "Race": "Human",
+        "InitialGold": 250,
+        "Status": "Playing",
+        "Gems": 301,
+        "View": [18, 29, "Surface"],
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "NewDayEventLog",
+              "Day": 3,
+              "Player": "Player[1]",
+              "Id": 6,
+              "Text": "Day 3 dawns"
+            },
+            {
+              "$class": "EndTurnEventLog",
+              "Day": 3,
+              "Player": "Player[1]",
+              "Id": 7
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 4,
+              "Player": "Player[1]",
+              "Id": 8,
+              "Text": "Day 4 dawns"
+            },
+            {
+              "$class": "EndTurnEventLog",
+              "Day": 4,
+              "Player": "Player[1]",
+              "Id": 9
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 5,
+              "Player": "Player[1]",
+              "Id": 10,
+              "Text": "Day 5 dawns"
+            }
+          ],
+          "NextId": 10
+        },
+        "LeaderSetup": {
+          "Kind": "Human.HeroLeader",
+          "Abilities": ["Walking", "Strike", "SpellCasting"],
+          "AbilityData": [
+            {
+              "$class": "MultiLevelAbilityData",
+              "Ability": "SpellCasting",
+              "Level": 1
+            }
+          ],
+          "MoraleValue": 90,
+          "Face": "Roderick",
+          "HeroName": "Marel Ostvik",
+          "Race": "Human",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "UnitDamage": 1,
+          "UnitHits": 1,
+          "UnitResistance": 1,
+          "Level": 2,
+          "Experience": 15,
+          "SpherePicksMax": 7,
+          "Spheres": ["Life", "Life", "Life", "Air", "Air", "Water", "Water"]
+        },
+        "MagicControl": {
+          "Mana": 50,
+          "ResearchPercentage": 50,
+          "Spells": ["Ooze", "Remedy", "BirdsView"],
+          "NextEnchantmentId": 1
+        },
+        "FirstDaySeen": {
+          "Player[0]": 1
+        },
+        "LastDaySeen": {
+          "Player[0]": 1
+        },
+        "Day": 5,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250,
+              "Mana": 10,
+              "Structures": 1,
+              "ArmyStrength": 27828,
+              "Heroes": 1
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 259,
+              "Mana": 20,
+              "Structures": 2,
+              "ArmyStrength": 27828,
+              "Heroes": 1
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 271,
+              "Mana": 30,
+              "Structures": 2,
+              "ArmyStrength": 27828,
+              "Heroes": 1
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 285,
+              "Mana": 40,
+              "Structures": 2,
+              "ArmyStrength": 27828,
+              "Heroes": 1
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 301,
+              "Mana": 50,
+              "Structures": 2,
+              "ArmyStrength": 27828,
+              "Heroes": 1
+            }
+          ]
+        },
+        "BaseHeroJoinLevel": 2,
+        "HighestHeroLevel": 2,
+        "Messages": [
+          "Three banks of one river have three rulers. One is enough."
+        ],
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "DayGoldMax": 25,
+              "DayManaMax": 15
+            }
+          ]
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "StructureOrder": ["Structure[11]", "Structure[13]"],
+        "HeroesOrder": ["Unit[9]"],
+        "GroupOrder": ["AIGroup[1]", "AIGroup[2]"],
+        "ArmyOrder": [9, 11]
+      },
+      "Player[2]": {
+        "Race": "Azrac",
+        "PlayerType": "Independent",
+        "InitialGold": 250,
+        "Status": "Terminated",
+        "Gems": 250,
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "NewDayEventLog",
+              "Day": 3,
+              "Player": "Player[2]",
+              "Id": 3,
+              "Text": "Day 3 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 4,
+              "Player": "Player[2]",
+              "Id": 4,
+              "Text": "Day 4 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 5,
+              "Player": "Player[2]",
+              "Id": 5,
+              "Text": "Day 5 dawns"
+            }
+          ],
+          "NextId": 5
+        },
+        "LeaderSetup": {
+          "Kind": "Azrac.HeroLeader",
+          "Abilities": ["Walking", "Strike", "SpellCasting", "FireProtection"],
+          "AbilityData": [
+            {
+              "$class": "MultiLevelAbilityData",
+              "Ability": "SpellCasting",
+              "Level": 1
+            }
+          ],
+          "MoraleValue": 90,
+          "Face": "AzracLeader",
+          "HeroName": "Nobody 2",
+          "Race": "Azrac",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "UnitDamage": 1,
+          "UnitHits": 1,
+          "UnitResistance": 1,
+          "Level": 2,
+          "Experience": 15,
+          "SpherePicksMax": 7,
+          "Spheres": ["Life", "Life", "Air", "Air", "Water", "Water", "Earth"]
+        },
+        "MagicControl": {
+          "ResearchPercentage": 50,
+          "Spells": ["DispelMagic"],
+          "NextEnchantmentId": 1
+        },
+        "Day": 4,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            }
+          ]
+        },
+        "BaseHeroJoinLevel": 2,
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "DayGoldMax": 25,
+              "DayManaMax": 15
+            }
+          ]
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "HeroesOrder": []
+      },
+      "Player[3]": {
+        "Race": "Lizardman",
+        "PlayerType": "Independent",
+        "InitialGold": 250,
+        "Status": "Terminated",
+        "Gems": 250,
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "NewDayEventLog",
+              "Day": 3,
+              "Player": "Player[3]",
+              "Id": 3,
+              "Text": "Day 3 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 4,
+              "Player": "Player[3]",
+              "Id": 4,
+              "Text": "Day 4 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 5,
+              "Player": "Player[3]",
+              "Id": 5,
+              "Text": "Day 5 dawns"
+            }
+          ],
+          "NextId": 5
+        },
+        "LeaderSetup": {
+          "Kind": "Lizardman.HeroLeader",
+          "Abilities": ["Walking", "Swimming", "Strike", "SpellCasting"],
+          "AbilityData": [
+            {
+              "$class": "MultiLevelAbilityData",
+              "Ability": "SpellCasting",
+              "Level": 1
+            }
+          ],
+          "MoraleValue": 90,
+          "Face": "LizardmanLeader",
+          "HeroName": "Nobody 3",
+          "Race": "Lizardman",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "UnitDamage": 1,
+          "UnitHits": 1,
+          "UnitResistance": 1,
+          "Level": 2,
+          "Experience": 15,
+          "SpherePicksMax": 7,
+          "Spheres": ["Life", "Life", "Air", "Air", "Water", "Water", "Earth"]
+        },
+        "MagicControl": {
+          "ResearchPercentage": 50,
+          "Spells": ["DispelMagic"],
+          "NextEnchantmentId": 1
+        },
+        "Day": 4,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            }
+          ]
+        },
+        "BaseHeroJoinLevel": 2,
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "DayGoldMax": 25,
+              "DayManaMax": 15
+            }
+          ]
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "HeroesOrder": []
+      },
+      "Player[4]": {
+        "Race": "Frostling",
+        "PlayerType": "Independent",
+        "InitialGold": 250,
+        "Status": "Terminated",
+        "Gems": 250,
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "NewDayEventLog",
+              "Day": 3,
+              "Player": "Player[4]",
+              "Id": 3,
+              "Text": "Day 3 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 4,
+              "Player": "Player[4]",
+              "Id": 4,
+              "Text": "Day 4 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 5,
+              "Player": "Player[4]",
+              "Id": 5,
+              "Text": "Day 5 dawns"
+            }
+          ],
+          "NextId": 5
+        },
+        "LeaderSetup": {
+          "Kind": "Frostling.HeroLeader",
+          "Abilities": ["Walking", "Strike", "SpellCasting", "ColdProtection"],
+          "AbilityData": [
+            {
+              "$class": "MultiLevelAbilityData",
+              "Ability": "SpellCasting",
+              "Level": 1
+            }
+          ],
+          "MoraleValue": 90,
+          "Face": "FrostlingLeader",
+          "HeroName": "Nobody 4",
+          "Race": "Frostling",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "UnitDamage": 1,
+          "UnitHits": 1,
+          "UnitResistance": 1,
+          "Level": 2,
+          "Experience": 15,
+          "SpherePicksMax": 7,
+          "Spheres": ["Life", "Life", "Air", "Air", "Water", "Water", "Earth"]
+        },
+        "MagicControl": {
+          "ResearchPercentage": 50,
+          "Spells": ["EnchantWeapon"],
+          "NextEnchantmentId": 1
+        },
+        "Day": 4,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            }
+          ]
+        },
+        "BaseHeroJoinLevel": 2,
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "DayGoldMax": 25,
+              "DayManaMax": 15
+            }
+          ]
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "HeroesOrder": []
+      },
+      "Player[5]": {
+        "Race": "Elf",
+        "PlayerType": "Independent",
+        "InitialGold": 250,
+        "Status": "Terminated",
+        "Gems": 250,
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "NewDayEventLog",
+              "Day": 3,
+              "Player": "Player[5]",
+              "Id": 3,
+              "Text": "Day 3 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 4,
+              "Player": "Player[5]",
+              "Id": 4,
+              "Text": "Day 4 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 5,
+              "Player": "Player[5]",
+              "Id": 5,
+              "Text": "Day 5 dawns"
+            }
+          ],
+          "NextId": 5
+        },
+        "LeaderSetup": {
+          "Kind": "Elf.HeroLeader",
+          "Abilities": ["Walking", "Forestry", "Strike", "SpellCasting"],
+          "AbilityData": [
+            {
+              "$class": "MultiLevelAbilityData",
+              "Ability": "SpellCasting",
+              "Level": 1
+            }
+          ],
+          "MoraleValue": 90,
+          "Face": "ElfLeader",
+          "HeroName": "Nobody 5",
+          "Race": "Elf",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "UnitDamage": 1,
+          "UnitHits": 1,
+          "UnitResistance": 1,
+          "Level": 2,
+          "Experience": 15,
+          "SpherePicksMax": 7,
+          "Spheres": ["Life", "Life", "Air", "Air", "Water", "Water", "Earth"]
+        },
+        "MagicControl": {
+          "ResearchPercentage": 50,
+          "Spells": ["DispelMagic"],
+          "NextEnchantmentId": 1
+        },
+        "Day": 4,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            }
+          ]
+        },
+        "BaseHeroJoinLevel": 2,
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "DayGoldMax": 25,
+              "DayManaMax": 15
+            }
+          ]
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "HeroesOrder": []
+      },
+      "Player[6]": {
+        "Race": "Halfling",
+        "PlayerType": "Independent",
+        "InitialGold": 250,
+        "Status": "Terminated",
+        "Gems": 250,
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "NewDayEventLog",
+              "Day": 3,
+              "Player": "Player[6]",
+              "Id": 3,
+              "Text": "Day 3 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 4,
+              "Player": "Player[6]",
+              "Id": 4,
+              "Text": "Day 4 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 5,
+              "Player": "Player[6]",
+              "Id": 5,
+              "Text": "Day 5 dawns"
+            }
+          ],
+          "NextId": 5
+        },
+        "LeaderSetup": {
+          "Kind": "Halfling.HeroLeader",
+          "Abilities": ["Walking", "Strike", "SpellCasting"],
+          "AbilityData": [
+            {
+              "$class": "MultiLevelAbilityData",
+              "Ability": "SpellCasting",
+              "Level": 1
+            }
+          ],
+          "MoraleValue": 90,
+          "Face": "HalflingLeader",
+          "HeroName": "Nobody 6",
+          "Race": "Halfling",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "UnitDamage": 1,
+          "UnitHits": 1,
+          "UnitResistance": 1,
+          "Level": 2,
+          "Experience": 15,
+          "SpherePicksMax": 7,
+          "Spheres": ["Life", "Life", "Air", "Air", "Water", "Water", "Earth"]
+        },
+        "MagicControl": {
+          "ResearchPercentage": 50,
+          "Spells": ["EnchantWeapon"],
+          "NextEnchantmentId": 1
+        },
+        "Day": 4,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            }
+          ]
+        },
+        "BaseHeroJoinLevel": 2,
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "DayGoldMax": 25,
+              "DayManaMax": 15
+            }
+          ]
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "HeroesOrder": []
+      },
+      "Player[7]": {
+        "Race": "Dwarf",
+        "PlayerType": "Independent",
+        "InitialGold": 250,
+        "Status": "Terminated",
+        "Gems": 250,
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "NewDayEventLog",
+              "Day": 3,
+              "Player": "Player[7]",
+              "Id": 3,
+              "Text": "Day 3 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 4,
+              "Player": "Player[7]",
+              "Id": 4,
+              "Text": "Day 4 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 5,
+              "Player": "Player[7]",
+              "Id": 5,
+              "Text": "Day 5 dawns"
+            }
+          ],
+          "NextId": 5
+        },
+        "LeaderSetup": {
+          "Kind": "Dwarf.HeroLeader",
+          "Abilities": ["Walking", "CaveCrawling", "Mountaineering", "Strike", "SpellCasting"],
+          "AbilityData": [
+            {
+              "$class": "MultiLevelAbilityData",
+              "Ability": "SpellCasting",
+              "Level": 1
+            }
+          ],
+          "MoraleValue": 90,
+          "Face": "DwarfLeader",
+          "HeroName": "Nobody 7",
+          "Race": "Dwarf",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "UnitDamage": 1,
+          "UnitHits": 1,
+          "UnitResistance": 1,
+          "Level": 2,
+          "Experience": 15,
+          "SpherePicksMax": 7,
+          "Spheres": ["Life", "Life", "Air", "Air", "Water", "Water", "Earth"]
+        },
+        "MagicControl": {
+          "ResearchPercentage": 50,
+          "Spells": ["EnchantWeapon"],
+          "NextEnchantmentId": 1
+        },
+        "Day": 4,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            }
+          ]
+        },
+        "BaseHeroJoinLevel": 2,
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "DayGoldMax": 25,
+              "DayManaMax": 15
+            }
+          ]
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "HeroesOrder": []
+      },
+      "Player[8]": {
+        "Race": "Highman",
+        "PlayerType": "Independent",
+        "InitialGold": 250,
+        "Status": "Terminated",
+        "Gems": 250,
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "NewDayEventLog",
+              "Day": 3,
+              "Player": "Player[8]",
+              "Id": 3,
+              "Text": "Day 3 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 4,
+              "Player": "Player[8]",
+              "Id": 4,
+              "Text": "Day 4 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 5,
+              "Player": "Player[8]",
+              "Id": 5,
+              "Text": "Day 5 dawns"
+            }
+          ],
+          "NextId": 5
+        },
+        "LeaderSetup": {
+          "Kind": "Highman.HeroLeader",
+          "Abilities": ["Walking", "Strike", "TrueVision", "SpellCasting", "HolyProtection"],
+          "AbilityData": [
+            {
+              "$class": "MultiLevelAbilityData",
+              "Ability": "SpellCasting",
+              "Level": 1
+            }
+          ],
+          "MoraleValue": 90,
+          "Face": "HighmanLeader",
+          "HeroName": "Nobody 8",
+          "Race": "Highman",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "UnitDamage": 1,
+          "UnitHits": 1,
+          "UnitResistance": 1,
+          "Level": 2,
+          "Experience": 15,
+          "SpherePicksMax": 7,
+          "Spheres": ["Life", "Life", "Air", "Air", "Water", "Water", "Earth"]
+        },
+        "MagicControl": {
+          "ResearchPercentage": 50,
+          "Spells": ["EnchantWeapon"],
+          "NextEnchantmentId": 1
+        },
+        "Day": 4,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            }
+          ]
+        },
+        "BaseHeroJoinLevel": 2,
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "DayGoldMax": 25,
+              "DayManaMax": 15
+            }
+          ]
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "HeroesOrder": []
+      },
+      "Player[9]": {
+        "Race": "DarkElf",
+        "PlayerType": "Independent",
+        "InitialGold": 250,
+        "Status": "Terminated",
+        "Gems": 250,
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "NewDayEventLog",
+              "Day": 3,
+              "Player": "Player[9]",
+              "Id": 3,
+              "Text": "Day 3 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 4,
+              "Player": "Player[9]",
+              "Id": 4,
+              "Text": "Day 4 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 5,
+              "Player": "Player[9]",
+              "Id": 5,
+              "Text": "Day 5 dawns"
+            }
+          ],
+          "NextId": 5
+        },
+        "LeaderSetup": {
+          "Kind": "DarkElf.HeroLeader",
+          "Abilities": ["Walking", "Strike", "NightVision", "SpellCasting"],
+          "AbilityData": [
+            {
+              "$class": "MultiLevelAbilityData",
+              "Ability": "SpellCasting",
+              "Level": 1
+            }
+          ],
+          "MoraleValue": 90,
+          "Face": "DarkElfLeader",
+          "HeroName": "Nobody 9",
+          "Race": "DarkElf",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "UnitDamage": 1,
+          "UnitHits": 1,
+          "UnitResistance": 1,
+          "Level": 2,
+          "Experience": 15,
+          "SpherePicksMax": 7,
+          "Spheres": ["Life", "Life", "Air", "Air", "Water", "Water", "Earth"]
+        },
+        "MagicControl": {
+          "ResearchPercentage": 50,
+          "Spells": ["DispelMagic"],
+          "NextEnchantmentId": 1
+        },
+        "Day": 4,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            }
+          ]
+        },
+        "BaseHeroJoinLevel": 2,
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "DayGoldMax": 25,
+              "DayManaMax": 15
+            }
+          ]
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "HeroesOrder": []
+      },
+      "Player[10]": {
+        "Race": "Orc",
+        "PlayerType": "Cpu3",
+        "InitialGold": 250,
+        "Status": "Playing",
+        "Gems": 310,
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "NewDayEventLog",
+              "Day": 3,
+              "Player": "Player[10]",
+              "Id": 7,
+              "Text": "Day 3 dawns"
+            },
+            {
+              "$class": "CityProductionEventLog",
+              "Day": 3,
+              "Player": "Player[10]",
+              "Id": 8,
+              "Text": "Zellgrat fortified",
+              "Location": [33, 10, "Surface"]
+            },
+            {
+              "$class": "EndTurnEventLog",
+              "Day": 3,
+              "Player": "Player[10]",
+              "Id": 9
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 4,
+              "Player": "Player[10]",
+              "Id": 10,
+              "Text": "Day 4 dawns"
+            },
+            {
+              "$class": "CityProductionEventLog",
+              "Day": 4,
+              "Player": "Player[10]",
+              "Id": 11,
+              "Text": "Orc Archer produced at Zellgrat",
+              "Location": [33, 10, "Surface"]
+            },
+            {
+              "$class": "EndTurnEventLog",
+              "Day": 4,
+              "Player": "Player[10]",
+              "Id": 12
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 5,
+              "Player": "Player[10]",
+              "Id": 13,
+              "Text": "Day 5 dawns"
+            },
+            {
+              "$class": "CombatEventLog",
+              "Day": 5,
+              "Id": 14,
+              "Logbook": "CombatLogbook[1]"
+            }
+          ],
+          "NextId": 14
+        },
+        "AIControl": {
+          "DefenseStrengthMultiplier": 0.4
+        },
+        "LeaderSetup": {
+          "Kind": "Orc.HeroLeader",
+          "Abilities": ["Walking", "Strike", "NightVision", "SpellCasting"],
+          "AbilityData": [
+            {
+              "$class": "MultiLevelAbilityData",
+              "Ability": "SpellCasting",
+              "Level": 1
+            }
+          ],
+          "MoraleValue": 90,
+          "Face": "OrcLeader",
+          "HeroName": "Gudrak Zell",
+          "Race": "Orc",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "UnitDamage": 1,
+          "UnitHits": 1,
+          "UnitResistance": 1,
+          "Level": 2,
+          "Experience": 15,
+          "SpherePicksMax": 7,
+          "Spheres": ["Fire", "Fire", "Fire", "Fire", "Earth", "Earth", "Death"]
+        },
+        "MagicControl": {
+          "Mana": 14,
+          "ResearchPercentage": 50,
+          "Spells": ["Slow", "StoneSkin", "SummonFireSprite"],
+          "ResearchSpell": "SummonBlackSpider",
+          "ResearchPointsLeft": 45,
+          "NextEnchantmentId": 2,
+          "EnchantmentOrder": [167772161]
+        },
+        "FirstDaySeen": {
+          "Player[0]": 1
+        },
+        "LastDaySeen": {
+          "Player[0]": 5
+        },
+        "Day": 4,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250,
+              "Mana": 13,
+              "Structures": 1,
+              "ArmyStrength": 21240,
+              "Heroes": 1
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 246,
+              "Mana": 8,
+              "Structures": 3,
+              "ArmyStrength": 22500,
+              "Heroes": 1
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 290,
+              "Mana": 11,
+              "Structures": 3,
+              "ArmyStrength": 22500,
+              "Heroes": 1
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 327,
+              "Mana": 14,
+              "Structures": 3,
+              "ArmyStrength": 26550,
+              "Heroes": 1
+            }
+          ]
+        },
+        "BaseHeroJoinLevel": 2,
+        "HighestHeroLevel": 2,
+        "Messages": [
+          "Three banks of one river have three rulers. One is enough."
+        ],
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "Gold": 91,
+              "Mana": 11,
+              "DayGoldMax": 25,
+              "DayManaMax": 15,
+              "DayMana": 13
+            },
+            {
+              "$class": "AICityUpgradeBudget",
+              "RequiredGold": 250,
+              "Gold": 115,
+              "Days": 4
+            },
+            {
+              "$class": "AICityResearchBudget",
+              "Days": 7
+            }
+          ],
+          "Gold": 104,
+          "Mana": 3,
+          "GoldUpkeep": 41,
+          "ManaUpkeep": 1,
+          "ProductionGoldUpkeep": 4
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "StructureOrder": ["Structure[2]", "Structure[6]", "Structure[4]"],
+        "HeroesOrder": ["Unit[1]"],
+        "GroupOrder": ["AIGroup[9]", "AIGroup[33]", "AIGroup[41]"],
+        "ArmyOrder": [1, 37, 2]
+      },
+      "Player[11]": {
+        "Race": "Goblin",
+        "PlayerType": "Independent",
+        "InitialGold": 250,
+        "Status": "Terminated",
+        "Gems": 250,
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "NewDayEventLog",
+              "Day": 3,
+              "Player": "Player[11]",
+              "Id": 3,
+              "Text": "Day 3 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 4,
+              "Player": "Player[11]",
+              "Id": 4,
+              "Text": "Day 4 dawns"
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 5,
+              "Player": "Player[11]",
+              "Id": 5,
+              "Text": "Day 5 dawns"
+            }
+          ],
+          "NextId": 5
+        },
+        "LeaderSetup": {
+          "Kind": "Goblin.HeroLeader",
+          "Abilities": ["Walking", "CaveCrawling", "Strike", "NightVision", "SpellCasting"],
+          "AbilityData": [
+            {
+              "$class": "MultiLevelAbilityData",
+              "Ability": "SpellCasting",
+              "Level": 1
+            }
+          ],
+          "MoraleValue": 90,
+          "Face": "GoblinLeader",
+          "HeroName": "Nobody 11",
+          "Race": "Goblin",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "UnitDamage": 1,
+          "UnitHits": 1,
+          "UnitResistance": 1,
+          "Level": 2,
+          "Experience": 15,
+          "SpherePicksMax": 7,
+          "Spheres": ["Life", "Life", "Air", "Air", "Water", "Water", "Earth"]
+        },
+        "MagicControl": {
+          "ResearchPercentage": 50,
+          "Spells": ["DispelMagic"],
+          "NextEnchantmentId": 1
+        },
+        "Day": 4,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250
+            }
+          ]
+        },
+        "BaseHeroJoinLevel": 2,
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "DayGoldMax": 25,
+              "DayManaMax": 15
+            }
+          ]
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "HeroesOrder": []
+      },
+      "Player[12]": {
+        "Race": "Undead",
+        "PlayerType": "Cpu3",
+        "InitialGold": 250,
+        "Status": "Playing",
+        "Gems": 133,
+        "EventLogbook": {
+          "Events": [
+            {
+              "$class": "NewDayEventLog",
+              "Day": 3,
+              "Player": "Player[12]",
+              "Id": 7,
+              "Text": "Day 3 dawns"
+            },
+            {
+              "$class": "CityProductionEventLog",
+              "Day": 3,
+              "Player": "Player[12]",
+              "Id": 8,
+              "Text": "Still Harbor fortified",
+              "Location": [31, 34, "Surface"]
+            },
+            {
+              "$class": "EndTurnEventLog",
+              "Day": 3,
+              "Player": "Player[12]",
+              "Id": 9
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 4,
+              "Player": "Player[12]",
+              "Id": 10,
+              "Text": "Day 4 dawns"
+            },
+            {
+              "$class": "CityProductionEventLog",
+              "Day": 4,
+              "Player": "Player[12]",
+              "Id": 11,
+              "Text": "Orc Swordsman produced at Reedmarsh",
+              "Location": [34, 28, "Surface"]
+            },
+            {
+              "$class": "EndTurnEventLog",
+              "Day": 4,
+              "Player": "Player[12]",
+              "Id": 12
+            },
+            {
+              "$class": "NewDayEventLog",
+              "Day": 5,
+              "Player": "Player[12]",
+              "Id": 13,
+              "Text": "Day 5 dawns"
+            }
+          ],
+          "NextId": 13
+        },
+        "AIControl": {
+          "DefenseStrengthMultiplier": 0.4
+        },
+        "LeaderSetup": {
+          "Kind": "Undead.HeroLeader",
+          "Abilities": [
+            "Walking", "PoisonImmunity", "DeathImmunity", "Strike", "SpellCasting",
+            "FireProtection", "LightningProtection", "ColdProtection"
+          ],
+          "AbilityData": [
+            {
+              "$class": "MultiLevelAbilityData",
+              "Ability": "SpellCasting",
+              "Level": 1
+            }
+          ],
+          "MoraleValue": 90,
+          "Face": "UndeadLeader",
+          "HeroName": "Ossinar",
+          "Race": "Undead",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "UnitDamage": 1,
+          "UnitHits": 1,
+          "UnitResistance": 1,
+          "Level": 2,
+          "Experience": 15,
+          "SpherePicksMax": 7,
+          "Spheres": ["Death", "Death", "Death", "Death", "Water", "Water", "Earth"]
+        },
+        "MagicControl": {
+          "Mana": 14,
+          "ResearchPercentage": 50,
+          "Spells": ["DeathRay", "StoneSkin", "SummonBlackSpider"],
+          "ResearchSpell": "AnimateDead",
+          "ResearchPointsLeft": 125,
+          "NextEnchantmentId": 2,
+          "EnchantmentOrder": [201326593]
+        },
+        "FirstDaySeen": {
+          "Player[0]": 1
+        },
+        "LastDaySeen": {
+          "Player[0]": 2
+        },
+        "Day": 4,
+        "Statistics": {
+          "TurnInfo": [
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 250,
+              "Mana": 13,
+              "Structures": 1,
+              "ArmyStrength": 18216,
+              "Heroes": 1
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 226,
+              "Mana": 8,
+              "Structures": 2,
+              "ArmyStrength": 19140,
+              "Heroes": 1
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 106,
+              "Mana": 11,
+              "Structures": 3,
+              "ArmyStrength": 38670,
+              "Heroes": 1
+            },
+            {
+              "$class": "TurnInfoItem",
+              "Gold": 148,
+              "Mana": 14,
+              "Structures": 3,
+              "ArmyStrength": 44520,
+              "Heroes": 1
+            }
+          ]
+        },
+        "BaseHeroJoinLevel": 2,
+        "HighestHeroLevel": 2,
+        "Messages": [
+          "Three banks of one river have three rulers. One is enough."
+        ],
+        "AIBudget": {
+          "Budgets": [
+            {
+              "$class": "AISavingsBudget",
+              "RequiredGold": 150,
+              "RequiredMana": 150,
+              "Gold": 57,
+              "Mana": 11,
+              "DayGoldMax": 25,
+              "DayManaMax": 15,
+              "DayGold": 15,
+              "DayMana": 13
+            },
+            {
+              "$class": "AICityUpgradeBudget",
+              "RequiredGold": 250,
+              "Gold": 60,
+              "Days": 4,
+              "DayGold": 31
+            },
+            {
+              "$class": "AICityResearchBudget",
+              "Days": 7
+            }
+          ],
+          "Gold": 16,
+          "Mana": 3,
+          "GoldUpkeep": 31,
+          "ManaUpkeep": 1,
+          "ProductionGoldUpkeep": 4
+        },
+        "BaseHeroJoinDay": -1,
+        "DiplomaticRelations": {
+          "History": {
+            "Player[1]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[2]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[3]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[4]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[5]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[6]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[7]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[8]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[9]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[10]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[11]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            },
+            "Player[12]": {
+              "Items": [
+                {
+                  "Relation": "Unknown"
+                }
+              ]
+            }
+          }
+        },
+        "StructureOrder": ["Structure[12]", "Structure[14]", "Structure[9]"],
+        "HeroesOrder": ["Unit[6]"],
+        "GroupOrder": ["AIGroup[3]"],
+        "ArmyOrder": [6]
+      }
+    },
+    "Races": {
+      "Races": {
+        "Human": {
+          "PlayerRelations": {
+            "Player[1]": 90,
+            "Player[2]": 70,
+            "Player[3]": 70,
+            "Player[4]": 70,
+            "Player[5]": 50,
+            "Player[6]": 50,
+            "Player[7]": 50,
+            "Player[8]": 70,
+            "Player[9]": 50,
+            "Player[10]": 50,
+            "Player[11]": 50,
+            "Player[12]": 30
+          },
+          "Enabled": true,
+          "DefaultRelations": {
+            "Human": "Friendly",
+            "Azrac": "Polite",
+            "Lizardman": "Polite",
+            "Frostling": "Polite",
+            "Elf": "Neutral",
+            "Halfling": "Neutral",
+            "Dwarf": "Neutral",
+            "Highman": "Polite",
+            "DarkElf": "Neutral",
+            "Orc": "Neutral",
+            "Goblin": "Neutral",
+            "Undead": "Wary"
+          }
+        },
+        "Azrac": {
+          "PlayerRelations": {
+            "Player[1]": 70,
+            "Player[2]": 90,
+            "Player[3]": 70,
+            "Player[4]": 50,
+            "Player[5]": 50,
+            "Player[6]": 50,
+            "Player[7]": 50,
+            "Player[8]": 30,
+            "Player[9]": 50,
+            "Player[10]": 50,
+            "Player[11]": 50,
+            "Player[12]": 30
+          },
+          "Enabled": true,
+          "DefaultRelations": {
+            "Human": "Polite",
+            "Azrac": "Friendly",
+            "Lizardman": "Polite",
+            "Frostling": "Neutral",
+            "Elf": "Neutral",
+            "Halfling": "Neutral",
+            "Dwarf": "Neutral",
+            "Highman": "Wary",
+            "DarkElf": "Neutral",
+            "Orc": "Neutral",
+            "Goblin": "Neutral",
+            "Undead": "Wary"
+          }
+        },
+        "Lizardman": {
+          "PlayerRelations": {
+            "Player[1]": 70,
+            "Player[2]": 70,
+            "Player[3]": 90,
+            "Player[4]": 70,
+            "Player[5]": 50,
+            "Player[6]": 50,
+            "Player[7]": 50,
+            "Player[8]": 30,
+            "Player[9]": 50,
+            "Player[10]": 50,
+            "Player[11]": 50,
+            "Player[12]": 30
+          },
+          "Enabled": true,
+          "DefaultRelations": {
+            "Human": "Polite",
+            "Azrac": "Polite",
+            "Lizardman": "Friendly",
+            "Frostling": "Polite",
+            "Elf": "Neutral",
+            "Halfling": "Neutral",
+            "Dwarf": "Neutral",
+            "Highman": "Wary",
+            "DarkElf": "Neutral",
+            "Orc": "Neutral",
+            "Goblin": "Neutral",
+            "Undead": "Wary"
+          }
+        },
+        "Frostling": {
+          "PlayerRelations": {
+            "Player[1]": 70,
+            "Player[2]": 50,
+            "Player[3]": 70,
+            "Player[4]": 90,
+            "Player[5]": 50,
+            "Player[6]": 50,
+            "Player[7]": 50,
+            "Player[8]": 30,
+            "Player[9]": 50,
+            "Player[10]": 50,
+            "Player[11]": 50,
+            "Player[12]": 30
+          },
+          "Enabled": true,
+          "DefaultRelations": {
+            "Human": "Polite",
+            "Azrac": "Neutral",
+            "Lizardman": "Polite",
+            "Frostling": "Friendly",
+            "Elf": "Neutral",
+            "Halfling": "Neutral",
+            "Dwarf": "Neutral",
+            "Highman": "Wary",
+            "DarkElf": "Neutral",
+            "Orc": "Neutral",
+            "Goblin": "Neutral",
+            "Undead": "Wary"
+          }
+        },
+        "Elf": {
+          "PlayerRelations": {
+            "Player[1]": 50,
+            "Player[2]": 50,
+            "Player[3]": 50,
+            "Player[4]": 50,
+            "Player[5]": 90,
+            "Player[6]": 90,
+            "Player[7]": 70,
+            "Player[8]": 90,
+            "Player[9]": 10,
+            "Player[10]": 10,
+            "Player[11]": 10,
+            "Player[12]": 10
+          },
+          "Enabled": true,
+          "DefaultRelations": {
+            "Human": "Neutral",
+            "Azrac": "Neutral",
+            "Lizardman": "Neutral",
+            "Frostling": "Neutral",
+            "Elf": "Friendly",
+            "Halfling": "Friendly",
+            "Dwarf": "Polite",
+            "Highman": "Friendly",
+            "DarkElf": "Hostile",
+            "Orc": "Hostile",
+            "Goblin": "Hostile",
+            "Undead": "Hostile"
+          }
+        },
+        "Halfling": {
+          "PlayerRelations": {
+            "Player[1]": 50,
+            "Player[2]": 50,
+            "Player[3]": 50,
+            "Player[4]": 50,
+            "Player[5]": 90,
+            "Player[6]": 90,
+            "Player[7]": 90,
+            "Player[8]": 70,
+            "Player[9]": 10,
+            "Player[10]": 10,
+            "Player[11]": 10,
+            "Player[12]": 10
+          },
+          "Enabled": true,
+          "DefaultRelations": {
+            "Human": "Neutral",
+            "Azrac": "Neutral",
+            "Lizardman": "Neutral",
+            "Frostling": "Neutral",
+            "Elf": "Friendly",
+            "Halfling": "Friendly",
+            "Dwarf": "Friendly",
+            "Highman": "Polite",
+            "DarkElf": "Hostile",
+            "Orc": "Hostile",
+            "Goblin": "Hostile",
+            "Undead": "Hostile"
+          }
+        },
+        "Dwarf": {
+          "PlayerRelations": {
+            "Player[1]": 50,
+            "Player[2]": 50,
+            "Player[3]": 50,
+            "Player[4]": 50,
+            "Player[5]": 70,
+            "Player[6]": 90,
+            "Player[7]": 90,
+            "Player[8]": 90,
+            "Player[9]": 10,
+            "Player[10]": 10,
+            "Player[11]": 10,
+            "Player[12]": 10
+          },
+          "Enabled": true,
+          "DefaultRelations": {
+            "Human": "Neutral",
+            "Azrac": "Neutral",
+            "Lizardman": "Neutral",
+            "Frostling": "Neutral",
+            "Elf": "Polite",
+            "Halfling": "Friendly",
+            "Dwarf": "Friendly",
+            "Highman": "Friendly",
+            "DarkElf": "Hostile",
+            "Orc": "Hostile",
+            "Goblin": "Hostile",
+            "Undead": "Hostile"
+          }
+        },
+        "Highman": {
+          "PlayerRelations": {
+            "Player[1]": 70,
+            "Player[2]": 30,
+            "Player[3]": 30,
+            "Player[4]": 30,
+            "Player[5]": 90,
+            "Player[6]": 70,
+            "Player[7]": 90,
+            "Player[8]": 90,
+            "Player[9]": 10,
+            "Player[10]": 10,
+            "Player[11]": 10,
+            "Player[12]": 10
+          },
+          "Enabled": true,
+          "DefaultRelations": {
+            "Human": "Polite",
+            "Azrac": "Wary",
+            "Lizardman": "Wary",
+            "Frostling": "Wary",
+            "Elf": "Friendly",
+            "Halfling": "Polite",
+            "Dwarf": "Friendly",
+            "Highman": "Friendly",
+            "DarkElf": "Hostile",
+            "Orc": "Hostile",
+            "Goblin": "Hostile",
+            "Undead": "Hostile"
+          }
+        },
+        "DarkElf": {
+          "PlayerRelations": {
+            "Player[1]": 50,
+            "Player[2]": 50,
+            "Player[3]": 50,
+            "Player[4]": 50,
+            "Player[5]": 10,
+            "Player[6]": 10,
+            "Player[7]": 10,
+            "Player[8]": 10,
+            "Player[9]": 90,
+            "Player[10]": 90,
+            "Player[11]": 70,
+            "Player[12]": 70
+          },
+          "Enabled": true,
+          "DefaultRelations": {
+            "Human": "Neutral",
+            "Azrac": "Neutral",
+            "Lizardman": "Neutral",
+            "Frostling": "Neutral",
+            "Elf": "Hostile",
+            "Halfling": "Hostile",
+            "Dwarf": "Hostile",
+            "Highman": "Hostile",
+            "DarkElf": "Friendly",
+            "Orc": "Friendly",
+            "Goblin": "Polite",
+            "Undead": "Polite"
+          }
+        },
+        "Orc": {
+          "PlayerRelations": {
+            "Player[1]": 50,
+            "Player[2]": 50,
+            "Player[3]": 50,
+            "Player[4]": 50,
+            "Player[5]": 10,
+            "Player[6]": 10,
+            "Player[7]": 10,
+            "Player[8]": 10,
+            "Player[9]": 90,
+            "Player[10]": 93,
+            "Player[11]": 90,
+            "Player[12]": 70
+          },
+          "Enabled": true,
+          "DefaultRelations": {
+            "Human": "Neutral",
+            "Azrac": "Neutral",
+            "Lizardman": "Neutral",
+            "Frostling": "Neutral",
+            "Elf": "Hostile",
+            "Halfling": "Hostile",
+            "Dwarf": "Hostile",
+            "Highman": "Hostile",
+            "DarkElf": "Friendly",
+            "Orc": "Friendly",
+            "Goblin": "Friendly",
+            "Undead": "Polite"
+          }
+        },
+        "Goblin": {
+          "PlayerRelations": {
+            "Player[1]": 50,
+            "Player[2]": 50,
+            "Player[3]": 50,
+            "Player[4]": 50,
+            "Player[5]": 10,
+            "Player[6]": 10,
+            "Player[7]": 10,
+            "Player[8]": 10,
+            "Player[9]": 70,
+            "Player[10]": 90,
+            "Player[11]": 90,
+            "Player[12]": 70
+          },
+          "Enabled": true,
+          "DefaultRelations": {
+            "Human": "Neutral",
+            "Azrac": "Neutral",
+            "Lizardman": "Neutral",
+            "Frostling": "Neutral",
+            "Elf": "Hostile",
+            "Halfling": "Hostile",
+            "Dwarf": "Hostile",
+            "Highman": "Hostile",
+            "DarkElf": "Polite",
+            "Orc": "Friendly",
+            "Goblin": "Friendly",
+            "Undead": "Polite"
+          }
+        },
+        "Undead": {
+          "PlayerRelations": {
+            "Player[1]": 30,
+            "Player[2]": 30,
+            "Player[3]": 30,
+            "Player[4]": 30,
+            "Player[5]": 10,
+            "Player[6]": 10,
+            "Player[7]": 10,
+            "Player[8]": 10,
+            "Player[9]": 70,
+            "Player[10]": 70,
+            "Player[11]": 70,
+            "Player[12]": 93
+          },
+          "Enabled": true,
+          "DefaultRelations": {
+            "Human": "Wary",
+            "Azrac": "Wary",
+            "Lizardman": "Wary",
+            "Frostling": "Wary",
+            "Elf": "Hostile",
+            "Halfling": "Hostile",
+            "Dwarf": "Hostile",
+            "Highman": "Hostile",
+            "DarkElf": "Polite",
+            "Orc": "Polite",
+            "Goblin": "Polite",
+            "Undead": "Friendly"
+          }
+        }
+      }
+    },
+    "ExplorationEnabled": true,
+    "HeroControl": {
+      "Heroes": [
+        {
+          "$class": "Hero",
+          "Kind": "Human.Hero",
+          "Abilities": ["Walking", "Strike"],
+          "Id": "Unit[14]",
+          "MoraleValue": 50,
+          "Face": "Conan",
+          "HeroName": "Tamsin Roe",
+          "Race": "Human",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "Level": 1,
+          "MovePoints": 36,
+          "HitPoints": 10,
+          "UsedSkillPoints": 15
+        },
+        {
+          "$class": "Hero",
+          "Kind": "Human.Hero",
+          "Abilities": ["Walking", "Strike", "TrueVision"],
+          "Id": "Unit[15]",
+          "MoraleValue": 50,
+          "Face": "Khabar",
+          "HeroName": "Edrik Vail",
+          "Race": "Human",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "Level": 2,
+          "Experience": 15,
+          "MovePoints": 36,
+          "HitPoints": 10,
+          "UsedSkillPoints": 15
+        },
+        {
+          "$class": "Hero",
+          "Kind": "Human.Hero",
+          "Abilities": ["Walking", "Strike", "Healing"],
+          "AbilityData": [
+            {
+              "$class": "HealingAbilityData",
+              "Ability": "Healing",
+              "Enabled": true
+            }
+          ],
+          "Id": "Unit[16]",
+          "MoraleValue": 50,
+          "Face": "Esmeralda",
+          "HeroName": "Ilse Brandt",
+          "Race": "Human",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "Level": 2,
+          "Experience": 15,
+          "MovePoints": 36,
+          "HitPoints": 10,
+          "UsedSkillPoints": 15
+        },
+        {
+          "$class": "Hero",
+          "Kind": "Orc.Hero",
+          "Abilities": ["Walking", "Strike", "NightVision"],
+          "Id": "Unit[17]",
+          "MoraleValue": 90,
+          "Face": "OrcLeader",
+          "HeroName": "Mogra",
+          "Race": "Orc",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "Level": 1,
+          "MovePoints": 36,
+          "HitPoints": 10,
+          "UsedSkillPoints": 15
+        },
+        {
+          "$class": "Hero",
+          "Kind": "Undead.Hero",
+          "Abilities": [
+            "Walking", "PoisonImmunity", "DeathImmunity", "Strike", "FireProtection",
+            "LightningProtection", "ColdProtection"
+          ],
+          "Id": "Unit[18]",
+          "MoraleValue": 100,
+          "Face": "UndeadLeader",
+          "HeroName": "Pale Anders",
+          "Race": "Undead",
+          "UnitAttack": 1,
+          "UnitDefense": 1,
+          "Level": 1,
+          "MovePoints": 36,
+          "HitPoints": 10,
+          "UsedSkillPoints": 15
+        }
+      ],
+      "HeroOrder": [
+        "Unit[14]", "Unit[15]", "Unit[16]", "Unit[17]", "Unit[18]", "Unit[1]", "Unit[6]", "Unit[9]"
+      ]
+    },
+    "MapName": "Three Banks",
+    "FogEnabled": true,
+    "HeroCountMax": 6,
+    "DefendersSeed": 371615600,
+    "ItemControl": {
+      "LastId": 2
+    },
+    "GameStatus": "Playing",
+    "InitialRandomSeed": 229,
+    "UnitControl": {
+      "NextUnitId": 39,
+      "UnitOrder": [
+        "Unit[1]", "Unit[2]", "Unit[6]", "Unit[7]", "Unit[8]", "Unit[9]", "Unit[10]", "Unit[11]",
+        "Unit[12]", "Unit[13]", "Unit[18]", "Unit[17]", "Unit[16]", "Unit[15]", "Unit[14]",
+        "Unit[19]", "Unit[20]", "Unit[21]", "Unit[22]", "Unit[23]", "Unit[24]", "Unit[25]",
+        "Unit[26]", "Unit[27]", "Unit[28]", "Unit[29]", "Unit[30]", "Unit[31]", "Unit[32]",
+        "Unit[33]", "Unit[34]", "Unit[35]", "Unit[36]", "Unit[37]", "Unit[38]"
+      ]
+    },
+    "PlayMode": "Turn",
+    "GlobalMagicControl": {
+      "NextEnchantmentId": 1
+    },
+    "SphereCount": 7,
+    "CampaignSettings": {
+      "TransferPointsMax": 1000,
+      "TransferGoldMax": 100,
+      "TransferManaMax": 100,
+      "HeroLevelMax": -1
+    },
+    "VictoryMana": 5000,
+    "VictoryGold": 5000,
+    "FixedLeaders": true,
+    "AIGroupManager": {
+      "NextId": 44,
+      "Groups": [
+        {
+          "$class": "FortifyAIGroup",
+          "Id": "AIGroup[1]",
+          "Leader": "Unit[9]",
+          "Player": "Player[1]",
+          "ProcessPriority": 15,
+          "Status": ["Activated", "Changed"],
+          "UnitOrder": ["Unit[9]"]
+        },
+        {
+          "$class": "NormalAIGroup",
+          "Id": "AIGroup[2]",
+          "Leader": "Unit[11]",
+          "Player": "Player[1]",
+          "ProcessPriority": 10,
+          "RecruitmentPriority": 10,
+          "Status": ["Activated", "Changed"],
+          "UnitOrder": ["Unit[11]", "Unit[10]", "Unit[13]", "Unit[12]"]
+        },
+        {
+          "$class": "FortifyAIGroup",
+          "Id": "AIGroup[3]",
+          "Leader": "Unit[6]",
+          "TargetLocation": [20, 22, "Surface"],
+          "TargetType": "Execute",
+          "Player": "Player[12]",
+          "ProcessPriority": 15,
+          "TargetMovePoints": 31,
+          "Status": ["Activated", "Done"],
+          "UnitOrder": [
+            "Unit[6]", "Unit[38]", "Unit[25]", "Unit[8]", "Unit[23]", "Unit[7]", "Unit[24]",
+            "Unit[26]"
+          ]
+        },
+        {
+          "$class": "PassiveAIGroup",
+          "Id": "AIGroup[5]",
+          "Leader": "Unit[21]",
+          "IndependentRelation": "Orc",
+          "RecruitmentPriority": 1,
+          "Status": ["Activated", "Done", "Changed"],
+          "UnitOrder": ["Unit[21]", "Unit[20]", "Unit[22]", "Unit[19]"]
+        },
+        {
+          "$class": "PassiveAIGroup",
+          "Id": "AIGroup[6]",
+          "Leader": "Unit[32]",
+          "IndependentRelation": "Evil",
+          "RecruitmentPriority": 1,
+          "Status": ["Activated", "Done", "Changed"],
+          "UnitOrder": ["Unit[32]", "Unit[31]"]
+        },
+        {
+          "$class": "PassiveAIGroup",
+          "Id": "AIGroup[7]",
+          "Leader": "Unit[33]",
+          "IndependentRelation": "Neutral",
+          "RecruitmentPriority": 1,
+          "Status": ["Activated", "Done", "Changed"],
+          "UnitOrder": ["Unit[33]"]
+        },
+        {
+          "$class": "FortifyAIGroup",
+          "Id": "AIGroup[9]",
+          "Leader": "Unit[1]",
+          "TargetLocation": [34, 12, "Surface"],
+          "TargetType": "Execute",
+          "Player": "Player[10]",
+          "ProcessPriority": 15,
+          "TargetMovePoints": -1,
+          "Status": ["Activated", "Done"],
+          "UnitOrder": ["Unit[1]"]
+        },
+        {
+          "$class": "PassiveAIGroup",
+          "Id": "AIGroup[20]",
+          "Leader": "Unit[30]",
+          "TargetLocation": [20, 22, "Surface"],
+          "IndependentRelation": "Human",
+          "RecruitmentPriority": 1,
+          "TargetMode": 2,
+          "Status": ["Activated", "Done"],
+          "UnitOrder": ["Unit[30]", "Unit[29]", "Unit[28]", "Unit[27]"]
+        },
+        {
+          "$class": "PassiveAIGroup",
+          "Id": "AIGroup[21]",
+          "Leader": "Unit[36]",
+          "TargetLocation": [10, 9, "Surface"],
+          "IndependentRelation": "Human",
+          "RecruitmentPriority": 1,
+          "TargetMode": 2,
+          "Status": ["Activated", "Done"],
+          "UnitOrder": ["Unit[36]", "Unit[35]", "Unit[34]"]
+        },
+        {
+          "$class": "NormalAIGroup",
+          "Id": "AIGroup[33]",
+          "Leader": "Unit[2]",
+          "TargetLocation": [8, 12, "Surface"],
+          "TargetType": "Execute",
+          "Player": "Player[10]",
+          "IndependentRelation": "Human",
+          "ProcessPriority": 10,
+          "RecruitmentPriority": 10,
+          "TargetMovePoints": 39,
+          "Status": ["Activated", "Done", "Changed"],
+          "UnitOrder": ["Unit[2]"]
+        },
+        {
+          "$class": "NormalAIGroup",
+          "Id": "AIGroup[41]",
+          "Leader": "Unit[37]",
+          "TargetLocation": [10, 9, "Surface"],
+          "TargetType": "Setup",
+          "Player": "Player[10]",
+          "IndependentRelation": "Human",
+          "ProcessPriority": 10,
+          "RecruitmentPriority": 10,
+          "TargetMovePoints": 87,
+          "Status": ["Activated", "Done"],
+          "UnitOrder": ["Unit[37]"]
+        }
+      ]
+    },
+    "StructureControl": {
+      "NextId": 15
+    },
+    "TurnTimeBeep": 11,
+    "Map": {
+      "Width": 44,
+      "Height": 44,
+      "Levels": {
+        "Surface": {
+          "Ground": {
+            "Legend": {
+              "Blu": {"$class": "BorderHex", "Kind": "Surface.Hex.Border.1"},
+              "Hg6": {"$class": "Hex", "Kind": "Surface.Hex.Grass.6"},
+              "Hr2": {"$class": "Hex", "Kind": "Surface.Hex.Grass.4"},
+              "Huz": {"$class": "Hex", "Kind": "Surface.Hex.Grass.2"},
+              "H3h": {"$class": "Hex", "Kind": "Surface.Hex.Steppe.2"},
+              "H4u": {"$class": "Hex", "Kind": "Surface.Hex.Steppe.4"},
+              "Hdq": {"$class": "Hex", "Kind": "Surface.Hex.Grass.7"},
+              "H5n": {"$class": "Hex", "Kind": "Surface.Hex.Grass.1"},
+              "H94": {"$class": "Hex", "Kind": "Surface.Hex.Grass.3"},
+              "He0": {"$class": "Hex", "Kind": "Surface.Hex.Steppe.1"},
+              "Hpn": {"$class": "Hex", "Kind": "Surface.Hex.Grass.12"},
+              "Hdz": {"$class": "Hex", "Kind": "Surface.Hex.Steppe.5"},
+              "Hx2": {"$class": "Hex", "Kind": "Surface.Hex.Grass.5"},
+              "Hmd": {"$class": "Hex", "Kind": "Surface.Hex.Steppe.3"},
+              "Hcm": {"$class": "Hex", "Kind": "Surface.Hex.Steppe.6"},
+              "Wnz": {"$class": "WaterHex", "Kind": "Surface.WaterHex"}
+            },
+            "Rows": [
+              "Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Hpn H5n Hdq Huz Hx2 Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz Wnz Wnz Wnz Wnz H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz Wnz Wnz Wnz Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Wnz Wnz Wnz Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Wnz Wnz Wnz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Wnz Wnz H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Wnz Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz Wnz Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Wnz Wnz H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Wnz Wnz Wnz H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Wnz Wnz Wnz Wnz H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Huz Wnz Wnz Wnz Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu H5n Huz Wnz Wnz Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hcm H5n Huz Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hg6 H5n Huz Wnz Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 H4u Hdz Hcm H5n Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n H3h Hmd H4u Hdz Hg6 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hcm He0 H3h Hmd H4u Hx2 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hcm He0 H3h H94 Hr2 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hcm H5n Huz H94 Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 Hr2 Hx2 Hg6 H5n Huz H94 H4u Hdz Hg6 H5n Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu",
+              "Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu Blu"
+            ]
+          },
+          "Cover": {
+            "Legend": {
+              "C15": {"$class": "Crop", "Kind": "Crop"},
+              "Mw5": {"$class": "MountainMapObject", "Kind": "Grass.Mountain.1"},
+              "P0h": {"$class": "Pad", "Kind": "Structure.Pad.1"},
+              "P0i": {"$class": "Pad", "Kind": "Structure.Pad.2"},
+              "Tw5": {"$class": "Terrain", "Kind": "Grass.Forest.1"},
+              "Tp8": {"$class": "Terrain", "Kind": "Grass.Hills.1"}
+            },
+            "Rows": [
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   Tw5 Tw5 Tw5 Tw5 .   .   .   Tp8 Tp8 .   .   .   .   .   .   .   .   .   .   .   .   .   Mw5 Mw5 Mw5 Mw5 .   Tp8 Tp8 Tp8 Tw5 Tw5 .   .   .   .   .   .",
+              ".   .   .   .   .   .   Tw5 Tw5 Tw5 .   .   .   .   .   Tp8 .   .   .   .   .   .   .   .   .   .   .   .   .   .   Mw5 Mw5 .   .   .   Tp8 Tp8 .   Tw5 .   .   .   .   .   .",
+              ".   .   .   .   .   .   Tw5 Tw5 .   .   C15 .   .   .   Tw5 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Tp8 .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   Tw5 .   .   C15 P0h C15 .   Tw5 Tw5 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   C15 .   .   .   Tw5 .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   C15 .   .   .   Tw5 .   .   .   .   .   .   .   .   .   .   .   Tw5 .   .   .   .   .   C15 P0i .   C15 .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   C15 C15 C15 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Tw5 Tw5 .   .   .   .   .   .   .   C15 .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   C15 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Tw5 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   Tp8 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Tw5 .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   Tp8 Tp8 Tp8 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Tw5 Tw5 Tw5 .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   Tp8 Mw5 Mw5 Tp8 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   C15 .   .   Tw5 Tw5 .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   Tp8 Tp8 .   .   .   .   .   .   .   .   .   .   Tp8 .   .   .   .   .   .   .   .   .   .   .   C15 .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Tp8 Tp8 Tp8 .   .   .   .   .   .   .   .   .   C15 .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   Tw5 .   .   .   .   .   .   .   .   .   Tp8 Mw5 Tp8 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   Tw5 Tw5 Tw5 .   .   .   .   .   .   .   .   .   Tp8 .   .   .   .   .   .   .   .   .   Tp8 Tp8 .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   Tw5 Tw5 .   .   .   .   .   .   .   .   .   .   C15 C15 .   .   .   .   .   .   .   Tp8 Mw5 Mw5 Tp8 .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   C15 P0h C15 .   .   .   .   .   .   .   Tp8 Mw5 Mw5 Tp8 .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   Tp8 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Tp8 Tp8 .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   Tp8 Tp8 Tp8 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   Tp8 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Tw5 .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Tw5 Tw5 Tw5 .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Tw5 .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   C15 P0h C15 .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   C15 .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Tw5 Tw5 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   C15 .   C15 .   .   .   .   .   .   Tw5 Tw5 Tw5 Tw5 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   C15 P0i C15 .   .   .   .   .   .   .   .   Tw5 Tw5 .   .   .   .   .   .   .   .   .   .   .   .   .   C15 .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   C15 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Mw5 .   .   .   .   .   C15 P0i .   C15 .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   Mw5 Mw5 Mw5 .   .   .   .   C15 .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   Tw5 .   .   .   .   .   .   .   .   .   .   .   Tp8 .   .   .   Mw5 Mw5 .   .   .   .   .   C15 .   C15 .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   Tw5 Tw5 Tw5 .   .   .   .   .   .   .   .   .   Tp8 Tp8 Tp8 .   .   .   .   .   .   .   .   .   .   C15 .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   ."
+            ]
+          },
+          "Roads": {
+            "Legend": {
+              "R12": {"$class": "Road", "Kind": "Grass.Road"}
+            },
+            "Rows": [
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 R12 R12 R12 .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 R12 R12 R12 R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   R12 R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   R12 .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .",
+              ".   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   .   ."
+            ]
+          },
+          "Explored": {
+            "Player[1]": [
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "...........#................................",
+              ".........#####..............................",
+              ".......#########............................",
+              ".......###########..........................",
+              ".......#############........................",
+              ".....################.......................",
+              "...##################.......................",
+              "..###################.......................",
+              "..###################.......................",
+              "..###################.......................",
+              "..####################......................",
+              "..####################......................",
+              "..####################......................",
+              "..####################......................",
+              "....##################......................",
+              "......################......................",
+              "........##############......................",
+              "..........###########.......................",
+              "............#######.........................",
+              "..............###...........................",
+              "............................................"
+            ],
+            "Player[10]": [
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              ".................................###........",
+              "...............................#######......",
+              ".............................###########....",
+              "...........................##############...",
+              "...........................##############...",
+              ".........................################...",
+              ".......................##################...",
+              "...................#.####################...",
+              ".................########################...",
+              "...............##########################...",
+              "...............##########################...",
+              "...............##########################...",
+              "...............########################.....",
+              "...............#######################......",
+              "................######################......",
+              "..................#####..#############......",
+              "....................#....#############......",
+              "..........................###########.......",
+              "............................#######.........",
+              "..............................###...........",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................"
+            ],
+            "Player[12]": [
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              "............................................",
+              ".............................#.#.###........",
+              "...........................###########......",
+              ".........................###############....",
+              ".........................################...",
+              ".........................################...",
+              ".........................################...",
+              ".........................################...",
+              ".........................################...",
+              ".........................################...",
+              ".........................################...",
+              ".........................##############.....",
+              ".........................##############.....",
+              ".........................##############.....",
+              ".........................##############.....",
+              ".........................##############.....",
+              ".........................##############.....",
+              "..........................#############.....",
+              "..........................#############.....",
+              "............................#########.......",
+              "..............................#####.........",
+              "................................#...........",
+              "............................................"
+            ]
+          },
+          "Viewed": [
+            "............................................",
+            "............................................",
+            "............................................",
+            "............................................",
+            "............................................",
+            "............................................",
+            "............................................",
+            "............................................",
+            "............................................",
+            "..........#.................................",
+            ".................................##.........",
+            ".............................#####..........",
+            "........#....#.............##..#.##.........",
+            "..............##.........##....#.#..........",
+            "................##.....##......#.#..........",
+            "..................##.##........#.#..........",
+            "....................#..........#.#..........",
+            "...............................##...........",
+            "............................................",
+            "............................................",
+            "............................................",
+            "............................................",
+            "....................#.......................",
+            "............................................",
+            "............................................",
+            "............................................",
+            ".............................#.#............",
+            "...........#.................##.##..........",
+            "............##...............#....#.........",
+            "..............##.............#....#.........",
+            "................#............#....#.........",
+            "................#............#....#.........",
+            ".........#......#.............#...#.........",
+            "........#.......#.............#..##.........",
+            "................#.............###...........",
+            ".........###....#..............##...........",
+            "............#####...............#...........",
+            "............................................",
+            "............................................",
+            "............................................",
+            "............................................",
+            "............................................",
+            "............................................",
+            "............................................"
+          ],
+          "Things": [
+            {
+              "$class": "City",
+              "At": [10, 9],
+              "Kind": "Surface.City.1",
+              "Id": "Structure[1]",
+              "ProductionPriority": 4,
+              "Name": "Upper Bank",
+              "Race": "Human",
+              "UpgradeLevel": 1,
+              "Production": {
+                "UnitProductions": [
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Human.Archer",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Human.Swordsman",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "BatteringRam",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Human.Pikeman"
+                  }
+                ]
+              },
+              "DefendersMode": "Average"
+            },
+            {
+              "$class": "ArmyHexSprite",
+              "At": [10, 9],
+              "Direction": "SouthEast",
+              "Army": {
+                "IndependentRelation": "Human",
+                "Units": [
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike", "FirstStrike"],
+                    "Group": "AIGroup[21]",
+                    "Id": "Unit[36]",
+                    "MoraleValue": 50,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Human.Pikeman"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike", "FirstStrike"],
+                    "Group": "AIGroup[21]",
+                    "Id": "Unit[35]",
+                    "MoraleValue": 50,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Human.Pikeman"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike", "FirstStrike"],
+                    "Group": "AIGroup[21]",
+                    "Id": "Unit[34]",
+                    "MoraleValue": 50,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Human.Pikeman"
+                  }
+                ]
+              }
+            },
+            {
+              "$class": "City",
+              "At": [33, 10],
+              "Kind": "Surface.City.2",
+              "Id": "Structure[2]",
+              "Player": "Player[10]",
+              "ProductionPriority": 4,
+              "Name": "Zellgrat",
+              "Race": "Orc",
+              "WallType": "Wood",
+              "UpgradeLevel": 1,
+              "Production": {
+                "Queue": [
+                  {
+                    "$class": "ProductionItem",
+                    "$case": "ProduceUnit",
+                    "Unit": "Human.Priest",
+                    "Group": "AIGroup[41]"
+                  }
+                ],
+                "UnitProductions": [
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Orc.Archer",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Orc.Swordsman",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "BatteringRam",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Kobold"
+                  }
+                ],
+                "Settings": {
+                  "Gold": 17,
+                  "TurnsLeft": 1,
+                  "TurnsTotal": 1,
+                  "Player": "Player[10]",
+                  "Group": "AIGroup[41]",
+                  "UnitProductionIndex": 1,
+                  "Unit": {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike"],
+                    "MoraleValue": 90,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Orc.Swordsman"
+                  },
+                  "GoldUpkeep": 4
+                },
+                "Status": "Producing"
+              }
+            },
+            {
+              "$class": "ArmyHexSprite",
+              "At": [33, 10],
+              "Direction": "SouthEast",
+              "Army": {
+                "Player": "Player[10]",
+                "Units": [
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Archery"],
+                    "Group": "AIGroup[41]",
+                    "Id": "Unit[37]",
+                    "MoraleValue": 93,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Orc.Archer"
+                  }
+                ]
+              }
+            },
+            {
+              "$class": "ArmyHexSprite",
+              "At": [34, 10],
+              "Direction": "NorthEast",
+              "Army": {
+                "Player": "Player[10]",
+                "Units": [
+                  {
+                    "$class": "Leader",
+                    "Kind": "Orc.HeroLeader",
+                    "Abilities": ["Walking", "Strike", "NightVision", "SpellCasting", "StoneSkin"],
+                    "AbilityData": [
+                      {
+                        "$class": "UnitEnchantmentAbilityData",
+                        "Ability": "StoneSkin",
+                        "Enchantment": {
+                          "$class": "UnitEnchantment",
+                          "DispelResistance": 3,
+                          "Source": "Player[10]",
+                          "Upkeep": 5,
+                          "EnchantmentId": 167772161
+                        }
+                      },
+                      {
+                        "$class": "MultiLevelAbilityData",
+                        "Ability": "SpellCasting",
+                        "Level": 1
+                      }
+                    ],
+                    "Group": "AIGroup[9]",
+                    "Id": "Unit[1]",
+                    "MoraleValue": 90,
+                    "Face": "OrcLeader",
+                    "HeroName": "Gudrak Zell",
+                    "Race": "Orc",
+                    "CastingPoints": 10,
+                    "UnitAttack": 1,
+                    "UnitDefense": 1,
+                    "UnitDamage": 1,
+                    "UnitHits": 1,
+                    "UnitResistance": 1,
+                    "Level": 2,
+                    "Experience": 27,
+                    "MovePoints": 36,
+                    "HitPoints": 11,
+                    "UsedSkillPoints": 5,
+                    "SpherePicksMax": 7,
+                    "Spheres": ["Fire", "Fire", "Fire", "Fire", "Earth", "Earth", "Death"]
+                  }
+                ]
+              }
+            },
+            {
+              "$class": "Farm",
+              "At": [8, 12],
+              "Kind": "Farm",
+              "Id": "Structure[3]",
+              "ProductionPriority": 4
+            },
+            {
+              "$class": "Mine",
+              "At": [34, 12],
+              "Kind": "Surface.Mine",
+              "Id": "Structure[4]",
+              "Player": "Player[10]",
+              "ProductionPriority": 3
+            },
+            {
+              "$class": "Ruin",
+              "At": [19, 15],
+              "Kind": "Surface.Ruin",
+              "Id": "Structure[5]",
+              "Defenders": {
+                "IndependentRelation": "Neutral",
+                "Units": [
+                  {
+                    "$class": "Unit",
+                    "Abilities": [
+                      "Walking", "CaveCrawling", "FireStrike", "Strike", "Tunneling",
+                      "FireProtection", "DesertConcealment"
+                    ],
+                    "Group": "AIGroup[7]",
+                    "Id": "Unit[33]",
+                    "MoraleValue": 50,
+                    "MovePoints": 26,
+                    "HitPoints": 12,
+                    "Kind": "Sandworm"
+                  }
+                ]
+              },
+              "DefendersMode": "Low",
+              "Loot": "OneRandomItem"
+            },
+            {
+              "$class": "ArmyHexSprite",
+              "At": [19, 15],
+              "Direction": "SouthEast",
+              "Army": {
+                "Player": "Player[10]",
+                "Units": [
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike"],
+                    "Group": "AIGroup[33]",
+                    "Id": "Unit[2]",
+                    "MoraleValue": 93,
+                    "Experience": 2,
+                    "HitPoints": 2,
+                    "Kind": "Orc.Swordsman"
+                  }
+                ]
+              }
+            },
+            {
+              "$class": "Farm",
+              "At": [31, 17],
+              "Kind": "Farm",
+              "Id": "Structure[6]",
+              "Player": "Player[10]",
+              "ProductionPriority": 3
+            },
+            {
+              "$class": "Ruin",
+              "At": [33, 19],
+              "Kind": "Surface.Ruin",
+              "Id": "Structure[7]",
+              "Defenders": {
+                "IndependentRelation": "Evil",
+                "Units": [
+                  {
+                    "$class": "Unit",
+                    "Abilities": [
+                      "Walking", "CaveCrawling", "PoisonImmunity", "PoisonStrike", "Strike", "Web",
+                      "WallClimbing"
+                    ],
+                    "Group": "AIGroup[6]",
+                    "Id": "Unit[32]",
+                    "MoraleValue": 90,
+                    "MovePoints": 28,
+                    "HitPoints": 6,
+                    "Kind": "BlackSpider"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": [
+                      "Walking", "CaveCrawling", "PoisonImmunity", "PoisonStrike", "Strike", "Web",
+                      "WallClimbing"
+                    ],
+                    "Group": "AIGroup[6]",
+                    "Id": "Unit[31]",
+                    "MoraleValue": 90,
+                    "MovePoints": 28,
+                    "HitPoints": 6,
+                    "Kind": "BlackSpider"
+                  }
+                ]
+              },
+              "DefendersMode": "Low",
+              "Loot": "OneRandomItem"
+            },
+            {
+              "$class": "City",
+              "At": [20, 22],
+              "Kind": "Surface.City.1",
+              "Id": "Structure[8]",
+              "ProductionPriority": 4,
+              "Name": "Midford",
+              "Race": "Human",
+              "UpgradeLevel": 1,
+              "Production": {
+                "UnitProductions": [
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Human.Archer",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Human.Swordsman",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "BatteringRam",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Human.Pikeman"
+                  }
+                ]
+              },
+              "DefendersMode": "Average"
+            },
+            {
+              "$class": "ArmyHexSprite",
+              "At": [20, 22],
+              "Direction": "SouthEast",
+              "Army": {
+                "IndependentRelation": "Human",
+                "Units": [
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike"],
+                    "Group": "AIGroup[20]",
+                    "Id": "Unit[30]",
+                    "MoraleValue": 50,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Human.Swordsman"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Archery"],
+                    "Group": "AIGroup[20]",
+                    "Id": "Unit[29]",
+                    "MoraleValue": 50,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Human.Archer"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Archery"],
+                    "Group": "AIGroup[20]",
+                    "Id": "Unit[28]",
+                    "MoraleValue": 50,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Human.Archer"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Archery"],
+                    "Group": "AIGroup[20]",
+                    "Id": "Unit[27]",
+                    "MoraleValue": 50,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Human.Archer"
+                  }
+                ]
+              }
+            },
+            {
+              "$class": "ArmyHexSprite",
+              "At": [29, 26],
+              "Direction": "North",
+              "Army": {
+                "Player": "Player[12]",
+                "Units": [
+                  {
+                    "$class": "Leader",
+                    "Kind": "Undead.HeroLeader",
+                    "Abilities": [
+                      "Walking", "PoisonImmunity", "DeathImmunity", "Strike", "SpellCasting",
+                      "FireProtection", "LightningProtection", "ColdProtection", "StoneSkin"
+                    ],
+                    "AbilityData": [
+                      {
+                        "$class": "UnitEnchantmentAbilityData",
+                        "Ability": "StoneSkin",
+                        "Enchantment": {
+                          "$class": "UnitEnchantment",
+                          "DispelResistance": 3,
+                          "Source": "Player[12]",
+                          "Upkeep": 5,
+                          "EnchantmentId": 201326593
+                        }
+                      },
+                      {
+                        "$class": "MultiLevelAbilityData",
+                        "Ability": "SpellCasting",
+                        "Level": 1
+                      }
+                    ],
+                    "Group": "AIGroup[3]",
+                    "Id": "Unit[6]",
+                    "MoraleValue": 90,
+                    "Face": "UndeadLeader",
+                    "HeroName": "Ossinar",
+                    "Race": "Undead",
+                    "CastingPoints": 10,
+                    "UnitAttack": 1,
+                    "UnitDefense": 1,
+                    "UnitDamage": 1,
+                    "UnitHits": 1,
+                    "UnitResistance": 1,
+                    "Level": 2,
+                    "Experience": 27,
+                    "MovePoints": 4,
+                    "HitPoints": 11,
+                    "UsedSkillPoints": 5,
+                    "SpherePicksMax": 7,
+                    "Spheres": ["Death", "Death", "Death", "Death", "Water", "Water", "Earth"]
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": [
+                      "Walking", "PoisonImmunity", "DeathImmunity", "Strike", "Regeneration",
+                      "Fearless", "FireProtection", "LightningProtection", "ColdProtection"
+                    ],
+                    "Group": "AIGroup[3]",
+                    "Id": "Unit[8]",
+                    "MoraleValue": 83,
+                    "MovePoints": 4,
+                    "HitPoints": 5,
+                    "Kind": "Undead.Swordsman"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": [
+                      "Walking", "PoisonImmunity", "DeathImmunity", "Strike", "Regeneration",
+                      "Fearless", "FireProtection", "LightningProtection", "ColdProtection"
+                    ],
+                    "Group": "AIGroup[3]",
+                    "Id": "Unit[7]",
+                    "MoraleValue": 83,
+                    "MovePoints": 4,
+                    "HitPoints": 5,
+                    "Kind": "Undead.Swordsman"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": [
+                      "Walking", "CaveCrawling", "PoisonImmunity", "PoisonStrike", "Strike",
+                      "NightVision"
+                    ],
+                    "Group": "AIGroup[3]",
+                    "Id": "Unit[25]",
+                    "MoraleValue": 90,
+                    "MovePoints": 2,
+                    "HitPoints": 4,
+                    "Kind": "Kobold"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike"],
+                    "Group": "AIGroup[3]",
+                    "Id": "Unit[38]",
+                    "MoraleValue": 70,
+                    "MovePoints": 4,
+                    "HitPoints": 5,
+                    "Kind": "Orc.Swordsman"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike"],
+                    "Group": "AIGroup[3]",
+                    "Id": "Unit[24]",
+                    "MoraleValue": 70,
+                    "MovePoints": 4,
+                    "HitPoints": 5,
+                    "Kind": "Orc.Swordsman"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike"],
+                    "Group": "AIGroup[3]",
+                    "Id": "Unit[23]",
+                    "MoraleValue": 70,
+                    "MovePoints": 4,
+                    "HitPoints": 5,
+                    "Kind": "Orc.Swordsman"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Archery"],
+                    "Group": "AIGroup[3]",
+                    "Id": "Unit[26]",
+                    "MoraleValue": 70,
+                    "MovePoints": 4,
+                    "HitPoints": 5,
+                    "Kind": "Orc.Archer"
+                  }
+                ]
+              }
+            },
+            {
+              "$class": "ArmyHexSprite",
+              "At": [11, 27],
+              "Direction": "NorthWest",
+              "Army": {
+                "Player": "Player[1]",
+                "Units": [
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike"],
+                    "Group": "AIGroup[2]",
+                    "Id": "Unit[11]",
+                    "MoraleValue": 90,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Human.Swordsman"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike"],
+                    "Group": "AIGroup[2]",
+                    "Id": "Unit[10]",
+                    "MoraleValue": 90,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Human.Swordsman"
+                  }
+                ]
+              }
+            },
+            {
+              "$class": "City",
+              "At": [34, 28],
+              "Kind": "Surface.City.1",
+              "Id": "Structure[9]",
+              "Player": "Player[12]",
+              "ProductionPriority": 2,
+              "Name": "Reedmarsh",
+              "Race": "Orc",
+              "UpgradeLevel": 1,
+              "Production": {
+                "Queue": [
+                  {
+                    "$class": "ProductionItem",
+                    "$case": "ProduceUnit",
+                    "Unit": "Human.Archer"
+                  }
+                ],
+                "UnitProductions": [
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Orc.Archer",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Orc.Swordsman",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "BatteringRam",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Kobold"
+                  }
+                ],
+                "Settings": {
+                  "Gold": 15,
+                  "TurnsLeft": 2,
+                  "TurnsTotal": 2,
+                  "Player": "Player[12]",
+                  "Unit": {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Archery"],
+                    "MoraleValue": 90,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Orc.Archer"
+                  },
+                  "GoldUpkeep": 4
+                },
+                "Status": "Producing"
+              },
+              "DefendersMode": "Average"
+            },
+            {
+              "$class": "Ruin",
+              "At": [19, 29],
+              "Kind": "Surface.Ruin",
+              "Id": "Structure[10]",
+              "Defenders": {
+                "IndependentRelation": "Orc",
+                "Units": [
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike"],
+                    "Group": "AIGroup[5]",
+                    "Id": "Unit[21]",
+                    "MoraleValue": 90,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Orc.Swordsman"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Strike"],
+                    "Group": "AIGroup[5]",
+                    "Id": "Unit[20]",
+                    "MoraleValue": 90,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Orc.Swordsman"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Archery"],
+                    "Group": "AIGroup[5]",
+                    "Id": "Unit[22]",
+                    "MoraleValue": 90,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Orc.Archer"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Archery"],
+                    "Group": "AIGroup[5]",
+                    "Id": "Unit[19]",
+                    "MoraleValue": 90,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Orc.Archer"
+                  }
+                ]
+              },
+              "DefendersMode": "Low",
+              "Loot": "OneRandomItem"
+            },
+            {
+              "$class": "City",
+              "At": [8, 33],
+              "Kind": "Surface.City.2",
+              "Id": "Structure[11]",
+              "Player": "Player[1]",
+              "ProductionPriority": 5,
+              "Name": "Ostvik Landing",
+              "Race": "Human",
+              "UpgradeLevel": 1,
+              "Production": {
+                "UnitProductions": [
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Human.Archer",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Human.Swordsman",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "BatteringRam",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Human.Pikeman"
+                  }
+                ]
+              }
+            },
+            {
+              "$class": "ItemHexSprite",
+              "At": [10, 34],
+              "Items": [
+                {
+                  "$class": "Item",
+                  "ItemGraphics": "GreatShield",
+                  "OwnerName": "Oak Shield",
+                  "Availability": "Common",
+                  "Defense": 1,
+                  "ItemType": "Defense",
+                  "Id": "Item[1]",
+                  "ObtainValue": 60
+                },
+                {
+                  "$class": "Item",
+                  "ItemGraphics": "BlackDagger",
+                  "OwnerName": "River Dagger",
+                  "Availability": "Common",
+                  "Attack": 1,
+                  "ItemType": "Attack",
+                  "Id": "Item[2]",
+                  "ObtainValue": 50
+                }
+              ]
+            },
+            {
+              "$class": "City",
+              "At": [31, 34],
+              "Kind": "Surface.City.2",
+              "Id": "Structure[12]",
+              "Player": "Player[12]",
+              "ProductionPriority": 4,
+              "Name": "Still Harbor",
+              "Race": "Undead",
+              "WallType": "Wood",
+              "UpgradeLevel": 1,
+              "Production": {
+                "UnitProductions": [
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Undead.Archer",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Undead.Swordsman",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "Undead.BoneRam",
+                    "Researched": true
+                  },
+                  {
+                    "$class": "UnitProduction",
+                    "Kind": "HellHound"
+                  }
+                ],
+                "Settings": {
+                  "UnitProductionIndex": -1
+                }
+              }
+            },
+            {
+              "$class": "ArmyHexSprite",
+              "At": [9, 35],
+              "Direction": "SouthEast",
+              "Army": {
+                "Player": "Player[1]",
+                "Units": [
+                  {
+                    "$class": "Leader",
+                    "Kind": "Human.HeroLeader",
+                    "Abilities": ["Walking", "Strike", "SpellCasting"],
+                    "AbilityData": [
+                      {
+                        "$class": "MultiLevelAbilityData",
+                        "Ability": "SpellCasting",
+                        "Level": 1
+                      }
+                    ],
+                    "Group": "AIGroup[1]",
+                    "Id": "Unit[9]",
+                    "MoraleValue": 90,
+                    "Face": "Roderick",
+                    "HeroName": "Marel Ostvik",
+                    "Race": "Human",
+                    "CastingPoints": 10,
+                    "UnitAttack": 1,
+                    "UnitDefense": 1,
+                    "UnitDamage": 1,
+                    "UnitHits": 1,
+                    "UnitResistance": 1,
+                    "Level": 2,
+                    "Experience": 20,
+                    "MovePoints": 36,
+                    "HitPoints": 11,
+                    "UsedSkillPoints": 5,
+                    "SpherePicksMax": 7,
+                    "Spheres": ["Life", "Life", "Life", "Air", "Air", "Water", "Water"]
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Archery"],
+                    "Group": "AIGroup[2]",
+                    "Id": "Unit[13]",
+                    "MoraleValue": 90,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Human.Archer"
+                  },
+                  {
+                    "$class": "Unit",
+                    "Abilities": ["Walking", "Archery"],
+                    "Group": "AIGroup[2]",
+                    "Id": "Unit[12]",
+                    "MoraleValue": 90,
+                    "MovePoints": 26,
+                    "HitPoints": 5,
+                    "Kind": "Human.Archer"
+                  }
+                ]
+              }
+            },
+            {
+              "$class": "Mine",
+              "At": [15, 36],
+              "Kind": "Surface.Mine",
+              "Id": "Structure[13]",
+              "Player": "Player[1]",
+              "ProductionPriority": 4
+            },
+            {
+              "$class": "Farm",
+              "At": [32, 36],
+              "Kind": "Farm",
+              "Id": "Structure[14]",
+              "Player": "Player[12]",
+              "ProductionPriority": 3
+            }
+          ]
+        }
+      }
+    },
+    "CombatLogbooks": {
+      "CombatLogbook[1]": {
+        "InitialData": {
+          "Location": [19, 15, "Surface"],
+          "Attacker": "CombatPlayer[0]",
+          "Defender": "CombatPlayer[1]",
+          "Players": {
+            "CombatPlayer[0]": {
+              "IndependentRelation": "Neutral"
+            },
+            "CombatPlayer[1]": {
+              "Player": "Player[10]",
+              "Side": "Defender"
+            }
+          },
+          "CombatObjects": [
+            {
+              "$class": "FastBattleUnit",
+              "CombatPlayer": "CombatPlayer[1]",
+              "Id": "CombatObject[1]",
+              "Troop": {
+                "$class": "Unit",
+                "Abilities": ["Walking", "Archery"],
+                "Group": "AIGroup[33]",
+                "Of": "Unit[3]",
+                "MoraleValue": 93,
+                "Player": "Player[10]",
+                "HitPoints": 5,
+                "Kind": "Orc.Archer"
+              }
+            },
+            {
+              "$class": "FastBattleUnit",
+              "Position": 1,
+              "CombatPlayer": "CombatPlayer[1]",
+              "Id": "CombatObject[2]",
+              "Troop": {
+                "$class": "Unit",
+                "Abilities": ["Walking", "Strike"],
+                "Group": "AIGroup[33]",
+                "Of": "Unit[2]",
+                "MoraleValue": 93,
+                "Player": "Player[10]",
+                "HitPoints": 5,
+                "Kind": "Orc.Swordsman"
+              }
+            },
+            {
+              "$class": "FastBattleUnit",
+              "Position": 96,
+              "CombatPlayer": "CombatPlayer[0]",
+              "Id": "CombatObject[3]",
+              "Troop": {
+                "$class": "Unit",
+                "Abilities": ["Walking", "Forestry", "Strike"],
+                "Group": "AIGroup[8]",
+                "Of": "Unit[4]",
+                "MoraleValue": 50,
+                "MovePoints": 16,
+                "HitPoints": 4,
+                "Kind": "Wolf"
+              }
+            },
+            {
+              "$class": "FastBattleUnit",
+              "Position": 97,
+              "CombatPlayer": "CombatPlayer[0]",
+              "Id": "CombatObject[4]",
+              "Troop": {
+                "$class": "Unit",
+                "Abilities": ["Walking", "Forestry", "Strike"],
+                "Group": "AIGroup[8]",
+                "Of": "Unit[5]",
+                "MoraleValue": 50,
+                "MovePoints": 16,
+                "HitPoints": 4,
+                "Kind": "Wolf"
+              }
+            }
+          ],
+          "Parties": [
+            {
+              "$class": "CombatParty",
+              "Location": [19, 15, "Surface"],
+              "CombatPlayer": "CombatPlayer[1]"
+            },
+            {
+              "$class": "CombatParty",
+              "Location": [18, 15, "Surface"],
+              "CombatPlayer": "CombatPlayer[0]",
+              "Position": 6
+            }
+          ],
+          "AttackerLocation": [18, 15, "Surface"],
+          "TurnOrder": ["CombatPlayer[1]", "CombatPlayer[0]"]
+        },
+        "FinalData": {
+          "Location": [19, 15, "Surface"],
+          "Attacker": "CombatPlayer[0]",
+          "Defender": "CombatPlayer[1]",
+          "CombatResult": "Defeat",
+          "Round": 4,
+          "Players": {
+            "CombatPlayer[0]": {
+              "IndependentRelation": "Neutral"
+            },
+            "CombatPlayer[1]": {
+              "Player": "Player[10]",
+              "Side": "Defender"
+            }
+          },
+          "CombatObjects": [
+            {
+              "$class": "FastBattleUnit",
+              "CombatPlayer": "CombatPlayer[1]",
+              "Status": ["Destroyed", "Damaged"],
+              "Id": "CombatObject[1]",
+              "Troop": {
+                "$class": "Unit",
+                "Abilities": ["Walking", "Archery"],
+                "Of": "Unit[3]",
+                "MoraleValue": 50,
+                "Player": "None",
+                "Kind": "Orc.Archer"
+              },
+              "State": ["Vulnerable"]
+            },
+            {
+              "$class": "FastBattleUnit",
+              "Position": 1,
+              "CombatPlayer": "CombatPlayer[1]",
+              "Status": ["TurnDone", "Damaged"],
+              "Id": "CombatObject[2]",
+              "Troop": {
+                "$class": "Unit",
+                "Abilities": ["Walking", "Strike"],
+                "Group": "AIGroup[33]",
+                "Of": "Unit[2]",
+                "MoraleValue": 93,
+                "Player": "Player[10]",
+                "Experience": 2,
+                "HitPoints": 2,
+                "Kind": "Orc.Swordsman"
+              },
+              "State": ["Vulnerable"]
+            },
+            {
+              "$class": "FastBattleUnit",
+              "Position": 96,
+              "CombatPlayer": "CombatPlayer[0]",
+              "Status": ["Destroyed", "Damaged"],
+              "Id": "CombatObject[3]",
+              "Troop": {
+                "$class": "Unit",
+                "Abilities": ["Walking", "Forestry", "Strike"],
+                "Of": "Unit[4]",
+                "MoraleValue": 50,
+                "Player": "None",
+                "MovePoints": 16,
+                "Kind": "Wolf"
+              },
+              "State": ["Vulnerable"]
+            },
+            {
+              "$class": "FastBattleUnit",
+              "Position": 97,
+              "CombatPlayer": "CombatPlayer[0]",
+              "Status": ["Destroyed", "Damaged"],
+              "Id": "CombatObject[4]",
+              "Troop": {
+                "$class": "Unit",
+                "Abilities": ["Walking", "Forestry", "Strike"],
+                "Of": "Unit[5]",
+                "MoraleValue": 50,
+                "Player": "None",
+                "Experience": 1,
+                "MovePoints": 16,
+                "Kind": "Wolf"
+              },
+              "State": ["Vulnerable"]
+            }
+          ],
+          "Parties": [
+            {
+              "$class": "CombatParty",
+              "Location": [19, 15, "Surface"],
+              "CombatPlayer": "CombatPlayer[1]"
+            },
+            {
+              "$class": "CombatParty",
+              "Location": [18, 15, "Surface"],
+              "CombatPlayer": "CombatPlayer[0]",
+              "Position": 6
+            }
+          ],
+          "Header": "Battle Lost",
+          "AttackerLocation": [18, 15, "Surface"],
+          "TurnOrder": ["CombatPlayer[1]", "CombatPlayer[0]"]
+        },
+        "Actions": [
+          {
+            "$class": "NewCombatRoundCombatAction"
+          },
+          {
+            "$class": "UpdateHeaderCombatAction",
+            "Header": "Round: 1"
+          },
+          {
+            "$class": "NewCombatTurnCombatAction",
+            "CombatPlayer": "CombatPlayer[1]"
+          },
+          {
+            "$class": "NewCombatTurnCombatAction",
+            "CombatPlayer": "CombatPlayer[0]"
+          },
+          {
+            "$class": "NewCombatRoundCombatAction"
+          },
+          {
+            "$class": "UpdateHeaderCombatAction",
+            "Header": "Round: 2"
+          },
+          {
+            "$class": "NewCombatTurnCombatAction",
+            "CombatPlayer": "CombatPlayer[1]"
+          },
+          {
+            "$class": "RangedAttackCombatAction",
+            "Source": "CombatObject[1]",
+            "Target": "CombatObject[3]",
+            "Damage": 2,
+            "DamageTypes": ["Physical"],
+            "Ability": "Archery"
+          },
+          {
+            "$class": "RangedAttackCombatAction",
+            "Source": "CombatObject[1]",
+            "Target": "CombatObject[3]",
+            "DamageTypes": ["Physical"],
+            "Ability": "Archery"
+          },
+          {
+            "$class": "CombatObjectTurnDoneCombatAction",
+            "CombatObject": "CombatObject[1]"
+          },
+          {
+            "$class": "NewCombatTurnCombatAction",
+            "CombatPlayer": "CombatPlayer[0]"
+          },
+          {
+            "$class": "StrikeCombatAction",
+            "Source": "CombatObject[3]",
+            "Target": "CombatObject[1]",
+            "Damage": 2,
+            "DamageTypes": ["Physical"]
+          },
+          {
+            "$class": "StrikeCombatAction",
+            "Source": "CombatObject[3]",
+            "Target": "CombatObject[1]",
+            "Damage": 2,
+            "DamageTypes": ["Physical"]
+          },
+          {
+            "$class": "CombatObjectTurnDoneCombatAction",
+            "CombatObject": "CombatObject[3]"
+          },
+          {
+            "$class": "StrikeCombatAction",
+            "Source": "CombatObject[4]",
+            "Target": "CombatObject[1]",
+            "DamageTypes": ["Physical"]
+          },
+          {
+            "$class": "StrikeCombatAction",
+            "Source": "CombatObject[4]",
+            "Target": "CombatObject[1]",
+            "Damage": 2,
+            "DamageTypes": ["Physical"]
+          },
+          {
+            "$class": "CombatObjectTurnDoneCombatAction",
+            "CombatObject": "CombatObject[4]"
+          },
+          {
+            "$class": "NewCombatRoundCombatAction"
+          },
+          {
+            "$class": "UpdateHeaderCombatAction",
+            "Header": "Round: 3"
+          },
+          {
+            "$class": "NewCombatTurnCombatAction",
+            "CombatPlayer": "CombatPlayer[1]"
+          },
+          {
+            "$class": "StrikeCombatAction",
+            "Source": "CombatObject[2]",
+            "Target": "CombatObject[3]",
+            "Damage": 4,
+            "DamageTypes": ["Physical"]
+          },
+          {
+            "$class": "CombatObjectTurnDoneCombatAction",
+            "CombatObject": "CombatObject[2]"
+          },
+          {
+            "$class": "NewCombatTurnCombatAction",
+            "CombatPlayer": "CombatPlayer[0]"
+          },
+          {
+            "$class": "StrikeCombatAction",
+            "Source": "CombatObject[4]",
+            "Target": "CombatObject[2]",
+            "DamageTypes": ["Physical"]
+          },
+          {
+            "$class": "StrikeCombatAction",
+            "Source": "CombatObject[2]",
+            "Target": "CombatObject[4]",
+            "Mode": ["Defensive"],
+            "DamageTypes": ["Physical"]
+          },
+          {
+            "$class": "StrikeCombatAction",
+            "Source": "CombatObject[4]",
+            "Target": "CombatObject[2]",
+            "Damage": 2,
+            "DamageTypes": ["Physical"]
+          },
+          {
+            "$class": "StrikeCombatAction",
+            "Source": "CombatObject[2]",
+            "Target": "CombatObject[4]",
+            "Mode": ["Defensive"],
+            "Damage": 2,
+            "DamageTypes": ["Physical"]
+          },
+          {
+            "$class": "CombatObjectTurnDoneCombatAction",
+            "CombatObject": "CombatObject[4]"
+          },
+          {
+            "$class": "NewCombatRoundCombatAction"
+          },
+          {
+            "$class": "UpdateHeaderCombatAction",
+            "Header": "Round: 4"
+          },
+          {
+            "$class": "NewCombatTurnCombatAction",
+            "CombatPlayer": "CombatPlayer[1]"
+          },
+          {
+            "$class": "StrikeCombatAction",
+            "Source": "CombatObject[2]",
+            "Target": "CombatObject[4]",
+            "DamageTypes": ["Physical"]
+          },
+          {
+            "$class": "StrikeCombatAction",
+            "Source": "CombatObject[4]",
+            "Target": "CombatObject[2]",
+            "Mode": ["Defensive"],
+            "Damage": 1,
+            "DamageTypes": ["Physical"]
+          },
+          {
+            "$class": "StrikeCombatAction",
+            "Source": "CombatObject[2]",
+            "Target": "CombatObject[4]",
+            "Damage": 4,
+            "DamageTypes": ["Physical"]
+          },
+          {
+            "$class": "CombatObjectTurnDoneCombatAction",
+            "CombatObject": "CombatObject[2]"
+          },
+          {
+            "$class": "NewCombatTurnCombatAction",
+            "CombatPlayer": "CombatPlayer[0]"
+          },
+          {
+            "$class": "UpdateHeaderCombatAction",
+            "Header": "Battle Lost"
+          }
+        ]
+      }
+    }
+  }
+}

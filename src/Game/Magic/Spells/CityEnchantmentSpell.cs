@@ -15,6 +15,8 @@ namespace Aow.Game.Magic.Spells;
 // enchantment ID, enchantment setting, AI priority, AI budget, AI cast situations
 public class CityEnchantmentSpell(CustomNode? owner, EngineObject holder, SpellId spellId) : CityTargetSpell(owner, holder: holder, spellId: spellId)
 {
+    public override SpellPurpose Purpose => SpellPurpose.Prosper;
+
     public CityEnchantmentId EnchantmentId { get; protected init; }
     public int EnchantmentDispelMana { get; protected init; }
 

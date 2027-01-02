@@ -27,10 +27,13 @@ namespace Aow.Platform;
 /// </summary>
 public sealed class JsonSettingsStore : ISettingsStore
 {
+    /// <summary>The folder that the player chose for the game files on a desktop (<see cref="Import.DesktopGameFiles"/>). The original has no such setting.</summary>
+    internal const string GameFolderKey = "General/Game Folder";
+
     private const string Prefix = "Software/Triumph Studios/Age of Wonders/";
     // The settings whose value the game opens as a path keep the host's chars. Every other string
     // setting is game text and enters through the code page 1252 table (strings.md 2.5).
-    private static readonly string[] s_pathKeys = ["General/Root Directory", "General/Startup Directory", "Email/Attachment Directory"];
+    private static readonly string[] s_pathKeys = ["General/Root Directory", "General/Startup Directory", GameFolderKey, "Email/Attachment Directory"];
     private readonly string _path;
     private readonly Dictionary<string, object> _values = [with(StringComparer.OrdinalIgnoreCase)];
     private byte[] _snapshot = [];
@@ -81,6 +84,9 @@ public sealed class JsonSettingsStore : ISettingsStore
     }
 
     public bool IsFileUnread { get; }
+
+    public bool HasNoSavedLanguage
+        => !_values.ContainsKey("General/Language") && !_values.ContainsKey("General/Language Tag");
 
     public string? TakeUnreadFile()
     {

@@ -8,7 +8,7 @@ using Aow.Game.Combat.Actions;
 using Aow.Game.Session;
 using Aow.Game.Units;
 
-using static Aow.Rtl.DelphiTextCompare;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Magic.Abilities;
 
@@ -37,7 +37,7 @@ public class HealingAbility : TouchAbility
         else
         {
             string used = AbilityRules.TranslateResourceString(Engine, text: GameText.UsedText);
-            return $"{AbilityName} ({LowerCase(used)})";
+            return $"{AbilityName} ({ShownCase.Lower(used)})";
         }
     }
 

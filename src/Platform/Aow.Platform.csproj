@@ -17,6 +17,7 @@
     <ProjectReference Include="..\Rtl\Aow.Rtl.csproj" />
     <ProjectReference Include="..\Game\Aow.Game.csproj" />
     <ProjectReference Include="..\AppIcon\Aow.AppIcon.csproj" />
+    <ProjectReference Update="@(ProjectReference)" GlobalPropertiesToRemove="AowTargetRid" />
   </ItemGroup>
   <Import Project="..\IconTool\AowIcons.targets" />
   <!-- Before AssignTargetPaths, so the PNG receives a manifest name and reaches the compiler. -->
@@ -26,20 +27,33 @@
       <EmbeddedResource Include="$(AowIconDir)/256.png">
         <LogicalName>Aow.Platform.WindowIcon.png</LogicalName>
       </EmbeddedResource>
+      <EmbeddedResource Include="$(AowIconDir)/macos/256.png">
+        <LogicalName>Aow.Platform.MacWindowIcon.png</LogicalName>
+      </EmbeddedResource>
     </ItemGroup>
   </Target>
   <!-- Native libraries built by vcpkg from the repository's vcpkg.json (README, "Native libraries").
        They are copied next to the game when present. Without them the port runs silent. -->
   <PropertyGroup>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">x64-windows</AowVcpkgTriplet>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">x64-linux-dynamic</AowVcpkgTriplet>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">arm64-osx-dynamic</AowVcpkgTriplet>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">x64-osx-dynamic</AowVcpkgTriplet>
+    <!-- The SDK removes the executable RID from RID-independent project references. -->
+    <_AowMusicRid Condition="'$(AowTargetRid)' != ''">$(AowTargetRid)</_AowMusicRid>
+    <_AowMusicRid Condition="'$(_AowMusicRid)' == ''">$(RuntimeIdentifier)</_AowMusicRid>
+    <_AowMusicRid Condition="'$(_AowMusicRid)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</_AowMusicRid>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'win-arm64'">arm64-windows</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'win-x64'">x64-windows</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'linux-arm64'">arm64-linux-dynamic</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'linux-x64'">x64-linux-dynamic</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'osx-arm64'">arm64-osx-dynamic</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'osx-x64'">x64-osx-dynamic</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == ''">none</AowVcpkgTriplet>
     <AowVcpkgInstalled>$(MSBuildThisFileDirectory)../../vcpkg_installed/$(AowVcpkgTriplet)/</AowVcpkgInstalled>
   </PropertyGroup>
   <ItemGroup>
     <None Include="$(AowVcpkgInstalled)bin/*.dll" Exclude="$(AowVcpkgInstalled)bin/yasm*.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" LinkBase="." />
     <None Include="$(AowVcpkgInstalled)lib/*.so*" CopyToOutputDirectory="PreserveNewest" Visible="false" LinkBase="." />
     <None Include="$(AowVcpkgInstalled)lib/*.dylib" CopyToOutputDirectory="PreserveNewest" Visible="false" LinkBase="." />
+    <None Update="$(AowVcpkgInstalled)bin/*.dll;$(AowVcpkgInstalled)lib/*.so*;$(AowVcpkgInstalled)lib/*.dylib"
+          Condition="'$(IncludeNativeLibrariesForSelfExtract)' != 'true' and '$(IncludeAllContentForSelfExtract)' != 'true'"
+          ExcludeFromSingleFile="true" />
   </ItemGroup>
 </Project>

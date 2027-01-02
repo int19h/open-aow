@@ -62,7 +62,8 @@ public sealed record SeatClosedGoal(SeatGroup Group, SeatGoalKind Kind, SeatTarg
 
 /// <summary>Gives a group a goal. Nobody moves for the order itself: each end of a turn works on the goal.</summary>
 /// <param name="unitCount">The count of the units that the view showed in the place.</param>
-internal sealed class SeatGoalOffer(string handle, string subject, SeatGoalKind goal, SeatTarget target, int unitCount, IReadOnlyList<SeatUnit> units) : SeatOffer(handle)
+/// <param name="takesIceRisk">Whether a day of the way can end on magic ice that melts under the units.</param>
+internal sealed class SeatGoalOffer(string handle, string subject, SeatGoalKind goal, SeatTarget target, int unitCount, IReadOnlyList<SeatUnit> units, bool takesIceRisk = false) : SeatOffer(handle)
 {
     public override IReadOnlyList<SeatUnit> Units => units;
 
@@ -74,11 +75,16 @@ internal sealed class SeatGoalOffer(string handle, string subject, SeatGoalKind 
 
     public int UnitCount => unitCount;
 
+    public bool TakesIceRisk => takesIceRisk;
+
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.GoalDescription, string.Join(", ", values: units.Select(static unit => unit.Name)), SeatGoals.WordOf(goal), target.Name);
 
-    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units) => scout.FindUnits(units) is null
-        ? SeatText.UnitsAreGone
-        : scout.FindClosedGoal(goal, target: target, units: units) is { } closed ? Format(SeatText.GoalIsClosed, closed.Reason) : null;
+    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
+        => SeatUnits.Find(scout.Map, seat: scout.Seat, units: units) is not { Sprite.Army: var army, Units: var selection }
+            ? SeatText.UnitsAreGone
+            : scout.FindClosedGoal(goal, target: target, units: units) is { } closed
+            ? Format(SeatText.GoalIsClosed, closed.Reason)
+            : takesIceRisk || goal == SeatGoalKind.Explore ? null : SeatIceRules.ProblemOf(scout, army: army, group: selection, units: units, target: target, entersTarget: goal == SeatGoalKind.Take);
 
     // The turn already waited once for another order when this goal ended. A program that gives it again loses no day.
     internal override bool HoldsTurn(SeatScout scout, IReadOnlyList<SeatUnit> units) => scout.FindClosedGoal(goal, target: target, units: units) is null;
@@ -86,7 +92,7 @@ internal sealed class SeatGoalOffer(string handle, string subject, SeatGoalKind 
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {
         scout.TakeUnits(units);
-        scout.Keep(new SeatJourney { Group = new SeatGroup(units), Target = target, Place = scout.FindUnits(units)!.Value, KnownArmies = scout.KnownArmies(), Goal = new SeatGoal(goal, AgreedCount: unitCount) });
+        scout.Keep(new SeatJourney { Group = new SeatGroup(units), Target = target, Place = scout.FindUnits(units)!.Value, KnownArmies = scout.KnownArmies(), Goal = new SeatGoal(goal, AgreedCount: unitCount), TakesIceRisk = takesIceRisk });
         return SeatProgress.Done(SeatText.GoalStands);
     }
 
@@ -123,6 +129,8 @@ internal static class SeatGoals
     public static SeatJourney Renew(SeatJourney journey) => journey with
     {
         StopReason = null,
+        StopContact = null,
+        StopEnd = "",
         IsStopShown = false,
         IsStopReported = false,
         WalkedDay = null,
@@ -152,7 +160,8 @@ internal static class SeatGoals
             }
 
             SeatWalker walker = SeatWalker.Of(army, units: units);
-            if (land.FindRoute(army.Location, walker: walker, isGoal: field => field != army.Location && land.IsFree(field) && land.IsEdgeOfKnownLand(field)) is not { Steps: [.., var last] })
+            SeatWayEnd edge = new(field => field != army.Location && land.IsFree(field) && land.IsEdgeOfKnownLand(field), entries: []);
+            if (land.FindWay(army.Location, walker: walker, end: edge) is not { Route.Steps: [.., var last] })
             {
                 Stop(scout, journey: journey, stop: land.HasWay(army.Location, walker: walker, isGoal: field => field != army.Location && land.IsEdgeOfKnownLand(field))
                     ? new SeatStop(SeatStopKind.WayBlocked, Text: SeatText.WayIsBlocked)
@@ -230,7 +239,7 @@ internal static class SeatGoals
         }
         else
         {
-            scout.Keep(journey with { IsUnderWay = false, StopReason = stop.Text, IsStopShown = false, IsStopReported = false, Goal = goal with { StoppedDay = day } });
+            scout.Keep(journey with { IsUnderWay = false, StopReason = stop.Text, StopContact = stop.Contact, StopEnd = "", IsStopShown = false, IsStopReported = false, Goal = goal with { StoppedDay = day } });
         }
     }
 
@@ -242,11 +251,14 @@ internal static class SeatGoals
         {
             SeatStopKind.PlaceGone => site is null or { IsRazed: true },
             SeatStopKind.Treaty => site is not null && (IsProtected(site.Owner) || scout.Contacts.Any(contact => contact.IsSeen && site.Fields.Contains(contact.Place) && IsProtected(contact.Player))),
-            SeatStopKind.Wall => site is { HasWalls: true } && site.Owner == closed.Target.Owner && !scout.SeesEmpty(site),
+            SeatStopKind.Wall => site is { HasWalls: true } && site.Owner == closed.Target.Owner && !(scout.SeesEmpty(site) && GetInside(site)),
             SeatStopKind.NoWay or SeatStopKind.NothingToExplore => !HasWay(site?.Fields ?? [closed.Target.Place]),
             SeatStopKind.Other or SeatStopKind.EnemyNear or SeatStopKind.UnitsApart or SeatStopKind.WayBlocked or SeatStopKind.WayLonger or SeatStopKind.NewOwner or SeatStopKind.PreyGone
-                or SeatStopKind.Stronger or SeatStopKind.BattleWithoutWinner or SeatStopKind.Movement or _ => throw new InvalidOperationException($"{closed.Stop} ends no goal at once."),
+                or SeatStopKind.Stronger or SeatStopKind.Ice or SeatStopKind.BattleWithoutWinner or SeatStopKind.Movement or _ => throw new InvalidOperationException($"{closed.Stop} ends no goal at once."),
         };
+
+        bool GetInside(SeatSite town)
+            => SeatUnits.Find(scout.Map, seat: scout.Seat, units: units) is { Sprite.Army.Units: var all, Units: var selection } && scout.FindWallOutlook(town, units: [.. all.Where(selection.Contains)]) is { HasBattle: true };
 
         bool IsProtected(int? player) => player is { } owner && owner != scout.Seat.Index && !scout.IsHostile(owner);
 

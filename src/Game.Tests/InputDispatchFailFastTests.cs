@@ -15,7 +15,7 @@ public sealed class InputDispatchFailFastTests
         using IDisposable isolation = InputFault.IsolateForTests();
         string directory = Path.Combine(AppContext.BaseDirectory, "probe-temp", Guid.NewGuid().ToString("N"));
         HeadlessDisplayHost host = new(directory);
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => host.Wheel(y: 1, direction: 0, x: 0, yPosition: 0, sink: new ThrowingSink()));
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => host.Wheel(y: 1, x: 0, yPosition: 0, sink: new ThrowingSink()));
         Assert.Equal("wheel", error.Message);
         Assert.False(InputFault.StateUnknown);
     }

@@ -576,7 +576,7 @@ public sealed class BookSmallLayoutTests
         return pixels;
     }
 
-    private static SpellBook OpenSpellBook(MainForm form)
+    internal static SpellBook OpenSpellBook(MainForm form)
     {
         for (int i = 0; i < 60 && form.UI.Engine.StrategicMapOrNull is null; i++)
         {
@@ -604,7 +604,7 @@ public sealed class BookSmallLayoutTests
         form.UI.SpellBook.ShowCasting(activation);
     }
 
-    private static WorldMap OpenCampaignBook(MainForm form)
+    internal static WorldMap OpenCampaignBook(MainForm form)
     {
         TitleSceneSizeTests.Step(form);
         form.UI.TitleScene.HideScene();
@@ -619,7 +619,7 @@ public sealed class BookSmallLayoutTests
         return worldMap;
     }
 
-    private static CampaignTransferDialog OpenTransferScreen(MainForm form)
+    internal static CampaignTransferDialog OpenTransferScreen(MainForm form)
     {
         WorldMap worldMap = OpenCampaignBook(form);
         worldMap.Book.Visible = false;

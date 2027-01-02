@@ -66,7 +66,7 @@ public sealed class SeatOrder(SeatOffer offer, IReadOnlyList<SeatUnit> units)
 }
 
 /// <summary>A reply that fits its view: the orders in the order in which they run and the reason in one sentence.</summary>
-public sealed class SeatReply(string request, string why, IReadOnlyList<SeatOrder> orders, bool isDefault = false, SeatUsage? usage = null)
+public sealed class SeatReply(string request, string why, IReadOnlyList<SeatOrder> orders, bool isDefault = false, SeatUsage? usage = null, string? notes = null)
 {
     public string Request => request;
 
@@ -76,6 +76,9 @@ public sealed class SeatReply(string request, string why, IReadOnlyList<SeatOrde
     public string Why => why;
 
     public IReadOnlyList<SeatOrder> Orders => orders;
+
+    /// <summary>What the seat writes down for its next views, or null when its old notes stay.</summary>
+    public string? Notes => notes;
 
     /// <summary>What the program paid for it, as it says itself, or null.</summary>
     public SeatUsage? Usage => usage;
@@ -90,6 +93,9 @@ internal sealed class SeatReplyDocument
 
     public required string Why { get; init; }
 
+    /// <summary>What the next views show as the notes of the seat. Left out or empty, the old notes stay.</summary>
+    public string? Notes { get; init; }
+
     /// <summary>What the program paid for this reply, when it says so.</summary>
     public SeatUsage? Usage { get; init; }
 
@@ -97,14 +103,17 @@ internal sealed class SeatReplyDocument
     {
         public required string Offer { get; init; }
 
-        /// <summary>The unit numbers of the view. Left out, every unit of the army.</summary>
+        /// <summary>The unit numbers of the view. Left out, every unit of the army that an earlier order does not dismiss.</summary>
         public IReadOnlyList<int>? Units { get; init; }
 
         /// <summary>The numbers of the choices for an offer that has some. A number can stand there twice.</summary>
         public IReadOnlyList<int>? Choices { get; init; }
     }
 
-    /// <summary>The orders of the view that the reply names, or why the reply is refused.</summary>
+    /// <summary>
+    /// The orders of the view that the reply names, or why the reply is refused. A name that the view does not have stays
+    /// in the reply as an order that is refused alone.
+    /// </summary>
     public (SeatReply? Reply, string? Refusal) Bind(SeatView view)
     {
         if (Orders.Count == 0)
@@ -115,14 +124,25 @@ internal sealed class SeatReplyDocument
         List<SeatOrder> orders = [];
         for (int i = 0; i < Orders.Count; i++)
         {
-            if (Orders[i] is not { } order || view.FindOffer(order.Offer) is not { } offer)
+            if (Orders[i] is not { } order)
             {
-                return (null, Refusal: Text(SeatText.UnknownOffer, i + 1, Orders[i]?.Offer ?? "null"));
+                return (null, Refusal: Text(SeatText.UnknownOffer, i + 1, "null"));
             }
 
             if (orders.Exists(static earlier => earlier.Offer.EndsTurn))
             {
                 return (null, Refusal: Text(SeatText.OrdersAfterEnd, i + 1));
+            }
+
+            // One wrong name costs this order and not the turn.
+            if (view.FindOffer(order.Offer) is not { } offer)
+            {
+                if (!orders.Exists(earlier => earlier.Offer.Handle == order.Offer))
+                {
+                    orders.Add(new SeatOrder(new SeatUnknownOffer(order.Offer), units: []));
+                }
+
+                continue;
             }
 
             if (offer.IsAlone && Orders.Count != 1)
@@ -146,7 +166,7 @@ internal sealed class SeatReplyDocument
                 return (null, Refusal: Text(offer.ChoiceCount == 0 ? SeatText.NoChoicesExpected : SeatText.UnknownChoice, i + 1, offer.Handle, offer.ChoiceCount - 1));
             }
 
-            IReadOnlyList<int> numbers = order.Units ?? [.. Enumerable.Range(0, count: offer.Units.Count)];
+            IReadOnlyList<int> numbers = order.Units ?? [.. Enumerable.Range(0, count: offer.Units.Count).Where(number => !HasLeft(offer.Units[number]))];
             for (int j = 0; j < numbers.Count; j++)
             {
                 if (numbers[j] < 0 || numbers[j] >= offer.Units.Count || numbers.Take(j).Contains(numbers[j]))
@@ -163,7 +183,7 @@ internal sealed class SeatReplyDocument
 
             foreach (SeatUnit unit in units)
             {
-                if (orders.Exists(earlier => earlier.Units.Contains(unit)))
+                if (HasLeft(unit) || orders.Exists(earlier => earlier.Units.Contains(unit)))
                 {
                     return (null, Refusal: Text(SeatText.UnitHasOrder, i + 1, unit.Name));
                 }
@@ -172,7 +192,12 @@ internal sealed class SeatReplyDocument
             orders.Add(new SeatOrder(choices.Count == 0 ? offer : offer.Choose(choices), units: units));
         }
 
-        return (new SeatReply(Request, why: Why, orders: orders, usage: Usage), Refusal: null);
+        // A reply that only ends the turn beside its wrong names has nothing to run, and the program tries again.
+        return orders.FindIndex(static order => order.Offer is SeatUnknownOffer) is >= 0 and var unknown && orders.TrueForAll(static order => order.Offer is SeatUnknownOffer || order.Offer.EndsTurn)
+            ? (null, Refusal: Text(SeatText.UnknownOffer, unknown + 1, orders[unknown].Offer.Handle))
+            : (new SeatReply(Request, why: Why, orders: orders, usage: Usage, notes: Notes), Refusal: null);
+
+        bool HasLeft(SeatUnit unit) => orders.Exists(earlier => earlier.Offer.LeavingUnit == unit.Id);
     }
 
     /// <summary>Reads the text of a reply, or says why it is not one. The usage of a broken reply counts too, as far as it can be read.</summary>

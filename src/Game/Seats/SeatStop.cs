@@ -42,6 +42,10 @@ public enum SeatStopKind
     [JsonStringEnumMemberName("moved")]
     PreyGone,
 
+    /// <summary>A day of the way ends on magic ice that can melt under the units.</summary>
+    [JsonStringEnumMemberName("ice")]
+    Ice,
+
     /// <summary>More units stand there than the view showed.</summary>
     [JsonStringEnumMemberName("stronger")]
     Stronger,
@@ -61,7 +65,8 @@ public enum SeatStopKind
 }
 
 /// <summary>Why units do not go on.</summary>
-internal readonly record struct SeatStop(SeatStopKind Kind, string Text);
+/// <param name="Contact">The number of the army that stopped them, or null for another reason.</param>
+internal readonly record struct SeatStop(SeatStopKind Kind, string Text, int? Contact = null);
 
 internal static class SeatStopKindExtensions
 {

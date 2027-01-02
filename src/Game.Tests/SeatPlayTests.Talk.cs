@@ -34,7 +34,7 @@ public sealed class SeatPlayTalkTests(ITestOutputHelper output) : SeatPlayTestBa
         Assert.Equal(price, actual: offer.Parley.Gold);
         string enemy = offer.Parley.Name;
         Assert.Contains(facts, line => line.StartsWith($"{enemy} ", comparisonType: StringComparison.Ordinal) && line.Contains($", ready to talk for {price} gold: 2 ", comparisonType: StringComparison.Ordinal));
-        Assert.Contains(facts, line => line.StartsWith($"{name}.talk.{enemy} today, cost ", comparisonType: StringComparison.Ordinal) && line.EndsWith($", {price} gold, joins: 2 {talkers.Army.Units[0].GetName()}", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(facts, line => line.StartsWith($"{name}.talk.{enemy} today, cost ", comparisonType: StringComparison.Ordinal) && line.EndsWith($", {price} gold, all join", comparisonType: StringComparison.Ordinal));
 
         // A seat that cannot pay has no offer, and it reads what it has to save.
         int gold = player.Gems;

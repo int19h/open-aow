@@ -9,7 +9,7 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Rtl;
 
-using static Aow.Rtl.DelphiTextCompare;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Magic.Abilities;
 
@@ -47,7 +47,7 @@ public class DispelMagicAbility : TouchAbility
     {
         string result = GetLevelName(GetLevel(owner));
         return owner is not null && !GetEnabled(owner)
-            ? $"{result} ({LowerCase(AbilityRules.TranslateResourceString(Engine, text: GameText.UsedText))})"
+            ? $"{result} ({ShownCase.Lower(AbilityRules.TranslateResourceString(Engine, text: GameText.UsedText))})"
             : result;
     }
 

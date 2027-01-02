@@ -17,6 +17,8 @@ namespace Aow.Game.Magic.Spells;
 
 public class TownQuake : CityTargetSpell
 {
+    public override SpellPurpose Purpose => SpellPurpose.Raid;
+
     // CitySpells.pas:848. The chance, out of this roll, that the quake tears the wall down.
     private const int WallCollapseRoll = 10;
     private const int WallCollapseChance = 7;

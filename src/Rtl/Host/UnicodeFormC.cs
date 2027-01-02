@@ -31,6 +31,19 @@ internal static partial class UnicodeFormC
         return text;
     }
 
+    /// <summary>The letters alone: each one is taken apart, and its marks go.</summary>
+    public static string WithoutMarks(string text)
+    {
+        List<int> letters = [];
+        foreach (Rune letter in text.EnumerateRunes())
+        {
+            Decompose(letter.Value, into: letters);
+        }
+
+        _ = letters.RemoveAll(static code => CombiningClass(code) != 0);
+        return Encode(letters);
+    }
+
     private static string Apply(string text)
     {
         List<int> decomposed = [];
