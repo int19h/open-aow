@@ -348,7 +348,7 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
         List<(SeatSpellTarget Target, int Cost)> bridges = [];
         foreach (Army army in _scout.Player.Armies.Where(army => army.FindArmyHexSprite() is not null && army.Location.MapLevel == home.MapLevel && SeatScout.Distance(army.Location, second: home) <= BridgeReach).OrderBy(static army => SeatGroup.Of(army).Number))
         {
-            SeatWalker walker = SeatWalker.Of(army, units: TroopSelection.All(army));
+            SeatWalker walker = _land.WalkerOf(army);
             if (walker.PointsEachDay <= 0 || walker.IsSafeOnIce)
             {
                 continue;

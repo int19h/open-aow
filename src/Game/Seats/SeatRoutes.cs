@@ -35,6 +35,10 @@ internal sealed class SeatLand
     private int _mark;
     private bool[]? _edges;
 
+    // Each army of a view asks for many ends, so its walker and its search stay.
+    private readonly Dictionary<MapCoordinate, SeatWalker> _walkers = [];
+    private readonly Dictionary<MapCoordinate, SafeSearch> _safeSearches = [];
+
     public SeatLand(SeatScout scout)
     {
         _scout = scout;
@@ -195,35 +199,15 @@ internal sealed class SeatLand
             void Enter(int target, bool isFree, int number)
             {
                 SeatGround ground = _ground[target];
-                if (walker.AvoidsMagicIce && ground.IsMagicIce)
-                {
-                    return;
-                }
-
                 int step = walker.CostOf(ground);
                 if (step == MovePoints.Impassable && left is { } frozen && ground.Frozen is { } ice && SeatScout.Distance(frozen, second: PlaceOf(target)) == 1)
                 {
                     step = walker.CostOf(ice);
                 }
 
-                if (step == MovePoints.Impassable || (!ignoresArmies && walker.IsHarmedOn(ground)))
+                if (step == MovePoints.Impassable || (!ignoresArmies && !IsOpen(target, walker: walker)))
                 {
                     return;
-                }
-
-                if (!ignoresArmies)
-                {
-                    switch (_standings[target])
-                    {
-                        case Standing.Closed:
-                        case Standing.OwnTransport when !walker.IsTransport:
-                            return;
-                        case Standing.Free:
-                        case Standing.OwnArmy:
-                        case Standing.OwnTransport:
-                        default:
-                            break;
-                    }
                 }
 
                 int targetSide = walker.FreezesWater && number != 0 ? ((number + (HexGeometry.NeighborCount / 2) - 1) % HexGeometry.NeighborCount) + 1 : 0;
@@ -231,6 +215,21 @@ internal sealed class SeatLand
             }
         }
     }
+
+    /// <summary>The whole army as a walker, the same one each time.</summary>
+    public SeatWalker WalkerOf(Army army)
+    {
+        if (!_walkers.TryGetValue(army.Location, out SeatWalker? walker))
+        {
+            _walkers.Add(army.Location, value: walker = SeatWalker.Of(army, units: TroopSelection.All(army)));
+        }
+
+        return walker;
+    }
+
+    // Whether nobody who stands on the field and nothing that lies there holds the walker up.
+    private bool IsOpen(int field, SeatWalker walker)
+        => !walker.IsHarmedOn(_ground[field]) && _standings[field] is var standing && standing != Standing.Closed && (standing != Standing.OwnTransport || walker.IsTransport);
 
     /// <summary>The way to the last field that <see cref="Search"/> gave to its visitor.</summary>
     public SeatRoute RouteTo(MapCoordinate target)
@@ -254,7 +253,7 @@ internal sealed class SeatLand
     /// <summary>
     /// The way of a group to its end, or null without one. Every text and every order takes its way from here, so they agree
     /// about the day, the fields and the risk. It is the cheapest way. When a day of it can end on ice that melts under the
-    /// walker, a way takes its place that ends beside the ice, or else one around all magic ice.
+    /// walker, the soonest way without such a night takes its place, and the cheapest one stays beside it when it is sooner.
     /// </summary>
     /// <param name="cheapest">The cheapest way when the caller has it from a search for several ends, or null.</param>
     public SeatWay? FindWay(MapCoordinate source, SeatWalker walker, SeatWayEnd end, SeatRoute? cheapest = null)
@@ -265,21 +264,21 @@ internal sealed class SeatLand
         }
 
         SeatRoute first = WithEntry(route, walker: walker, fields: end.Entries);
-        if (first.FindUnsafeNight(walker) is not { } night)
+        SeatWay way = new(first, UnsafeNight: first.FindUnsafeNight(walker));
+        return !way.NeedsRisk || FindSafeRoute(source, walker: walker, end: end) is not { } safe
+            ? way
+            : new SeatWay(safe, UnsafeNight: null, Sooner: way.Plan(walker)!.Value.NightCount < safe.Plan(walker)!.Value.NightCount ? way : null);
+    }
+
+    // The soonest way without a night on ice that can melt under the walker, or null. One search answers for all ends of a walker.
+    private SeatRoute? FindSafeRoute(MapCoordinate source, SeatWalker walker, SeatWayEnd end)
+    {
+        if (!_safeSearches.TryGetValue(source, out SafeSearch? search) || search.Walker != walker)
         {
-            return new SeatWay(first, UnsafeNight: null);
+            _safeSearches[source] = search = new SafeSearch(this, source: source, walker: walker);
         }
 
-        foreach ((SeatWalker other, Predicate<MapCoordinate> isEnd) in new (SeatWalker, Predicate<MapCoordinate>)[] { (walker, field => end.IsEnd(field) && !_ground[IndexOf(field)].IsMagicIce), (walker.AroundMagicIce(), end.IsEnd) })
-        {
-            if (FindCheapestRoute(source, walker: other, isGoal: isEnd) is { } detour && WithEntry(detour, walker: walker, fields: end.Entries) is var way
-                && way.FindUnsafeNight(walker) is null && way.Plan(walker) is { } plan && (!end.IsToday || plan.NightCount == 0))
-            {
-                return new SeatWay(way, UnsafeNight: null);
-            }
-        }
-
-        return new SeatWay(first, UnsafeNight: night);
+        return search.Find(end);
     }
 
     /// <summary>Whether the walker has a way to a field that fits, past the armies that stand in between.</summary>
@@ -343,6 +342,122 @@ internal sealed class SeatLand
     private int IndexOf(MapCoordinate field) => (field.MapLevel * _levelSize) + (field.Y * _width) + field.X;
 
     private MapCoordinate PlaceOf(int field) => new(field % _levelSize % _width, Y: field % _levelSize / _width, MapLevel: field / _levelSize);
+
+    /// <summary>
+    /// The fields that a walker reaches without a night on ice that can melt under it, the soonest first. The search knows
+    /// the day and the movement that is left of it at each field, and on a field that is safe for the night the walker can
+    /// wait for the next day. A field counts again only with more movement left. Less of it on a later day is never better,
+    /// because ice gets no safer.
+    /// </summary>
+    private sealed class SafeSearch
+    {
+        private readonly SeatLand _land;
+        private readonly MapCoordinate _source;
+        private readonly List<(int Field, int Origin, int Day, int Points)> _stops = [];
+        private readonly List<int> _reached = [];
+        private readonly Dictionary<int, int> _mostPoints = [];
+        private readonly PriorityQueue<int, (int Day, int NegativePoints, int Number)> _open = new();
+
+        public SafeSearch(SeatLand land, MapCoordinate source, SeatWalker walker)
+        {
+            (_land, _source, Walker) = (land, source, walker);
+            Open(land.IndexOf(source), origin: 0, day: 0, points: walker.PointsToday);
+        }
+
+        public SeatWalker Walker { get; }
+
+        /// <summary>The soonest way to the end, or null.</summary>
+        public SeatRoute? Find(SeatWayEnd end)
+        {
+            for (int i = 0; i < _reached.Count || Advance(); i++)
+            {
+                (int field, _, int day, _) = _stops[_reached[i]];
+                if (end.IsToday && day != 0)
+                {
+                    return null;
+                }
+
+                if (end.IsEnd(_land.PlaceOf(field)) && _land.WithEntry(RouteOf(_reached[i]), walker: Walker, fields: end.Entries) is var route && route.Plan(Walker)?.NightCount <= day)
+                {
+                    return route;
+                }
+            }
+
+            return null;
+        }
+
+        // Reaches the next field and opens the ones around it.
+        private bool Advance()
+        {
+            int number;
+            do
+            {
+                if (!_open.TryDequeue(out number, priority: out _))
+                {
+                    return false;
+                }
+            }
+            while (_stops[number].Points < _mostPoints[_stops[number].Field]);
+
+            _reached.Add(number);
+            (int field, _, int day, int points) = _stops[number];
+            MapCoordinate place = _land.PlaceOf(field);
+            if ((number == 0 || _land._standings[field] == Standing.Free) && _land.IsSafeNight(place, nightCount: day))
+            {
+                Open(field, origin: number, day: day + 1, points: Walker.PointsEachDay);
+            }
+
+            for (int i = 1; i <= HexGeometry.NeighborCount; i++)
+            {
+                if (NeighborOf(place, number: i) is var neighbor && _land.IsOnMap(neighbor))
+                {
+                    Enter(_land.IndexOf(neighbor), isFree: false);
+                }
+            }
+
+            foreach (FieldLink link in _land._links[field])
+            {
+                Enter(_land.IndexOf(link.Target), isFree: link.IsFree);
+            }
+
+            return true;
+
+            void Enter(int target, bool isFree)
+            {
+                int step = Walker.CostOf(_land._ground[target]), cost = isFree ? 0 : step;
+                if (step != MovePoints.Impassable && cost <= points && _land.IsOpen(target, walker: Walker))
+                {
+                    Open(target, origin: number, day: day, points: points - cost);
+                }
+            }
+        }
+
+        private void Open(int field, int origin, int day, int points)
+        {
+            if (!_mostPoints.TryGetValue(field, out int known) || known < points)
+            {
+                _mostPoints[field] = points;
+                _open.Enqueue(_stops.Count, priority: (day, -points, _stops.Count));
+                _stops.Add((field, origin, day, points));
+            }
+        }
+
+        private SeatRoute RouteOf(int number)
+        {
+            List<SeatRouteStep> steps = [];
+            for (; number != 0; number = _stops[number].Origin)
+            {
+                (int field, int origin, _, int points) = _stops[number];
+                if (field != _stops[origin].Field)
+                {
+                    steps.Add(new SeatRouteStep(_land.PlaceOf(field), Cost: _stops[origin].Points - points, IsOccupied: _land._standings[field] != Standing.Free));
+                }
+            }
+
+            steps.Reverse();
+            return new SeatRoute(_source, Steps: steps, IsSafeNight: _land.IsSafeNight);
+        }
+    }
 }
 
 /// <summary>How a group moves: the movement for today and for a day, and what each ground costs.</summary>
@@ -374,9 +489,6 @@ internal sealed class SeatWalker
     /// <summary>Whether a night on melting ice costs the walker no unit, or the seat takes that risk. The ice under a unit that freezes water does not melt while it lives.</summary>
     public bool IsSafeOnIce { get; private init; } = true;
 
-    /// <summary>Whether the search goes around magic ice.</summary>
-    public bool AvoidsMagicIce { get; private init; }
-
     /// <summary>Units of an own army.</summary>
     /// <param name="takesIceRisk">Whether the seat said that a day can end on magic ice that melts under the units.</param>
     public static SeatWalker Of(Army army, TroopSelection units, bool takesIceRisk = false)
@@ -393,14 +505,8 @@ internal sealed class SeatWalker
         };
     }
 
-    /// <summary>The same walker for a search around magic ice.</summary>
-    public SeatWalker AroundMagicIce() => Copy(isSafeOnIce: IsSafeOnIce, avoidsMagicIce: true);
-
     /// <summary>The same walker when the seat takes the risk of a night on melting ice.</summary>
-    public SeatWalker TakingIceRisk() => Copy(isSafeOnIce: true, avoidsMagicIce: AvoidsMagicIce);
-
-    private SeatWalker Copy(bool isSafeOnIce, bool avoidsMagicIce)
-        => new(in _table, harm: _harm) { PointsToday = PointsToday, PointsEachDay = PointsEachDay, IsTransport = IsTransport, FreezesWater = FreezesWater, IsSafeOnIce = isSafeOnIce, AvoidsMagicIce = avoidsMagicIce };
+    public SeatWalker TakingIceRisk() => new(in _table, harm: _harm) { PointsToday = PointsToday, PointsEachDay = PointsEachDay, IsTransport = IsTransport, FreezesWater = FreezesWater };
 
     /// <summary>A foreign army as the seat saw it. Hazards do not hold it up here, because the seat does not know that they do.</summary>
     public static SeatWalker Of(SeatContact contact)
@@ -461,8 +567,12 @@ internal sealed class SeatWayEnd(Predicate<MapCoordinate> isEnd, IReadOnlyList<M
 /// <summary>The way of a group.</summary>
 /// <param name="Route">The fields of it, with the one that the units attack or talk to at its end.</param>
 /// <param name="UnsafeNight">The first night that the units can spend on ice that melts under them, or null.</param>
-internal sealed record SeatWay(SeatRoute Route, (MapCoordinate Place, int NightCount)? UnsafeNight)
+/// <param name="Sooner">A way with such a night that arrives on an earlier day than this one, or null.</param>
+internal sealed record SeatWay(SeatRoute Route, (MapCoordinate Place, int NightCount)? UnsafeNight, SeatWay? Sooner = null)
 {
+    /// <summary>The ways that the seat chooses from: this one, and the one that is sooner.</summary>
+    public IReadOnlyList<SeatWay> Choices => Sooner is { } sooner ? [this, sooner] : [this];
+
     public bool NeedsRisk => UnsafeNight is not null;
 
     /// <summary>Whether the units stand where the way ends.</summary>
@@ -494,17 +604,12 @@ internal sealed record SeatRoute(MapCoordinate Source, IReadOnlyList<SeatRouteSt
     /// <returns>The count of the steps of today and the count of the nights before the arrival, or null when a day has no room to stop.</returns>
     public (int TodayCount, int NightCount)? Plan(SeatWalker walker) => Nights(walker, isSafeOnIce: walker.IsSafeOnIce) is { } nights ? (nights[0].StepCount, nights.Count - 1) : null;
 
-    /// <summary>The first night on ice that can melt under the walker, when no plan does without one, or null.</summary>
+    /// <summary>The first night on ice that can melt under the walker, when it goes as far as it can each day, or null.</summary>
     public (MapCoordinate Place, int NightCount)? FindUnsafeNight(SeatWalker walker)
-    {
-        if (walker.IsSafeOnIce || Nights(walker, isSafeOnIce: false) is not null || Nights(walker, isSafeOnIce: true) is not { } nights)
-        {
-            return null;
-        }
-
-        (int stepCount, int nightCount) = nights.First(night => PlacesAfter(night.StepCount).Any(place => !IsSafeNight(place, night.NightCount)));
-        return (PlacesAfter(stepCount).First(place => !IsSafeNight(place, nightCount)), nightCount);
-    }
+        => walker.IsSafeOnIce || Nights(walker, isSafeOnIce: true) is not { } nights
+            ? null
+            : nights.SelectMany(night => PlacesAfter(night.StepCount).Select(place => (Place: place, night.NightCount))).Where(night => !IsSafeNight(night.Place, night.NightCount))
+                .Select(static night => ((MapCoordinate, int)?)night).FirstOrDefault();
 
     // The fields where the units can stand after so many steps. Before a fight or a talk nobody knows whether they get in.
     private MapCoordinate[] PlacesAfter(int stepCount) => stepCount != 0 && Steps[stepCount - 1].IsContested ? [PlaceAfter(stepCount - 1), PlaceAfter(stepCount)] : [PlaceAfter(stepCount)];

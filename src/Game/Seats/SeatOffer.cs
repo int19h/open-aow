@@ -325,7 +325,8 @@ internal sealed class SeatUnknownOffer(string handle) : SeatOffer(handle)
     /// <summary>The longest part of the name that the receipt repeats.</summary>
     private const int LongestName = 40;
 
-    public override string Subject => Handle;
+    // The name alone can be the one of a city or an army, and its other orders do not wait for this one.
+    public override string Subject => $"?{Handle}";
 
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.UnknownDescription, Handle.Length <= LongestName ? Handle : $"{Handle[..LongestName]}...");
 

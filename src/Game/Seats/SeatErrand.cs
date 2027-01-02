@@ -106,7 +106,10 @@ internal abstract class SeatMarch(SeatScout scout) : SeatErrand(scout)
         SeatWalker walker = SeatWalker.Of(sprite.Army, units: units, takesIceRisk: Journey.TakesIceRisk);
         SeatWayEnd end = EndOf(land, walker: walker);
         bool isThere = end.IsEnd(place);
-        if (isThere && end.Entries.Count == 0)
+        SeatWay? found = land.FindWay(place, walker: walker, end: end);
+
+        // Units on ice that can melt go on to an end without it when they have a safe way there.
+        if (isThere && end.Entries.Count == 0 && found is not { NeedsRisk: false, IsOver: false })
         {
             return Arrive();
         }
@@ -116,7 +119,7 @@ internal abstract class SeatMarch(SeatScout scout) : SeatErrand(scout)
             return SeatProgress.Stopped(stop);
         }
 
-        if (land.FindWay(place, walker: walker, end: end) is not { Route: var route } way)
+        if (found is not { Route: var route } way)
         {
             // Armies and hazards go away again. Without them the land itself says whether there is a way.
             IReadOnlyList<MapCoordinate> ends = Scout.FindSite(Journey.Target.Site)?.Fields ?? [Journey.Target.Place];

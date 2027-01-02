@@ -406,7 +406,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
 
     private void AddPlaces(Army army, string name, IReadOnlyList<SeatUnit> units)
     {
-        SeatWalker walker = SeatWalker.Of(army, units: TroopSelection.All(army));
+        SeatWalker walker = _land.WalkerOf(army);
         if (walker.PointsEachDay <= 0)
         {
             return;
@@ -555,8 +555,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
 
         void AddGoal(SeatGoalKind kind, SeatTarget target, string place)
         {
-            string handle = $"{name}.{SeatGoals.WordOf(kind)}{place}", problem = "";
-            bool takesRisk = false;
+            string handle = $"{name}.{SeatGoals.WordOf(kind)}{place}";
             if (kind != SeatGoalKind.Explore)
             {
                 // Units that get beside the place and not into it have no such goal.
@@ -565,31 +564,48 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
                     return;
                 }
 
-                if (SeatIceRules.ProblemOf(_scout, army: army, group: TroopSelection.All(army), way: way) is { } reason)
+                foreach (SeatWay choice in way.Choices)
                 {
-                    (handle, problem, takesRisk) = ($"{handle}{RiskEnd}", $" ({reason})", true);
+                    string? reason = SeatIceRules.ProblemOf(_scout, army: army, group: TroopSelection.All(army), way: choice);
+                    string soon = choice.NeedsRisk && way.Sooner is not null ? SeatView.Line($"there on day {_scout.Map.Day + choice.Plan(walker)!.Value.NightCount} and not on day {_scout.Map.Day + way.Plan(walker)!.Value.NightCount}. ") : "";
+                    Add(reason is null ? handle : $"{handle}{RiskEnd}", problem: reason is null ? "" : $" ({soon}{reason})", takesRisk: reason is not null);
                 }
             }
+            else
+            {
+                Add(handle, problem: "", takesRisk: false);
+            }
 
-            goals.Add($"{handle}{problem}");
-            _offers.Add(new SeatGoalOffer(handle, subject: name, goal: kind, target: target, unitCount: SeatGoals.CountInside(_scout, target: target), units: units, takesIceRisk: takesRisk));
+            void Add(string order, string problem, bool takesRisk)
+            {
+                goals.Add($"{order}{problem}");
+                _offers.Add(new SeatGoalOffer(order, subject: name, goal: kind, target: target, unitCount: SeatGoals.CountInside(_scout, target: target), units: units, takesIceRisk: takesRisk));
+            }
         }
 
         void AddGo(string handle, SeatTarget target, SeatWayEnd end, SeatRoute cheapest, string note = "", string next = "")
         {
-            if (_land.FindWay(source, walker: walker, end: end, cheapest: cheapest) is not { IsOver: false } way || way.Plan(walker) is not { } plan)
+            foreach (SeatWay way in _land.FindWay(source, walker: walker, end: end, cheapest: cheapest)?.Choices ?? [])
             {
-                return;
+                AddWay(way);
             }
 
-            SeatRoute route = way.Route;
-            string problem = SeatIceRules.ProblemOf(_scout, army: army, group: TroopSelection.All(army), way: way) is { } reason ? $". {reason}" : "";
+            void AddWay(SeatWay way)
+            {
+                if (way.IsOver || way.Plan(walker) is not { } plan)
+                {
+                    return;
+                }
 
-            MapCoordinate tonight = plan.TodayCount == 0 ? source : route.Steps[plan.TodayCount - 1].Place;
-            string arrival = plan.NightCount == 0 ? "today" : SeatView.Line($"day {_scout.Map.Day + plan.NightCount}, tonight {SeatView.PlaceText(tonight)}{IceText(tonight)}");
-            string order = way.NeedsRisk ? $"{handle}{RiskEnd}" : handle;
-            _lines.Add($"{order}{note} {arrival}{next}{CrossingText(army, route: route, walker: walker)}{CarrierText(army, fields: route.Steps.Select(static step => step.Place))}{_dangers.Text(tonight)}{problem}");
-            _offers.Add(new SeatGoOffer(order, subject: name, target: target, units: units, takesIceRisk: way.NeedsRisk));
+                SeatRoute route = way.Route;
+                string problem = SeatIceRules.ProblemOf(_scout, army: army, group: TroopSelection.All(army), way: way) is { } reason ? $". {reason}" : "";
+
+                MapCoordinate tonight = plan.TodayCount == 0 ? source : route.Steps[plan.TodayCount - 1].Place;
+                string arrival = plan.NightCount == 0 ? "today" : SeatView.Line($"day {_scout.Map.Day + plan.NightCount}, tonight {SeatView.PlaceText(tonight)}{IceText(tonight)}");
+                string order = way.NeedsRisk ? $"{handle}{RiskEnd}" : handle;
+                _lines.Add($"{order}{note} {arrival}{next}{CrossingText(army, route: route, walker: walker)}{CarrierText(army, fields: route.Steps.Select(static step => step.Place))}{_dangers.Text(tonight)}{problem}");
+                _offers.Add(new SeatGoOffer(order, subject: name, target: target, units: units, takesIceRisk: way.NeedsRisk));
+            }
         }
     }
 

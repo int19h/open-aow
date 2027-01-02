@@ -334,6 +334,15 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
         Assert.Equal([SeatOrderState.Done, SeatOrderState.Refused, SeatOrderState.Stopped], rival.States);
         Assert.Equal(("S99.9", SeatText.NoSuchOffer), (rival.Status.LastOrders[1].Offer, rival.Status.LastOrders[1].Reason));
 
+        // A wrong name that is only the subject of other orders does not stop them.
+        string subject = rival.Status.Offers.First(static offer => offer.StartsWith('S') && !offer.EndsWith(".stop", comparisonType: StringComparison.Ordinal)).Split('.')[0];
+        string build = rival.Status.Offers.First(offer => offer.StartsWith($"{subject}.", comparisonType: StringComparison.Ordinal) && !offer.EndsWith(".stop", comparisonType: StringComparison.Ordinal));
+        rival.Send(form, reply: Reply(request, orders: $$"""{"offer":"{{subject}}"},{"offer":"{{build}}"},{"offer":"END"}"""));
+        string second = request;
+        RunUntilQuiet(form, () => rival.Status.Request is { } next && next != second);
+        request = rival.Status.Request!;
+        Assert.Equal([SeatOrderState.Refused, SeatOrderState.Done, SeatOrderState.Stopped], rival.States);
+
         // A reply for another request is no try for this one.
         rival.Send(form, reply: Reply("7-00000000", orders: EndReply));
         rival.Send(form, reply: Reply(request, orders: """{"offer":"S99.9"}"""));

@@ -292,12 +292,32 @@ public sealed class SeatPlayIceTests(ITestOutputHelper output) : SeatPlayTestBas
         Assert.Contains(facts, line => line.StartsWith($"{name}.attack.", comparisonType: StringComparison.Ordinal) && !line.Contains(".risk", comparisonType: StringComparison.Ordinal));
         Assert.Contains(facts, line => line.StartsWith($"{name}.take.P{number}: ", comparisonType: StringComparison.Ordinal) && line.EndsWith($" {site.GetName()} ", comparisonType: StringComparison.Ordinal));
 
-        // With less movement today the units wait on the shore, and from the ice itself they have no safe night.
+        // A way beside the place goes past the fields of ice there and is not over before the land.
+        scout = Watch(map);
+        ArmyHexSprite sprite = army.FindArmyHexSprite()!;
+        SeatGoOffer go = Assert.Single(View().Offers.OfType<SeatGoOffer>(), offer => offer.Subject == name && offer.Target.Site == number);
+        SeatProgress progress = Carry(form, scout: scout, offer: go);
+        while (progress.State == SeatOrderState.Running)
+        {
+            RunUntilQuiet(form, () => !scout.Player.IsBusy);
+            progress = go.Continue(scout, units: go.Units, isWanted: true);
+        }
+
+        Assert.Equal(SeatOrderState.Done, actual: progress.State);
+        Assert.Equal(coast, actual: army.Location);
+        Put(map, sprite: sprite, place: shore);
+
+        // With less movement today the units wait on the shore. From the ice they go back to it for the night, and without
+        // the movement for that they have no safe night.
         army.Units[0].MovePoints = 20;
         facts = Facts(Watch(map));
         Assert.Contains(facts, line => line.StartsWith($"{name}.take.P{number}: ", comparisonType: StringComparison.Ordinal));
         Put(map, sprite: army.FindArmyHexSprite()!, place: row[0]);
         army.Units[0].MovePoints = 10;
+        facts = Facts(Watch(map));
+        Assert.Contains(facts, line => line.StartsWith($"{name}.go.P{number} ", comparisonType: StringComparison.Ordinal) && line.Contains($" day 2, tonight {SeatView.PlaceText(shore)}", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(facts, line => line.StartsWith($"{name}.take.P{number}: ", comparisonType: StringComparison.Ordinal));
+        army.Units[0].MovePoints = 3;
         facts = Facts(Watch(map));
         Assert.DoesNotContain(facts, line => line.StartsWith($"{name}.attack.", comparisonType: StringComparison.Ordinal));
         Assert.Contains(facts, line => line.StartsWith($"{name}.take.P{number}.risk: ", comparisonType: StringComparison.Ordinal));
@@ -384,6 +404,77 @@ public sealed class SeatPlayIceTests(ITestOutputHelper output) : SeatPlayTestBas
             return [.. rival.Status.View.Concat(rival.Status.Offers).SelectMany(line => handle.Matches(line)).Select(static match => match.Groups[1].Value).Distinct()];
         }
     });
+
+    /// <summary>
+    /// The straight way over the ice is the cheapest one and too long for the time that the ice is sure. A longer way goes
+    /// over land to a narrow place, and no night of it is on the ice. The view offers both, because the straight one is sooner.
+    /// </summary>
+    [InstalledCreateFact]
+    public Task ALongerWayWithoutANightOnTheIceHasThePlainWord() => RunAlone(static (form, rival) =>
+    {
+        string request = rival.WaitForRequest(form);
+        Press(form, button: ResumeButton);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        (MapCoordinate shore, MapCoordinate[] row, PlayerStructure site) = Strait(map, width: 15, isTown: true);
+        Army army = Raise(map, units: [NewWalker(map), NewWalker(map)], place: shore).Army;
+        Freeze(map, places: row, days: 4, caster: s_seat);
+        _ = PlantBank(map, shore: shore, row: row, caster: s_seat);
+        request = Wake(form, rival: rival, request: request);
+        string name = SeatGroup.Of(army).Name, number = Assert.Single(rival.Status.View, line => line.StartsWith('P') && line.Contains($" {SeatView.PlaceText(PlaceOf(site))}", comparisonType: StringComparison.Ordinal)).Split(' ')[0];
+        string go = $"{name}.go.{number}", take = $"{name}.take.{number}";
+        Assert.Matches(@" day 4, tonight \d+,\d+,0, over magic ice that can melt on day 3, unseen \d+$", LineOf(rival, start: go));
+        Assert.Matches(@" day 3, .*\. The way ends day 2 at \d+,\d+,0 on magic ice that can melt on day 3\. All units drown then\.$", LineOf(rival, start: $"{go}.risk"));
+        Assert.Matches($@" {Regex.Escape(take)} day 4[^;]*; {Regex.Escape(take)}\.risk day 3, a night on ice that can melt", LineOf(rival, start: number));
+        Assert.Contains($"{take}, {take}.risk (there on day 3 and not on day 4. The way ends day 2 at ", Assert.Single(rival.Status.View, line => line.StartsWith($"goals to choose {name}.", comparisonType: StringComparison.Ordinal)));
+        Assert.Equal(["", ".risk"], rival.Status.Offers.Where(offer => offer.StartsWith(take, comparisonType: StringComparison.Ordinal)).Select(offer => offer[take.Length..]));
+
+        // The end of the turn walks the longer way.
+        _ = EndTurn(form, rival: rival, request: request, orders: $$"""{"offer":"{{go}}"},""");
+        Assert.Equal((2, 2, TerrainType.Grass), (map.Day, army.Units.Count, TerrainAt(map, place: army.Location)));
+        Assert.Contains(" day 4, tonight ", LineOf(rival, start: go));
+    });
+
+    /// <summary>
+    /// Nobody knows how long the ice of somebody else holds. The units get to a narrow place with movement left for the
+    /// first field of ice, so only a night on the shore before it makes the way safe. The straight way is no sooner.
+    /// </summary>
+    [InstalledCreateFact]
+    public Task UnitsWaitOnTheShoreForADayThatIsLongEnoughForTheIce() => RunAlone(static (form, rival) =>
+    {
+        string request = rival.WaitForRequest(form);
+        Press(form, button: ResumeButton);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        (MapCoordinate shore, MapCoordinate[] row, PlayerStructure site) = Strait(map, width: 7);
+        Army army = Raise(map, units: [NewWalker(map)], place: shore).Army;
+        Freeze(map, places: row, days: 4, caster: s_enemy);
+        MapCoordinate end = PlantBank(map, shore: shore, row: row, caster: s_enemy);
+        request = Wake(form, rival: rival, request: request);
+        string go = WayOf(rival, army: SeatGroup.Of(army).Name, site: site);
+        Assert.Contains($" day 2, tonight {SeatView.PlaceText(end)}, over magic ice of unknown age that can melt tonight", LineOf(rival, start: go));
+        request = EndTurn(form, rival: rival, request: request, orders: $$"""{"offer":"{{go}}"},""");
+        Assert.Equal((2, end), (map.Day, army.Location));
+        _ = EndTurn(form, rival: rival, request: request);
+        Assert.Equal((3, 1, 1), (map.Day, army.Units.Count, SeatScout.Distance(army.Location, second: PlaceOf(site))));
+    });
+
+    /// <summary>Land beside a row of ice, two fields away and as long as the row but for four fields of ice at its end.</summary>
+    /// <returns>The last field of the land before the four.</returns>
+    private static MapCoordinate PlantBank(StrategicMap map, MapCoordinate shore, MapCoordinate[] row, PlayerId caster)
+    {
+        MapCoordinate[] bank = [.. row.Select(static place => place with { X = place.X - 2 })];
+        Plant(map, places: [.. bank[..^4], .. new[] { shore.Y, row[^1].Y + 1 }.SelectMany(y => new[] { new MapCoordinate(shore.X - 2, Y: y, MapLevel: 0), new MapCoordinate(shore.X - 1, Y: y, MapLevel: 0) })]);
+        Freeze(map, places: bank[^4..], days: 4, caster: caster);
+        return bank[^5];
+    }
+
+    private static void Plant(StrategicMap map, IReadOnlyList<MapCoordinate> places)
+    {
+        foreach (MapCoordinate place in places)
+        {
+            map.ClearTerrain(place.X, place.Y, mapLevel: 0, radius: 0, terrainType: null);
+            _ = map.ChangeTerrain(null, place.X, place.Y, mapLevel: 0, radius: 0, terrainType: TerrainType.Grass);
+        }
+    }
 
     private static IEnumerable<MapCoordinate> FieldsAround(PlayerStructure site) => Enumerable.Range(1, count: HexGeometry.NeighborCount)
         .Select(number => HexGeometry.CenterHexNumberToHex(site.HexX, site.HexY, hexNumber: number)).Select(static field => new MapCoordinate(field.X, Y: field.Y, MapLevel: 0));

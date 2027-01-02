@@ -75,12 +75,15 @@ internal sealed class SeatTownReach
         SeatTarget target = TargetOf(town);
         foreach (Arrival arrival in chosen.Index().OrderByDescending(static entry => entry.Item.HasLeader).ThenBy(static entry => entry.Index).Take(LongestArmyList).OrderBy(static entry => entry.Index).Select(static entry => entry.Item))
         {
-            string handle = SeatView.Line($"{arrival.Group.Name}.{SeatGoals.WordOf(SeatGoalKind.Take)}.P{town.Number}{(arrival.NeedsRisk ? SeatArmies.RiskEnd : "")}");
-            string day = arrival.NightCount == 0 ? "today" : SeatView.Line($"day {_scout.Map.Day + arrival.NightCount}");
             string strength = guards.Length == 0 ? "" : $", {SeatDangers.WordForOwn(arrival.Strength / Math.Max(guardStrength, val2: 1))}";
             bool isHeldUp = town is { HasWalls: true, IsGuarded: true } && !arrival.PassesWalls;
-            texts.Add($"{handle} {day}{(arrival.NeedsRisk ? $", {SeatText.NightOnIce}" : "")}{(arrival.HasLeader ? " with your leader" : "")}{strength}{(isHeldUp ? $", {SeatText.NobodyPassesWalls}" : "")}");
-            offers.Add(new SeatGoalOffer(handle, subject: arrival.Group.Name, goal: SeatGoalKind.Take, target: target, unitCount: SeatGoals.CountInside(_scout, target: target), units: arrival.Group.Units, takesIceRisk: arrival.NeedsRisk));
+            foreach ((int nightCount, bool needsRisk) in arrival.Ways)
+            {
+                string handle = SeatView.Line($"{arrival.Group.Name}.{SeatGoals.WordOf(SeatGoalKind.Take)}.P{town.Number}{(needsRisk ? SeatArmies.RiskEnd : "")}");
+                string day = nightCount == 0 ? "today" : SeatView.Line($"day {_scout.Map.Day + nightCount}");
+                texts.Add($"{handle} {day}{(needsRisk ? $", {SeatText.NightOnIce}" : "")}{(arrival.HasLeader ? " with your leader" : "")}{strength}{(isHeldUp ? $", {SeatText.NobodyPassesWalls}" : "")}");
+                offers.Add(new SeatGoalOffer(handle, subject: arrival.Group.Name, goal: SeatGoalKind.Take, target: target, unitCount: SeatGoals.CountInside(_scout, target: target), units: arrival.Group.Units, takesIceRisk: needsRisk));
+            }
         }
 
         return ($" {string.Join("; ", values: texts)}", offers);
@@ -109,7 +112,7 @@ internal sealed class SeatTownReach
     // One search finds the cheapest way to each town. The goal to take the town looks for the same way when it runs.
     private void AddArmy(Army army, SeatLand land, Dictionary<MapCoordinate, List<SeatSite>> goals, int townCount)
     {
-        SeatWalker walker = SeatWalker.Of(army, units: TroopSelection.All(army));
+        SeatWalker walker = land.WalkerOf(army);
         if (walker.PointsEachDay <= 0)
         {
             return;
@@ -138,7 +141,9 @@ internal sealed class SeatTownReach
         double strength = (double)army.Units.Sum(static troop => troop.GetHitPoints()) * army.Units.Sum(static troop => troop.GetAttack());
         foreach ((int town, SeatRoute route) in routes)
         {
-            if (land.FindWay(army.Location, walker: walker, end: ends[town], cheapest: route) is not { } way || way.Plan(walker) is not { NightCount: <= LongestWay and var nightCount })
+            (int NightCount, bool NeedsRisk)[] ways = [.. (land.FindWay(army.Location, walker: walker, end: ends[town], cheapest: route)?.Choices ?? [])
+                .Select(way => (NightCount: way.Plan(walker)?.NightCount ?? int.MaxValue, way.NeedsRisk))];
+            if (ways is not [.., { NightCount: <= LongestWay }])
             {
                 continue;
             }
@@ -148,7 +153,7 @@ internal sealed class SeatTownReach
                 _arrivals.Add(town, value: arrivals = []);
             }
 
-            arrivals.Add(new Arrival(group, nightCount: nightCount, needsRisk: way.NeedsRisk, strength: strength, hasLeader: army.Units.Any(troop => troop == _scout.Player.Leader), passesWalls: army.Units.Any(PassesWalls)));
+            arrivals.Add(new Arrival(group, ways: ways, strength: strength, hasLeader: army.Units.Any(troop => troop == _scout.Player.Leader), passesWalls: army.Units.Any(PassesWalls)));
         }
     }
 
@@ -159,14 +164,14 @@ internal sealed class SeatTownReach
         => troop.GetWallCombatFeatures() != Combat.WallCombatFeatures.None || troop.GetAbilityEnabled(AbilityId.SpellCasting)
             || troop.AvailableAbilities.Any(ability => troop.GetAbilityEnabled(ability.AbilityId) && ability.GetCombatMode(troop) is Combat.CombatMode.MediumRange or Combat.CombatMode.LongRange);
 
-    private sealed class Arrival(SeatGroup group, int nightCount, bool needsRisk, double strength, bool hasLeader, bool passesWalls)
+    private sealed class Arrival(SeatGroup group, IReadOnlyList<(int NightCount, bool NeedsRisk)> ways, double strength, bool hasLeader, bool passesWalls)
     {
         public SeatGroup Group => group;
 
-        public int NightCount => nightCount;
+        /// <summary>The nights before the arrival, and whether one of them is on ice that can melt under the units. A sooner way with that risk comes second.</summary>
+        public IReadOnlyList<(int NightCount, bool NeedsRisk)> Ways => ways;
 
-        /// <summary>Whether a day of the way ends on ice that can melt under the units.</summary>
-        public bool NeedsRisk => needsRisk;
+        public int NightCount => ways[0].NightCount;
 
         public double Strength => strength;
 
