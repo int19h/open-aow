@@ -123,7 +123,8 @@ public sealed class CombatMapConstructionTests
                 return;
             }
             using Stream stream = typeof(CombatMapConstructionTests).Assembly.GetManifestResourceStream("Aow.Game.Tests.CombatMapConstructionSnapshot.json")!;
-            JsonObject expected = JsonNode.Parse(stream)!.AsObject();
+            JsonObject expected = ConstructionSnapshot.WithoutAssemblyVersions(JsonNode.Parse(stream)!).AsObject();
+            actual = ConstructionSnapshot.WithoutAssemblyVersions(actual).AsObject();
             Assert.Equal(expected.Count, actual.Count);
             foreach (KeyValuePair<string, JsonNode?> pair in actual)
             {

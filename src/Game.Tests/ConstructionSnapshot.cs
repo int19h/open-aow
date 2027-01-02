@@ -1,11 +1,12 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Aow.Game.Tests;
 
 // Keep the complete constructor recording readable, including JSON embedded in event strings.
-internal static class ConstructionSnapshot
+internal static partial class ConstructionSnapshot
 {
     private static readonly Dictionary<string, JsonObject> s_recordings = [];
     private static readonly JsonSerializerOptions s_format = new() { WriteIndented = true };
@@ -19,10 +20,21 @@ internal static class ConstructionSnapshot
 
         using Stream stream = typeof(ConstructionSnapshot).Assembly.GetManifestResourceStream(
             $"Aow.Game.Tests.Snapshots.{name}Snapshot.json")!;
-        value = JsonNode.Parse(stream)!.AsObject();
+        value = WithoutAssemblyVersions(JsonNode.Parse(stream)!).AsObject();
         s_recordings.Add(name, value);
         return value;
     }
+
+    /// <summary>
+    /// The name of a generic type names the assemblies of its arguments with their versions. A recording stays valid when the
+    /// version of the game or of .NET changes.
+    /// </summary>
+    internal static string WithoutAssemblyVersions(string text) => AssemblyVersion().Replace(text, replacement: "");
+
+    internal static JsonNode WithoutAssemblyVersions(JsonNode node) => JsonNode.Parse(WithoutAssemblyVersions(node.ToJsonString()))!;
+
+    [GeneratedRegex(@", Version=[0-9.]+, Culture=[A-Za-z-]+, PublicKeyToken=[0-9a-z]+")]
+    private static partial Regex AssemblyVersion();
 
     internal static IEnumerable<string> Keys(string name) => Load(name).Select(pair => pair.Key).Order(StringComparer.Ordinal);
 
@@ -43,7 +55,7 @@ internal static class ConstructionSnapshot
         JsonObject recording = Load(name);
         Assert.True(recording.ContainsKey(key), userMessage: $"{name} has no recording for {key}");
         JsonNode? expected = member is null ? Entry(recording, key) : Entry(recording, key)![member];
-        JsonNode? value = Readable(actual);
+        JsonNode? value = Readable(WithoutAssemblyVersions(actual));
         string? target = Environment.GetEnvironmentVariable("AOW_CONSTRUCTION_RECORD");
         if (!string.IsNullOrEmpty(target))
         {

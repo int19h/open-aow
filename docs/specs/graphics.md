@@ -588,6 +588,22 @@ screen on that hidden window and then call `Reveal`, and neither path waits on `
 run exercises the Wayland, X11 or macOS start. The Linux test image unsets `DISPLAY` and
 `WAYLAND_DISPLAY`, and the playtest build is Windows.
 
+A new size of the image keeps what the player looks at (issue 824, `deviations.md` section 380). It
+comes from a turned tablet, a pulled window corner, Alt+Enter, or another scale or mode.
+
+- The pixel of the map in the middle of the map window stays in its middle. The selected army, or the
+  selected unit of a battle, stays in the picture with a hex around it when it was in the picture. The
+  edges of the map limit both.
+- Every size starts from the view that the player chose last, so a row of sizes does not move the map.
+  The size of that view brings it back to the pixel. A scroll, a jump or another level is a new choice.
+- The open windows stay open with their content, in their order, at the places that they have on the new
+  image. A tool tip, and a menu that opened at the pointer, close.
+- The small map draws itself whole at once.
+- A list or a text at its end stays at its end, and every other one keeps its first row. A text that
+  wraps again keeps the line with its first character.
+- A finger that is on the glass does nothing more until it lifts. The magnifier keeps its zoom and the
+  point in the middle of the glass.
+
 Fullscreen uses `SDL_WINDOW_FULLSCREEN` with borderless full screen and never changes the display's
 own video mode. Outside the title and explicit scenes such as the pyre, the back surface is the real
 full-screen output divided by the fitted scale. The picture is centered. Each axis has at most scale

@@ -643,8 +643,16 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
         if (changed && _events is { } sink)
         {
-            CallHandler(() => _pen.DisplayChanged(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
+            GlassChanged(SDL_GetTicksNS() / 1_000_000, sink);
         }
+    }
+
+    // The place of a pen, a finger or a pinch belongs to the old image.
+    private void GlassChanged(ulong milliseconds, IDisplayEvents sink)
+    {
+        CallHandler(() => _pen.DisplayChanged(milliseconds, Viewport, sink));
+        CallHandler(() => _touch.DisplayChanged(milliseconds, Viewport, sink));
+        _view.ReleaseFingers();
     }
 
     public (int Width, int Height) DesktopSize
@@ -715,7 +723,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         LogGeometry("picture size");
         if (_events is { } sink)
         {
-            CallHandler(() => _pen.DisplayChanged(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
+            GlassChanged(SDL_GetTicksNS() / 1_000_000, sink);
         }
 
         CreateTexture();
@@ -1512,7 +1520,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     // Every resize that changes the pixels comes here, a change of pixel density too.
                     // Resize asks full screen to read the real output again.
                     ApplyScale(growWindow: false);
-                    CallHandler(() => _pen.DisplayChanged(queuedMilliseconds, Viewport, sink));
+                    GlassChanged(queuedMilliseconds, sink);
                     (int width, int height) = ClientSize;
                     CallHandler(() => sink.Resize(width, height));
                     LogGeometry("window size");

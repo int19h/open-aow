@@ -28,6 +28,9 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
     private const int UnitFrameRows = 61;
     private const int ManaGaugeRows = 7;
 
+    /// <summary>A battle without sounds shows the chat in place of its map.</summary>
+    internal bool IsChatStretched => _chatHeight > 0;
+
     /// <summary>During a battle, the height of the chat window before it. A battle without sounds stretches the window.</summary>
     internal int ChatHeightBeforeBattle => _chatHeight > 0 ? _chatHeight : UI.ChatWindow.MainWindow.WinHeight;
 

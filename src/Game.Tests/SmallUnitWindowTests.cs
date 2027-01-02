@@ -474,13 +474,11 @@ public sealed class SmallUnitWindowTests
         Assert.Same(field, sprite.Owner);
     }
 
-    // A new size of the image closes the window. The end of a target selection opens it again like this.
+    // The window stays open over a new size of the image (issue 824).
     private static void Resize(MainForm form, int width, int height)
     {
         WindowLayoutCheck.Resize(form, width, height);
-        Assert.False(form.UI.UnitWindow.MainWindow.Visible);
-        form.UI.UnitWindow.MainWindow.Visible = true;
-        TitleSceneSizeTests.Step(form);
+        Assert.True(form.UI.UnitWindow.MainWindow.Visible);
     }
 
     private static string Resource(MainForm form, string text) => form.UI.Engine.TranslateResourceString(text);

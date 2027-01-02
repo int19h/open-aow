@@ -228,6 +228,44 @@ public sealed class PenInputTests
         Assert.Equal("up Left -1,-1|move 90,50|down Right 90,50|up Right 90,50", _recorder.Take());
     }
 
+    // Issue 824. The image turned below the finger, and what the finger held is at another place.
+    [Theory]
+    [InlineData(1_100, 90, "move 40,50|down Left 40,50|move 90,50", "up Left -1,-1|move -1,-1")]
+    [InlineData(1_500, 40, "move 40,50|down Right 40,50", "up Right -1,-1|move -1,-1")]
+    [InlineData(1_100, 40, "move 40,50", "move -1,-1")]
+    public void AnotherSizeEndsTheContactOfAFinger(int milliseconds, int x, string before, string after)
+    {
+        ulong time = (ulong)milliseconds;
+        _touch.Down(RealFinger, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
+        _touch.Move(RealFinger, x, y: 50, s_viewport, sink: _recorder);
+        _touch.SettleHold(milliseconds: time, s_viewport, sink: _recorder);
+        Assert.Equal(before, _recorder.Take());
+
+        _touch.DisplayChanged(milliseconds: time, s_viewport, sink: _recorder);
+        Assert.Equal(after, _recorder.Take());
+        _touch.SettleHold(milliseconds: 2_000, s_viewport, sink: _recorder);
+        _touch.Move(RealFinger, x: 10, y: 15, s_viewport, sink: _recorder);
+        _touch.Up(RealFinger, milliseconds: 2_100, s_viewport, sink: _recorder);
+
+        Assert.False(_touch.ContactActive);
+        Assert.Null(_touch.Pointer);
+        Assert.Equal("", _recorder.Take());
+    }
+
+    // The place of the last tap can be at the edge of the turned image, and a pointer there scrolls the map.
+    [Fact]
+    public void AnotherSizeForgetsThePlaceOfTheLastTap()
+    {
+        _touch.Down(RealFinger, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
+        _touch.Up(RealFinger, milliseconds: 1_050, s_viewport, sink: _recorder);
+        _touch.ReleasePendingTap(milliseconds: 1_060, s_viewport, sink: _recorder);
+        _ = Assert.NotNull(_touch.Pointer);
+
+        _touch.DisplayChanged(milliseconds: 1_100, s_viewport, sink: _recorder);
+
+        Assert.Null(_touch.Pointer);
+    }
+
     [Fact]
     public void AFingerEndsHoverAndBlocksAnotherHoverDuringContact()
     {

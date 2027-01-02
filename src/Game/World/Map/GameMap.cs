@@ -1091,6 +1091,10 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public MapContainer? MapContainerOrNull => MapContainer;
     public GameEngine? EngineOrNull { get; private set; }
     public HexSpriteSelection Selection { get; }
+
+    /// <summary>The army or the unit on the map that the player gives orders to, or null without one.</summary>
+    public virtual HexSprite? SelectedSprite => null;
+
     public VisibilityList StaticVisibleHexSprite { get; }
     public VisibilityList DynamicVisibleHexSprite { get; }
     public VisibilityList StaticFixedVisibleHexSprite { get; }

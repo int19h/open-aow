@@ -33,14 +33,14 @@ internal static class WholeRedrawCheck
         }
     }
 
-    private static IEnumerable<Rect> AnimatedImages(MainForm form)
+    internal static IEnumerable<Rect> AnimatedImages(MainForm form)
         => form.UI.General.Manager.Children.OfType<Window>().Where(static window => window.Visible).SelectMany(WindowLayoutCheck.Walk)
             .OfType<Image>().Where(static image => image is { Visible: true, Animate: true }).Select(AreaOf);
 
-    private static Rect AreaOf(UIComponent control)
+    internal static Rect AreaOf(UIComponent control)
         => new(control.AbsoluteLeft, control.AbsoluteTop, control.AbsoluteLeft + control.WinWidth, control.AbsoluteTop + control.WinHeight);
 
-    private static ushort[] Pixels(MainForm form)
+    internal static ushort[] Pixels(MainForm form)
     {
         Surface back = form.Display.ActiveDisplayController!.GetSurface(1)!;
         SurfaceLock surfaceLock = back.Lock();

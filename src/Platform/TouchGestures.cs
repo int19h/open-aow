@@ -262,6 +262,26 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         }
     }
 
+    /// <summary>
+    /// The image got another size below the finger. What it held is at another place now, so the rest of this contact does
+    /// nothing. The press gets its release, and the way of the finger does not jump from the old image to the new one.
+    /// The place of a finger that lifted before is forgotten too. It can be at the edge now, where a pointer scrolls the map.
+    /// </summary>
+    public void DisplayChanged(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
+    {
+        if (ActiveFinger is { } finger)
+        {
+            CancelActive(finger, milliseconds, viewport, sink);
+        }
+
+        _lastTap = null;
+        if (Pointer is not null)
+        {
+            Pointer = null;
+            input.Leave(sink);
+        }
+    }
+
     /// <summary>The finger became part of a pinch, so it clicks nothing.</summary>
     public void Yield(DisplayViewport viewport, IDisplayEvents sink)
     {
