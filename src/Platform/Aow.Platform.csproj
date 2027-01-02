@@ -2,6 +2,12 @@
   <!-- The SDL host (platform.md). ppy.SDL3-CS provides the SDL3 binding and the native
        libraries for Windows and Linux; the host keeps its use behind the IRtlHost services. -->
   <PropertyGroup>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(RuntimeIdentifier)' == 'win-arm64'">arm64-windows</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(RuntimeIdentifier)' == 'win-x64'">x64-windows</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(RuntimeIdentifier)' == 'linux-arm64'">arm64-linux-dynamic</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(RuntimeIdentifier)' == 'linux-x64'">x64-linux-dynamic</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(RuntimeIdentifier)' == 'osx-arm64'">arm64-osx-dynamic</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(RuntimeIdentifier)' == 'osx-x64'">x64-osx-dynamic</AowVcpkgTriplet>
     <Nullable>enable</Nullable>
     <OutputType>Library</OutputType>
     <RootNamespace>Aow.Platform</RootNamespace>
@@ -41,5 +47,8 @@
     <None Include="$(AowVcpkgInstalled)bin/*.dll" Exclude="$(AowVcpkgInstalled)bin/yasm*.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" LinkBase="." />
     <None Include="$(AowVcpkgInstalled)lib/*.so*" CopyToOutputDirectory="PreserveNewest" Visible="false" LinkBase="." />
     <None Include="$(AowVcpkgInstalled)lib/*.dylib" CopyToOutputDirectory="PreserveNewest" Visible="false" LinkBase="." />
+    <None Update="$(AowVcpkgInstalled)bin/*.dll;$(AowVcpkgInstalled)lib/*.so*;$(AowVcpkgInstalled)lib/*.dylib"
+          Condition="'$(IncludeNativeLibrariesForSelfExtract)' != 'true' and '$(IncludeAllContentForSelfExtract)' != 'true'"
+          ExcludeFromSingleFile="true" />
   </ItemGroup>
 </Project>

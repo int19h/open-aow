@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.int19h.OpenAoW</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>OpenAoW</name>
+  <summary>Source port of Age of Wonders</summary>
+  <description>
+    <p>Play the original Age of Wonders on modern systems. An existing copy of the original game is required.</p>
+  </description>
+  <launchable type="desktop-id">io.github.int19h.OpenAoW.desktop</launchable>
+  <url type="homepage">https://github.com/int19h/open-aow</url>
+</component>

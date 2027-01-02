@@ -3,7 +3,7 @@ namespace Aow.Rtl.Host;
 /// <summary>
 /// Played saves and published custom maps of the original game, and one play-by-email
 /// start written from an original-game save. No installer ships them. They live in testdata
-/// of this repository. The repository root is the directory above this assembly that holds
+/// of this repository. The repository root is the directory above the application base that holds
 /// OpenAow.slnx, so every test project and the converter find the same files from any
 /// working directory.
 /// </summary>
@@ -51,7 +51,7 @@ public static class TestData
 
     public static IReadOnlyList<string> PublishedMapNames => s_publishedMapNames;
 
-    public static string? RepositoryRoot { get; } = FindRepositoryRoot(StartDirectories());
+    public static string? RepositoryRoot { get; } = FindRepositoryRoot([AppContext.BaseDirectory]);
 
     public static string? Directory => RepositoryRoot is null ? null : Path.Combine(RepositoryRoot, "testdata");
 
@@ -113,21 +113,5 @@ public static class TestData
         }
 
         return null;
-    }
-
-    private static IEnumerable<string> StartDirectories()
-    {
-        yield return AppContext.BaseDirectory;
-        string location = typeof(TestData).Assembly.Location;
-        if (location.Length == 0)
-        {
-            yield break;
-        }
-
-        string? directory = Path.GetDirectoryName(location);
-        if (directory is not null)
-        {
-            yield return directory;
-        }
     }
 }

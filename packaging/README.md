@@ -1,0 +1,58 @@
+# Desktop package prototypes
+
+Publish a clean self-contained folder for each architecture. The package
+recipes consume this folder and a directory of license notices for the exact
+libraries in it. The original Age of Wonders files stay outside the package.
+
+```sh
+dotnet publish src/Aow -c Release -r linux-x64 --self-contained true -p:DebugType=embedded -p:AowVcpkgTriplet=none -o publish-linux-x64
+python3 packaging/package-linux.py deb --arch x64 --version 0.1.0 --publish publish-linux-x64 --notices notices --out output/deb
+```
+
+Run the Python script with `rpm`, `appimage` or `flatpak` to stage the same
+publish for those formats. Pair `linux-arm64` with `--arch arm64`. Use
+`dpkg-deb` on Debian or Ubuntu and `rpmbuild` on Fedora. Build on the
+oldest distribution in the supported range and test the oldest and newest
+targets. Set `SOURCE_DATE_EPOCH` when building a release and compare the
+result from two clean build hosts before promising byte-identical packages.
+The Debian notices directory supplies the `copyright` file. Debian and RPM
+packages obtain the music libraries from the system. AppImage and Flatpak
+accept a separately prepared native library directory through `--music`.
+Build that directory for the correct architecture and platform baseline.
+Include the exact bundled libraries and their notices before distribution.
+
+Use AppImage's `appimagetool` with `file`, `desktop-file-validate`,
+`mksquashfs` and `zsyncmake` available. Upload the image and its matching
+`.zsync` file together. The Flatpak output is a manifest and a payload
+folder for a self-hosted build with the Freedesktop 25.08 runtime and SDK.
+Run `flatpak-builder --repo=repo build io.github.int19h.OpenAoW.yml` from
+the output directory. The manifest is for self-hosted builds.
+
+Run `packaging/msix/build.ps1` in Windows PowerShell with the Windows SDK's
+MakeAppx, clean win-x64 and win-arm64 publishes, the generated 256-pixel PNG
+from the icon tool and the notices directory. It builds the two packages and
+puts them in one unsigned bundle. The production publisher and identity
+come from the signer or Store assignment. The example App Installer file
+also needs the final publisher, version and HTTPS addresses.
+
+Run `python packaging/archive.py zip PUBLISH NOTICES NEW_OUTPUT` on Windows
+or use `gztar` on Linux. The archive uses the output directory name as its
+base name. For macOS archive the signed application bundle with a tool that
+preserves its metadata.
+
+Desktop environments can display the packaged icon today. Use
+`--game-root PATH` for a play test until the desktop adds a first-run picker.
+To test SDL without game data, run `OpenAoW --verify-sdl --out LOG_DIRECTORY --mute`.
+
+## File association hooks
+
+Issue #820 gives the save extensions `.oasg` and `.oacg` and scenario
+extension `.ohsm` to OpenAoW. Their original equivalents are `.asg`, `.acg`
+and `.hsm`. Offer OpenAoW as an available handler for original extensions and
+leave the user's defaults in place. Start with one file argument. On Linux add
+shared-mime-info definitions and the corresponding desktop `MimeType` entries,
+then change `Exec=OpenAoW` to `Exec=OpenAoW %f`. The Flatpak document portal
+must grant the file at activation. On Windows add `windows.fileTypeAssociation`
+extensions at the application node in the MSIX manifest, then verify the path
+reaches the desktop host. In the archive formats registration is opt-in.
+Enable the hooks when the desktop start handles maps as well as saves.

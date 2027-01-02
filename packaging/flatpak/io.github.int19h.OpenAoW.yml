@@ -1,0 +1,21 @@
+# Prototype for self-hosted builds. This AI-generated manifest is not for Flathub.
+app-id: io.github.int19h.OpenAoW
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+command: OpenAoW
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  - --share=network
+modules:
+  - name: openaow
+    buildsystem: simple
+    build-commands:
+      - cp -a app/. /app/
+    sources:
+      - type: dir
+        path: payload

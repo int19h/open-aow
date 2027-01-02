@@ -23,6 +23,7 @@
     </PackageReference>
     <PackageReference Include="Xunit.SkippableFact" Version="1.5.85" />
     <ProjectReference Include="../Game/Aow.Game.csproj" />
+    <ProjectReference Include="../Testing/Aow.TestSupport.csproj" />
     <ProjectReference Include="../Headless/Aow.Headless.csproj" />
     <ProjectReference Include="../Platform/Aow.Platform.csproj" />
     <ProjectReference Include="../ModTool/Aow.ModTool.csproj" />

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Aow.Rtl.Host</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="SdlVideoGuard.cs" />
+    <ProjectReference Include="../Rtl/Aow.Rtl.csproj" />
+    <InternalsVisibleTo Include="Aow.Rtl.Tests" />
+  </ItemGroup>
+</Project>
