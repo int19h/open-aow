@@ -19,7 +19,6 @@ def main():
     shutil.copytree(args.publish, staged, symlinks=True)
     licenses = staged / "Licenses"
     shutil.copytree(args.notices, licenses)
-    shutil.copyfile(Path(__file__).resolve().parents[1] / "LICENSE", licenses / "COPYING")
     print(shutil.make_archive(str(args.out / args.out.name), args.format, root_dir=args.out, base_dir=staged.name))
 
 

@@ -18,7 +18,10 @@ Set `dry_run` to false on the matching tag to request a draft from a manual run.
 packaging changes to `impl/pack` runs the dry path. Both paths build and exercise the same
 payloads. The dry path retains the downloads and `SHA256SUMS` as workflow artifacts. The release
 path creates a draft and attaches the same files. A person reviews and publishes that draft.
-A published stable release triggers the repository build separately.
+The draft job verifies all names and SHA-256 digests after upload. It removes interrupted
+uploads in GitHub's `starter` state. If the job fails, rerun only the failed job with the
+original artifacts, or delete the draft and start over. An existing published release blocks
+draft uploads.
 
 | System | Runners | Downloads |
 | --- | --- | --- |
@@ -58,18 +61,34 @@ replacement path. The release omits mpg123 in portable builds. Distro packages u
 copy through the distro libopenmpt and do not redistribute it.
 [LGPL 2.1 section 6](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html#SEC2)
 
-The notices step walks the published dependency manifest, copies the package license and
-third-party notice files, and fetches missing license text from the recorded upstream revision.
-It takes SDL's license from the SDL submodule pinned by the SDL3-CS package's source commit
-and copies native music notices from the vcpkg ports. The matching source is attached by GitHub
-from the release tag.
-The single Windows executable has a separate notices asset and the folder ZIP embeds notices.
+The notices step walks the published dependency manifest. It copies package license and
+notice files, including the license file named in the package manifest. It takes SDL's
+license from the revision pinned by SDL3-CS. ZIP, tar.gz, Flatpak, Debian and RPM packages
+carry the notices for their payload. RPM marks these files as licenses. The macOS app has
+them under `Contents/Resources/Licenses`. The stand-alone Windows executable has a companion
+notices ZIP. Debian and RPM packages omit the native music notices because they use system
+libopenmpt. The AppImage notices add the runtime and its linked libfuse, squashfuse, musl,
+zstd, zlib and mimalloc notices. Each index lists the components in that format.
+
+Both AppImages use the type-2 runtime from release `20251108`. The build checks the SHA-256
+for each architecture and passes that runtime to appimagetool.
+`OpenAoW-VERSION-third-party-sources.tar.gz` is shared by all formats. It contains exact
+source archives for the resolved NuGet packages and SDL, the four vcpkg music source archives
+with matching digests, their ports and codec-free overlay, the Debian GCC sources, and the
+pinned AppImage runtime, linked library sources and build recipes. `SOURCES.txt` lists the
+inputs and the commands for rebuilding the runtime with a modified libfuse. The release tag
+supplies the game source.
 
 The release checks SDL in the native process, loads the exact packaged libopenmpt library,
 and checks the Windows extraction cache. It builds AppImages for both architectures and runs
-the SDL check with FUSE and extraction. A local HTTP server with range support serves the new
-image and its zsync metadata for the update check. The Debian and Fedora probes install one
-version and upgrade to the next using signed metadata and a disposable key.
+the SDL check with FUSE and extraction. The Debian 11 build container supplies the Linux music
+library. It links libstdc++ and libgcc statically to keep the package's system library
+requirements at the versions used by .NET and SDL. The Linux check reads versioned imports
+from all shipped ELF inputs, including `createdump`, nested files, the bundled music library
+and the AppImage runtime. The AppImage
+and tar.gz also run the game resolver's bundled music check in Debian 12. A local HTTP
+server with range support supplies the zsync update. The Debian and Fedora probes run the
+player setup below and upgrade using signed metadata and a disposable key.
 
 ## Linux update repositories
 
@@ -79,34 +98,107 @@ metadata for the newest stable version. Its RPM records point to the packages in
 Releases. The repo file enables metadata signature checking. The signed metadata binds the
 RPM hashes. The RPM files themselves carry no separate package signature.
 
-The repository job skips cleanly with a notice when the signing secret is absent. Enable
-GitHub Actions as the Pages source before the first signed publish. The workflow owns the Pages
-root with a small download index and the two repository trees.
+Publishing, withdrawing or deleting a release rebuilds the indexes. Use **Run workflow** on
+the default branch with `rebuild_indexes` selected to rebuild them manually. The newest
+stable version needs all four Debian and RPM files. The job reports and skips an older
+incomplete version. If no stable releases remain, Pages serves an empty download page.
 
-Create a dedicated repository signing key on a trusted machine. Keep an offline recovery copy
-and publish the fingerprint through the project's release documentation. The following commands
-create a key and export its public certificate and the secret needed by the release job.
+### Player setup
+
+Use these commands after the maintainer announces the repository and publishes its complete
+key fingerprint via a trusted channel. Run the common commands first, then the section for
+your package manager. The common commands prompt for the trusted fingerprint.
+
+```sh
+set -e
+base=https://int19h.github.io/open-aow
+setup=$(mktemp -d)
+fingerprint=${OPENAOW_REPOSITORY_FINGERPRINT:-}
+if [ -z "$fingerprint" ]; then
+  printf 'Enter the trusted OpenAoW repository fingerprint: '
+  read -r fingerprint
+fi
+curl -fsSL "$base/openaow.asc" -o "$setup/openaow.asc"
+gpg --batch --with-colons --show-keys "$setup/openaow.asc" > "$setup/key-details"
+actual=$(awk -F: '$1 == "pub" { primary=1 } $1 == "fpr" && primary { print $10; primary=0 }' "$setup/key-details")
+if [ -z "$fingerprint" ] || [ "$actual" != "$fingerprint" ]; then
+  printf '%s\n' 'OpenAoW repository key fingerprint does not match.' >&2
+  exit 1
+fi
+```
+
+For APT, install the verified keyring and the source configuration.
+
+```sh
+cat > "$setup/openaow.sources" <<EOF
+Types: deb
+URIs: $base/apt/
+Suites: ./
+Signed-By: /usr/share/keyrings/openaow.gpg
+EOF
+gpg --batch --output "$setup/openaow.gpg" --dearmor "$setup/openaow.asc"
+sudo install -m 0644 "$setup/openaow.gpg" /usr/share/keyrings/openaow.gpg
+sudo install -m 0644 "$setup/openaow.sources" /etc/apt/sources.list.d/openaow.sources
+sudo apt-get update
+sudo apt-get install openaow
+```
+
+For DNF, install the verified key locally and point the repository configuration at it.
+
+```sh
+cat > "$setup/openaow.repo" <<EOF
+[openaow]
+name=OpenAoW
+baseurl=$base/rpm/
+enabled=1
+gpgcheck=0
+repo_gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-OpenAoW
+EOF
+sudo install -m 0644 "$setup/openaow.asc" /etc/pki/rpm-gpg/RPM-GPG-KEY-OpenAoW
+sudo install -m 0644 "$setup/openaow.repo" /etc/yum.repos.d/openaow.repo
+sudo dnf --refresh makecache
+sudo dnf install openaow
+```
+
+Install updates with `sudo apt-get update && sudo apt-get install --only-upgrade openaow` or
+`sudo dnf --refresh upgrade openaow`.
+
+### Maintainer setup
+
+Enable GitHub Actions as the Pages source. Create a dedicated signing key in a fresh keyring
+on a trusted machine. Keep the keyring and exports outside the checkout. Retain an offline
+backup and publish the full fingerprint in trusted project documentation.
 
 ```sh
 umask 077
+export GNUPGHOME=$(mktemp -d)
 gpg --batch --pinentry-mode loopback --passphrase '' \
   --quick-generate-key 'OpenAoW package repository' ed25519 sign 2y
-gpg --armor --export FINGERPRINT > openaow.asc
-gpg --armor --export-secret-keys FINGERPRINT > openaow-ci-private.asc
+fingerprint=$(gpg --batch --with-colons --fingerprint 'OpenAoW package repository' |
+  awk -F: '$1 == "fpr" { print $10; exit }')
+printf '%s\n' "$fingerprint"
+gpg --armor --export "$fingerprint" > openaow.asc
+gpg --armor --export-secret-keys "$fingerprint" > openaow-ci-private.asc
 ```
 
-The empty passphrase lets the protected CI job sign without an interactive prompt. Put the
-private export in the repository Actions secret `AOW_REPOSITORY_GPG_KEY` in the repository
-settings. Keep it outside the checkout and workflows. A lost key means users install a new key
-through a trusted channel. Release a planned key change before the old key expires so users
-have a trusted route to the replacement.
+Put the private export in the repository Actions secret `AOW_REPOSITORY_GPG_KEY`. The
+empty passphrase permits unattended signing. With a stable release and no secret, the
+workflow reports the missing secret and skips signing.
 
-For APT, verify the fingerprint, convert the Pages key to a binary keyring with `gpg --dearmor`
-and install it as `/usr/share/keyrings/openaow.gpg`. Place `openaow.sources` from the Pages
-root in `/etc/apt/sources.list.d/`. Run `apt update` and `apt install openaow`. For dnf,
-place `openaow.repo` from the Pages root in `/etc/yum.repos.d/`, verify the key fingerprint
-when integrating the repository and run `dnf install openaow`. Distribution upgrades use
-`apt upgrade` and `dnf upgrade`.
+Before the two-year expiration, reopen the retained keyring and run the following commands
+with its fingerprint set. Replace the Actions secret, update the offline backup and rebuild
+the indexes. Tell players to repeat key setup to install the renewed public certificate.
+
+```sh
+gpg --quick-set-expire "$fingerprint" 2y
+gpg --armor --export "$fingerprint" > openaow.asc
+gpg --armor --export-secret-keys "$fingerprint" > openaow-ci-private.asc
+```
+
+If the key is lost, restore the offline copy. If recovery fails or the key is compromised,
+publish a new trusted fingerprint, replace the secret and rebuild. Tell players to remove
+trust in the old certificate and repeat key setup with the replacement.
 
 AppImage uses GitHub Releases zsync information with a separate asset pattern for each
 architecture. Keep the matching `.zsync` file beside its image. Flatpak downloads install

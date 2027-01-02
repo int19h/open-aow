@@ -7,13 +7,17 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from native_music import codec_free_cmake
+from checksums import expected_assets, write_checksums
+from github import read_api
+from linux_abi import imports, verify
 from notices import collect, libraries
 from release_desktop import check_music
 from release_version import version_from
-from repository import release_packages, select_releases
+from repository import pages, release_packages, repository_releases, select_releases
 
 
 class ReleaseVersionTests(unittest.TestCase):
@@ -35,19 +39,41 @@ class ReleaseVersionTests(unittest.TestCase):
 
 
 class RepositoryTests(unittest.TestCase):
-    def test_retains_two_highest_stable_versions(self):
+    def test_sorts_all_stable_versions(self):
         def release(tag, *, draft=False, prerelease=False):
             return {"tag_name": tag, "draft": draft, "prerelease": prerelease}
 
         releases = [release("v1.2.1"), release("v1.11.0"), release("v1.2.7"),
                     release("v2.0.0", draft=True), release("v1.99.0", prerelease=True),
                     release("v3.0.0-rc.1"), release("4.0.0")]
-        self.assertEqual(["v1.11.0", "v1.2.7"], [item["tag_name"] for item in select_releases(releases)])
+        self.assertEqual(["v1.11.0", "v1.2.7", "v1.2.1"], [item["tag_name"] for item in select_releases(releases)])
+
+    def test_requires_newest_and_skips_older_incomplete_release(self):
+        def release(version, complete=True):
+            prefix = f"https://github.com/owner/project/releases/download/v{version}/"
+            return {"tag_name": f"v{version}", "assets": [
+                {"name": name, "browser_download_url": prefix + name}
+                for name in sorted(expected_assets(version)) if complete
+            ]}
+
+        releases = [release("1.2.3"), release("1.2.2", complete=False), release("1.2.1")]
+        with patch("builtins.print") as notice:
+            self.assertEqual(["v1.2.3", "v1.2.1"],
+                             [tag for tag, _ in repository_releases(releases, "owner/project")])
+        self.assertIn("Skipping incomplete older release v1.2.2", notice.call_args.args[0])
+        with self.assertRaisesRegex(ValueError, "Newest published release is incomplete"):
+            list(repository_releases(releases[1:], "owner/project"))
+
+    def test_no_stable_release_yields_a_fresh_index_without_signing(self):
+        root = Path(tempfile.mkdtemp(prefix="openaow-empty-index-"))
+        with patch("repository.read_api", return_value=([], {})):
+            pages("owner/project", root / "site", root / "work", signing=False)
+        self.assertEqual(["index.html"], [child.name for child in (root / "site").iterdir()])
 
     def test_release_packages_expect_both_architectures_and_canonical_urls(self):
         prefix = "https://github.com/owner/project/releases/download/v0.1.0/"
         names = ("openaow_0.1.0-1_amd64.deb", "openaow_0.1.0-1_arm64.deb",
-                 "openaow-0.1.0-1.fc44.x86_64.rpm", "openaow-0.1.0-1.aarch64.rpm")
+                 "openaow-0.1.0-1.x86_64.rpm", "openaow-0.1.0-1.aarch64.rpm")
         release = {"tag_name": "v0.1.0", "assets": [
             {"name": name, "browser_download_url": prefix + name} for name in names
         ]}
@@ -112,11 +138,69 @@ class NoticeTests(unittest.TestCase):
             f"https://raw.githubusercontent.com/libsdl-org/SDL/{sdl_revision}/LICENSE.txt": b"SDL license",
         }
         output = root / "notices"
-        with patch("notices.urlopen", side_effect=lambda url, **_: io.BytesIO(responses[url])):
+        submodule = {"submodule_git_url": "https://github.com/libsdl-org/SDL", "sha": sdl_revision}
+        with (patch("notices.urlopen", side_effect=lambda url, **_: io.BytesIO(responses[url])),
+              patch("notices.read_api", return_value=(submodule, {}))):
             collect(publish, packages, output)
         self.assertEqual(b"SDL license", (output / "ppy.sdl3-cs/SDL-LICENSE.txt").read_bytes())
         self.assertIn(f"https://github.com/libsdl-org/SDL/tree/{sdl_revision}",
                       (output / "components.txt").read_text(encoding="utf-8"))
+
+    def test_manifest_declared_license_can_be_nested_and_needs_no_repository(self):
+        root = Path(tempfile.mkdtemp(prefix="openaow-declared-license-"))
+        (root / "OpenAoW.deps.json").write_text('{"libraries":{"test.package/1.2.3":{"type":"package"}}}')
+        package = root / "packages/test.package/1.2.3"
+        (package / "docs").mkdir(parents=True)
+        (package / "test.package.nuspec").write_text(
+            '<package><metadata><license type="file">docs/Terms.txt</license></metadata></package>')
+        with self.assertRaisesRegex(ValueError, "test.package 1.2.3: missing declared license file docs/Terms.txt"):
+            collect(root, root / "packages", root / "broken")
+        (package / "docs/Terms.txt").write_text("Terms")
+        collect(root, root / "packages", root / "notices")
+        self.assertEqual("Terms", (root / "notices/test.package/Terms.txt").read_text())
+
+
+class ReleaseInventoryTests(unittest.TestCase):
+    def test_same_count_with_wrong_version_is_rejected(self):
+        root = Path(tempfile.mkdtemp(prefix="openaow-assets-"))
+        names = expected_assets("1.2.3")
+        self.assertEqual(20, len(names))
+        for name in names:
+            (root / name).touch()
+        file = root / "openaow_1.2.3-1_amd64.deb"
+        file.rename(root / "openaow_1.2.0-1_amd64.deb")
+        with self.assertRaisesRegex(ValueError, "Missing.*1.2.3.*Extra.*1.2.0"):
+            write_checksums(root, "1.2.3")
+        (root / "openaow_1.2.0-1_amd64.deb").rename(file)
+        write_checksums(root, "1.2.3")
+        self.assertEqual(20, len((root / "SHA256SUMS").read_text().splitlines()))
+
+
+class GithubTests(unittest.TestCase):
+    def test_uses_token_and_retries_rate_limit_once(self):
+        response = io.BytesIO(b'{"ok": true}')
+        response.headers = {}
+        url = "https://api.github.com/repos/owner/project/releases"
+        with (patch.dict("os.environ", {"GITHUB_TOKEN": "fixture-token"}),
+              patch("github.urlopen", side_effect=[HTTPError(url, 403, "rate limit", {}, None), response]) as opened,
+              patch("github.time.sleep") as delay):
+            self.assertEqual(({"ok": True}, {}), read_api(url))
+        self.assertEqual(2, opened.call_count)
+        delay.assert_called_once()
+        self.assertEqual("Bearer fixture-token", opened.call_args.args[0].get_header("Authorization"))
+
+
+class LinuxAbiTests(unittest.TestCase):
+    def test_detects_new_imports_in_nested_elf_without_counting_exports(self):
+        fixture = ("Version definition section '.gnu.version_d':\n  Name: GLIBC_9.9\n\n"
+                   "Version needs section '.gnu.version_r':\n  Name: GLIBC_2.100\n")
+        self.assertEqual([("GLIBC", "2.100")], list(imports(fixture)))
+        root = Path(tempfile.mkdtemp(prefix="openaow-abi-"))
+        (root / "nested").mkdir()
+        (root / "nested/library").write_bytes(b"\x7fELF")
+        with (patch("linux_abi.subprocess.check_output", return_value=fixture),
+              self.assertRaisesRegex(ValueError, r"library: needs GLIBC_2\.100")):
+            verify([root])
 
 
 class LinuxIconTests(unittest.TestCase):
@@ -130,6 +214,10 @@ class LinuxIconTests(unittest.TestCase):
         notices.mkdir()
         (notices / "copyright").write_bytes(b"Copyright")
         (publish / "icons").mkdir(parents=True)
+        (publish / "createdump").write_bytes(b"Executable")
+        (publish / "createdump").chmod(0o755)
+        (publish / "nested").mkdir()
+        (publish / "nested/copyright").write_text("Retained dependency file")
         (publish / f"{app_id}.desktop").write_bytes(b"[Desktop Entry]\n")
         for edge in (256, 512, 1024):
             icon = Path("hicolor") / f"{edge}x{edge}" / "apps" / f"{app_id}.png"
@@ -147,3 +235,9 @@ class LinuxIconTests(unittest.TestCase):
                 images = (output / prefix / "share/icons/hicolor").glob("*/apps/*.png")
                 edges = {int(path.read_bytes()) for path in images}
                 self.assertEqual({256, 512} if package_format == "flatpak" else {256, 512, 1024}, edges)
+                library = output / prefix / "lib/openaow"
+                self.assertEqual(b"Executable", (library / "createdump").read_bytes())
+                self.assertEqual((publish / "createdump").stat().st_mode, (library / "createdump").stat().st_mode)
+                self.assertTrue((library / "nested/copyright").is_file())
+                self.assertEqual([output / prefix / "share/doc/openaow/OpenAoW-GPL-3.0.txt"],
+                                 list(output.rglob("OpenAoW-GPL-3.0.txt")))

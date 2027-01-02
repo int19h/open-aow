@@ -16,7 +16,7 @@
     </PackageReference>
     <ProjectReference Include="../Rtl/Aow.Rtl.csproj" />
     <ProjectReference Include="../Testing/Aow.TestSupport.csproj" />
-    <ProjectReference Include="../Platform/Aow.Platform.csproj" />
+    <ProjectReference Include="../Platform/Aow.Platform.csproj" AdditionalProperties="AowTargetRid=$(RuntimeIdentifier)" />
     <Using Include="Xunit" />
     <Using Include="Aow.Rtl.Host" />
   </ItemGroup>

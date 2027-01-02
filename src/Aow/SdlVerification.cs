@@ -12,6 +12,12 @@ internal static unsafe class SdlVerification
 {
     public static int Run()
     {
+        if (Environment.GetEnvironmentVariable("AOW_VERIFY_BUNDLED_MUSIC") == "1")
+        {
+            TrackerSong.VerifyBundledLibrary();
+            Console.WriteLine("Music PASS: loaded bundled libopenmpt through the game resolver");
+        }
+
         Environment.SetEnvironmentVariable("SDL_VIDEODRIVER", value: "dummy");
         for (int iteration = 0; iteration < 2; iteration++)
         {

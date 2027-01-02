@@ -25,7 +25,7 @@
     <ProjectReference Include="../Game/Aow.Game.csproj" />
     <ProjectReference Include="../Testing/Aow.TestSupport.csproj" />
     <ProjectReference Include="../Headless/Aow.Headless.csproj" />
-    <ProjectReference Include="../Platform/Aow.Platform.csproj" />
+    <ProjectReference Include="../Platform/Aow.Platform.csproj" AdditionalProperties="AowTargetRid=$(RuntimeIdentifier)" />
     <ProjectReference Include="../ModTool/Aow.ModTool.csproj" />
     <ProjectReference Include="../AppIcon/Aow.AppIcon.csproj" />
     <ProjectReference Include="../IconTool/Aow.IconTool.csproj" />

@@ -17,19 +17,23 @@ on:
         description: Build, test and retain artifacts without creating a draft
         type: boolean
         default: true
+      rebuild_indexes:
+        description: Rebuild package indexes from the currently published releases
+        type: boolean
+        default: false
   release:
-    types: [published]
+    types: [published, unpublished, deleted, edited, released, prereleased]
 
 permissions:
   contents: read
 
 concurrency:
-  group: desktop-release-${{ github.event_name == 'release' && 'pages' || github.ref }}
+  group: desktop-release-${{ (github.event_name == 'release' || inputs.rebuild_indexes) && 'pages' || format('{0}-{1}', github.ref, ((github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) && 'draft' || 'dry') }}
   cancel-in-progress: false
 
 jobs:
   version:
-    if: github.event_name != 'release'
+    if: github.event_name != 'release' && !inputs.rebuild_indexes
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -54,6 +58,7 @@ jobs:
           baseline=$(python3 -c 'import json; print(json.load(open("vcpkg.json"))["builtin-baseline"])')
           echo "baseline=$baseline" >> "$GITHUB_OUTPUT"
       - run: python3 -B -m unittest discover -s packaging/tests
+      - run: node --test packaging/tests/draft.test.cjs
 
   build:
     needs: version
@@ -100,8 +105,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/release-vcpkg-cache
-          key: release-vcpkg-${{ matrix.rid }}-${{ hashFiles('vcpkg.json', 'packaging/native_music.py') }}-${{ github.run_id }}
-          restore-keys: release-vcpkg-${{ matrix.rid }}-${{ hashFiles('vcpkg.json', 'packaging/native_music.py') }}-
+          key: release-vcpkg-${{ matrix.rid }}-${{ hashFiles('vcpkg.json', 'packaging/native_music.py', '.github/workflows/release.yml') }}
       - name: Install Linux package tools
         if: runner.os == 'Linux'
         env:
@@ -114,23 +118,43 @@ jobs:
             "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-${APPIMAGE_ARCH}.AppImage" \
             -o "$RUNNER_TEMP/appimagetool"
           chmod +x "$RUNNER_TEMP/appimagetool"
+          python -B packaging/appimage_runtime.py "$APPIMAGE_ARCH" "$RUNNER_TEMP/appimage-runtime"
+          docker build -t openaow-release-music - <<'DOCKERFILE'
+          FROM debian:bullseye-20260713@sha256:6cb68b1be980a0e5b19be25582b34b5cf9cb466d52d08ab4354b79051f2cd298
+          RUN printf '%s\n' 'deb [check-valid-until=no] http://archive.debian.org/debian bullseye main' \
+              'deb [check-valid-until=no] http://archive.debian.org/debian-security bullseye-security main' > /etc/apt/sources.list \
+              && apt-get update \
+              && apt-get install -y --no-install-recommends ca-certificates curl git zip unzip tar pkgconf make gcc g++ ninja-build cmake python3
+          DOCKERFILE
       - name: Build native music and record the time
         run: |
           mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          started=$SECONDS
           if [ "$RUNNER_OS" = Windows ]; then
             cmd.exe //d //c "release-vcpkg\bootstrap-vcpkg.bat -disableMetrics"
-          else
+          elif [ "$RUNNER_OS" = macOS ]; then
             bash release-vcpkg/bootstrap-vcpkg.sh -disableMetrics
           fi
-          started=$SECONDS
-          python -B packaging/native_music.py release-vcpkg "$RID" "$RUNNER_TEMP/music"
+          if [ "$RUNNER_OS" = Linux ]; then
+            docker run --rm --user "$(id -u):$(id -g)" -e RID -v "$PWD:/source" \
+              -v "$RUNNER_TEMP:/work" -w /source \
+              -e VCPKG_DEFAULT_BINARY_CACHE=/work/release-vcpkg-cache \
+              openaow-release-music sh -ec '
+                bash release-vcpkg/bootstrap-vcpkg.sh -disableMetrics
+                python3 -B packaging/native_music.py release-vcpkg "$RID" /work/music'
+          else
+            python -B packaging/native_music.py release-vcpkg "$RID" "$RUNNER_TEMP/music"
+          fi
           echo "vcpkg_seconds=$((SECONDS - started))" | tee "$RUNNER_TEMP/vcpkg-timing.txt"
       - name: Build and check release packages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
           if [ "$RUNNER_OS" = Linux ]; then
             dbus-run-session -- python -B packaging/release_desktop.py "$RID" "$RUNNER_TEMP/work" \
-              "$RUNNER_TEMP/assets" "$RUNNER_TEMP/music" "$NUGET_PACKAGES" --appimagetool "$RUNNER_TEMP/appimagetool"
+              "$RUNNER_TEMP/assets" "$RUNNER_TEMP/music" "$NUGET_PACKAGES" \
+              --appimagetool "$RUNNER_TEMP/appimagetool" --runtime-file "$RUNNER_TEMP/appimage-runtime"
           else
             python -B packaging/release_desktop.py "$RID" "$RUNNER_TEMP/work" \
               "$RUNNER_TEMP/assets" "$RUNNER_TEMP/music" "$NUGET_PACKAGES"
@@ -144,11 +168,22 @@ jobs:
         run: |
           work="$RUNNER_TEMP/work"
           python -B packaging/package-linux.py appimage --arch "$PACKAGE_ARCH" --version 0.0.0 \
-            --publish "$work/folder" --notices "$work/portable-notices" \
+            --publish "$work/folder" --notices "$work/appimage-notices" \
             --music "$RUNNER_TEMP/music/runtime/lib" --out "$RUNNER_TEMP/old-image" \
-            --appimagetool "$RUNNER_TEMP/appimagetool"
+            --appimagetool "$RUNNER_TEMP/appimagetool" --runtime-file "$RUNNER_TEMP/appimage-runtime"
           python -B packaging/tests/appimage_update.py "$RUNNER_TEMP/old-image/OpenAoW-0.0.0-$APPIMAGE_ARCH.AppImage" \
             "$RUNNER_TEMP/assets/OpenAoW-$VERSION-$APPIMAGE_ARCH.AppImage" "$RUNNER_TEMP/updated.AppImage"
+      - name: Load bundled music from both portable packages on Debian 12
+        if: runner.os == 'Linux'
+        env:
+          APPIMAGE_ARCH: ${{ matrix.appimage }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          docker run --rm -v "$PWD:/source:ro" -v "$RUNNER_TEMP/assets:/assets:ro" \
+            debian:bookworm sh -ec '
+              apt-get update
+              apt-get install -y --no-install-recommends libicu72 libssl3 libstdc++6 zlib1g
+              sh /source/packaging/tests/portable_linux.sh "$@"' sh /assets "$VERSION" "$RID" "$APPIMAGE_ARCH"
       - name: Test signed repository upgrades
         if: runner.os == 'Linux'
         env:
@@ -157,9 +192,10 @@ jobs:
           work="$RUNNER_TEMP/work"
           docker run --rm --env PACKAGE_ARCH -v "$PWD:/source:ro" -v "$work:/work:ro" debian:trixie sh -ec '
             apt-get update
-            apt-get install -y --no-install-recommends python3 dpkg-dev apt-utils gnupg
+            apt-get install -y --no-install-recommends python3 curl dpkg-dev apt-utils gnupg
             python3 -B /source/packaging/tests/repository_upgrade.py deb /work/folder /work/notices --arch "$PACKAGE_ARCH"'
           docker run --rm --env PACKAGE_ARCH -v "$PWD:/source:ro" -v "$work:/work:ro" registry.fedoraproject.org/fedora:44 sh -ec '
+            command -v curl || dnf -y install curl
             dnf -y install python3 rpm-build createrepo_c gnupg2
             python3 -B /source/packaging/tests/repository_upgrade.py rpm /work/folder /work/notices --arch "$PACKAGE_ARCH"'
       - uses: actions/upload-artifact@v4
@@ -169,13 +205,43 @@ jobs:
           if-no-files-found: error
           compression-level: 0
       - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-sources-${{ matrix.rid }}
+          path: ${{ runner.temp }}/work/source-revisions-${{ matrix.rid }}.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: desktop-timing-${{ matrix.rid }}
           path: ${{ runner.temp }}/vcpkg-timing.txt
 
-  assets:
+  sources:
     needs: [version, build]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: microsoft/vcpkg
+          ref: ${{ needs.version.outputs.baseline }}
+          path: release-vcpkg
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-sources-*
+          path: manifests
+      - run: python3 -B packaging/source_inputs.py release-vcpkg manifests "$RUNNER_TEMP/source-work" source-assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-build-sources
+          path: source-assets/
+          compression-level: 0
+          if-no-files-found: error
+
+  assets:
+    needs: [version, build, sources]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -184,11 +250,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: desktop-build-*
-          merge-multiple: true
-          path: publish
+          path: collected
       - name: Collect release files and checksums
         run: |
-          test "$(find publish -maxdepth 1 -type f | wc -l)" -eq 19
+          mkdir publish
+          for file in collected/*/*; do
+            test -f "$file"
+            if [ -e "publish/${file##*/}" ]; then
+              echo "::error::Duplicate release asset ${file##*/}"
+              exit 1
+            fi
+            cp "$file" publish/
+          done
           python3 packaging/checksums.py publish
           (cd publish && sha256sum --check SHA256SUMS)
       - uses: actions/upload-artifact@v4
@@ -205,6 +278,9 @@ jobs:
       contents: write
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: release-assets
@@ -215,72 +291,42 @@ jobs:
           RELEASE_VERSION: ${{ needs.version.outputs.version }}
         with:
           script: |
-            const fs = require('node:fs');
-            const crypto = require('node:crypto');
-            const repo = context.repo;
-            const tag = 'v' + process.env.RELEASE_VERSION;
-            const releases = await github.paginate(github.rest.repos.listReleases, { ...repo, per_page: 100 });
-            let release = releases.find(item => item.tag_name === tag);
-            if (release && !release.draft) throw new Error('The release is already published.');
-            if (!release) {
-              ({data: release} = await github.rest.repos.createRelease({
-                ...repo, tag_name: tag, name: 'OpenAoW ' + tag, draft: true, generate_release_notes: true,
-                body: '[Download and installation notes](https://github.com/' + repo.owner + '/' +
-                  repo.repo + '/blob/' + tag + '/docs/downloads.md)'
-              }));
-            }
-            const assets = await github.paginate(github.rest.repos.listReleaseAssets, {
-              ...repo, release_id: release.id, per_page: 100
-            });
-            for (const name of fs.readdirSync('publish').sort()) {
-              const data = fs.readFileSync('publish/' + name);
-              const existing = assets.find(asset => asset.name === name);
-              if (existing) {
-                const digest = 'sha256:' + crypto.createHash('sha256').update(data).digest('hex');
-                if (existing.digest !== digest) throw new Error('Draft already contains different bytes for ' + name);
-                continue;
-              }
-              await github.rest.repos.uploadReleaseAsset({
-                ...repo, release_id: release.id, name, data,
-                headers: {'content-type': 'application/octet-stream', 'content-length': data.length}
-              });
-            }
-            core.notice('Draft ready for review: ' + release.html_url);
+            const { uploadDraft } = require('./packaging/draft.cjs');
+            const url = await uploadDraft(github, context.repo, process.env.RELEASE_VERSION, 'publish');
+            core.notice('Draft ready for review: ' + url);
 
   indexes:
-    if: github.event_name == 'release' && !github.event.release.prerelease
+    if: github.event_name == 'release' || inputs.rebuild_indexes
     runs-on: ubuntu-24.04
     outputs:
-      ready: ${{ steps.check.outputs.ready }}
+      ready: ${{ steps.build.outputs.ready }}
     steps:
-      - name: Check repository signing configuration
-        id: check
-        env:
-          SIGNING_KEY: ${{ secrets.AOW_REPOSITORY_GPG_KEY }}
-        run: |
-          if [ -z "$SIGNING_KEY" ]; then
-            echo '::notice::AOW_REPOSITORY_GPG_KEY is missing. Skipping both package repositories.'
-          else
-            echo 'ready=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/checkout@v4
-        if: steps.check.outputs.ready == 'true'
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - name: Build signed repository indexes
-        if: steps.check.outputs.ready == 'true'
+        id: build
         env:
           SIGNING_KEY: ${{ secrets.AOW_REPOSITORY_GPG_KEY }}
           GNUPGHOME: ${{ runner.temp }}/repository-gnupg
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y apt-utils dpkg-dev createrepo-c gnupg
-          mkdir -m 700 "$GNUPGHOME"
-          printf '%s\n' "$SIGNING_KEY" | gpg --batch --quiet --import
-          python3 packaging/repository.py "$GITHUB_REPOSITORY" site "$RUNNER_TEMP/rpm-assets"
+          options=()
+          if [ -z "$SIGNING_KEY" ]; then
+            options+=(--no-signing-key)
+          else
+            sudo apt-get update
+            sudo apt-get install -y apt-utils dpkg-dev createrepo-c gnupg
+            mkdir -m 700 "$GNUPGHOME"
+            printf '%s\n' "$SIGNING_KEY" | gpg --batch --quiet --import
+          fi
+          python3 -B packaging/repository.py "$GITHUB_REPOSITORY" site "$RUNNER_TEMP/rpm-assets" "${options[@]}"
+          if [ -f site/index.html ]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-pages-artifact@v3
-        if: steps.check.outputs.ready == 'true'
+        if: steps.build.outputs.ready == 'true'
         with:
           path: site
 

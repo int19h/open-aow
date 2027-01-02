@@ -10,6 +10,7 @@ flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo
 flatpak install --user --noninteractive "$output"
 flatpak run io.github.int19h.OpenAoW --help --mute
 flatpak run --env=SDL_VIDEODRIVER=dummy --env=SDL_AUDIODRIVER=dummy --env=SDL_RENDER_DRIVER=software \
+    --env=AOW_VERIFY_BUNDLED_MUSIC=1 \
     --command=sh io.github.int19h.OpenAoW -ec '
   test -r /app/lib/openaow/libopenmpt.so
   dependencies=$(ldd /app/lib/openaow/libopenmpt.so)

@@ -18,6 +18,7 @@ TRIPLETS = {
     "osx-arm64": ("arm64", "Darwin", "lib/libopenmpt.dylib"),
 }
 PORTS = ("libopenmpt", "libogg", "libvorbis", "zlib")
+DEBIAN_GCC_VERSION = "10.2.1-6"
 
 
 def codec_free_cmake(source):
@@ -29,14 +30,15 @@ def codec_free_cmake(source):
     return source
 
 
-def build(vcpkg, rid, work):
-    architecture, system, binary = TRIPLETS[rid]
+def check_baseline(vcpkg):
     baseline = json.loads((ROOT / "vcpkg.json").read_text(encoding="utf-8"))["builtin-baseline"]
     checkout = subprocess.check_output(["git", "-C", vcpkg, "rev-parse", "HEAD"], text=True).strip()
     if checkout != baseline:
         raise ValueError(f"Use the vcpkg checkout at {baseline}.")
+    return baseline
 
-    work.mkdir(parents=True, exist_ok=False)
+
+def prepare_overlay(vcpkg, work):
     port = work / "ports/libopenmpt"
     shutil.copytree(vcpkg / "ports/libopenmpt", port)
     manifest = port / "vcpkg.json"
@@ -45,24 +47,41 @@ def build(vcpkg, rid, work):
     manifest.write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8")
     cmake = port / "CMakeLists.txt"
     cmake.write_text(codec_free_cmake(cmake.read_text(encoding="utf-8")), encoding="utf-8")
+    return port.parent
+
+
+def build(vcpkg, rid, work):
+    architecture, system, binary = TRIPLETS[rid]
+    check_baseline(vcpkg)
+    work.mkdir(parents=True, exist_ok=False)
+    ports = prepare_overlay(vcpkg, work)
     triplet = work / "triplets" / f"aow-{rid}.cmake"
     triplet.parent.mkdir()
     cmake_system = "" if system == "Windows" else f"set(VCPKG_CMAKE_SYSTEM_NAME {system})\n"
     crt = "static" if system == "Windows" else "dynamic"
+    linker_flags = ""
+    if system == "Linux":
+        versions = subprocess.check_output(
+            ["dpkg-query", "--show", "--showformat=${source:Version}\n", "libstdc++-10-dev", "libgcc-10-dev"],
+            text=True).splitlines()
+        if versions != [DEBIAN_GCC_VERSION, DEBIAN_GCC_VERSION]:
+            raise ValueError(f"Linux music needs the Debian GCC source version {DEBIAN_GCC_VERSION}. Found {versions}.")
+        linker_flags = ('    set(VCPKG_LINKER_FLAGS "-static-libstdc++ -static-libgcc '
+                        '-Wl,--exclude-libs,libstdc++.a:libgcc.a:libgcc_eh.a")\n')
     triplet.write_text(f"""set(VCPKG_TARGET_ARCHITECTURE {architecture})
 {cmake_system}set(VCPKG_CRT_LINKAGE {crt})
 set(VCPKG_BUILD_TYPE release)
 set(VCPKG_CMAKE_CONFIGURE_OPTIONS "-DCMAKE_POSITION_INDEPENDENT_CODE=ON")
 set(VCPKG_LIBRARY_LINKAGE static)
 if(PORT STREQUAL "libopenmpt")
-    set(VCPKG_LIBRARY_LINKAGE dynamic)
+{linker_flags}    set(VCPKG_LIBRARY_LINKAGE dynamic)
 endif()
 """, encoding="utf-8")
     installed = work / "installed"
     executable = vcpkg / ("vcpkg.exe" if os.name == "nt" else "vcpkg")
     try:
         subprocess.run([executable, "install", f"--triplet={triplet.stem}",
-                        f"--overlay-ports={port.parent}", f"--overlay-triplets={triplet.parent}",
+                        f"--overlay-ports={ports}", f"--overlay-triplets={triplet.parent}",
                         f"--x-manifest-root={ROOT}", f"--x-install-root={installed}",
                         f"--x-buildtrees-root={work / 'buildtrees'}",
                         f"--x-packages-root={work / 'packages'}"],
@@ -79,6 +98,8 @@ endif()
     notices.mkdir()
     for name in PORTS:
         shutil.copyfile(source / "share" / name / "copyright", notices / f"{name}.txt")
+    if system == "Linux":
+        shutil.copyfile("/usr/share/doc/gcc-10-base/copyright", notices / "GCC.txt")
 
 
 if __name__ == "__main__":

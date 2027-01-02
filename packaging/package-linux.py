@@ -7,6 +7,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from appimage_runtime import verify
+
 
 HERE = Path(__file__).resolve().parent
 APP_ID = "io.github.int19h.OpenAoW"
@@ -24,10 +26,9 @@ def install_file(source, target, mode=0o644):
 def stage(args, root, prefix):
     share = root / prefix / "share"
     library = root / prefix / "lib/openaow"
-    library.mkdir(parents=True)
-    for item in sorted(args.publish.iterdir()):
-        if item.is_file() and item.name not in (f"{APP_ID}.desktop", "README-linux.txt"):
-            install_file(item, library / item.name, 0o755 if item.name == "OpenAoW" else 0o644)
+    shutil.copytree(args.publish, library, symlinks=True,
+                    ignore=lambda directory, _: (f"{APP_ID}.desktop", "README-linux.txt", "icons")
+                    if Path(directory) == args.publish else ())
     if args.music:
         for item in sorted(args.music.glob("*.so*")):
             target = library / item.name
@@ -44,9 +45,8 @@ def stage(args, root, prefix):
     shutil.copytree(args.publish / "icons", share / "icons", ignore=ignore)
     notices = share / "doc/openaow"
     shutil.copytree(args.notices, notices)
-    install_file(HERE.parent / "LICENSE", notices / "COPYING")
-    if args.format == "deb":
-        install_file(args.notices / "copyright", notices / "copyright")
+    if not (notices / "OpenAoW-GPL-3.0.txt").is_file():
+        install_file(HERE.parent / "LICENSE", notices / "OpenAoW-GPL-3.0.txt")
 
 
 def build_deb(args, root):
@@ -95,7 +95,7 @@ cp -a "{root}/." "%{{buildroot}}/"
 /usr/share/applications/{APP_ID}.desktop
 /usr/share/metainfo/{APP_ID}.metainfo.xml
 /usr/share/icons/hicolor/*/apps/{APP_ID}.png
-%doc /usr/share/doc/openaow
+%license /usr/share/doc/openaow
 """, encoding="utf-8")
     subprocess.run(["rpmbuild", "-bb", "--target", RPM_ARCHES[args.arch],
                     "--define", f"_topdir {top}", spec], check=True)
@@ -108,9 +108,10 @@ def build_appimage(args, root):
     (root / f"{APP_ID}.png").symlink_to(icon)
     (root / ".DirIcon").symlink_to(icon)
     arch = RPM_ARCHES[args.arch]
+    verify(args.runtime_file, arch)
     output = args.out / f"OpenAoW-{args.version}-{arch}.AppImage"
     tool = str(Path(args.appimagetool).resolve()) if "/" in args.appimagetool else args.appimagetool
-    subprocess.run([tool, "-u",
+    subprocess.run([tool, "--runtime-file", args.runtime_file.resolve(), "-u",
                     f"gh-releases-zsync|int19h|open-aow|latest|OpenAoW-*-{arch}.AppImage.zsync",
                     root, output.name], cwd=args.out,
                    env={**os.environ, "ARCH": arch, "VERSION": args.version, "APPIMAGE_EXTRACT_AND_RUN": "1"},
@@ -130,6 +131,7 @@ def main():
     parser.add_argument("--maintainer", default="OpenAoW project <https://github.com/int19h/open-aow>")
     parser.add_argument("--music", type=Path, help="Portable native libraries and codec dependencies")
     parser.add_argument("--appimagetool", default="appimagetool")
+    parser.add_argument("--runtime-file", type=Path)
     args = parser.parse_args()
     args.out = args.out.resolve()
     args.publish = args.publish.resolve()
@@ -139,6 +141,8 @@ def main():
         parser.error("The maintainer must be one line.")
     if args.music and args.format in ("deb", "rpm"):
         parser.error("Debian and RPM packages load music from distribution packages.")
+    if args.format == "appimage" and args.runtime_file is None:
+        parser.error("An AppImage needs the pinned runtime. Fetch it with appimage_runtime.py.")
     if args.format in ("deb", "rpm") and any(args.publish.glob("libopenmpt.so*")):
         parser.error("Republish without vcpkg for the Debian and RPM packages.")
     if not (args.publish / "libcoreclr.so").is_file() or not (args.publish / "libSDL3.so").is_file():

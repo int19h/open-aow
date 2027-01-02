@@ -2,12 +2,6 @@
   <!-- The SDL host (platform.md). ppy.SDL3-CS provides the SDL3 binding and the native
        libraries for Windows and Linux; the host keeps its use behind the IRtlHost services. -->
   <PropertyGroup>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(RuntimeIdentifier)' == 'win-arm64'">arm64-windows</AowVcpkgTriplet>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(RuntimeIdentifier)' == 'win-x64'">x64-windows</AowVcpkgTriplet>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(RuntimeIdentifier)' == 'linux-arm64'">arm64-linux-dynamic</AowVcpkgTriplet>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(RuntimeIdentifier)' == 'linux-x64'">x64-linux-dynamic</AowVcpkgTriplet>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(RuntimeIdentifier)' == 'osx-arm64'">arm64-osx-dynamic</AowVcpkgTriplet>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(RuntimeIdentifier)' == 'osx-x64'">x64-osx-dynamic</AowVcpkgTriplet>
     <Nullable>enable</Nullable>
     <OutputType>Library</OutputType>
     <RootNamespace>Aow.Platform</RootNamespace>
@@ -37,10 +31,21 @@
   <!-- Native libraries built by vcpkg from the repository's vcpkg.json (README, "Native libraries").
        They are copied next to the game when present. Without them the port runs silent. -->
   <PropertyGroup>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">x64-windows</AowVcpkgTriplet>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">x64-linux-dynamic</AowVcpkgTriplet>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">arm64-osx-dynamic</AowVcpkgTriplet>
-    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">x64-osx-dynamic</AowVcpkgTriplet>
+    <!-- The SDK removes the executable RID from RID-independent project references. -->
+    <_AowMusicRid Condition="'$(AowTargetRid)' != ''">$(AowTargetRid)</_AowMusicRid>
+    <_AowMusicRid Condition="'$(_AowMusicRid)' == ''">$(RuntimeIdentifier)</_AowMusicRid>
+    <_AowHostArchitecture>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)</_AowHostArchitecture>
+    <_AowHostArchitecture>$(_AowHostArchitecture.ToLowerInvariant())</_AowHostArchitecture>
+    <_AowMusicRid Condition="'$(_AowMusicRid)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">win-$(_AowHostArchitecture)</_AowMusicRid>
+    <_AowMusicRid Condition="'$(_AowMusicRid)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux-$(_AowHostArchitecture)</_AowMusicRid>
+    <_AowMusicRid Condition="'$(_AowMusicRid)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx-$(_AowHostArchitecture)</_AowMusicRid>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'win-arm64'">arm64-windows</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'win-x64'">x64-windows</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'linux-arm64'">arm64-linux-dynamic</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'linux-x64'">x64-linux-dynamic</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'osx-arm64'">arm64-osx-dynamic</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == '' and '$(_AowMusicRid)' == 'osx-x64'">x64-osx-dynamic</AowVcpkgTriplet>
+    <AowVcpkgTriplet Condition="'$(AowVcpkgTriplet)' == ''">none</AowVcpkgTriplet>
     <AowVcpkgInstalled>$(MSBuildThisFileDirectory)../../vcpkg_installed/$(AowVcpkgTriplet)/</AowVcpkgInstalled>
   </PropertyGroup>
   <ItemGroup>
