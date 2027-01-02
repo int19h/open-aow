@@ -29,6 +29,11 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     /// <summary>Test seam. Runs after the fault border is drawn and before the frame is presented.</summary>
     internal Action? BeforePresentForTests { get; set; }
 
+    internal static bool? TouchIsPhoneForTests { get; set; }
+    internal bool? HasFocusForTests { get; set; }
+    internal bool? MouseFocusForTests { get; set; }
+    internal (float X, float Y)? MousePositionForTests { get; set; }
+
     /// <summary>
     /// The environment variable that carries the dispatch key of the window-test process.
     /// The guard does not read it. The game never sets the variable.
@@ -60,6 +65,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     private readonly InputMapper _input;
     private readonly TouchGestures _touch;
     private readonly PenInput _pen;
+    private SDL_PenID _lastPenUpId;
+    private ulong _lastPenUpTimestamp;
     private readonly ScreenView _view = new();
     private readonly List<PencilAction> _pendingPencil = [];
     private IDisplayEvents? _events;
@@ -109,7 +116,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         }
 
         _input = new InputMapper();
-        _touch = new TouchGestures(_input, isPhone: IsMobile);
+        _touch = new TouchGestures(_input, isPhone: TouchIsPhoneForTests ?? IsMobile);
         _pen = new PenInput(_input, _touch);
         // The game leaves the guard unset and pays one null check here.
         SdlTestStartGuard.Guard?.Invoke(SdlSubsystemStart.Video);
@@ -564,7 +571,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         get
         {
             OnThread();
-            return (SDL_GetWindowFlags(_window) & SDL_WindowFlags.SDL_WINDOW_INPUT_FOCUS) != 0;
+            return HasFocusForTests ?? ((SDL_GetWindowFlags(_window) & SDL_WindowFlags.SDL_WINDOW_INPUT_FOCUS) != 0);
         }
     }
 
@@ -618,9 +625,14 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             return HasFocus && _touch.Pointer is { } finger ? Viewport.Map(finger.X, finger.Y) : (-1, -1, false);
         }
 
-        if (!HasFocus || SDL_GetMouseFocus() != _window)
+        if (!HasFocus || !(MouseFocusForTests ?? (SDL_GetMouseFocus() == _window)))
         {
             return (-1, -1, false);
+        }
+
+        if (MousePositionForTests is { } mouse)
+        {
+            return Map(mouse.X, mouse.Y);
         }
 
         float x, y;
@@ -1525,6 +1537,17 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     break;
                 case SDL_EVENT_PEN_DOWN:
                 case SDL_EVENT_PEN_UP:
+                    if (type == SDL_EVENT_PEN_DOWN)
+                    {
+                        _lastPenUpId = 0;
+                        _lastPenUpTimestamp = 0;
+                    }
+                    else
+                    {
+                        _lastPenUpId = sdlEvent.ptouch.which;
+                        _lastPenUpTimestamp = sdlEvent.ptouch.timestamp;
+                    }
+
                     (float tipX, float tipY) = ToOutput(sdlEvent.ptouch.x, sdlEvent.ptouch.y);
                     bool tipDown = type == SDL_EVENT_PEN_DOWN;
                     CallHandler(() => _pen.Tip(tipDown, tipX, tipY, Viewport, sink));
@@ -1534,6 +1557,11 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 case SDL_EVENT_PEN_BUTTON_UP:
                     break;
                 case SDL_EVENT_PEN_MOTION:
+                    if (sdlEvent.pmotion.which == _lastPenUpId && sdlEvent.pmotion.timestamp == _lastPenUpTimestamp)
+                    {
+                        break;
+                    }
+
                     (float penX, float penY) = ToOutput(sdlEvent.pmotion.x, sdlEvent.pmotion.y);
                     bool penDown = (sdlEvent.pmotion.pen_state & SDL_PenInputFlags.SDL_PEN_INPUT_DOWN) != 0;
                     CallHandler(() => _pen.Motion(penDown, penX, penY, Viewport, sink));
@@ -1708,6 +1736,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         SDL_Quit();
         IconAcceptedForTests = null;
         FailIconLoadForTests = false;
+        TouchIsPhoneForTests = null;
         _window = null;
         _renderer = null;
         _texture = null;

@@ -17,6 +17,7 @@ public sealed class PenInput(InputMapper input, TouchGestures touch)
     private (int X, int Y)? _squeezePoint;
     private bool _tipDown;
     private ulong? _penFinger;
+    private bool _restoreTouchAfterHover;
 
     public bool IsHovering { get; private set; }
 
@@ -29,6 +30,11 @@ public sealed class PenInput(InputMapper input, TouchGestures touch)
         if (_tipDown || touch.ContactActive)
         {
             return;
+        }
+
+        if (!IsHovering)
+        {
+            _restoreTouchAfterHover = touch.IsActive;
         }
 
         _hoverPoint = (x, y);
@@ -85,6 +91,12 @@ public sealed class PenInput(InputMapper input, TouchGestures touch)
 
         IsHovering = false;
         _hoverPoint = null;
+        if (_restoreTouchAfterHover)
+        {
+            touch.MouseRemoved();
+        }
+
+        _restoreTouchAfterHover = false;
         input.Leave(sink);
     }
 
@@ -169,7 +181,6 @@ public sealed class PenInput(InputMapper input, TouchGestures touch)
         _tipDown = false;
         _penFinger = null;
         HoverEnd(sink);
-        touch.MouseRemoved();
     }
 
     private (float X, float Y)? Point() => IsHovering ? _hoverPoint : _lastTipPoint;

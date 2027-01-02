@@ -261,6 +261,113 @@ public sealed class PenPumpTests
         Assert.Equal([MouseButton.Right], session.Sink.Downs);
     }
 
+    [SdlWindowFact]
+    public void EveryHoverExitRestoresThePointerOwner()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(EveryHoverExitRestoresThePointerOwner), output: null))
+        {
+            return;
+        }
+
+        foreach (HoverExit exit in Enum.GetValues<HoverExit>())
+        {
+            using Session session = new(touchIsPhone: true);
+            session.Host.HasFocusForTests = true;
+            session.PushPenMotion(30, 40);
+            session.Pump();
+            Assert.Equal((30, 40, true), session.Host.PointerPosition());
+            Assert.False(session.Host.EdgeScrollAllowed);
+
+            switch (exit)
+            {
+                case HoverExit.PencilHoverEnd:
+                    session.Host.PencilHoverEnd();
+                    break;
+                case HoverExit.RealFinger:
+                    session.PushFinger(SDL_EventType.SDL_EVENT_FINGER_DOWN, finger: 7, x: 40f / 640, y: 50f / 480);
+                    break;
+                case HoverExit.PenTip:
+                    session.PushPenTip(down: true, 40, 50);
+                    session.PushPenFinger(SDL_EventType.SDL_EVENT_FINGER_DOWN, finger: 1, x: 40f / 640, y: 50f / 480);
+                    break;
+                case HoverExit.DisplayChange:
+                    session.PushWindow(SDL_EventType.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED);
+                    break;
+                case HoverExit.ProximityOut:
+                    session.PushProximityOut();
+                    break;
+                case HoverExit.FocusLost:
+                    session.PushWindow(SDL_EventType.SDL_EVENT_WINDOW_FOCUS_LOST);
+                    break;
+                default:
+                    break;
+            }
+
+            session.Pump();
+            (int X, int Y, bool Inside) expected = exit is HoverExit.RealFinger or HoverExit.PenTip ? (40, 50, true) : (-1, -1, false);
+            Assert.Equal(expected, session.Host.PointerPosition());
+            Assert.True(session.Host.EdgeScrollAllowed, userMessage: exit.ToString());
+        }
+    }
+
+    [SdlWindowFact]
+    public void RealMouseReturnsAfterHoverEnds()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(RealMouseReturnsAfterHoverEnds), output: null))
+        {
+            return;
+        }
+
+        using Session session = new();
+        session.Host.HasFocusForTests = true;
+        session.Host.MouseFocusForTests = true;
+        session.Host.MousePositionForTests = (50, 60);
+        session.PushPenMotion(30, 40);
+        session.Pump();
+        Assert.Equal((30, 40, true), session.Host.PointerPosition());
+
+        session.Host.PencilHoverEnd();
+        session.Pump();
+
+        Assert.Equal((50, 60, true), session.Host.PointerPosition());
+        Assert.True(session.Host.EdgeScrollAllowed);
+    }
+
+    [SdlWindowFact]
+    public void MotionWithTheLiftTimestampDoesNotStartHover()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(MotionWithTheLiftTimestampDoesNotStartHover), output: null))
+        {
+            return;
+        }
+
+        const ulong lift = 1_000_000_000;
+        using Session session = new(touchIsPhone: true);
+        session.Host.HasFocusForTests = true;
+        session.PushPenTip(down: true, 50, 60, timestamp: lift);
+        session.PushPenTip(down: false, 50, 60, timestamp: lift);
+        session.PushPenMotion(50, 60, timestamp: lift);
+        session.Pump();
+
+        Assert.Equal((-1, -1, false), session.Host.PointerPosition());
+        Assert.Empty(session.Sink.Moves);
+
+        session.PushPenMotion(30, 40, timestamp: lift + 1);
+        session.Pump();
+        Assert.Equal((30, 40, true), session.Host.PointerPosition());
+        Assert.Equal([(30, 40)], session.Sink.Moves);
+    }
+
+    private enum HoverExit
+    {
+        PencilHoverEnd,
+        RealFinger,
+        PenTip,
+        DisplayChange,
+        ProximityOut,
+        FocusLost,
+    }
+
     private sealed class Sink : IDisplayEvents
     {
         public List<(int X, int Y)> Moves { get; } = [];
@@ -291,8 +398,9 @@ public sealed class PenPumpTests
 
     private sealed unsafe class Session : IDisposable
     {
-        public Session()
+        public Session(bool touchIsPhone = false)
         {
+            SdlDisplayHost.TouchIsPhoneForTests = touchIsPhone;
             Host = new SdlDisplayHost("OpenAoW test", hidden: true) { VSync = false };
             int count;
             SDL_Window** windows = SDL_GetWindows(&count);
@@ -318,14 +426,14 @@ public sealed class PenPumpTests
 
         public void Push(SDL_Event sdlEvent) => Assert.True(SDL_PushEvent(&sdlEvent), userMessage: SDL_GetError());
 
-        public void PushPenMotion(float x, float y)
+        public void PushPenMotion(float x, float y, ulong? timestamp = null)
         {
             Push(new SDL_Event
             {
                 pmotion = new SDL_PenMotionEvent
                 {
                     type = SDL_EventType.SDL_EVENT_PEN_MOTION,
-                    timestamp = SDL_GetTicksNS(),
+                    timestamp = timestamp ?? SDL_GetTicksNS(),
                     windowID = WindowId,
                     x = x,
                     y = y,
@@ -349,14 +457,14 @@ public sealed class PenPumpTests
             });
         }
 
-        public void PushPenTip(bool down, float x, float y)
+        public void PushPenTip(bool down, float x, float y, ulong? timestamp = null)
         {
             Push(new SDL_Event
             {
                 ptouch = new SDL_PenTouchEvent
                 {
                     type = down ? SDL_EventType.SDL_EVENT_PEN_DOWN : SDL_EventType.SDL_EVENT_PEN_UP,
-                    timestamp = SDL_GetTicksNS(),
+                    timestamp = timestamp ?? SDL_GetTicksNS(),
                     windowID = WindowId,
                     down = down,
                     x = x,
@@ -377,6 +485,36 @@ public sealed class PenPumpTests
                     fingerID = (SDL_FingerID)finger,
                     x = x,
                     y = y,
+                },
+            });
+        }
+
+        public void PushPenFinger(SDL_EventType type, ulong finger, float x, float y)
+        {
+            Push(new SDL_Event
+            {
+                tfinger = new SDL_TouchFingerEvent
+                {
+                    type = type,
+                    timestamp = SDL_GetTicksNS(),
+                    windowID = WindowId,
+                    touchID = SDL_PEN_TOUCHID,
+                    fingerID = (SDL_FingerID)finger,
+                    x = x,
+                    y = y,
+                },
+            });
+        }
+
+        public void PushProximityOut()
+        {
+            Push(new SDL_Event
+            {
+                pproximity = new SDL_PenProximityEvent
+                {
+                    type = SDL_EventType.SDL_EVENT_PEN_PROXIMITY_OUT,
+                    timestamp = SDL_GetTicksNS(),
+                    windowID = WindowId,
                 },
             });
         }
