@@ -30,8 +30,13 @@ public sealed partial class WindowedFlagRunTests
         {
             Seed(directory, displayMode: 0, scale: 2);
             WritePosition(directory, value: "0,0,800,600");
-        }, expected: (1_280, 960));
-        RestartCase(name: "scale-without-size", seed: directory => Seed(directory, displayMode: 0, scale: 2), expected: (1_280, 960));
+        }, expected: null, play: (_, _) =>
+        {
+            (int minimumWidth, int minimumHeight) = FittedMinimumWindowSize(requested: 2);
+            Assert.Equal((Math.Max(800, minimumWidth), Math.Max(600, minimumHeight)), WindowPixelSize());
+        });
+        RestartCase(name: "scale-without-size", seed: directory => Seed(directory, displayMode: 0, scale: 2), expected: null,
+            play: (_, _) => Assert.Equal(FittedMinimumWindowSize(requested: 2), WindowPixelSize()));
         RestartCase(name: "damaged-size", seed: directory =>
         {
             Seed(directory, displayMode: 0, scale: 1);
@@ -93,7 +98,8 @@ public sealed partial class WindowedFlagRunTests
         try
         {
             Seed(user.FullName, displayMode: 0, scale: 1);
-            Assert.Equal((1_280, 960), Start(user.FullName, scale: 2, scaleForced: true));
+            _ = Start(user.FullName, scale: 2, scaleForced: true,
+                play: (_, _) => Assert.Equal(FittedMinimumWindowSize(requested: 2), WindowPixelSize()));
             Assert.Null(ReadSetting(user.FullName, key: "Workspace/Main Window Position"));
             Assert.Equal((640, 480), Start(user.FullName));
         }
@@ -318,6 +324,13 @@ public sealed partial class WindowedFlagRunTests
             host.Display.PumpEvents(form);
             form.Run((int)form.Display.PresentedFrames + 1);
         }
+    }
+
+    private static (int Width, int Height) FittedMinimumWindowSize(int requested)
+    {
+        (int usableWidth, int usableHeight) = UsableOutputSize();
+        int scale = VideoScale.Fit(requested, usableWidth, usableHeight, minimumWidth: 640, minimumHeight: 480);
+        return (640 * scale, 480 * scale);
     }
 
     private static unsafe (int Width, int Height) UsableOutputSize()
