@@ -19,7 +19,7 @@ internal static class Program
         }
         catch (Exception error)
         {
-            // An end before the log is open. Run catches every other error.
+            // An end before the log is open, or an error while it closes. Run catches every other error.
             notice.Tell(error.ToString());
             return 1;
         }
@@ -186,6 +186,7 @@ internal static class Program
         }
         finally
         {
+            notice.End();
             Game.Saves.FileBoundary.Log = null;
             fileLog?.Dispose();
         }
