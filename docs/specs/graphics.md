@@ -671,8 +671,10 @@ full-screen output is not known yet. In a window it is the present window divide
 When the minimum window at that scale is larger than the present window and fits the desktop, the
 row shows the minimum picture and Apply grows the window to it. The list follows a pending change
 of the box before Apply. Opening the dialog selects the scale in use and resets both boxes to their
-stored states. Later output changes keep an unapplied row when it remains in the list. Apply with
-no change does nothing. On a phone the mode box and its label are hidden and the window gives their
+stored states. While it stays open, every control follows the live state until the player picks a
+new value. A scale pick stays while its row remains in the list. When an output change removes that
+row, the pick is forgotten and the selection follows the scale in use again. Apply clears the picks,
+and Apply with no change does nothing. On a phone the mode box and its label are hidden and the window gives their
 rows back to the layout. On an iPad `IDisplayHost.FullscreenForDialog` reads the system state and
 `FullscreenCapability.ReadOnly` makes the box read-only. A desktop has `Changeable`, a phone has
 `Hidden`. Scaling, Full Screen, Large Title Screen and its tooltip have translations in the port's

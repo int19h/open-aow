@@ -23,6 +23,11 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
     private ScreenMode _fullScreen;
     private ScreenMode _lastFullscreenMode;
     private bool _pendingFullscreen;
+    private bool _hasFullscreenPick;
+    private bool _pendingLargeTitle = true;
+    private bool _hasLargeTitlePick;
+    private int? _pickedScale;
+    private int? _shownScale;
     private int _sceneWidth;
     private int _sceneHeight;
     private bool _isTitleScene;
@@ -66,13 +71,17 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
 
     public void ShowModes()
     {
-        if (GameHost.MainFormOrNull is { } form)
+        bool opening = !Window.Visible;
+        if (opening)
         {
-            _pendingFullscreen = form.Display.Host.FullscreenForDialog;
+            _hasFullscreenPick = false;
+            _hasLargeTitlePick = false;
+            _pendingLargeTitle = LargeTitleScreen;
         }
 
+        ReadLiveControls();
         UpdateModeControls();
-        UpdateModes(preserveSelection: false);
+        UpdateModes(preserveSelection: !opening);
         Window.Visible = true;
     }
 
@@ -80,11 +89,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
     {
         if (Window is { Visible: true })
         {
-            if (GameHost.MainFormOrNull is { } form)
-            {
-                _pendingFullscreen = form.Display.Host.FullscreenForDialog;
-            }
-
+            ReadLiveControls();
             UpdateModeControls();
             UpdateModes();
         }
@@ -95,6 +100,22 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
             if (width != currentForm.Display.BackSurfaceWidth || height != currentForm.Display.BackSurfaceHeight)
             {
                 ModeChanged = true;
+            }
+        }
+    }
+
+    private void ReadLiveControls()
+    {
+        if (GameHost.MainFormOrNull is { } form)
+        {
+            if (!_hasFullscreenPick)
+            {
+                _pendingFullscreen = form.Display.Host.FullscreenForDialog;
+            }
+
+            if (!_hasLargeTitlePick)
+            {
+                _pendingLargeTitle = LargeTitleScreen;
             }
         }
     }
@@ -116,12 +137,31 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
-        int selectedScale = preserveSelection ? SelectedScale() ?? form.Display.Host.Scale : form.Display.Host.Scale;
+        if (!preserveSelection)
+        {
+            _pickedScale = null;
+            _shownScale = null;
+        }
+        else if (SelectedScale() is int visibleScale && visibleScale != _shownScale)
+        {
+            _pickedScale = visibleScale;
+        }
+
         IDisplayHost host = form.Display.Host;
+        int selectedScale = host.Scale;
         (int desktopWidth, int desktopHeight) = host.DesktopSize;
         (int outputWidth, int outputHeight) = _pendingFullscreen && !host.Fullscreen ? (desktopWidth, desktopHeight) : host.OutputSize;
         (int minimumWidth, int minimumHeight) = host.MinimumImage;
         _choices = VideoScale.Choices(outputWidth, outputHeight, desktopWidth, desktopHeight, minimumWidth, minimumHeight, fullscreen: _pendingFullscreen);
+        if (_pickedScale is int pickedScale && _choices.Any(choice => choice.Scale == pickedScale))
+        {
+            selectedScale = pickedScale;
+        }
+        else
+        {
+            _pickedScale = null;
+        }
+
         DisplayModesList.Items.Clear();
         foreach (VideoScaleChoice choice in _choices)
         {
@@ -137,6 +177,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
             DisplayModesList.Items[current] = PortMessage.Format(PortText.VideoScaleCurrent, arguments: [choice.Scale, choice.Width, choice.Height, currentText]);
         }
 
+        _shownScale = selectedScale;
         DisplayModesList.Selected = IndexOfScale(selectedScale);
     }
 
@@ -170,6 +211,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         IDisplayHost host = form.Display.Host;
         if (selectedScale == host.RequestedScale && _pendingFullscreen == host.FullscreenForDialog)
         {
+            AcceptPicks(selectedScale);
             UpdateModes();
             return;
         }
@@ -193,8 +235,17 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         }
 
         host.Scale = selectedScale;
+        AcceptPicks(selectedScale);
         (int width, int height) = host.Fullscreen ? FullscreenApplySize() : (0, 0);
         ChangeResolution(width, height);
+    }
+
+    private void AcceptPicks(int shownScale)
+    {
+        _pickedScale = null;
+        _shownScale = shownScale;
+        _hasFullscreenPick = false;
+        _hasLargeTitlePick = false;
     }
 
     public void FullscreenCBChange(CheckBox sender)
@@ -206,6 +257,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         }
 
         UI.General.PlayButtonSound(sender.Checked ? ButtonSound.Check : ButtonSound.Uncheck);
+        _hasFullscreenPick = true;
         _pendingFullscreen = sender.Checked;
         UpdateModeControls();
         UpdateModes();
@@ -214,6 +266,8 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
     public void LargeTitleCBChange(CheckBox sender)
     {
         UI.General.PlayButtonSound(sender.Checked ? ButtonSound.Check : ButtonSound.Uncheck);
+        _hasLargeTitlePick = true;
+        _pendingLargeTitle = sender.Checked;
         LargeTitleScreen = sender.Checked;
         if (_isTitleScene && GameHost.MainFormOrNull is { } form && form.Display.Host.Fullscreen)
         {
@@ -243,7 +297,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         bool largeTitleVisible = capability == FullscreenCapability.Changeable;
         LargeTitleCheckBox.Visible = largeTitleVisible;
         LargeTitleCheckBox.Valid = largeTitleVisible && _pendingFullscreen;
-        LargeTitleCheckBox.Checked = LargeTitleScreen;
+        LargeTitleCheckBox.Checked = _pendingLargeTitle;
         LargeTitleLabel.Visible = largeTitleVisible;
         Window.WinHeight = visible ? largeTitleVisible ? 312 : 280 : 248;
         ScalesPanel.Alignment.BottomOffset = visible ? 82 : 50;

@@ -88,7 +88,7 @@ public sealed class TitleSceneSizeTests
                 Assert.Equal(3, host.Scale);
                 Assert.Equal(4, host.RequestedScale);
                 Assert.Equal(2, video.CurrentMode());
-                Assert.Equal(0, video.DisplayModesList.Selected);
+                Assert.Equal(2, video.DisplayModesList.Selected);
                 Assert.EndsWith("(Current)", Entry(video, index: 2), comparisonType: StringComparison.Ordinal);
             });
 
@@ -357,6 +357,104 @@ public sealed class TitleSceneSizeTests
                 Assert.Equal(3, video.DisplayModesList.Items.Count);
                 Assert.StartsWith("3x (688x917)", Entry(video, index: 2), comparisonType: StringComparison.Ordinal);
             });
+
+    [InstalledFact]
+    public void OrientationWithoutATouchRestoresTheCurrentSelection()
+        => BootMiniTablet((form, host, systemWindow) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            Assert.Equal(2, video.DisplayModesList.Selected);
+            TurnUpright(form, host, systemWindow);
+            Assert.Equal(1, video.DisplayModesList.Selected);
+            TurnLandscape(form, host, systemWindow);
+            Assert.Equal(2, video.DisplayModesList.Selected);
+            int resets = form.UI.General.LayoutResetCount;
+            video.ApplyBtnClick();
+            Assert.Equal(3, host.RequestedScale);
+            Assert.Equal(resets, form.UI.General.LayoutResetCount);
+        });
+
+    [InstalledFact]
+    public void OrientationKeepsAValidPlayerPick()
+        => BootMiniTablet((form, host, systemWindow) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            video.DisplayModesList.Selected = 0;
+            TurnUpright(form, host, systemWindow);
+            Assert.Equal(0, video.DisplayModesList.Selected);
+            TurnLandscape(form, host, systemWindow);
+            Assert.Equal(0, video.DisplayModesList.Selected);
+            video.ApplyBtnClick();
+            Assert.Equal(1, host.RequestedScale);
+        });
+
+    [InstalledFact]
+    public void OrientationForgetsAPlayerPickThatLeavesTheList()
+        => BootMiniTablet((form, host, systemWindow) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            video.DisplayModesList.Selected = 2;
+            TurnUpright(form, host, systemWindow);
+            Assert.Equal(1, video.DisplayModesList.Selected);
+            TurnLandscape(form, host, systemWindow);
+            Assert.Equal(2, video.DisplayModesList.Selected);
+            video.ApplyBtnClick();
+            Assert.Equal(3, host.RequestedScale);
+        });
+
+    [InstalledFact]
+    public void AltEnterKeepsCheckboxPicksUntilApply()
+        => Boot(fullscreen: false, 1_920, 1_080, windowWidth: 800, windowHeight: 600, body: (form, host) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            video.ShowModes();
+            video.FullscreenCBChange(video.FullscreenCheckBox);
+            video.LargeTitleCheckBox.Checked = false;
+            video.LargeTitleCBChange(video.LargeTitleCheckBox);
+            form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
+            Step(form);
+            Assert.True(host.Fullscreen);
+            Assert.False(video.FullscreenCheckBox.Checked);
+            Assert.False(video.LargeTitleCheckBox.Checked);
+            video.ApplyBtnClick();
+            Step(form);
+            Assert.False(host.Fullscreen);
+            form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
+            Step(form);
+            Assert.True(video.FullscreenCheckBox.Checked);
+        });
+
+    private static void BootMiniTablet(Action<MainForm, HeadlessDisplayHost, VideoSettingsTests.SystemWindowDouble> body)
+        => Boot(fullscreen: true, 2_266, 1_488, outputSize: (2_266, 1_488), storedScale: 3,
+            minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight), capability: FullscreenCapability.ReadOnly,
+            body: (form, host) =>
+            {
+                VideoSettingsTests.SystemWindowDouble systemWindow = new() { FillsScreen = true, ScreenPixels = (2_266, 1_488) };
+                host.SystemWindow = systemWindow;
+                form.UI.VideoDialog.SetPlayScene();
+                VideoDialog.SetVideoMode(form.UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Game);
+                Step(form);
+                body(form, host, systemWindow);
+            });
+
+    private static void TurnUpright(MainForm form, HeadlessDisplayHost host, VideoSettingsTests.SystemWindowDouble systemWindow)
+    {
+        systemWindow.ScreenPixels = (1_488, 2_266);
+        host.OutputSize = systemWindow.ScreenPixels;
+        form.DesktopChanged();
+        Assert.Equal(2, host.Scale);
+    }
+
+    private static void TurnLandscape(MainForm form, HeadlessDisplayHost host, VideoSettingsTests.SystemWindowDouble systemWindow)
+    {
+        systemWindow.ScreenPixels = (2_266, 1_488);
+        host.OutputSize = systemWindow.ScreenPixels;
+        form.DesktopChanged();
+        Assert.Equal(3, host.Scale);
+    }
 
     [InstalledFact]
     public void LayoutNeverGoesBelowTheWindowMinimum()
