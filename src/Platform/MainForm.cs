@@ -242,6 +242,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     // to the window (TWindowsDC.Activate). The one controller runs this after the host switched.
     private void DisplaySwapDisplayController()
     {
+        SaveWindowedOutputSize();
         if (_host.Fullscreen)
         {
             UI.VideoDialog.RestoreFullscreenMode();
@@ -266,7 +267,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         (int minimumWidth, int minimumHeight) = _host.FullscreenCapability == FullscreenCapability.Changeable && _host.Fullscreen ? (640, 480) : _host.MinimumImage;
         UI.General.Manager.WinWidth = Math.Max(minimumWidth, Display.BackSurfaceWidth);
         UI.General.Manager.WinHeight = Math.Max(minimumHeight, Display.BackSurfaceHeight);
-        UI.General.ResetLayout();
+        UI.General.FollowImage();
     }
 
     /// <summary>Lets another program play a seat of each map that the player opens.</summary>
@@ -759,7 +760,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         // In full screen, Display.Resize reads ClientSize (the current image) and runs
         // DisplayResizeBackSurface without changing the size. Windowed, skip Display.Resize when
         // ClientSize already matches the back surface (such as a 1-pixel drag at scale > 1 or a
-        // clamp at the minimum), so General.ResetLayout does not close open windows.
+        // clamp at the minimum), so the windows are not laid out for nothing.
         if (!_host.Fullscreen)
         {
             (int clientWidth, int clientHeight) = _host.ClientSize;
@@ -829,12 +830,26 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
     }
 
+    private void SaveWindowedOutputSize()
+    {
+        if (_host is SdlDisplayHost display && display.WindowSizeToStore is { } size)
+        {
+            UI.Engine.Registry.WriteMainWindowPosition(new Rect(0, 0, size.Width, size.Height));
+        }
+    }
+
     // The settings that no dialog writes when it closes. The exit and the way to the background both save them here.
     private void SaveSettings()
     {
         UI.Engine.EmailGames.SaveAgain();
         UI.General.SaveLayout();
         GameSettings registry = UI.Engine.Registry;
+        if (_host is SdlDisplayHost currentDisplay)
+        {
+            _windowState = currentDisplay.CurrentWindowState;
+            SaveWindowedOutputSize();
+        }
+
         registry.WriteMainWindowState(_windowState);
         registry.WriteString(0, value: UI.MultiWindow.TcpNameEdit.Text);
         registry.WriteString(1, value: UI.MultiWindow.IPAddressEdit.Text);
@@ -842,16 +857,23 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         // changed choices. Alt+Enter saves the mode and leaves a forced scale for this run only.
         bool modeForcedAndUntouched = _host is SdlDisplayHost display && display.DisplayModeForced && !display.DisplayModeChosenByPlayer;
         bool scaleForcedAndUntouched = _host is SdlDisplayHost scaleDisplay && scaleDisplay.ScaleForced && !scaleDisplay.ScaleChosenByPlayer;
-        if (!modeForcedAndUntouched)
+        bool modeMayBeStored = _host is not SdlDisplayHost modeDisplay || modeDisplay.DisplayModeChoiceMayBeStored;
+        bool scaleMayBeStored = _host is not SdlDisplayHost scaleChoiceDisplay || scaleChoiceDisplay.ScaleChoiceMayBeStored;
+        bool largeTitleMayBeStored = _host is not SdlDisplayHost largeTitleDisplay || largeTitleDisplay.LargeTitleChoiceMayBeStored;
+        if (!modeForcedAndUntouched && modeMayBeStored)
         {
             registry.WriteDisplayMode(_host.Fullscreen ? 1 : 0);
         }
 
-        if (!scaleForcedAndUntouched)
+        if (!scaleForcedAndUntouched && scaleMayBeStored)
         {
             registry.WriteDisplayScale(_host.RequestedScale);
         }
-        registry.WriteLargeTitleScreen(UI.VideoDialog.LargeTitleScreen);
+
+        if (largeTitleMayBeStored)
+        {
+            registry.WriteLargeTitleScreen(UI.VideoDialog.LargeTitleScreen);
+        }
         registry.WriteUseDirectSound(UI.SoundDialog.Settings.UseDirectSound);
         registry.WriteSfxEnabled(UI.SoundDialog.Settings.SfxEnabled);
         registry.WriteMusicEnabled(UI.SoundDialog.Settings.MusicEnabled);

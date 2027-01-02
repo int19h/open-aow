@@ -588,6 +588,23 @@ screen on that hidden window and then call `Reveal`, and neither path waits on `
 run exercises the Wayland, X11 or macOS start. The Linux test image unsets `DISPLAY` and
 `WAYLAND_DISPLAY`, and the playtest build is Windows.
 
+A new size of the image keeps what the player looks at (issue 824, `deviations.md` section 380). It
+comes from a turned tablet, a pulled window corner, Alt+Enter, or another scale or mode.
+
+- The pixel of the map in the middle of the map window stays in its middle. The selected army, or the
+  selected unit of a battle, stays in the picture with a hex around it when it was in the picture. The
+  edges of the map limit both.
+- Every size starts from the view that the player chose last, so a row of sizes does not move the map.
+  The size of that view brings it back to the pixel. A scroll, a jump or another level is a new choice.
+- The open windows stay open with their content, in their order, at the places that they have on the new
+  image. A tool tip, and a menu that opened at the pointer, close.
+- The small map draws itself whole at once.
+- A list or a text at its end stays at its end, and every other one keeps its first row. A text that
+  wraps again keeps the line with its first character.
+- A finger that is on the glass does nothing more until it lifts. A tap whose finger lifted before is a
+  click at the place where it was pressed. The magnifier keeps its zoom and the point in the middle of
+  the glass.
+
 Fullscreen uses `SDL_WINDOW_FULLSCREEN` with borderless full screen and never changes the display's
 own video mode. Outside the title and explicit scenes such as the pyre, the back surface is the real
 full-screen output divided by the fitted scale. The picture is centered. Each axis has at most scale
@@ -624,17 +641,19 @@ Apply and keeps the title scene, and closing the dialog discards it. Phones and 
 `Video/Large Title Screen` stores the title choice. When that key is absent, the old
 `Allow Resolution Switches` value supplies it with the same 0 and 1 meaning. Saving writes only the new
 title key. Without a stored scale the desktop starts at 1 and a phone or tablet starts at its screen
-density. `--scale`, `--fullscreen`, `--windowed` and `--target-device` override the stored values
-for one run. Applying a real change in the dialog stores the changed choices, and untouched Apply
-records nothing. Alt+Enter stores the mode and leaves a forced scale alone.
+density. Default scale, mode and title values are not stored as player choices. Stored choices and
+migrated old choices persist. `--scale`, `--fullscreen`, `--windowed` and `--target-device` override
+the stored values for one run. Applying a real change in the dialog stores the changed choices, and
+untouched Apply records nothing. Alt+Enter stores the mode and leaves a forced scale alone.
 
 An old file without `Video/Scale` keeps its `Display Width` and `Display Height` for migration only.
 One normalization handles a missing, zero, negative or damaged pair as 640 by 480 before either
 mode is read. A windowed pair stays at scale 1 and keeps its window size, with dimensions below the
 minimum raised to 640 by 480. Full-screen migration takes the whole scale whose desktop division
 gives that size, or the nearest scale when none gives it. Thus 1920 by 1080 on 3840 by 2160 becomes
-scale 2 with the stored full-screen mode. The new writes store only the scale and mode. The old pair
-remains readable without an error and never rules a scene after the scale exists. A stored scale
+scale 2 with the stored full-screen mode. Phones and tablets ignore the old pair, while a stored
+`Video/Scale` from the player applies on every device. The new writes store only choices and migrated choices. The old pair remains
+readable without an error and never rules a scene after the scale exists. A stored scale
 that does not fit is capped for the run without rewriting the stored preference, and applies again
 when the larger output returns. An explicit scene keeps the older fit rule of deviation 79.
 

@@ -95,7 +95,7 @@ internal sealed class SeatSearch(SeatScout scout, MapCoordinate place, IReadOnly
             : Scout.Find is { } find && PrisonersOf(FindSite(Scout.Map, place: place)).Count == 0 && _items.IsOver ? WonEnd(find, hasFought: battle is not null) : null;
     }
 
-    private CombatEventLog? FindBattle() => Scout.Battles().LastOrDefault(battle => battle.Id > Scout.OrderEvent && battle.Logbook.FinalData.Location == place);
+    private CombatEventLog? FindBattle() => Scout.FindBattle(place, units: units, afterEvent: Scout.OrderEvent);
 
     private SeatProgress? FindLostEnd(CombatEventLog? battle)
         => battle is null || battle.Logbook.FinalData.CombatResult is (int)CombatResult.Victory or (int)CombatResult.NoDefenders

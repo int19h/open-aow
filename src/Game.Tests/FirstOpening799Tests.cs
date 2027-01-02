@@ -145,7 +145,7 @@ public sealed class FirstOpening799Tests
     private static readonly ImmutableHashSet<string> s_moving = [nameof(CityScreen), nameof(ProductionScreen), nameof(FastBattleWindow)];
 
     // The windows that the game opens with an event, a unit or a place. The others show what they start with.
-    private static Dictionary<string, Action> Openers(MainForm form)
+    internal static Dictionary<string, Action> Openers(MainForm form)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;

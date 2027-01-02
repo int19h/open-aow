@@ -1,6 +1,7 @@
 using System.Globalization;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.World.Structures;
 
 namespace Aow.Game.Seats;
 
@@ -12,6 +13,9 @@ internal static class SeatTreasury
 
     private const int LongestDismissList = 3;
 
+    /// <summary>The upkeep is near the income when less than one part of this many stays.</summary>
+    private const int NearShare = 5;
+
     // The game takes the income and the upkeep at the start of the next turn (PlayerControl.CreditGoldAndMorale). A player
     // sees the morale of his units in their panels.
     public static string Read(SeatScout scout, List<SeatOffer> offers)
@@ -20,7 +24,13 @@ internal static class SeatTreasury
         int loss = player.Upkeep - player.Income;
         if (loss <= 0 || player.Gems / loss > LongestPay)
         {
-            return "";
+            // The units that the seat builds now cost their upkeep from the day on which they are ready.
+            int nextLoss = loss + UpkeepUnderWay(player);
+            return loss > 0
+                ? string.Format(CultureInfo.InvariantCulture, format: SeatText.UpkeepIsAbove, arg0: loss)
+                : -nextLoss * NearShare >= player.Income || player.Upkeep == 0
+                ? ""
+                : $"{string.Format(CultureInfo.InvariantCulture, format: SeatText.UpkeepIsNear, arg0: -loss)}{(nextLoss == loss ? "" : string.Format(CultureInfo.InvariantCulture, format: SeatText.UpkeepIsNearer, arg0: -nextLoss))}.";
         }
 
         string warning = player.Gems < loss ? SeatText.GoldIsShort : string.Format(CultureInfo.InvariantCulture, format: SeatText.GoldLasts, arg0: player.Gems / loss);
@@ -34,6 +44,10 @@ internal static class SeatTreasury
 
         return choices.Count == 0 ? warning : $"{warning} {string.Format(CultureInfo.InvariantCulture, format: SeatText.DismissNote, arg0: string.Join("; ", values: choices))}";
     }
+
+    private static int UpkeepUnderWay(Player player)
+        => Enumerable.Range(0, count: player.Structures.Count).Select(index => SeatWorkOffer.ProductionOf(player.Structures[index])).OfType<ProductionControl>()
+            .Sum(static production => production.Queue.Select(static item => item.Order).OfType<ProduceUnit>().Sum(order => production.UnitProductionGoldUpkeep(order.Index)));
 
     /// <summary>The unit that the seat can dismiss now, or null.</summary>
     public static Troop? FindUnit(SeatScout scout, int unit)

@@ -113,7 +113,9 @@ public sealed class Scanner(Component owner) : Control(owner)
                 }
 
                 _ = _mapSurface.Unlock();
-                if (!Incremental)
+                // The original draws an open small map again in steps, one in each update. A window below a dialog gets no
+                // update, so its map stayed empty until the dialog closed (deviations.md section 380).
+                if (!Incremental || !GateSwitches.EmulateOriginalBugs)
                 {
                     DrawMap(0, 0, _mapWidth, _mapHeight);
                     UpdateStep = _steps;

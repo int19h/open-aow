@@ -542,7 +542,7 @@ public sealed class SmallCampaignPagesTests
         Steps(form, count: 1);
     }
 
-    private static FactionSelectionWindow OpenFactions(MainForm form)
+    internal static FactionSelectionWindow OpenFactions(MainForm form)
     {
         TitleSceneSizeTests.Step(form);
         form.UI.TitleScene.HideScene();
@@ -561,7 +561,7 @@ public sealed class SmallCampaignPagesTests
         return form.UI.CampaignJoinDialog;
     }
 
-    private static WorldMap OpenCampaignMap(MainForm form, int side)
+    internal static WorldMap OpenCampaignMap(MainForm form, int side)
     {
         CampaignJoinDialog dialog = OpenIntro(form, side: side);
         dialog.DefaultBtnClick();

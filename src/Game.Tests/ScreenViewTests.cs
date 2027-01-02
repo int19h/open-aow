@@ -33,6 +33,30 @@ public sealed class ScreenViewTests
         Assert.InRange(_view.Place(s_viewport).Width, 4824f, 4872f);
     }
 
+    // Issue 824. The glass turns, and the magnified part of the image stays in its middle.
+    [Fact]
+    public void AnotherSizeKeepsTheImagePointInTheMiddleOfTheGlass()
+    {
+        DisplayViewport landscape = DisplayViewport.Fit(1133, imageHeight: 744, windowWidth: 2266, windowHeight: 1488);
+        DisplayViewport upright = DisplayViewport.Fit(744, imageHeight: 1133, windowWidth: 1488, windowHeight: 2266);
+        _ = _view.Place(landscape);
+        _view.Magnify(3, x: 900, y: 800, viewport: landscape);
+        (float x, float y) = FromMiddle(landscape);
+        foreach (DisplayViewport viewport in (DisplayViewport[])[upright, landscape])
+        {
+            _ = _view.Place(viewport);
+            (float newX, float newY) = FromMiddle(viewport);
+            Assert.InRange(newX, x - 1, x + 1);
+            Assert.InRange(newY, y - 1, y + 1);
+        }
+    }
+
+    private (float X, float Y) FromMiddle(DisplayViewport viewport)
+    {
+        (float x, float y) = _view.ToImage(viewport.OutputWidth / 2f, viewport.OutputHeight / 2f);
+        return (x - (viewport.OutputWidth / 2f), y - (viewport.OutputHeight / 2f));
+    }
+
     [Fact]
     public void ViewStopsAtTheImageAndTheRestMovesTheMap()
     {

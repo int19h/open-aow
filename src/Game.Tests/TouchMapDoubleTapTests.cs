@@ -44,7 +44,7 @@ public sealed class TouchMapDoubleTapTests
         TouchGestures touch = new(new InputMapper());
         touch.Down(finger: 7, milliseconds: 1_000, x: firstX, y: firstY, s_viewport, sink: sink);
         touch.Up(finger: 7, milliseconds: 1_060, s_viewport, sink: sink);
-        touch.ReleasePendingTap(1_090, s_viewport, sink: sink);
+        touch.ReleasePendingTap(1_090, sink: sink);
         touch.SettleHold(1_090, s_viewport, sink: sink);
         touch.Down(finger: 7, milliseconds: 1_400, x: secondX, y: secondY, s_viewport, sink: sink);
         touch.Up(finger: 7, milliseconds: 1_460, s_viewport, sink: sink);

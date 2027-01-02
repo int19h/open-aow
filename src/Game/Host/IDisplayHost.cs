@@ -33,6 +33,9 @@ public interface IDisplayHost
     /// <summary>Records that the player applied a scale in the video dialog. A host with nothing to save does nothing.</summary>
     void NoteScaleChosenByPlayer() { }
 
+    /// <summary>Records that the player changed Large Title Screen in the video dialog. A host with nothing to save does nothing.</summary>
+    void NoteLargeTitleChosenByPlayer() { }
+
     void Present(in LockedSurface backSurface);
 
     /// <summary>Shows a window that stayed hidden through startup. The first frame is presented after this returns. A host with nothing to show does nothing.</summary>

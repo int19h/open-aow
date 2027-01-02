@@ -436,13 +436,14 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         base.KillUnit();
     }
 
-    // AIGroup.pas:6803
-    public bool CanCastWallSiegeSpell() => Troop.GetAbilityEnabled(AbilityId.SpellCasting) && Engine.GamePack.AbilityControl.GetAbility<SpellCastingAbility>(AbilityId.SpellCasting).CanCastBreachWallSpell(Troop);
+    /// <summary>Whether a battle at a standing wall goes on as long as the attackers have this troop.</summary>
+    public static bool IsWallSiegeUnit(Troop troop, WallCombatFeatures features)
+        => (features & (Game.Combat.WallCombatFeatures.WallBreaching | Game.Combat.WallCombatFeatures.WallPassing)) != Game.Combat.WallCombatFeatures.None || CanCastWallSiegeSpell(troop);
 
     // AIGroup.pas:6809
     public void UpdateWallSiegeObjectRegistration()
     {
-        bool registered = Status.Contains(CombatObjectStatuses.Activated) && Side == CombatSideIndex.Attacker && !Status.Contains(CombatObjectStatuses.Destroyed) && ((WallCombatFeaturesValue & (Game.Combat.WallCombatFeatures.WallBreaching | Game.Combat.WallCombatFeatures.WallPassing)) != Game.Combat.WallCombatFeatures.None || CanCastWallSiegeSpell());
+        bool registered = Status.Contains(CombatObjectStatuses.Activated) && Side == CombatSideIndex.Attacker && !Status.Contains(CombatObjectStatuses.Destroyed) && IsWallSiegeUnit(Troop, features: WallCombatFeaturesValue);
         if (registered)
         {
             if (!State.Contains(FastBattleUnitStates.WallSiegeObjectRegistered))

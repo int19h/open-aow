@@ -33,7 +33,7 @@ public sealed class WindowIconTests
     [Fact]
     public unsafe void SurfaceUsesTheIconPixelsWithoutAWindow()
     {
-        IconBitmap bitmap = WindowIcon.Load();
+        IconBitmap bitmap = WindowIcon.Load(parchment: OperatingSystem.IsMacOS());
         ReadOnlySpan<byte> rgba = bitmap.Rgba.Span;
         int pixel = -1;
         for (int i = 0; i + 3 < rgba.Length; i += 4)
@@ -383,15 +383,13 @@ public sealed class AppIconPackagingTests
                 runtimeIdentifier: "osx-arm64",
                 iconDirectory: icons,
                 version: "1.0.0");
-            string copied = Path.Combine(publish, "OpenAoW.app", "Contents", "MacOS", "linked.txt");
-            FileInfo info = new(copied);
-            if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
+            // The name beside the program can be a link to the file among the resources. Each link stays inside of the bundle.
+            string bundle = Path.Combine(publish, "OpenAoW.app");
+            string copied = Path.Combine(bundle, "Contents", "MacOS", "linked.txt");
+            Assert.Equal("payload", File.ReadAllText(copied));
+            if (File.ResolveLinkTarget(copied, returnFinalTarget: true) is { } target)
             {
-                Assert.Equal("payload.txt", info.LinkTarget);
-            }
-            else
-            {
-                Assert.Equal("payload", File.ReadAllText(copied));
+                Assert.StartsWith(Path.GetFullPath(bundle) + Path.DirectorySeparatorChar, actualString: target.FullName);
             }
         });
     }
