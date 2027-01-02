@@ -672,10 +672,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     public void PencilHoverEnd()
     {
         OnThread();
-        if (_messageBoxDepth == 0)
-        {
-            _pendingPencil.Add(new PencilAction(PencilActionKind.HoverEnd, Enabled: true));
-        }
+        _pendingPencil.Add(new PencilAction(PencilActionKind.HoverEnd, Enabled: true));
     }
 
     public void PencilReleaseNow()
@@ -707,7 +704,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         _pendingPencil.Clear();
         foreach (PencilAction action in actions)
         {
-            if (action.Kind != PencilActionKind.SqueezeEnd && (focusLost || !HasFocus || _messageBoxDepth > 0))
+            if (action.Kind is not (PencilActionKind.SqueezeEnd or PencilActionKind.HoverEnd)
+                && (focusLost || !HasFocus || _messageBoxDepth > 0))
             {
                 continue;
             }

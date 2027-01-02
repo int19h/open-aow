@@ -293,6 +293,9 @@ public sealed class PenPumpTests
                 case HoverExit.DisplayChange:
                     session.PushWindow(SDL_EventType.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED);
                     break;
+                case HoverExit.Orientation:
+                    session.PushDisplay(SDL_EventType.SDL_EVENT_DISPLAY_ORIENTATION);
+                    break;
                 case HoverExit.ProximityOut:
                     session.PushProximityOut();
                     break;
@@ -356,6 +359,99 @@ public sealed class PenPumpTests
         session.Pump();
         Assert.Equal((30, 40, true), session.Host.PointerPosition());
         Assert.Equal([(30, 40)], session.Sink.Moves);
+    }
+
+    [SdlWindowFact]
+    public void MessageBoxRowReleasesOnlyThePenOwner()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(MessageBoxRowReleasesOnlyThePenOwner), output: null))
+        {
+            return;
+        }
+
+        using Session session = new(touchIsPhone: true);
+        session.PushPenTip(down: true, 40, 50);
+        session.PushPenTip(down: false, 40, 50);
+        session.Pump();
+        session.Host.PencilSqueeze(PencilSqueezeAction.Begin, enabled: true);
+        session.Pump();
+        session.PushMouseButton(down: true, 20, 30);
+        session.PushFinger(SDL_EventType.SDL_EVENT_FINGER_DOWN, finger: 7, x: 0.5f, y: 0.5f);
+        session.Pump();
+        Assert.Equal([MouseButton.Right], session.Sink.Downs);
+
+        SdlDisplayHost.MessageBoxResultForTests = 1;
+        try
+        {
+            _ = session.Host.ShowMessageBox(new DialogRequest("Test", Caption: "Test", Flags: 0, DefaultResult: 1));
+        }
+        finally
+        {
+            SdlDisplayHost.MessageBoxResultForTests = null;
+        }
+
+        session.PushMouseButton(down: false, 20, 30);
+        session.PushFinger(SDL_EventType.SDL_EVENT_FINGER_UP, finger: 7, x: 0.5f, y: 0.5f);
+        session.Pump();
+
+        Assert.Equal([MouseButton.Right], session.Sink.Downs.Where(button => button == MouseButton.Right).ToArray());
+        Assert.Equal([MouseButton.Right], session.Sink.Ups.Where(button => button == MouseButton.Right).ToArray());
+    }
+
+    [SdlWindowFact]
+    public void MessageBoxAllowsHoverAndContactEnds()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(MessageBoxAllowsHoverAndContactEnds), output: null))
+        {
+            return;
+        }
+
+        foreach (ModalEnd end in Enum.GetValues<ModalEnd>())
+        {
+            using Session session = new(touchIsPhone: true);
+            session.PushPenMotion(30, 40);
+            session.Pump();
+            Assert.Equal((30, 40, true), session.Host.PointerPosition());
+            session.Host.MessageBoxOpening = () =>
+            {
+                switch (end)
+                {
+                    case ModalEnd.HoverEnd:
+                        session.Host.PencilHoverEnd();
+                        break;
+                    case ModalEnd.ProximityOut:
+                        session.PushProximityOut();
+                        break;
+                    case ModalEnd.FingerTakeover:
+                        session.PushFinger(SDL_EventType.SDL_EVENT_FINGER_DOWN, finger: 7, x: 0.5f, y: 0.5f);
+                        break;
+                    default:
+                        break;
+                }
+            };
+            SdlDisplayHost.MessageBoxResultForTests = 1;
+            try
+            {
+                _ = session.Host.ShowMessageBox(new DialogRequest("Test", Caption: "Test", Flags: 0, DefaultResult: 1));
+            }
+            finally
+            {
+                SdlDisplayHost.MessageBoxResultForTests = null;
+                session.Host.MessageBoxOpening = null;
+            }
+
+            session.Pump();
+            (int X, int Y, bool Inside) expected = end == ModalEnd.FingerTakeover ? (320, 240, true) : (-1, -1, false);
+            Assert.Equal(expected, session.Host.PointerPosition());
+            Assert.True(session.Host.EdgeScrollAllowed);
+        }
+    }
+
+    private enum ModalEnd
+    {
+        HoverEnd,
+        ProximityOut,
+        FingerTakeover,
     }
 
     [SdlWindowFact]
@@ -444,6 +540,7 @@ public sealed class PenPumpTests
         RealFinger,
         PenTip,
         DisplayChange,
+        Orientation,
         ProximityOut,
         FocusLost,
     }
@@ -547,6 +644,23 @@ public sealed class PenPumpTests
                     type = down ? SDL_EventType.SDL_EVENT_PEN_DOWN : SDL_EventType.SDL_EVENT_PEN_UP,
                     timestamp = timestamp ?? SDL_GetTicksNS(),
                     windowID = WindowId,
+                    down = down,
+                    x = x,
+                    y = y,
+                },
+            });
+        }
+
+        public void PushMouseButton(bool down, float x, float y)
+        {
+            Push(new SDL_Event
+            {
+                button = new SDL_MouseButtonEvent
+                {
+                    type = down ? SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EventType.SDL_EVENT_MOUSE_BUTTON_UP,
+                    timestamp = SDL_GetTicksNS(),
+                    windowID = WindowId,
+                    button = 3,
                     down = down,
                     x = x,
                     y = y,

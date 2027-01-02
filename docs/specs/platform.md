@@ -205,10 +205,11 @@ The iOS host attaches `UIPencilInteraction` to SDL's view and sets its delegate 
 the delegate constructor needs iOS 17.5. It owns a Pencil hover recognizer that recognizes alongside
 SDL's recognizer. Any attach failure logs one line and leaves the game running. Hover end includes
 Ended, Cancelled and Failed. Squeeze APIs are guarded for iOS 17.5, which includes the newer tap callback.
-Actions wait in the host until the next `PumpEvents`. Begin, double tap and hover end need focus at the
-drain, including a focus loss already queued in SDL. Squeeze end always runs. Opening a message box drops
-pending actions and releases a held squeeze at once. While the box is open, new actions are dropped
-except squeeze release.
+Actions wait in the host until the next `PumpEvents`. Begin and double tap need focus at the drain,
+including a focus loss already queued in SDL. Hover end and squeeze end always run, even while a message
+box is open. Opening a message box drops pending actions and releases a held squeeze at once. While the
+box is open, new actions are dropped except those ends. `SDL_EVENT_DISPLAY_ORIENTATION` calls
+`DisplayChanged`, which releases a squeeze and clears cached points even when the pixel size is unchanged.
 
 ## 4. Clock and pacing
 
