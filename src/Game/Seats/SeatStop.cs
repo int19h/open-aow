@@ -65,7 +65,8 @@ public enum SeatStopKind
 }
 
 /// <summary>Why units do not go on.</summary>
-internal readonly record struct SeatStop(SeatStopKind Kind, string Text);
+/// <param name="Contact">The number of the army that stopped them, or null for another reason.</param>
+internal readonly record struct SeatStop(SeatStopKind Kind, string Text, int? Contact = null);
 
 internal static class SeatStopKindExtensions
 {

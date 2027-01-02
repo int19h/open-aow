@@ -21,7 +21,7 @@ internal sealed class SeatDangers
     private const int LongestThreatList = 4;
 
     /// <summary>The sums count the armies that can arrive in this many days.</summary>
-    private const int SumDays = 2;
+    public const int SumDays = 2;
 
     /// <summary>An army that can be at something of the seat in this many days is near.</summary>
     private const int NearDays = 3;
@@ -118,18 +118,19 @@ internal sealed class SeatDangers
 
     /// <summary>
     /// What can arrive at the leader and at each own town with an army within two days, against what stands there. The
-    /// places without a known danger share one line.
+    /// places without a known danger share one line. Independents that stood still since an earlier day are not in it.
     /// </summary>
-    public IReadOnlyList<string> SumLines()
+    /// <param name="answers">The orders of the view that answer a danger.</param>
+    public IReadOnlyList<string> SumLines(SeatAnswers answers)
     {
         List<string> lines = [.. FindLeader(_scout) is { ArmyOwner: { } army } && _scout.GroundAt(army.Location).IsMagicIce && SeatIceRules.LostUnits(army, group: TroopSelection.All(army)).Any(index => army.Units[index] == _scout.Player.Leader)
             ? [$"Danger for your leader:{SeatIceRules.StandText(_scout, army: army)}."]
             : Array.Empty<string>()];
         List<string> quietPlaces = [];
-        foreach ((string name, MapCoordinate place) in GuardedPlaces())
+        foreach ((string name, MapCoordinate place, int? town) in GuardedPlaces())
         {
             string land = HasUnknownLandNear(place) ? " Unknown land near." : "";
-            SeatContact[] threats = ThreatsTo(place, isTonight: false);
+            SeatContact[] threats = MovingThreatsTo(place);
             if (threats.Length == 0)
             {
                 quietPlaces.Add($"{name}{(land.Length == 0 ? "" : " (unknown land near)")}");
@@ -137,9 +138,9 @@ internal sealed class SeatDangers
             }
 
             (int ownHitPoints, int ownAttack) = OwnStrengthAt(place);
-            string independents = SumText("Independents, most of them stay:", contacts: [.. threats.Where(IsIndependent)], place: place);
+            string independents = SumText("Independents:", contacts: [.. threats.Where(IsIndependent)], place: place);
             string players = SumText("", contacts: [.. threats.Where(static contact => !IsIndependent(contact))], place: place);
-            lines.Add(SeatView.Line($"Danger in {SumDays} days for {name} with HP {ownHitPoints} attack {ownAttack}:{players}{independents}{land}"));
+            lines.Add(SeatView.Line($"Danger in {SumDays} days for {name} with HP {ownHitPoints} attack {ownAttack}:{players}{independents}{land}{(IsPressed(place, threats: threats) ? answers.Text(FieldsAt(place), town: town, threats: threats) : "")}"));
         }
 
         if (quietPlaces.Count != 0)
@@ -149,6 +150,13 @@ internal sealed class SeatDangers
 
         return lines;
     }
+
+    /// <summary>The own towns with an army inside where about as much can arrive within two days as stands there, or more.</summary>
+    public IReadOnlyList<int> PressedTowns => field ??= [.. GuardedPlaces().Where(entry => entry.Town is not null && IsPressed(entry.Place, threats: MovingThreatsTo(entry.Place))).Select(static entry => entry.Town!.Value)];
+
+    private bool IsPressed(MapCoordinate place, IReadOnlyList<SeatContact> threats) => RatioAt(place, contacts: threats) * StrongerRatio > 1;
+
+    private SeatContact[] MovingThreatsTo(MapCoordinate place) => [.. ThreatsTo(place, isTonight: false).Where(static contact => !IsIndependent(contact) || !contact.StandsStill)];
 
     /// <summary>Whether the other players have more that can arrive within two days than the seat has there.</summary>
     public bool IsOutnumbered(MapCoordinate place) => RatioAt(place, contacts: [.. ThreatsTo(place, isTonight: false).Where(static contact => !IsIndependent(contact))]) >= StrongerRatio;
@@ -163,19 +171,19 @@ internal sealed class SeatDangers
     }
 
     // The leader first, with his town when he is in one.
-    private IEnumerable<(string Name, MapCoordinate Place)> GuardedPlaces()
+    private IEnumerable<(string Name, MapCoordinate Place, int? Town)> GuardedPlaces()
     {
         SeatSite[] towns = [.. _scout.Sites.Where(site => site.Kind == SeatSiteKind.Town && site.Owner == _scout.Seat.Index && OwnStrengthAt(site.Place).HitPoints != 0)];
         SeatSite? home = null;
         if (FindLeader(_scout) is { } leader)
         {
             home = towns.FirstOrDefault(town => town.Fields.Contains(leader.Location));
-            yield return (home is null ? "your leader" : SeatView.Line($"your leader in S{home.Number}"), leader.Location);
+            yield return (home is null ? "your leader" : SeatView.Line($"your leader in S{home.Number}"), leader.Location, home?.Number);
         }
 
         foreach (SeatSite site in towns.Where(town => town.Number != home?.Number))
         {
-            yield return (SeatView.Line($"S{site.Number}"), site.Place);
+            yield return (SeatView.Line($"S{site.Number}"), site.Place, site.Number);
         }
     }
 

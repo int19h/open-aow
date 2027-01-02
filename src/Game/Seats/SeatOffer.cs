@@ -239,7 +239,7 @@ internal sealed class SeatGoOffer(string handle, string subject, SeatTarget targ
         => scout.FindUnits(units) is not { } place || scout.FindJourney(units) is not { } journey
             ? null
             : scout.FindAlarm(journey with { Place = place }) is { } contact
-            ? SeatProgress.Stopped(SeatScout.AlarmText(contact))
+            ? SeatProgress.Stopped(SeatScout.AlarmStop(contact))
             : target.IsReached(scout, land: new SeatLand(scout), field: place, units: units) ? SeatProgress.Done(SeatTravel.ArrivalText(place)) : null;
 
     private protected override SeatErrand CreateErrand(SeatScout scout, IReadOnlyList<SeatUnit> units, bool isResumed)

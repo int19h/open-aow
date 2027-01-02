@@ -5,7 +5,6 @@ using Aow.Game.Seats;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
-using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
 using Aow.Platform;
 using Xunit.Abstractions;
@@ -34,7 +33,7 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
         string cast = $"C{leader}.17.U{leader}", summon = $"C{leader}.31";
         Assert.Contains(rival.Status.View, static line => line.StartsWith("Magic: mana 100, income ", comparisonType: StringComparison.Ordinal) && line.Contains("M.0 M.25 M.50 M.100 set how many percent", comparisonType: StringComparison.Ordinal) && line.EndsWith("Nothing runs.", comparisonType: StringComparison.Ordinal));
         Assert.Contains(rival.Status.View, line => line.StartsWith($"{cast} Stone Skin on ", comparisonType: StringComparison.Ordinal) && line.EndsWith(", 8 mana and 5 a day: Hardens the target unit's body, increasing Defense (+2).", comparisonType: StringComparison.Ordinal));
-        Assert.Contains(rival.Status.View, line => line.StartsWith($"{summon} Summon Boar, 25 mana and 4 a day, ready in 2 days: Summons a wild boar.", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(rival.Status.View, line => line.StartsWith($"{summon} Summon Boar without a target, 25 mana and 4 a day, ready in 2 days: Summons a wild boar.", comparisonType: StringComparison.Ordinal));
 
         rival.Send(form, reply: Reply(second, orders: $$"""{"offer":"{{cast}}"},{"offer":"{{summon}}"}"""));
         string third = WaitForNext(form, rival: rival, previous: second);
@@ -61,7 +60,7 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
             request = WaitForNext(form, rival: rival, previous: request);
         }
 
-        Assert.Contains(rival.Status.View, line => line.StartsWith($"{summon} Summon Boar, already paid and 4 a day: ", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(rival.Status.View, line => line.StartsWith($"{summon} Summon Boar without a target, already paid and 4 a day: ", comparisonType: StringComparison.Ordinal));
 
         // It stands in the list of what waits until the hero casts it or gives it up, on each day.
         for (int day = 0; day < 2; day++)
@@ -300,7 +299,7 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
         int hitPoints = strong.Army.Units.Sum(static troop => troop.GetHitPoints()), attack = strong.Army.Units.Sum(static troop => troop.GetAttack());
         Assert.Contains(facts, line => line.StartsWith("Danger in 2 days for your leader", comparisonType: StringComparison.Ordinal) && line.Contains($": E{contact.Number} together HP {hitPoints} attack {attack}, ", comparisonType: StringComparison.Ordinal));
         Assert.Contains(facts, line => line.Contains($"Lightning Storm for example on E{contact.Number}, 80 mana, ready in ", comparisonType: StringComparison.Ordinal));
-        Assert.Contains(facts, static line => line.Contains(" Warp Party, ", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(facts, static line => line.Contains(" Warp Party without a target, ", comparisonType: StringComparison.Ordinal));
         SeatOffer warp = SeatView.Read(scout, play: 1, decision: 1).Offers.First(static offer => offer is SeatCastOffer or SeatPrepareOffer);
 
         // Another enchantment of this kind runs, and a seat without mana casts nothing.
@@ -391,31 +390,5 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
     {
         RunUntilQuiet(form, () => rival.Status.Request is { } next && next != previous);
         return rival.Status.Request!;
-    }
-
-    private static ArmyHexSprite PutEnemy(StrategicMap map, int unitCount, int distance, bool isConcealed, PlayerId? player = null)
-    {
-        PlayerId owner = player ?? s_enemy;
-        if (owner != PlayerId.Independent)
-        {
-            map.Players.SetDiplomaticRelation(s_seat, otherPlayer: owner, relation: DiplomaticRelation.War);
-        }
-
-        ArmyHexSprite enemy = new(null) { Holder = map };
-        enemy.Army.SetPlayer(owner);
-        for (int i = 0; i < unitCount; i++)
-        {
-            Assert.True(enemy.Army.AddUnit(isConcealed
-                ? NewUnit(map, player: owner, isConcealed: true)
-                : NewUnit(map, player: owner, isWanted: static unit => unit.UnitLevel == 4 && unit.MoveTypes.Contains(MoveTypes.Walking) && !unit.GetAbilityEnabled(AbilityId.Invisibility))));
-        }
-
-        MapCoordinate home = map.Players[s_seat].Leader!.Location;
-        Put(map, sprite: enemy, place: map.MapContainer[home.MapLevel].Fields.ToArray()
-            .Where(field => field.TryGetTerrain() == TerrainType.Grass && field.FindArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null && enemy.Army.CanPlace(field.HexX, field.HexY, mapLevel: field.HexLevel)
-                && !map.FoggedForPlayer(field.HexX, field.HexY, mapLevel: field.HexLevel, player: s_seat)
-                && map.Players[s_seat].Armies.All(army => SeatScout.Distance(army.Location, second: field.MapCoordinate) > Math.Min(4, distance - 1)))
-            .OrderBy(field => Math.Abs(SeatScout.Distance(field.MapCoordinate, second: home) - distance)).First().MapCoordinate);
-        return enemy;
     }
 }
