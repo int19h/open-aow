@@ -30,6 +30,17 @@ public readonly record struct WindowPlace(AlignHeight AlignHeight, int RightOffs
             : this with { RightOffset = rightOffset, TopOffset = Math.Clamp(TopOffset, min: 0, max: rows - height), Width = width, Height = height };
     }
 
+    /// <summary>The same place with the smallest and the largest size of the window, which the window takes itself.</summary>
+    public WindowPlace LimitedTo(Window window)
+    {
+        int width = Math.Max(Width, val2: window.MinWidth), height = Math.Max(Height, val2: window.MinHeight);
+        return this with
+        {
+            Width = window.MaxWidth > 0 ? Math.Min(width, val2: window.MaxWidth) : width,
+            Height = window.MaxHeight > 0 ? Math.Min(height, val2: window.MaxHeight) : height,
+        };
+    }
+
     public void ApplyTo(Window window)
     {
         window.Alignment.AlignHeight = AlignHeight;

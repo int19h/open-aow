@@ -604,6 +604,12 @@ comes from a turned tablet, a pulled window corner, Alt+Enter, or another scale 
 - A finger that is on the glass does nothing more until it lifts. A tap whose finger lifted before is a
   click at the place where it was pressed. The magnifier keeps its zoom and the point in the middle of
   the glass.
+- SDL has the new size of a window while events from before it still wait in the queue. `SdlDisplayHost`
+  therefore stores the glass of the input: the window in points, the output in pixels, the display scale
+  and the full screen flag. It takes the real values when the size event is handled, when the game gives
+  the image another size, and at the end of a drain, when no event waits any more. A finger, a tap, a
+  pinch, a mouse, a wheel and a pen that waited are computed with the old glass, and the view of the
+  magnifier changes at the same line. `Present` reads the real output, so a picture is never late.
 
 Fullscreen uses `SDL_WINDOW_FULLSCREEN` with borderless full screen and never changes the display's
 own video mode. Outside the title and explicit scenes such as the pyre, the back surface is the real

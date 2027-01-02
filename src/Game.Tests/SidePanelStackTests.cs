@@ -564,6 +564,8 @@ public sealed class SidePanelStackTests : SidePanelTestBase
         Assert.True(ui.TaskBar.PartyButton.Visible);
         Drag(form, panel: events, byX: -60, byY: -40);
         events.WinHeight += 24;
+        // The window tells in this way that the player changed its size.
+        events.RaisePlacedByPlayer();
         TitleSceneSizeTests.Step(form);
         WindowPlace moved = WindowPlace.Of(events);
         Assert.Equal((60, 88), (moved.RightOffset, moved.BottomOffset));

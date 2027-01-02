@@ -107,6 +107,7 @@ public sealed class EventWindowLayout756Tests(ITestOutputHelper output) : EventW
 
         // The window tells in this way that the player moved it.
         chat.RaiseChange();
+        chat.RaisePlacedByPlayer();
         AssertSaved();
 
         // The game turns the sounds off for a battle that the player does not see. The battle window

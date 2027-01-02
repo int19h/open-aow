@@ -105,21 +105,6 @@ public sealed class SidePanelStack
         }
     }
 
-    /// <summary>Begins a reset of the layout. The places that the player chose on a full image stay in mind.</summary>
-    public void BeginReset()
-    {
-        FollowImage();
-        if (IsActive)
-        {
-            return;
-        }
-
-        foreach (SidePanel panel in Panels)
-        {
-            panel.BeginReset();
-        }
-    }
-
     /// <summary>
     /// Ends a reset of the layout, which gave every window the first place for this image. On a full image the windows
     /// return to the places that the player chose, and a window that the player closed stays closed.
