@@ -13,6 +13,8 @@ public sealed class WheelScrollTests
     // One unit is ten points, and one point is two output pixels, so a unit is ten pixels of the image.
     private static readonly WheelUnit s_unit = new(Points: 10, NotchParts: 1);
 
+    private static readonly DisplayViewport s_smallViewport = new(200, 100, Scale: 1, Left: 0, Top: 0, OutputWidth: 200, OutputHeight: 100);
+
     private readonly InputMapper _input = new();
     private readonly ScreenView _view = new();
     private readonly Recorder _recorder = new();
@@ -71,31 +73,59 @@ public sealed class WheelScrollTests
         Assert.Equal((-400f, -200f, 800f, 400f), _view.Place(s_viewport));
     }
 
+    // One whole number can be of fingers too, so the first one moves the map only as far as fingers go.
     [Fact]
     public void ANotchMovesThreeHexesAtAnyScale()
     {
         Turn(x: 0, y: -1);
-        Assert.Equal((0, -96), _recorder.Way);
+        Assert.Equal((0, -10), _recorder.Way);
         // A tilted wheel.
         Turn(x: 2, y: 0);
-        Assert.Equal((-192, -96), _recorder.Way);
+        Assert.Equal((-192, -10), _recorder.Way);
+        // The device is known from the gesture before.
+        Pause();
+        Turn(x: 0, y: -1);
+        Assert.Equal((-192, -106), _recorder.Way);
     }
 
     [Fact]
     public void AWholeNumberInAGestureOfATrackpadIsNoNotch()
     {
+        Turn(x: 0, y: 1);
         Turn(x: 0, y: 0.5f);
         Turn(x: 0, y: 1);
-        Assert.Equal((0, 15), _recorder.Way);
-        // After a pause the next one is a wheel again.
+        Turn(x: 0, y: 1);
+        Assert.Equal((0, 35), _recorder.Way);
+        // The gesture after it opens with a whole number too.
         Pause();
         Turn(x: 0, y: 1);
-        Assert.Equal((0, 111), _recorder.Way);
+        Turn(x: 0, y: 1.1f);
+        Assert.Equal((0, 56), _recorder.Way);
+    }
+
+    // The steps of a trackpad lie on the grid of its driver: fifteenths of an increment on X11 and points on Wayland.
+    [Theory]
+    [InlineData("x11", 1 / 15f, 20, 13)]
+    [InlineData("wayland", 0.1f, 20, 20)]
+    [InlineData("wayland", 0.5f, 10, 50)]
+    [InlineData("wayland", 0.2f, 10, 20)]
+    [InlineData("cocoa", 0.3f, 10, 30)]
+    public void StepsOnTheGridOfATrackpadNeverJump(string videoDriver, float amount, int count, int distance)
+    {
+        WheelScroll wheel = new(_input, unit: WheelUnit.Find(videoDriver)!.Value, view: _view);
+        for (int i = 0; i < count; i++)
+        {
+            wheel.Turn(new WheelTurn(0, amount, MapX, RowY, Milliseconds: 1_000 + ((ulong)i * 10)), pixelsPerPoint: 1, viewport: s_smallViewport, sink: _recorder);
+        }
+
+        Assert.InRange(_recorder.Way.Y, low: distance - 1, high: distance);
     }
 
     [Fact]
     public void ShiftTurnsTheWheelSideways()
     {
+        Turn(x: 0, y: -1, pointerX: ListX);
+        Pause();
         _input.SetModifiers(ShiftKey);
         Turn(x: 0, y: -1);
         // Down with the wheel shows what is to the right.
@@ -147,15 +177,52 @@ public sealed class WheelScrollTests
         Assert.Equal((0, 96), _recorder.Way);
     }
 
-    // SDL sends an event of zeros on Linux when the fingers leave the trackpad.
+    // A list closes under the fingers. The events after they left move nothing, and the next second asks again.
     [Fact]
-    public void AnEventOfZerosEndsTheGesture()
+    public void AGestureWhoseWindowIsGoneWaits()
     {
-        Turn(x: 0, y: 0.5f);
-        Turn(x: 0, y: 0);
         Turn(x: 0, y: 1, pointerX: ListX);
+        _recorder.Place = GesturePlace.WindowGone;
+        for (int i = 0; i < 20; i++)
+        {
+            _time += 40;
+            Turn(x: 0, y: 0.5f);
+            // The place is not asked again, also when a window is there again.
+            _recorder.Place = GesturePlace.Same;
+        }
+
+        Assert.Equal((0, 0), _recorder.Way);
+        _ = Assert.Single(_recorder.Rolls);
+        for (int i = 0; i < 10; i++)
+        {
+            _time += 40;
+            Turn(x: 0, y: 0.5f);
+        }
+
+        Assert.Equal((0, 45), _recorder.Way);
+        Assert.Equal(2, _recorder.Questions);
+    }
+
+    [Fact]
+    public void APauseAfterTheWindowIsGoneAsksAgain()
+    {
+        Turn(x: 0, y: 1, pointerX: ListX);
+        _recorder.Place = GesturePlace.WindowGone;
+        Turn(x: 0, y: 0.5f);
+        _recorder.Place = GesturePlace.Same;
+        Pause();
+        Turn(x: 0, y: 0.5f);
         Assert.Equal((0, 5), _recorder.Way);
-        Assert.Equal([(1, ListX, RowY)], _recorder.Rolls);
+    }
+
+    [Fact]
+    public void AnotherSceneAsksAtOnce()
+    {
+        Turn(x: 0, y: 1, pointerX: ListX);
+        _recorder.Place = GesturePlace.SceneChanged;
+        Turn(x: 0, y: 0.5f);
+        Assert.Equal((0, 5), _recorder.Way);
+        _ = Assert.Single(_recorder.Rolls);
     }
 
     [Fact]
@@ -201,29 +268,44 @@ public sealed class WheelScrollTests
         Assert.InRange(_recorder.Way.Y, low: -1_000_000, high: -1_000);
     }
 
-    // One slow step of two fingers and one notch, in pixels of the image at scale 1 with one pixel for each point.
+    // Steps of one size, in pixels of the image at scale 1 with one pixel for each point: the first, and the next one.
     [Theory]
-    [InlineData("windows", 0.1f, 10)]
-    [InlineData("cocoa", 0.5f, 5)]
-    [InlineData("uikit", 0.5f, 5)]
-    [InlineData("uikit", 1f, 10)]
-    [InlineData("wayland", 0.33f, 3)]
-    [InlineData("x11", 0.43f, 6)]
-    [InlineData("android", 0.3f, 19)]
-    [InlineData("windows", 1f, 96)]
-    [InlineData("cocoa", 1f, 96)]
-    [InlineData("wayland", 1f, 96)]
-    [InlineData("x11", 1f, 96)]
-    [InlineData("android", 1f, 96)]
-    // A wheel with fine notches on Linux: an eighth and a twelfth of a notch.
-    [InlineData("wayland", 0.125f, 12)]
-    [InlineData("x11", 1 / 12f, 8)]
-    public void TheUnitOfEachSystemMovesTheMapAsFarAsTheFingers(string videoDriver, float amount, int distance)
+    [InlineData("windows", 0.1f, 10, 10)]
+    [InlineData("cocoa", 0.5f, 5, 5)]
+    [InlineData("uikit", 0.5f, 5, 5)]
+    [InlineData("uikit", 1f, 10, 10)]
+    [InlineData("wayland", 0.4f, 4, 4)]
+    [InlineData("x11", 0.4f, 4, 4)]
+    [InlineData("android", 0.25f, 16, 16)]
+    // The notches of a wheel.
+    [InlineData("windows", 1f, 96, 96)]
+    [InlineData("cocoa", 1f, 10, 96)]
+    [InlineData("wayland", 1f, 10, 96)]
+    [InlineData("x11", 1f, 10, 96)]
+    [InlineData("android", 1f, 64, 96)]
+    // A wheel with fine steps: eighths of a notch on Linux, and a quarter on Windows.
+    [InlineData("wayland", 0.125f, 1, 12)]
+    [InlineData("x11", 0.375f, 3, 36)]
+    [InlineData("windows", 0.25f, 25, 25)]
+    // A driver that is not known goes the short way.
+    [InlineData("kmsdrm", 0.5f, 5, 5)]
+    [InlineData(null, 1f, 10, 96)]
+    public void TheUnitOfEachSystemMovesTheMapAsFarAsTheFingers(string? videoDriver, float amount, int first, int next)
     {
-        WheelScroll wheel = new(_input, unit: WheelUnit.Of(videoDriver), view: _view);
-        DisplayViewport viewport = new(200, 100, Scale: 1, Left: 0, Top: 0, OutputWidth: 200, OutputHeight: 100);
-        wheel.Turn(new WheelTurn(0, amount, MapX, RowY, Milliseconds: 1_000), pixelsPerPoint: 1, viewport, sink: _recorder);
-        Assert.Equal((0, distance), _recorder.Way);
+        WheelScroll wheel = new(_input, unit: WheelUnit.Find(videoDriver) ?? WheelUnit.Unknown, view: _view);
+        WheelTurn turn = new(0, amount, MapX, RowY, Milliseconds: 1_000);
+        wheel.Turn(turn, pixelsPerPoint: 1, viewport: s_smallViewport, sink: _recorder);
+        Assert.Equal((0, first), _recorder.Way);
+        wheel.Turn(turn, pixelsPerPoint: 1, viewport: s_smallViewport, sink: _recorder);
+        Assert.InRange(_recorder.Way.Y, low: first + next, high: first + next + 1);
+    }
+
+    // SDL gives the events of X11 the time of the X server in a wrong unit, so their gestures have no end.
+    [Fact]
+    public void AnEventOfX11CountsFromItsArrival()
+    {
+        Assert.Equal(7_000ul, WheelUnit.Find("x11")!.Value.Milliseconds(eventTime: 123_456, currentTime: 7_000_000_000));
+        Assert.Equal(5_000ul, WheelUnit.Find("wayland")!.Value.Milliseconds(eventTime: 5_000_000_000, currentTime: 7_000_000_000));
     }
 
     private const int BookX = 60;
@@ -264,12 +346,15 @@ public sealed class WheelScrollTests
     public void ANewSwipeInTheEventsOfTheOneBeforeTurnsTheNextPage()
     {
         Swipe(strength: 1.5f, count: 15);
-        for (float strength = 1.4f; strength > 0.2f; strength *= 0.9f)
+        for (float strength = 1.4f; strength > 0.15f; strength *= 0.96f)
         {
             Turn(x: strength, y: 0, pointerX: BookX);
         }
 
-        Swipe(strength: 1.2f, count: 15);
+        // A hand needs some time to get fast.
+        Swipe(strength: 0.3f, count: 5);
+        Swipe(strength: 0.7f, count: 6);
+        Swipe(strength: 1.3f, count: 15);
         Assert.Equal([true, true], _recorder.Pages);
         // Without weak events between them, the time that the fingers need to start again is enough.
         _time += 200;
@@ -306,16 +391,70 @@ public sealed class WheelScrollTests
         Assert.Empty(_recorder.Pages);
     }
 
+    // One swipe that gets weak for a moment, as the reviewer of issue 814 had it.
     [Fact]
-    public void AScrollUpOrDownWithATrackpadTurnsOnePageToo()
+    public void AnUnevenSwipeTurnsOnePage()
     {
-        for (int i = 0; i < 40; i++)
+        Push(strength: 0.6f, count: 10);
+        Push(strength: 0.1f, count: 10);
+        Push(strength: 0.6f, count: 15);
+        FadeOut(strength: 0.6f, milliseconds: 1_000);
+        Assert.Equal([true], _recorder.Pages);
+    }
+
+    [Fact]
+    public void ASwipeThatWaitsBeforeThePageTurnsOnePage()
+    {
+        Push(strength: 0.5f, count: 7);
+        Push(strength: 0.01f, count: 30);
+        Assert.Empty(_recorder.Pages);
+        Push(strength: 0.5f, count: 20);
+        Assert.Equal([true], _recorder.Pages);
+    }
+
+    // The accepted loss: a second swipe that is gentler than the first counts as events of the first.
+    [Fact]
+    public void AGentlerSwipeInTheEventsOfTheOneBeforeIsLost()
+    {
+        Push(strength: 1.2f, count: 10);
+        FadeOut(strength: 1.2f, milliseconds: 500);
+        Push(strength: 0.4f, count: 15);
+        FadeOut(strength: 0.4f, milliseconds: 1_000);
+        Assert.Equal([true], _recorder.Pages);
+        Pause();
+        Push(strength: 0.4f, count: 15);
+        Assert.Equal([true, true], _recorder.Pages);
+    }
+
+    // Events 8 milliseconds apart, as of a trackpad on a Mac.
+    private void Push(float strength, int count)
+    {
+        for (int i = 0; i < count; i++)
         {
-            Turn(x: 0, y: -0.5f, pointerX: BookX);
+            TurnAfter(milliseconds: 8, x: strength);
+        }
+    }
+
+    private void FadeOut(float strength, int milliseconds)
+    {
+        for (int time = 8; time < milliseconds; time += 8)
+        {
+            TurnAfter(milliseconds: 8, x: strength * MathF.Exp(-time / 325f));
+        }
+    }
+
+    // The way up and down is the one of a wheel for every device. The book turns a page for a whole step.
+    [Fact]
+    public void AScrollUpOrDownGoesToTheBookAsBefore()
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            // A wheel with fine steps gives a quarter of a notch.
+            Turn(x: 0, y: -0.25f, pointerX: BookX);
         }
 
-        Assert.Equal([true], _recorder.Pages);
-        Assert.Empty(_recorder.Rolls);
+        Assert.Equal([(-1, BookX, RowY)], _recorder.Rolls);
+        Assert.Empty(_recorder.Pages);
     }
 
     // A text in a book takes the way down, and a little to the side on that way turns no page.
@@ -351,6 +490,12 @@ public sealed class WheelScrollTests
 
     private void Pause() => _time += WheelScroll.GestureMilliseconds + 1;
 
+    private void TurnAfter(int milliseconds, float x)
+    {
+        _time += (ulong)milliseconds - 10;
+        Turn(x, y: 0, pointerX: BookX);
+    }
+
     private void Turn(float x, float y, int pointerX = MapX)
     {
         _time += 10;
@@ -365,6 +510,16 @@ public sealed class WheelScrollTests
         public int Questions { get; private set; }
         public List<bool> Pages { get; } = [];
         public FingerDragTarget BookTarget { get; set; }
+
+        // What the next questions about the place of a gesture find.
+        public GesturePlace Place { get; set; }
+
+        public Func<GesturePlace> WatchPlace(int x, int y)
+        {
+            // A new gesture starts in the scene that is there.
+            Place = GesturePlace.Same;
+            return () => Place;
+        }
 
         public FingerDrag DragAt(int x, int y)
         {

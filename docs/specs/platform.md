@@ -174,15 +174,21 @@ at the start of a gesture who takes it, with the question that a finger asks (`D
 | place where the gesture starts | effect |
 |---|---|
 | the world map or a battle | both axes move the map, through `Pan`, with its limits: no movement under a dialog, steps of two pixels, no scroll past the edge |
-| the pages of a book | the horizontal axis turns a page, see below. The vertical axis rolls the wheel there |
+| the pages of a book | the horizontal axis turns a page, see below. The vertical axis rolls the wheel there, for a wheel and for a trackpad |
 | a list, a text, a slider | the vertical axis rolls the wheel there (`InputMapper.Wheel`), and the horizontal axis does nothing |
 | the small map, a button, any other panel | nothing |
 | anywhere, while a button is held | a list under the pointer scrolls, and the map stays still |
 | outside of the output | nothing |
 
-The gesture stays with its first place while the pointer or a window moves. It ends after 300 ms
-without an event, and at once for an event of zeros, which SDL sends on X11 and Wayland when the
-fingers leave the trackpad. No system reports a start. A lost focus and a held button end it too.
+The gesture stays with its first place while the pointer moves. It ends after 300 ms without an event.
+SDL reports no start and no end. A lost focus and a held button end it too. When its window closes, or
+another window covers the place, the events that follow do nothing, because they are mostly those that
+a trackpad sends after the fingers left. This lasts until a pause of 300 ms, or one second at most, and
+then the place is asked again. Another map, battle, day or player at the screen asks again at once
+(`WatchPlace`).
+
+On X11 the package of SDL gives a wheel event the time of the X server in milliseconds where it means
+nanoseconds, so there the time of arrival counts (`WheelUnit.HasEventTime`).
 
 With Shift the whole turn moves the map sideways, and a turn toward the user shows what is to the
 right. macOS turns the axis for Shift itself, and that turn is not turned back. A tilted wheel moves
@@ -193,22 +199,32 @@ natural scrolling the content goes with the fingers. The numbers of SDL already 
 every system: macOS, Windows, X11 and Wayland turn them before SDL reads them, and SDL turns those of
 `GCMouse` on iOS itself. `SDL_MOUSEWHEEL_FLIPPED` says only that natural scrolling is on, so the host
 does not read it. Before issue 814 the host turned y back for it, and lists went against the fingers on
-macOS, iOS and Linux.
+macOS, iOS and Wayland. SDL does not mark the events of X11 and Windows.
 
-An event does not say which device it is from. A wheel gives whole parts of a notch, so a fraction
-that no wheel gives makes the whole gesture one of a trackpad. A notch moves the map by 96 pixels of
-the image (`WheelUnit.NotchDistance`), three hexes. A trackpad moves it by the way of the fingers in
-points, times the output pixels of a point, divided by the scale of the image. `WheelUnit.Of` has the
-points for each video driver, from the source of SDL 3.5.0:
+An event does not say which device it is from, so its numbers tell. A fraction that no wheel gives makes
+the whole gesture one of a trackpad. A trackpad moves the map by the way of the fingers in points, times
+the output pixels of a point, divided by the scale of the image. A notch of a wheel moves it by 96
+pixels of the image (`WheelUnit.NotchDistance`), three hexes. A whole number can be of both. So the map
+goes no farther than the fingers until the device is clear: after the second number of a wheel in a
+gesture, or at the first one when the gesture before was of a wheel. A wrong guess makes a wheel slow for
+one event and the map does not jump. `WheelUnit.Find` has the points for each video driver, from the
+source of SDL at ea7a2da, the revision of the package:
 
-| driver | one unit of a trackpad | one notch of a wheel | points | parts of a notch |
+| driver | one unit of a trackpad | one notch of a wheel | points | numbers of a wheel |
 |---|---|---|---|---|
-| `cocoa` | 10 points (`scrollingDelta` times 0.1) | whole lines, one or more with acceleration | 10 | 1 |
+| `cocoa` | 10 points (`scrollingDelta` times 0.1) | whole lines, one or more with acceleration | 10 | whole |
 | `uikit` | the number of `GCMouse`, whose unit Apple does not name | the same number | 10 | none, every event counts as a trackpad |
-| `wayland` | 10 points (`WAYLAND_WHEEL_AXIS_UNIT`) | 1, in parts of 120 | 10 | 120 |
-| `x11` | the scroll increment of the device, 15 points with libinput | 1, in parts of 120 | 15 | 120 |
-| `windows` | `WHEEL_DELTA`, for which a program scrolls three lines, about 100 points | 1 | 100 | 1 |
-| `android` | `AXIS_VSCROLL`, 64 points for the views of Android | 1 | 64 | 1 |
+| `wayland` | 10 points (`WAYLAND_WHEEL_AXIS_UNIT`) | 1 | 10 | whole, and eighths that are no half |
+| `x11` | the scroll increment that the driver of the device names. It is 10 points with Xwayland and 15 with libinput, and SDL does not pass it on, so the smaller one counts | 1 | 10 | whole, and eighths that are no half |
+| `windows` | `WHEEL_DELTA`, for which a program scrolls three lines, about 100 points | 1 | 100 | whole |
+| `android` | `AXIS_VSCROLL`, 64 points for the views of Android | 1 | 64 | whole |
+| any other, with a line in the log | not known | not known | 10 | whole |
+
+A wheel with fine steps sends parts of a notch. On Windows they count as fingers, and a notch makes 100
+points, which is about the same way. On Wayland and X11 such a wheel gives eighths. Fingers go by whole
+points or by any fraction, and they give an eighth that is no half about once in 300 events. So two of
+them in a gesture without another fraction are a wheel, with its speed. A wheel with other parts of a
+notch is slow there: 10 points for a notch. On macOS the system turns the fine steps into points itself.
 
 `Pan` adds to two numbers and draws nothing, so all events of a pump cost one drawing of the map.
 
@@ -216,9 +232,10 @@ A pinch on a trackpad magnifies the picture about the pointer, as two fingers on
 their midpoint (`ScreenView`), up to four times. A pinch the other way goes back to the whole picture,
 and a picture below 1.08 at the end of a pinch shows whole. While the picture is magnified, two fingers
 over the map move the picture first, and the map takes the way that is left at the end of the picture.
-A held button or a finger on the glass stops the pinch.
+A held button or a finger on the glass stops the pinch. A picture that is then below 1.08 shows whole
+when the finger lifts, and at a lost focus.
 
-| system | events of SDL 3.5.0 | scale of an event |
+| system | events of SDL at ea7a2da | scale of an event |
 |---|---|---|
 | macOS | `SDL_EVENT_PINCH_*` without a window and a place | the change since the last event |
 | X11, Wayland | `SDL_EVENT_PINCH_*` without a place | the size since the start of the pinch, against the comment in the header of SDL. `TrackpadPinch` makes steps of it |
@@ -236,15 +253,18 @@ nothing happens and no sound plays. While the page before it still turns, the ne
 animation, as a click does.
 
 - One gesture turns one page. A trackpad sends events after the fingers left it, and they get weaker.
-  They belong to the gesture, which ends by the rule above. A new swipe in the middle of them shows by
-  its strength: the way in 50 ms falls to a third of its highest value or the events rest for 150 ms,
-  and then it rises again to three times the lowest value and at least 20 pixels (`PageScroll`).
-- The longer axis counts. A text in the book scrolls with a way up or down, and its scroll bar keeps
-  every movement. Where there is no text, a way up or down on a trackpad also turns one page for each
-  gesture. Each notch of a wheel turns one, and the animation holds back the ones that come during it.
+  They belong to the gesture, which ends by the rule above. A new swipe in the middle of them has no
+  mark. It counts after the way in 50 ms was below a third of its highest value for 200 ms, and when it
+  is at least three quarters of that value again (`PageScroll`). So one swipe never turns two pages, and
+  the price is this: a second swipe that is gentler than the first is lost while the events of the
+  first go on.
+- The longer axis counts. A way up or down goes to the book as the wheel always did: a text scrolls,
+  and where there is no text a whole step turns a page, while the animation holds back the ones that
+  come during it. The scroll bar of a text keeps every movement.
 - A finger decides when it leaves the place of its press. To the side it turns the page, also from a
-  spell or a bookmark, and presses nothing. Up or down it scrolls or drags as before. A tap and a hold
-  stay as they are.
+  spell or a bookmark, and presses nothing. Up or down it scrolls or drags as before. A finger that
+  starts to the side and then goes twice as far up or down, before a page turned, does that too, from
+  the place of its press. A tap and a hold stay as they are.
 
 Pen input. SDL 3.5.0 sends both pen events and a companion finger contact for an Apple Pencil. The
 host takes the contact from the finger stream and hover from the pen stream. Pen contact on Windows,

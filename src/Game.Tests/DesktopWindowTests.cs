@@ -363,8 +363,14 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
         window.Sink.Drag = new FingerDrag(FingerDragTarget.Map);
         Push(1, -2, atMilliseconds: 1_000);
         window.Pump();
-        (int X, int Y) notches = WheelUnit.Of(SDL_GetCurrentVideoDriver()).NotchParts > 0 ? (-96, -192) : Fine(1, -2);
-        Assert.Equal([notches], window.Sink.Pans);
+        // The first notch goes no farther than the fingers, and the next one three hexes.
+        (int firstX, _) = Fine(1, 0);
+        int first = Math.Min(-firstX, 96);
+        Assert.Equal([(-first, -2 * first)], window.Sink.Pans);
+        window.Sink.Pans.Clear();
+        Push(1, -2, atMilliseconds: 1_010);
+        window.Pump();
+        Assert.Equal([(-96, -192)], window.Sink.Pans);
 
         // The next gesture, in one pump.
         window.Sink.Pans.Clear();
@@ -401,7 +407,7 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
 
         static (int X, int Y) Fine(float x, float y)
         {
-            float pixels = WheelUnit.Of(SDL_GetCurrentVideoDriver()).Points * SDL_GetWindowDisplayScale(SdlWindow());
+            float pixels = (WheelUnit.Find(SDL_GetCurrentVideoDriver()) ?? WheelUnit.Unknown).Points * SDL_GetWindowDisplayScale(SdlWindow());
             return ((int)(-x * pixels), (int)(y * pixels));
         }
 

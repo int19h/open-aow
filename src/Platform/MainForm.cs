@@ -641,6 +641,21 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     /// <summary>A swipe to the side turns the page of a book. The first and the last page stay.</summary>
     public void TurnPage(bool isForward, int x, int y) => UI.General.Manager.WindowUnder(x, y)?.TurnPage(isForward);
 
+    /// <summary>Tells later whether the window at this point is still the one there, in the same scene and turn.</summary>
+    public Func<GesturePlace> WatchPlace(int x, int y)
+    {
+        UIComponent? window = UI.General.Manager.WindowUnder(x, y);
+        (StrategicMap? Map, CombatMap? Battle, PlayerId? Player, PlayerId? Fighter, int Day) scene = Scene();
+        return () => Scene() != scene ? GesturePlace.SceneChanged
+            : ReferenceEquals(UI.General.Manager.WindowUnder(x, y), objB: window) ? GesturePlace.Same
+            : GesturePlace.WindowGone;
+
+        (StrategicMap?, CombatMap?, PlayerId?, PlayerId?, int) Scene()
+            => UI.Engine.StrategicMapOrNull is { } map
+                ? (map, map.CombatMap, map.SeatedPlayer, map.CombatMap?.SeatedPlayer, map.Day)
+                : default;
+    }
+
     private FingerDrag TargetAt(int x, int y)
         => UI.General.Manager.WheelStepHeight(x, y) is > 0 and var stepHeight
             ? new FingerDrag(FingerDragTarget.List, stepHeight)

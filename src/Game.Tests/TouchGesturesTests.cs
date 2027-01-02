@@ -33,6 +33,22 @@ public sealed class TouchGesturesTests
         Assert.False(_touch.ContactActive);
     }
 
+    // The first step is to the side, and then the finger goes down. It does what it did before books had swipes.
+    [Theory]
+    [InlineData(FingerDragTarget.Mouse, "down Left 200,100|move 215,200|move 215,205|up Left 215,205")]
+    [InlineData(FingerDragTarget.List, "wheel 5 200,100")]
+    public void AFingerThatTurnsDownOverABookDragsAndScrolls(FingerDragTarget target, string calls)
+    {
+        _recorder.Drag = new FingerDrag(target, StepHeight: 20, TurnsPages: true);
+        _touch.Down(finger: 7, milliseconds: 1_000, x: 401, y: 261, s_viewport, sink: _recorder);
+        _touch.Move(finger: 7, x: 431, y: 281, s_viewport, sink: _recorder);
+        Assert.Equal("move 200,100|at 200,100|move -1,-1", _recorder.Take());
+        _touch.Move(finger: 7, x: 431, y: 461, s_viewport, sink: _recorder);
+        _touch.Move(finger: 7, x: 431, y: 471, s_viewport, sink: _recorder);
+        _touch.Up(finger: 7, milliseconds: 1_300, s_viewport, sink: _recorder);
+        Assert.Equal(calls, _recorder.Take());
+    }
+
     [Fact]
     public void AFingerThatGoesDownOverABookDragsAndScrollsAsBefore()
     {

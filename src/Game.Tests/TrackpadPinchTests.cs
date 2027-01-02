@@ -26,6 +26,19 @@ public sealed class TrackpadPinchTests
         }
     }
 
+    // A start can come twice. The system goes on to count from the first one.
+    [Theory]
+    [InlineData("wayland", 1.6f / 1.5f)]
+    [InlineData("cocoa", 1.6f)]
+    public void ASecondStartWithoutAnEndGoesOn(string videoDriver, float factor)
+    {
+        TrackpadPinch pinch = new(videoDriver);
+        pinch.Begin(hasFingers: false);
+        _ = pinch.Update(1.5f);
+        pinch.Begin(hasFingers: false);
+        Assert.Equal(factor, pinch.Update(1.6f)!.Value, tolerance: 0.001f);
+    }
+
     [Fact]
     public void APinchOfFingersOnTheGlassAndANumberThatIsNoScaleGiveNothing()
     {

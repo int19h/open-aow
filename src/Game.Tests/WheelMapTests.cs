@@ -15,6 +15,9 @@ public sealed class WheelMapTests(ITestOutputHelper output)
 {
     private const int ShiftKey = 1;
 
+    // The way of a notch while the device is not known: one unit of ten points.
+    private const int FirstNotch = 10;
+
     // The left part of the screen in the middle of its height shows the map and no panel.
     private static readonly (int X, int Y) s_map = (200, 240);
 
@@ -47,6 +50,10 @@ public sealed class WheelMapTests(ITestOutputHelper output)
 
         Assert.Equal((startX - 20, startY - 10), (viewer.SceneX, viewer.SceneY));
 
+        // The first notch after a trackpad goes as far as the fingers. Then the wheel is known.
+        (startX, startY) = CenterView(form);
+        host.Wheel(-1, s_map.X, s_map.Y, sink: form);
+        Assert.Equal((startX, startY + FirstNotch), (viewer.SceneX, viewer.SceneY));
         (startX, startY) = CenterView(form);
         host.Wheel(-1, s_map.X, s_map.Y, sink: form);
         Assert.Equal((startX, startY + WheelUnit.NotchDistance), (viewer.SceneX, viewer.SceneY));
@@ -75,12 +82,55 @@ public sealed class WheelMapTests(ITestOutputHelper output)
         host.Wheel(1, s_map.X, s_map.Y, sink: form, milliseconds: 1_000);
         host.Wheel(-2, 25, 245, sink: form, milliseconds: 1_100);
         Assert.Equal(0, list.FirstShownItem);
-        Assert.Equal((startX, startY + WheelUnit.NotchDistance), (viewer.SceneX, viewer.SceneY));
+        int movedY = startY - FirstNotch + (2 * WheelUnit.NotchDistance);
+        Assert.Equal((startX, movedY), (viewer.SceneX, viewer.SceneY));
 
         host.Wheel(-2, 25, 245, sink: form, milliseconds: 2_000);
         host.Wheel(-1, s_map.X, s_map.Y, sink: form, milliseconds: 2_100);
         Assert.Equal(3, list.FirstShownItem);
-        Assert.Equal((startX, startY + WheelUnit.NotchDistance), (viewer.SceneX, viewer.SceneY));
+        Assert.Equal((startX, movedY), (viewer.SceneX, viewer.SceneY));
+    });
+
+    [InstalledFact]
+    public void TheMapWaitsWhenTheListOfAGestureCloses() => BootWorld((form, host) =>
+    {
+        HexSpriteMapViewer viewer = form.UI.MapWindow.MapViewer;
+        ListBox list = AddWindowWithList(form, isModal: true);
+        (int startX, int startY) = CenterView(form);
+        ulong time = 1_000;
+        Scroll(-1);
+        Assert.Equal(1, list.FirstShownItem);
+        list.Window.Visible = false;
+        for (int i = 0; i < 20; i++)
+        {
+            Scroll(-0.5f);
+        }
+
+        Assert.Equal((startX, startY), (viewer.SceneX, viewer.SceneY));
+        for (int i = 0; i < 5; i++)
+        {
+            Scroll(-0.5f);
+        }
+
+        Assert.True(viewer.SceneY > startY);
+
+        // A new day asks again at once, in the middle of a gesture whose window closes with it.
+        list.Window.Visible = true;
+        time += 1_000;
+        Scroll(-1);
+        Assert.Equal(2, list.FirstShownItem);
+        (startX, startY) = CenterView(form);
+        list.Window.Visible = false;
+        form.UI.Engine.StrategicMap.Day++;
+        Scroll(-0.5f);
+        Scroll(-0.5f);
+        Assert.Equal((startX, startY + 10), (viewer.SceneX, viewer.SceneY));
+
+        void Scroll(float y)
+        {
+            time += 50;
+            host.Wheel(y, 25, 245, sink: form, milliseconds: time);
+        }
     });
 
     [InstalledFact]

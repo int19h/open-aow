@@ -86,8 +86,19 @@ public sealed class ScreenView
         Clamp(viewport);
     }
 
-    /// <summary>The gesture that magnified has ended. A view close to the whole image shows the whole image.</summary>
+    /// <summary>
+    /// A gesture that magnified has ended. A view close to the whole image shows the whole image. While a
+    /// finger is on the glass the view waits for its lift.
+    /// </summary>
     public void EndMagnify()
+    {
+        if (!HasFingers)
+        {
+            Snap();
+        }
+    }
+
+    private void Snap()
     {
         if (Zoom < SnapZoom)
         {
@@ -121,20 +132,22 @@ public sealed class ScreenView
             _pinching = false;
         }
 
-        if (pinched && _fingers.Count < 2)
+        // The first finger of a pinch that lifts ends it. The last finger of all ends what a trackpad left.
+        if (_fingers.Count < (pinched ? 2 : 1))
         {
-            EndMagnify();
+            Snap();
         }
 
         return pinched;
     }
 
-    /// <summary>Forgets the fingers and keeps the view.</summary>
+    /// <summary>Forgets the fingers. Every gesture that magnified ends.</summary>
     public void ReleaseFingers()
     {
         _fingers.Clear();
         _pinching = false;
         (_panX, _panY) = (0, 0);
+        Snap();
     }
 
     /// <summary>The whole image pixels that the fingers moved past the end of the view since the last call.</summary>

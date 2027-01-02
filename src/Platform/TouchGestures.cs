@@ -15,6 +15,8 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
     public const int HoldMilliseconds = 450;
     public const int DoubleTapMilliseconds = 500;
     private const byte LeftButton = 1, RightButton = 3;
+    // A swipe over a book that goes this many times farther up or down than to the side is none.
+    private const int SwipeEndRatio = 2;
 
     private readonly bool _isPhone = isPhone;
     private Phase _phase;
@@ -132,8 +134,20 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
             }
             else
             {
-                _phase = Phase.Dragging;
-                input.FingerPress(LeftButton, _startX, _startY, viewport: viewport, sink: sink);
+                StartDrag(viewport, sink);
+            }
+        }
+
+        if (_phase == Phase.Paging && Math.Abs(y - _startY) > SwipeEndRatio * Math.Abs(x - _startX))
+        {
+            // The first step was to the side and the way is not. The scroll or the drag starts at the press.
+            if (_drag.Target == FingerDragTarget.Mouse)
+            {
+                StartDrag(viewport, sink);
+            }
+            else
+            {
+                _phase = Phase.Scrolling;
             }
         }
 
@@ -159,6 +173,12 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         (_x, _y) = (x, y);
         Pointer = (x, y);
         input.Motion(x, y, state: _phase == Phase.Dragging ? 1u : 4u, viewport, sink, source: PointerSource.Finger);
+    }
+
+    private void StartDrag(DisplayViewport viewport, IDisplayEvents sink)
+    {
+        _phase = Phase.Dragging;
+        input.FingerPress(LeftButton, _startX, _startY, viewport: viewport, sink: sink);
     }
 
     public void Up(ulong finger, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)

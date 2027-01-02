@@ -21,6 +21,9 @@ public interface IDisplayEvents
     // What a finger or a wheel moves when it starts to move at this point. A port addition the original does not have.
     FingerDrag DragAt(int x, int y) => default;
 
+    // Watches the place where a gesture of the wheel starts. A port addition the original does not have.
+    Func<GesturePlace> WatchPlace(int x, int y) => static () => GesturePlace.Same;
+
     // A swipe to the side turned the page of the book at this point. A port addition the original does not have.
     void TurnPage(bool isForward, int x, int y) { }
 

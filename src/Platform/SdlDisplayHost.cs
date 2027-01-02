@@ -66,6 +66,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     private readonly InputMapper _input;
     private readonly TouchGestures _touch;
     private readonly PenInput _pen;
+    private readonly WheelUnit _wheelUnit = WheelUnit.Unknown;
     private readonly WheelScroll _wheel;
     private readonly TrackpadPinch _pinch;
     private SDL_PenID _lastPenUpId;
@@ -149,7 +150,16 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
             Check(SDL_Init(SDL_InitFlags.SDL_INIT_VIDEO));
             string? videoDriver = SDL_GetCurrentVideoDriver();
-            _wheel = new WheelScroll(_input, unit: WheelUnit.Of(videoDriver), view: _view);
+            if (WheelUnit.Find(videoDriver) is { } wheelUnit)
+            {
+                _wheelUnit = wheelUnit;
+            }
+            else
+            {
+                HostLog.Information(RtlHost.Logger, text: $"SDL: the wheel of the video driver {videoDriver} is not known, the map moves slowly");
+            }
+
+            _wheel = new WheelScroll(_input, unit: _wheelUnit, view: _view);
             _pinch = new TrackpadPinch(videoDriver);
             _watchHandle = GCHandle.Alloc(this);
             Check(SDL_AddEventWatch(&WatchEvent, userdata: GCHandle.ToIntPtr(_watchHandle)));
@@ -1129,7 +1139,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     /// <summary>
     /// Magnifies the picture about a place, as two fingers on the glass do. This is for a pinch on a trackpad.
     /// The part of iOS calls it from a recognizer of its own. While a finger is on the glass or a button is
-    /// held it does nothing. Call <see cref="EndMagnify"/> when the pinch ends.
+    /// held it does nothing. <see cref="EndMagnify"/> follows when the pinch ends.
     /// </summary>
     /// <param name="factor">How much larger the picture gets by this step. It is below 1 for a smaller picture.</param>
     /// <param name="x">The place that stays where it is, in pixels of the output.</param>
@@ -1147,10 +1157,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     public void EndMagnify()
     {
         OnThread();
-        if (!_view.HasFingers)
-        {
-            _view.EndMagnify();
-        }
+        _view.EndMagnify();
     }
 
     private void Pinch(SDL_EventType type, SDL_PinchFingerEvent pinch)
@@ -1343,11 +1350,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     _input.Reset();
                     _touch.Reset();
                     _wheel.Reset();
-                    if (_pinch.End())
-                    {
-                        EndMagnify();
-                    }
-
+                    _ = _pinch.End();
                     _view.ReleaseFingers();
                     ShowSystemCursor(true);
                     CallHandler(() => sink.FocusChanged(false));
@@ -1404,7 +1407,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     MouseUsed(sdlEvent.wheel.which, sink);
                     _input.SetModifiers((int)SDL_GetModState());
                     (float wheelX, float wheelY) = ToOutput(sdlEvent.wheel.mouse_x, sdlEvent.wheel.mouse_y);
-                    WheelTurn turn = new(sdlEvent.wheel.x, sdlEvent.wheel.y, wheelX, wheelY, Milliseconds: queuedMilliseconds);
+                    WheelTurn turn = new(sdlEvent.wheel.x, sdlEvent.wheel.y, wheelX, wheelY, Milliseconds: _wheelUnit.Milliseconds(eventTime: sdlEvent.wheel.timestamp, currentTime: SDL_GetTicksNS()));
                     CallHandler(() => _wheel.Turn(turn, pixelsPerPoint: PixelsPerPoint, Viewport, sink));
                     break;
                 case SDL_EVENT_KEY_DOWN:
