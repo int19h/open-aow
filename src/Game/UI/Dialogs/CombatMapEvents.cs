@@ -1,4 +1,5 @@
 // Translated from aowTCMapEvents.pas.
+using System.Collections.Immutable;
 using System.Globalization;
 using Aow.Game.Audio;
 using Aow.Game.Combat;
@@ -8,12 +9,14 @@ using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Grids;
 using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -232,7 +235,24 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
         UI.TaskBar.CombatPlayerIndicatorFrame.IsDrawn = false;
     }
 
-    private static readonly string s_damageText = "Damage";
+    // The kinds of damage in the order of the list.
+    private static readonly ImmutableArray<(DamageTypes Kind, string Text)> s_damageKinds =
+    [
+        (DamageTypes.Fire, PortText.FireDamage), (DamageTypes.Cold, PortText.ColdDamage), (DamageTypes.Lightning, PortText.LightningDamage),
+        (DamageTypes.Magic, PortText.MagicDamage), (DamageTypes.Poison, PortText.PoisonDamage), (DamageTypes.Death, PortText.DeathDamage),
+        (DamageTypes.Holy, PortText.HolyDamage), (DamageTypes.Physical, PortText.PhysicalDamage), (DamageTypes.Wall, PortText.WallDamage),
+    ];
+
+    private static void ListDamageKinds(DelphiStringCollection items, DamageTypes kinds)
+    {
+        foreach ((DamageTypes kind, string text) in s_damageKinds)
+        {
+            if (kinds.Contains(kind))
+            {
+                _ = items.Add(PortMessage.Translate(text));
+            }
+        }
+    }
 
     private static void RefreshCombatUnit(CombatUnitInfo window)
     {
@@ -306,60 +326,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     window.AbilityAttackLabel.Text = info.Attack > 0 ? ((int)info.Attack).ToString(CultureInfo.InvariantCulture) : "-";
                     window.AbilityDamageLabel.Text = info.Damage > 0 ? ((int)info.Damage).ToString(CultureInfo.InvariantCulture) : "-";
                     window.AbilityStatisticsList.Items.Clear();
-                    if (info.DamageTypes.Contains(DamageTypes.Fire))
-                    {
-                        string fireText = window.UI.Engine.TranslateResourceString(GameTables.FireText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{fireText} {damageWord}");
-                    }
-                    if (info.DamageTypes.Contains(DamageTypes.Cold))
-                    {
-                        string coldText = window.UI.Engine.TranslateResourceString(GameText.ColdText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{coldText} {damageWord}");
-                    }
-                    if (info.DamageTypes.Contains(DamageTypes.Lightning))
-                    {
-                        string lightningText = window.UI.Engine.TranslateResourceString(GameText.LightningText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{lightningText} {damageWord}");
-                    }
-                    if (info.DamageTypes.Contains(DamageTypes.Magic))
-                    {
-                        string magicText = window.UI.Engine.TranslateResourceString(GameText.MagicText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{magicText} {damageWord}");
-                    }
-                    if (info.DamageTypes.Contains(DamageTypes.Poison))
-                    {
-                        string poisonText = window.UI.Engine.TranslateResourceString(GameText.PoisonText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{poisonText} {damageWord}");
-                    }
-                    if (info.DamageTypes.Contains(DamageTypes.Death))
-                    {
-                        string deathText = window.UI.Engine.TranslateResourceString(GameTables.DeathText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{deathText} {damageWord}");
-                    }
-                    if (info.DamageTypes.Contains(DamageTypes.Holy))
-                    {
-                        string holyText = window.UI.Engine.TranslateResourceString(GameText.HolyText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{holyText} {damageWord}");
-                    }
-                    if (info.DamageTypes.Contains(DamageTypes.Physical))
-                    {
-                        string physicalText = window.UI.Engine.TranslateResourceString(GameText.PhysicalText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{physicalText} {damageWord}");
-                    }
-                    if (info.DamageTypes.Contains(DamageTypes.Wall))
-                    {
-                        string wallText = window.UI.Engine.TranslateResourceString(GameText.WallText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{wallText} {damageWord}");
-                    }
+                    ListDamageKinds(window.AbilityStatisticsList.Items, kinds: info.DamageTypes);
                 }
                 else
                 {
@@ -373,60 +340,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     window.AbilityAttackLabel.Text = abilityCombatInfo.Attack > 0 ? ((int)abilityCombatInfo.Attack).ToString(CultureInfo.InvariantCulture) : "-";
                     window.AbilityDamageLabel.Text = abilityCombatInfo.Damage > 0 ? ((int)abilityCombatInfo.Damage).ToString(CultureInfo.InvariantCulture) : "-";
                     window.AbilityStatisticsList.Items.Clear();
-                    if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Fire))
-                    {
-                        string fireText = window.UI.Engine.TranslateResourceString(GameTables.FireText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{fireText} {damageWord}");
-                    }
-                    if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Cold))
-                    {
-                        string coldText = window.UI.Engine.TranslateResourceString(GameText.ColdText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{coldText} {damageWord}");
-                    }
-                    if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Lightning))
-                    {
-                        string lightningText = window.UI.Engine.TranslateResourceString(GameText.LightningText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{lightningText} {damageWord}");
-                    }
-                    if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Magic))
-                    {
-                        string magicText = window.UI.Engine.TranslateResourceString(GameText.MagicText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{magicText} {damageWord}");
-                    }
-                    if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Poison))
-                    {
-                        string poisonText = window.UI.Engine.TranslateResourceString(GameText.PoisonText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{poisonText} {damageWord}");
-                    }
-                    if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Death))
-                    {
-                        string deathText = window.UI.Engine.TranslateResourceString(GameTables.DeathText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{deathText} {damageWord}");
-                    }
-                    if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Holy))
-                    {
-                        string holyText = window.UI.Engine.TranslateResourceString(GameText.HolyText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{holyText} {damageWord}");
-                    }
-                    if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Physical))
-                    {
-                        string physicalText = window.UI.Engine.TranslateResourceString(GameText.PhysicalText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{physicalText} {damageWord}");
-                    }
-                    if (abilityCombatInfo.DamageTypes.Contains(DamageTypes.Wall))
-                    {
-                        string wallText = window.UI.Engine.TranslateResourceString(GameText.WallText);
-                        string damageWord = window.UI.Engine.TranslateResourceString(s_damageText);
-                        _ = window.AbilityStatisticsList.Items.Add($"{wallText} {damageWord}");
-                    }
+                    ListDamageKinds(window.AbilityStatisticsList.Items, kinds: abilityCombatInfo.DamageTypes);
                 }
                 window.UnitNameMemo.Items.Clear();
                 string unitName = troop.GetName();

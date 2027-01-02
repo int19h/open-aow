@@ -294,7 +294,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             : PlayerFileText(PortMessage.Translate(PortText.FileNotOpened), fileName: fileName);
 
     private static string DropNotice(string name, FileLogRecord failure)
-        => PortMessage.Translate(PortText.DroppedObject) + "\n" + ShownRecordText(name, record: failure);
+        => PortMessage.FormatPlural(PortText.DroppedObjects, count: 1, arguments: [1]) + "\n" + ShownRecordText(name, record: failure);
 
     // The player reads the sentence, then the save name. The log keeps the path and the code.
     private static string ShownRecordText(string fileName, FileLogRecord record)
@@ -358,7 +358,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         string message = Text.FileErrorText.Reason(dropped);
         if (message.Length == 0)
         {
-            message = PortMessage.Translate(PortText.DroppedObject);
+            message = PortMessage.FormatPlural(PortText.DroppedObjects, count: 1, arguments: [1]);
         }
 
         if (dropped.ClassName.Length > 0 && Pos(dropped.ClassName, haystack: message) == 0)

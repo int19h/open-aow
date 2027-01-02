@@ -26,6 +26,10 @@ public sealed class TextCatalog
     private readonly TextCatalog? _next;
     private readonly string _tag;
     private readonly int _column;
+    private readonly PluralRule _pluralRule;
+
+    // The rule for a text with a number that two single translations serve: the one of the strongest file, as for the entries of a file.
+    private readonly PluralRule _singleTextsRule;
 
     /// <param name="entries">The entries, the strongest last.</param>
     /// <param name="next">The language that answers when this one does not.</param>
@@ -35,11 +39,14 @@ public sealed class TextCatalog
         _next = next;
         _tag = tag;
         _column = LocalizationLanguage.OwnColumn(tag);
+        _pluralRule = PluralRule.Of(tag) ?? PluralRule.OneAndMany;
         SortedSet<int> unknown = [];
+        PluralRule? fileRule = null;
         int rank = 0;
         foreach (TextEntry entry in entries)
         {
             rank++;
+            fileRule = entry.PluralRule ?? fileRule;
             if (!entry.IsUsed)
             {
                 continue;
@@ -55,6 +62,7 @@ public sealed class TextCatalog
             matches.Add((rank, NarrowTranslation(entry, unknown)));
         }
 
+        _singleTextsRule = fileRule ?? _pluralRule;
         if (unknown.Count != 0)
         {
             HostLog.Warning(RtlHost.Logger, text: UnknownCharacters(tag, unknown));
@@ -93,6 +101,54 @@ public sealed class TextCatalog
         return text;
     }
 
+    /// <summary>
+    /// The form of a text for a number. An entry of this language with forms comes first. Without one the two texts are
+    /// looked up as single ones, so the dictionaries of the original serve such a text too. The rule of the language that
+    /// answers chooses between them.
+    /// </summary>
+    /// <param name="count">The number in the text, or null when the game does not know it.</param>
+    public string Plural(string singular, string plural, long? count, TextPlace place, MldDictionary? dictionary = null)
+    {
+        string english = new PluralText(singular, Plural: plural).English(count);
+        string singularKey = singular.Replace("<eol>", newValue: "\n");
+        string pluralKey = plural.Replace("<eol>", newValue: "\n");
+        if (LocalizationRuntime.Recorder is { } recorder)
+        {
+            recorder(singularKey, place);
+            recorder(pluralKey, place);
+        }
+
+        if (LocalizationRuntime.Substitute is { } substitute)
+        {
+            return substitute(count == 1 ? singularKey : pluralKey);
+        }
+
+        for (TextCatalog? catalog = this; catalog is not null; catalog = catalog._next)
+        {
+            bool isSingular = catalog.TakesSingular(singular, plural, count);
+            string key = isSingular ? singularKey : pluralKey;
+            (string? nearForm, string? farForm) = catalog.Find(singularKey, place: place, isPlural: true, count: count);
+            (string? near, string? far) = nearForm is not null ? (null, null) : catalog.Find(key, place: place);
+            string? original = (nearForm ?? near) is null && dictionary is not null && dictionary.Language == catalog._column ? dictionary.Lookup(isSingular ? singular : plural, place: place) : null;
+            if ((nearForm ?? near ?? original ?? farForm ?? far) is { } translation)
+            {
+                return translation;
+            }
+
+            if (catalog == this && _next is not null)
+            {
+                NoteMissing(key, place: place);
+            }
+        }
+
+        return english;
+    }
+
+    // The counts that have the form of 1 take the text for 1, such as 0 in French. A text that says "1" in words has one value
+    // less than the other, and it is right for no other count. A count that the game does not know takes the text for several.
+    private bool TakesSingular(string singular, string plural, long? count)
+        => count == 1 || (count is not null && _singleTextsRule.FormOf(count) == _singleTextsRule.FormOf(1) && singular.Count('%') == plural.Count('%'));
+
     /// <summary>The answer of this language alone for a text that the port added, or null.</summary>
     internal string? OwnPortText(string text)
     {
@@ -102,20 +158,27 @@ public sealed class TextCatalog
     }
 
     /// <summary>Whether this language alone has an answer for a text at a place, as the files name it.</summary>
-    internal bool Answers(string text, string reference)
+    /// <param name="plural">The text for several things when the text has forms. Two single translations answer for it too.</param>
+    internal bool Answers(string text, string reference, string? plural = null)
     {
         string[] parts = reference.Split('/', count: 2);
-        (string? near, string? far) = Find(text, place: new(parts[0], Form: parts.Length == 1 ? null : parts[1]));
-        return (near ?? far) is not null;
+        TextPlace place = new(parts[0], Form: parts.Length == 1 ? null : parts[1]);
+        return (plural is not null && HasAnswer(Find(text, place: place, isPlural: true, count: null)))
+            || (HasAnswer(Find(text, place: place)) && (plural is null || HasAnswer(Find(plural, place: place))));
+
+        static bool HasAnswer((string? Near, string? Far) answer) => (answer.Near ?? answer.Far) is not null;
     }
 
     // Near is an entry of the same place, or else one for the whole domain. An entry without a place serves every domain.
     // Far is an entry of another place of the domain, or else of another domain. The dictionary of the original comes
     // before it, because such an entry is written for that other place. An entry of a port text does not serve another
     // domain: the name of the language stands at the word "English", and that is no translation of the word on a map.
-    private (string? Near, string? Far) Find(string key, TextPlace place, bool ownDomainOnly = false)
+    private (string? Near, string? Far) Find(string key, TextPlace place, bool ownDomainOnly = false, bool isPlural = false, long? count = null)
     {
-        List<(int Rank, TextEntry Entry)> matches = Matches(key);
+        if (Matches(key) is not { } matches)
+        {
+            return (null, null);
+        }
 
         // A later entry wins within a level. An earlier exact place still beats a later domain.
         string exact = place.Reference;
@@ -126,9 +189,14 @@ public sealed class TextCatalog
         for (int index = matches.Count - 1; index >= 0; index--)
         {
             TextEntry entry = matches[index].Entry;
+            if ((entry.Plural is not null) != isPlural || entry.Answer(count, rule: _pluralRule) is not { } answer)
+            {
+                continue;
+            }
+
             if (entry.References.IsEmpty)
             {
-                domain ??= entry.Translation;
+                domain ??= answer;
                 continue;
             }
 
@@ -137,16 +205,16 @@ public sealed class TextCatalog
             {
                 if (reference == exact)
                 {
-                    return (entry.Translation, null);
+                    return (answer, null);
                 }
 
                 if (reference == place.Domain)
                 {
-                    domain ??= entry.Translation;
+                    domain ??= answer;
                 }
                 else if (reference.AsSpan().StartsWith(prefix))
                 {
-                    neighbor ??= entry.Translation;
+                    neighbor ??= answer;
                 }
 
                 servesElsewhere &= reference != TextPlace.PortDomain && !reference.AsSpan().StartsWith(PortPrefix);
@@ -154,7 +222,7 @@ public sealed class TextCatalog
 
             if (servesElsewhere)
             {
-                elsewhere ??= entry.Translation;
+                elsewhere ??= answer;
             }
         }
 
@@ -163,9 +231,9 @@ public sealed class TextCatalog
 
     // A file with codes answers like one with texts. The code of a text is computed once, and only for a language that has
     // such a file.
-    private List<(int Rank, TextEntry Entry)> Matches(string key)
+    private List<(int Rank, TextEntry Entry)>? Matches(string key)
     {
-        return _codeEntries.Count == 0 ? _entries.GetValueOrDefault(key) ?? [] : _found.GetOrAdd(key, valueFactory: Merge);
+        return _codeEntries.Count == 0 ? _entries.GetValueOrDefault(key) : _found.GetOrAdd(key, valueFactory: Merge);
 
         List<(int Rank, TextEntry Entry)> Merge(string text)
             => [.. _entries.GetValueOrDefault(text, defaultValue: []).Concat(_codeEntries.GetValueOrDefault(TextCode.Of(text), defaultValue: [])).OrderBy(match => match.Rank)];
@@ -193,7 +261,8 @@ public sealed class TextCatalog
     }
 
     private static TextEntry NarrowTranslation(TextEntry entry, SortedSet<int> unknown)
-        => Ascii.IsValid(entry.Translation) ? entry : entry with { Translation = Narrow(entry.Translation, unknown) };
+        => entry.Plural is not null ? entry with { PluralTranslations = [.. entry.PluralTranslations.Select(form => Ascii.IsValid(form) ? form : Narrow(form, unknown))] }
+            : Ascii.IsValid(entry.Translation) ? entry : entry with { Translation = Narrow(entry.Translation, unknown) };
 
     // The fonts have the characters of Windows code page 1252. Any other character shows as a question mark.
     private static string Narrow(string translation, SortedSet<int> unknown)

@@ -17,6 +17,7 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiStrings;
 namespace Aow.Game.UI.Dialogs;
 
@@ -550,7 +551,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
         UI.LeaderSetupWindow.DefaultButton.Visible = false;
         UI.LeaderSetupWindow.PreviousButton.Visible = false;
         UI.LeaderSetupWindow.SetFixedSpheres(picks);
-        string headerText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_assignNewSpheresFormat), arguments: [NewSpheresPerRace.ToString(CultureInfo.InvariantCulture)]);
+        string headerText = AbilityRules.Format(UI.Engine.TranslatePlural(s_assignNewSpheresFormat, count: NewSpheresPerRace), arguments: [NewSpheresPerRace.ToString(CultureInfo.InvariantCulture)]);
         UI.LeaderSetupWindow.Phase3Header.Text = headerText;
         UI.LeaderSetupWindow.LeaderPanel.ImageLibraryTexture = UI.Graphics.WorldMap;
         UI.LeaderSetupWindow.LeaderPanel.ImageLibraryIndexTexture = 0;
@@ -1083,7 +1084,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     // AoWWorldMap.pas:859
     public void BookWinHide() => BookClosed();
 
-    private static readonly string s_assignNewSpheresFormat = "Assign %s new spheres!";
+    private static readonly PluralText s_assignNewSpheresFormat = new("Assign %s new spheres!");
 
     private static void RegisterWorldMapCampaign(GameEngine engine) => engine.RegisterEngineClasses([EngineClass.Of<CampaignScenarioPage>(), EngineClass.Of<WorldMapCampaignScenario>(), EngineClass.Of<WorldMapCampaign>()]);
 

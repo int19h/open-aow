@@ -701,7 +701,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
                 }
                 else
                 {
-                    string turnsLeftText = AbilityRules.Format(window.UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [Cp1252.Byte('?')]);
+                    string turnsLeftText = DurationText.FormatUnknownTurnsString(window.UI.Engine);
                     window.ResearchTurnsLeftLabel.Text = turnsLeftText;
                 }
 

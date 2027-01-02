@@ -28,7 +28,7 @@ public sealed partial class LanguageExportTests(ITestOutputHelper output)
                 Assert.DoesNotContain("not read", actualString: progress.ToString());
 
                 Dictionary<string, IReadOnlyList<MldEntry>> dictionaries = InstalledGame.Dictionaries(InstalledSave.Root);
-                LanguageFolder export = LanguageExport.From(GameTexts.Collect(dictionaries, asked: recorder!.Texts, codeNames: CodeTexts.Read(), codeTexts: CodeTexts.Literals()), tag: "zz");
+                LanguageFolder export = LanguageExport.From(GameTexts.Collect(dictionaries, asked: recorder!.Texts, codeNames: CodeTexts.Read(), codeTexts: CodeTexts.Literals(), plurals: CodeTexts.Plurals()), tag: "zz");
                 PoEntry[] entries = [.. export.Files.SelectMany(file => file.Document.Entries)];
                 CheckRows(dictionaries, entries);
                 Assert.All(export.Files, action: file => Assert.DoesNotContain(file.Document.ToString(), filter: character => char.IsControl(character) && character != '\n'));
@@ -52,7 +52,8 @@ public sealed partial class LanguageExportTests(ITestOutputHelper output)
     private void CheckRows(Dictionary<string, IReadOnlyList<MldEntry>> dictionaries, PoEntry[] entries)
     {
         Dictionary<(string Text, string Reference), int> counts = [];
-        foreach ((string, string) key in entries.SelectMany(entry => entry.Text.References, resultSelector: (entry, reference) => (entry.Text.Text, reference)))
+        foreach ((string, string) key in entries.SelectMany(entry => entry.Text.Plural is { } plural && plural != entry.Text.Text ? new[] { entry, entry with { Text = entry.Text with { Text = plural } } } : [entry])
+            .SelectMany(entry => entry.Text.References, resultSelector: (entry, reference) => (entry.Text.Text, reference)))
         {
             counts[key] = counts.GetValueOrDefault(key) + 1;
         }
@@ -83,6 +84,6 @@ public sealed partial class LanguageExportTests(ITestOutputHelper output)
     }
 
     // A place, a mark, a label of the tool, a code, and an empty translation. Nothing else is in a published export.
-    [GeneratedRegex("""^(|#: [!-~ ]+|#, fuzzy|msgctxt "meaning \d+"|msgid "#[0-9a-f]{16}"|msgstr "")$""", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("""^(|#: [!-~ ]+|#, fuzzy|msgctxt "meaning \d+"|msgid(_plural)? "#[0-9a-f]{16}"|msgstr(\[\d\])? "")$""", RegexOptions.CultureInvariant)]
     private static partial Regex PublishedLine { get; }
 }

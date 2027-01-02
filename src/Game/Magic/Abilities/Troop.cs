@@ -1424,8 +1424,8 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                         ? AbilityRules.TranslateResourceString(Engine, text: GameText.RefugeJoinText)
                         : AbilityRules.TranslateResourceString(Engine, text: GameText.RefugeesJoinText)
                     : count == 0
-                        ? AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.BribeUnitJoinFormat), arguments: [amount.ToString(CultureInfo.InvariantCulture)])
-                        : AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.BribeUnitsJoinFormat), arguments: [amount.ToString(CultureInfo.InvariantCulture)]);
+                        ? AbilityRules.Format(AbilityRules.TranslatePlural(Engine, text: GameText.BribeUnitJoinFormat, count: amount), arguments: [amount.ToString(CultureInfo.InvariantCulture)])
+                        : AbilityRules.Format(AbilityRules.TranslatePlural(Engine, text: GameText.BribeUnitsJoinFormat, count: amount), arguments: [amount.ToString(CultureInfo.InvariantCulture)]);
 
                 break;
             default:

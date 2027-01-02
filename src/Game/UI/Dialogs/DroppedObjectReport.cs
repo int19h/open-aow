@@ -87,9 +87,7 @@ public sealed class DroppedObjectReport(string fileName)
     internal ImmutableArray<string> Lines()
     {
         ImmutableArray<string>.Builder lines = ImmutableArray.CreateBuilder<string>();
-        lines.Add(Dropped.Count == 1
-            ? PortMessage.Translate(PortText.DroppedObject)
-            : PortMessage.Format(PortText.DroppedObjects, arguments: [Dropped.Count]));
+        lines.Add(PortMessage.FormatPlural(PortText.DroppedObjects, count: Dropped.Count, arguments: [Dropped.Count]));
         foreach (DroppedObject dropped in Dropped.Take(ListedCount))
         {
             // A conversion already logged its path and its code. The line names the object path, so the

@@ -11,8 +11,10 @@ using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiFormat;
 
 namespace Aow.Game.World.Structures;
@@ -208,22 +210,9 @@ public partial class Dungeon : ExplorationSite
         Hero? hero = Prisoners.Hero(TroopSelection.All(Prisoners), types: HeroTypes.Hero);
         if (hero is null)
         {
-            if (Prisoners.Units.Count == 1)
-            {
-                armyLog.Text = AbilityRules.TranslateResourceString(Engine, text: s_onePrisonerLiberatedText);
-                string playerName = Engine.StrategicMap.Players[player].GetName();
-                string message = Format(AbilityRules.TranslateResourceString(Engine, text: s_afterLiberationOneUnitJoinedForcesFormat), args: [playerName]);
-                armyLog.Messages.Text = message;
-            }
-            else
-            {
-                int count = Prisoners.Units.Count;
-                armyLog.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_prisonersLiberatedFormat), args: [count.ToString(CultureInfo.InvariantCulture)]);
-                int prisonerCount = Prisoners.Units.Count;
-                string playerName = Engine.StrategicMap.Players[player].GetName();
-                string message = Format(AbilityRules.TranslateResourceString(Engine, text: s_afterLiberationUnitsJoinedForcesFormat), args: [prisonerCount, playerName]);
-                armyLog.Messages.Text = message;
-            }
+            int count = Prisoners.Units.Count;
+            armyLog.Text = Format(AbilityRules.TranslatePlural(Engine, text: s_prisonersLiberatedFormat, count: count), args: [count.ToString(CultureInfo.InvariantCulture)]);
+            armyLog.Messages.Text = PortMessage.FormatPlural(PortText.LiberatedUnitsJoinedForces, count: count, arguments: [count, Engine.StrategicMap.Players[player].GetName()]);
         }
         else
         {
@@ -251,18 +240,15 @@ public partial class Dungeon : ExplorationSite
         }
     }
 
-    private static readonly string s_afterLiberationOneUnitJoinedForcesFormat = "After liberation 1 unit joined the forces of %s";
     private static readonly string s_afterLiberationJoinedForcesFormat = "After liberation %s joined the forces of %s";
-    private static readonly string s_afterLiberationUnitsJoinedForcesFormat = "After liberation %d units joined the forces of %s";
     private static readonly string s_liberatePrisonerMessageText = "In gratitude for rescue, the captive offers to join you. Do you accept?";
     private static readonly string s_liberatePrisonersMessageText = "Grateful to be rescued, the captives offer to join you. Do you accept?";
-    private static readonly string s_onePrisonerLiberatedText = "1 prisoner liberated";
 
     internal static string PrisonerLiberationText { get; } = "Prisoner Liberation";
 
     private static readonly string s_exploredFormat = "%s explored";
     private static readonly string s_liberatedFormat = "%s liberated";
-    private static readonly string s_prisonersLiberatedFormat = "%s prisoners liberated";
+    private static readonly PluralText s_prisonersLiberatedFormat = new("1 prisoner liberated", Plural: "%s prisoners liberated");
 
     // PrisonerCollections
     public new class Resource(CustomNode? owner) : ExplorationSiteResource(owner)

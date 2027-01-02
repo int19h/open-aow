@@ -53,7 +53,7 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
             int turns = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].MagicControl.ResearchTurns(researchPower, points: pointsLeft);
             Spell? spell = UI.Engine.GamePack.SpellControl[researchSpellId];
             SpellNameLabel.Text = spell.SpellName;
-            string turnsText = FormatTurnsString(UI.Engine, turns: turns);
+            string turnsText = DurationText.FormatTurnsString(UI.Engine, turns: turns);
             ResearchLeftLabel.Text = turnsText;
         }
         else
@@ -117,21 +117,6 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
         }
     }
 
-    private static readonly string s_turnFormat = "%s turn";
-
     /// <summary>The intensity of the light on the symbol of a side that gets all the power.</summary>
     private const int FullPowerIntensity = 50;
-
-    private static string FormatTurnsString(GameEngine engine, int turns)
-    {
-        if (turns == 1)
-        {
-            string oneTurnFormat = engine.TranslateResourceString(s_turnFormat);
-            FormatArg oneTurnArgument = (FormatArg)Cp1252.Byte('1');
-            return AbilityRules.Format(oneTurnFormat, arguments: new ReadOnlySpan<FormatArg>(ref oneTurnArgument));
-        }
-        string manyTurnsFormat = engine.TranslateResourceString(GameText.TurnsFormat);
-        FormatArg turnsArgument = (FormatArg)turns.ToString(CultureInfo.InvariantCulture);
-        return AbilityRules.Format(manyTurnsFormat, arguments: new ReadOnlySpan<FormatArg>(ref turnsArgument));
-    }
 }

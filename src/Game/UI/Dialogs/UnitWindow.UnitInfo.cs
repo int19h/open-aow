@@ -4,11 +4,13 @@ using Aow.Engine.Nodes;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -43,10 +45,10 @@ public sealed partial class UnitWindow
             UI.UnitWindow.ManaLabel.Visible = false;
             UI.UnitWindow.ManaIcon.Visible = false;
             // The method shows the unit that it tests first.
+            string raceName = "";
             if (selectedUnit!.GetRace() is >= 0 and int race)
             {
-                string raceName = UI.Engine.TranslateResourceString(GameTables.RaceNames[race]);
-                UI.UnitWindow.TypeValueLabel.Text = raceName;
+                raceName = UI.Engine.TranslateResourceString(GameTables.RaceNames[race]);
                 UI.UnitWindow.RelationIcon.Visible = true;
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
                 Status playerRelation = strategicMap.Races.GetRace(race).GetPlayerRelation(strategicMap.SeatedPlayer);
@@ -56,7 +58,6 @@ public sealed partial class UnitWindow
             }
             else
             {
-                UI.UnitWindow.TypeValueLabel.Text = "";
                 UI.UnitWindow.RelationIcon.Visible = false;
                 string none = UI.Engine.TranslateResourceString(s_noneText);
                 UI.UnitWindow.RelationValueLabel.Text = none;
@@ -78,36 +79,21 @@ public sealed partial class UnitWindow
             switch (selectedUnit.UnitType)
             {
                 case UnitType.Creature:
-                    string creature = UI.Engine.TranslateResourceString(s_creatureText);
-                    UI.UnitWindow.TypeValueLabel.Text = $"{UI.UnitWindow.TypeValueLabel.Text} {creature}";
+                    UI.UnitWindow.TypeValueLabel.Text = TypeOfRace(raceName, format: PortText.RaceAndCreature, type: s_creatureText);
                     UI.UnitWindow.TypeIcon.CurrentImage = 21;
                     break;
                 case UnitType.Machine:
-                    string machine = UI.Engine.TranslateResourceString(s_machineText);
-                    UI.UnitWindow.TypeValueLabel.Text = $"{UI.UnitWindow.TypeValueLabel.Text} {machine}";
+                    UI.UnitWindow.TypeValueLabel.Text = TypeOfRace(raceName, format: PortText.RaceAndMachine, type: s_machineText);
                     UI.UnitWindow.TypeIcon.CurrentImage = 22;
                     break;
                 case UnitType.Humanoid:
                 default:
-                    if (selectedHero is null)
+                    UI.UnitWindow.TypeValueLabel.Text = selectedHero switch
                     {
-                        string unit = UI.Engine.TranslateResourceString(s_unitText);
-                        UI.UnitWindow.TypeValueLabel.Text = $"{UI.UnitWindow.TypeValueLabel.Text} {unit}";
-                    }
-                    else
-                    {
-                        if (selectedHero is Leader)
-                        {
-                            string leader = UI.Engine.TranslateResourceString(s_leaderText);
-                            UI.UnitWindow.TypeValueLabel.Text = $"{UI.UnitWindow.TypeValueLabel.Text} {leader}";
-                        }
-                        else
-                        {
-                            string hero = UI.Engine.TranslateResourceString(s_heroText);
-                            UI.UnitWindow.TypeValueLabel.Text = $"{UI.UnitWindow.TypeValueLabel.Text} {hero}";
-                        }
-                    }
-
+                        null => TypeOfRace(raceName, format: PortText.RaceAndUnit, type: s_unitText),
+                        Leader => TypeOfRace(raceName, format: PortText.RaceAndLeader, type: s_leaderText),
+                        _ => TypeOfRace(raceName, format: PortText.RaceAndHero, type: s_heroText),
+                    };
                     UI.UnitWindow.TypeIcon.CurrentImage = 23;
                     break;
             }
@@ -518,4 +504,8 @@ public sealed partial class UnitWindow
             }
         }
     }
+
+    // A unit without a race has only its kind, behind the space of the original.
+    private string TypeOfRace(string raceName, string format, string type)
+        => raceName.Length == 0 ? $" {UI.Engine.TranslateResourceString(type)}" : PortMessage.Format(format, arguments: [raceName]);
 }

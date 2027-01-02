@@ -28,6 +28,9 @@ public interface IDisplayHost
     /// <summary>False while a finger is the pointer. The game then draws no cursor, and the point still counts.</summary>
     bool CursorShown => true;
 
+    /// <summary>False while pen hover supplies the point. Hover alone never scrolls at the edge.</summary>
+    bool EdgeScrollAllowed => true;
+
     bool HasFocus { get; }
 
     void PumpEvents(IDisplayEvents sink);

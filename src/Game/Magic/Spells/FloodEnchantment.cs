@@ -5,8 +5,8 @@ using Aow.Formats.Tree;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiFormat;
-using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -74,14 +74,14 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
         string result = base.GetName();
         if (Removed)
         {
-            return $"{result} ({LowerCase(DurationText.FormatDaysLeftString(Engine, days: RestoreDays ?? CountDomain.StoredForEver))})";
+            return $"{result} ({DurationText.FormatDaysLeftString(Engine, days: RestoreDays ?? CountDomain.StoredForEver)})";
         }
         else
         {
             if (DaysBeforeActive() != 0)
             {
                 int daysBeforeActive = DaysBeforeActive();
-                return Format(s_dueInDaysFormat, args: [result, daysBeforeActive]);
+                return Format(AbilityRules.TranslatePlural(Engine, text: s_dueInDaysFormat, count: daysBeforeActive), args: [result, daysBeforeActive]);
             }
         }
 
@@ -185,6 +185,6 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
     }
 
     private static readonly string s_alreadyRemovedFormat = "%s already removed";
-    private static readonly string s_dueInDaysFormat = "%s in %d day(s)";
+    private static readonly PluralText s_dueInDaysFormat = new("%s in %d day(s)");
 
 }

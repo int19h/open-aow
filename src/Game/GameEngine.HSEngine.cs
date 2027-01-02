@@ -481,20 +481,24 @@ public partial class GameEngine : OwningNode
     }
 
     // HSEngine.pas:5171
+    // A battle reads and checks the file every time. The city preview keeps the checked tree itself.
     public (GameMap? Map, FileLogRecord? Record) LoadHsmMap(string fileName, bool edit, ProgressEvent? progress, GameProfile profile, ICollection<DroppedObject>? dropped = null)
     {
-        GameMap? result = null;
-        FileLogRecord? error = null;
-        FileLogRecord? ownDrop = null;
         string fullName = ExpandFileName(fileName);
         List<DroppedObject>? owned = null;
         ICollection<DroppedObject> drops = dropped ?? (owned = []);
         FileOutcome<GameFileTree> opened = FileBoundary.Open(fullName, profile: profile);
-        if (opened is not FileOutcome<GameFileTree>.Worked { Value: var tree })
-        {
-            return (Map: null, Record: opened.Refusal);
-        }
+        return opened is not FileOutcome<GameFileTree>.Worked { Value: var tree }
+            ? (Map: null, Record: opened.Refusal)
+            : InstallOpenedMap(fullName, profile, tree: tree, edit: edit, progress: progress, drops: drops, owned: owned);
+    }
 
+    // The map of a tree whose check has already passed. The caller owns the open.
+    private (GameMap? Map, FileLogRecord? Record) InstallOpenedMap(string fullName, GameProfile profile, GameFileTree tree, bool edit, ProgressEvent? progress, ICollection<DroppedObject> drops, List<DroppedObject>? owned)
+    {
+        GameMap? result = null;
+        FileLogRecord? error = null;
+        FileLogRecord? ownDrop = null;
         try
         {
             result = CreateEngineObject<GameMap>(tree.ClassId, owner: null);
