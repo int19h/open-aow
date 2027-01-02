@@ -552,19 +552,26 @@ scale rules the next start and returns when the output grows again. The fitted s
 picture, pointer mapping, cursor, keyboard placement and edge scrolling now. `VideoDialog` holds
 only pending choices before Apply. It has no stored width and height beside those values.
 
-`OutputSize` is the present window in physical pixels, or the desktop in full screen. Windowed,
-`ClientSize` is that output divided by the fitted scale, rounded down, so a larger window shows more
-of the map. The image sits at the fitted scale, centered in the less than one game pixel the
-division leaves over. A resize keeps the preferred scale while the minimum image fits. Below that
-size the run takes the largest whole scale that fits, at least 1, and the preferred scale returns
-when the window grows. The back surfaces and existing layouts follow the new client size. Every
-input event reads the viewport at that event.
+`OutputSize` is the present window in physical pixels in both modes. `DesktopSize` is the physical
+panel. It bounds window growth and estimates full screen before the player leaves a window. Once
+full screen is active, its real output rules the picture even when a notch, a system panel, a
+compositor or a display change makes that output smaller than the panel. Windowed, `ClientSize` is
+the output divided by the fitted scale, rounded down, so a larger window shows more of the map. The
+image sits at the fitted scale, centered in the less than one game pixel the division leaves over.
+A resize keeps the preferred scale while the minimum image fits. Below that size the run takes the
+largest whole scale that fits, at least 1, and the preferred scale returns when the window grows.
+The back surfaces and existing layouts follow the new client size with one layout reset for one
+output event. Panels keep their places when the output returns to an earlier size. Every input
+event reads the viewport at that event.
 
 The desktop minimum image is 640 by 480 unless `--min-size` or `--target-device` sets another one.
 Phones and tablets share `VideoScale.MobileMinimumWidth` by `MobileMinimumHeight`, 640 by 320
-(issues 815 and 816). The window's minimum size is the minimum image times the fitted scale. When
-that minimum does not fit the desktop's usable area less the window frame, the run takes the largest
-scale that fits and logs the change. The window frame comes from `SDL_GetWindowBordersSize`. Where
+(issues 815 and 816). The window's minimum size is the minimum image times the preferred scale,
+capped at the largest scale whose minimum fits the desktop. It does not follow a temporary fit to
+a smaller output. `ISystemWindow.SetSmallest` receives that size on iOS when the host is assigned
+and after each change of the desired minimum. SDL applies the same minimum to a desktop window.
+When that minimum does not fit the desktop's usable area less the window frame, the run takes the
+largest scale that fits and logs the change. The window frame comes from `SDL_GetWindowBordersSize`. Where
 the platform cannot answer it at start, the host subtracts an allowance of 64 points at the top and
 16 points at each other edge, and the log line names which path the run took. The window is created
 hidden, takes its size at the scale, and is centered with its frame in the usable area. Only the
@@ -581,11 +588,13 @@ screen on that hidden window and then call `Reveal`, and neither path waits on `
 run exercises the Wayland, X11 or macOS start. The Linux test image unsets `DISPLAY` and
 `WAYLAND_DISPLAY`, and the playtest build is Windows.
 
-Fullscreen uses the desktop mode (`SDL_WINDOW_FULLSCREEN` with the borderless desktop size) and never
-changes the display's own video mode. Outside the title and explicit scenes such as the pyre, the
-back surface is the desktop divided by the fitted scale. It is centered and letterboxed in black.
-`VideoDialog.ChangeResolution` resizes the back surfaces and switches the host's mode. Alt+Enter uses
-the same model and refreshes an open dialog.
+Fullscreen uses `SDL_WINDOW_FULLSCREEN` with borderless full screen and never changes the display's
+own video mode. Outside the title and explicit scenes such as the pyre, the back surface is the real
+full-screen output divided by the fitted scale. The picture is centered. Each axis has at most scale
+minus 1 output pixels left over, split into black margins at the two sides. An output event after an
+asynchronous mode change recomputes that picture. A mode or size change logs the desktop, the window
+in points and pixels, the picture and the scale. `VideoDialog.ChangeResolution` resizes the back
+surfaces and switches the host's mode. Alt+Enter uses the same model and refreshes an open dialog.
 
 The original title rule, kept for the record: with `AllowResolutionSwitches` set, the title scene
 is 640 by 480 (`SetSceneSize` in `ShowTitleScene`). With the option clear, the title uses the
@@ -596,25 +605,28 @@ startup on. The port's earlier first frame, a cleared 640 by 480 presented befor
 port bug, now fixed. The original intro forced 640 by 480 for its own frames
 (`AoWIntroScene.pas` `Execute`) and the title that followed returned to the rule above.
 
-Port addition (issue 579, owner 2026-12-15, changed by issue 815). The full screen title scene is W
-by 480. This is the rule that `AllowResolutionSwitches` gave when it was on. The retired option now
-counts as on, including when an old file stores it off. A player who kept it off loses the fixed-size
-title and gets this wide title. The scale s is the largest whole number, at least 1, such that 480
-times s is no larger than the desktop height and 640 times s is no larger than the desktop width,
-and W is the desktop width divided by s, rounded down. The desktop is the physical screen
-(`DesktopSize`). W is therefore at least 640 on every desktop at least 640 wide. Bands stay at the
-top and the bottom where the desktop height is not a multiple of 480. A desktop narrower than 640 or
-lower than 480 is outside the rule. The scale stays 1 and the title is the desktop width by 480, at
-least 1 wide. The presenter crops the top and the bottom where the image is taller than the desktop,
-and it does not crop the sides. The manager stays 640 wide on the desktop, so the menus overflow a
-surface narrower than 640. Nothing crops those menus. The scrolling title image repeats across the
-full width. `General.ResetLayout` places the menu windows on that width. A windowed title follows the
-window.
+Port addition (issue 579, owner 2026-12-15, changed by issue 815). With Large Title Screen on, the
+full screen title scene is W by 480. This is the rule that `AllowResolutionSwitches` gave when it
+was on. The scale s is the largest whole number, at least 1, such that 480 times s is no larger
+than the real output height and 640 times s is no larger than the real output width, and W is the
+output width divided by s, rounded down. Bands stay at the top and the bottom where the output
+height is not a multiple of 480. Output narrower than 640 or lower than 480 is outside the rule.
+The scale stays 1 and the title is the output width by 480, at least 1 wide. The presenter crops
+the top and the bottom where the image is taller than the output, and it does not crop the sides.
+The manager stays 640 wide, so the menus overflow a surface narrower than 640. Nothing crops those
+menus. The scrolling title image repeats across the full width. `General.ResetLayout` places the
+menu windows on that width. With Large Title Screen off, the full screen title has the game's
+chosen scale and picture size. A windowed title follows the window in both states. The desktop
+dialog disables the title box while full screen is off and keeps its state. Phones and iPads hide
+that box and reclaim its row.
 
 `Video/Scale` stores the preferred scale and `Video/Display Mode` stores the full-screen flag.
-Without a stored scale the desktop starts at 1 and a phone or tablet starts at its screen density.
-`--scale`, `--fullscreen`, `--windowed` and `--target-device` override the stored values for one run.
-Applying the dialog stores both choices. Alt+Enter stores the mode and leaves a forced scale alone.
+`Video/Large Title Screen` stores the title choice. When that key is absent, the old
+`Allow Resolution Switches` value supplies it with the same 0 and 1 meaning. Saving writes only the new
+title key. Without a stored scale the desktop starts at 1 and a phone or tablet starts at its screen
+density. `--scale`, `--fullscreen`, `--windowed` and `--target-device` override the stored values
+for one run. Applying the dialog stores the choices. Alt+Enter stores the mode and leaves a forced
+scale alone.
 
 An old file without `Video/Scale` keeps its `Display Width` and `Display Height` for migration only.
 The startup takes the whole scale whose desktop division gives that size, or the nearest scale when
@@ -626,9 +638,9 @@ preference, and applies again when the larger output returns. An explicit scene 
 rule of deviation 79.
 
 `ShowTitleScene` records that the scene is the title, in a window and in full screen. A switch to
-full screen computes the title size from the desktop at that moment. The same desktop check runs
-whenever the desktop changes while the host is full screen, on the title and during play. An
-explicit scene is fitted to the desktop at the read. Those scenes are the pyre, the splash and the
+full screen computes the title size from the output at that moment. The same output check runs
+whenever the output changes while the host is full screen, on the title and during play. An
+explicit scene is fitted to the output at the read. Those scenes are the pyre, the splash and the
 intro. A scale choice made from a window and one made while already full screen both stay across an
 Alt+Enter round trip. A switch to the window marks the windowed mode, as `DisplayActivateDC` did,
 and a switch back to full screen restores the last full screen mode so a later desktop change stays
@@ -648,17 +660,23 @@ description with `DDSD_PIXELFORMAT`, `DDPF_RGB` and the 16 bits per pixel that `
 gives. `UpdateModes` then listed the desktop window entry and every reported mode of at least 640
 by 480.
 
-The port replaces that list and the Allow Resolution Switches box with a scale list and a
-full-screen box (issues 815 and 816). `VideoScale.Choices` offers every whole scale from 1 whose
-minimum image fits the desktop. Each row has the scale and effective picture, such as
-`2x (1376x1032)`, and the fitted scale in use has `(Current)`. In full screen the picture is the
-desktop divided by the scale. In a window it is the present window divided by the scale. When the
-minimum window at that scale is larger than the present window and fits the desktop, the row shows
-the minimum picture and Apply grows the window to it. The list follows a pending change of the box
-before Apply. On a phone the box and its label are hidden and the window gives their rows back to
-the layout. On an iPad the box shows the system state through `IDisplayHost.Fullscreen` and
-`FullscreenCapability.ReadOnly` makes it read-only. A desktop has `Changeable`, a phone has `Hidden`.
-The title in the dialog is Scaling, with translations in the port's five language files.
+The port replaces that list with a scale list and a full-screen box, and renames Allow Resolution
+Switches to Large Title Screen (issues 815 and 816). `VideoScale.Choices` offers every whole scale
+from 1 whose minimum image fits the real output in full screen or the desktop for a window. Each
+row has the scale and effective picture, such as `2x (1376x1032)`, and the fitted scale in use has
+`(Current)`. Rows stay distinct even when two scales have the same effective picture in a small
+window, because Apply grows that window to different sizes. In full screen the picture is the real
+output divided by the scale. Before a switch from a window, the list uses the desktop because the
+full-screen output is not known yet. In a window it is the present window divided by the scale.
+When the minimum window at that scale is larger than the present window and fits the desktop, the
+row shows the minimum picture and Apply grows the window to it. The list follows a pending change
+of the box before Apply. Opening the dialog selects the scale in use and resets both boxes to their
+stored states. Later output changes keep an unapplied row when it remains in the list. Apply with
+no change does nothing. On a phone the mode box and its label are hidden and the window gives their
+rows back to the layout. On an iPad `IDisplayHost.FullscreenForDialog` reads the system state and
+`FullscreenCapability.ReadOnly` makes the box read-only. A desktop has `Changeable`, a phone has
+`Hidden`. Scaling, Full Screen, Large Title Screen and its tooltip have translations in the port's
+five language files.
 
 Scenes larger than the map (port extension). At large back surface sizes the map viewer's scene
 can be wider or taller than the map, which the original never reached. `HexSpriteMapViewer` (Delphi `THSMapViewer`) keeps the
@@ -694,7 +712,7 @@ libraries still load (section 6.2).
 ```csharp
 interface IDisplayHost {
     (int Width, int Height) ClientSize { get; }        // in back-surface pixels after scaling
-    (int Width, int Height) OutputSize { get; }         // physical pixels of the window or desktop
+    (int Width, int Height) OutputSize { get; }         // physical pixels of the real window output
     int RequestedScale { get; }                        // stored preference
     int Scale { get; set; }                            // fitted scale, live for presentation and input
     bool Fullscreen { get; set; }

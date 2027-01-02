@@ -13,7 +13,9 @@ public static class VideoScale
 
     public static IReadOnlyList<VideoScaleChoice> Choices(int outputWidth, int outputHeight, int desktopWidth, int desktopHeight, int minimumWidth, int minimumHeight, bool fullscreen)
     {
-        int largest = LargestFit(desktopWidth, desktopHeight, minimumWidth, minimumHeight);
+        int largest = fullscreen
+            ? LargestFit(outputWidth, outputHeight, minimumWidth, minimumHeight)
+            : LargestFit(desktopWidth, desktopHeight, minimumWidth, minimumHeight);
         List<VideoScaleChoice> choices = [];
         for (int scale = 1; scale <= largest; scale++)
         {

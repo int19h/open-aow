@@ -29,7 +29,7 @@ public sealed partial class VideoDialog
         => _fullScreen == ScreenMode.Title && _isTitleScene
             ? FullscreenTitleSize()
             : _sceneWidth > 0 && _sceneHeight > 0
-                ? FitToDesktop(_sceneWidth, _sceneHeight)
+                ? FitToOutput(_sceneWidth, _sceneHeight)
                 : ScaleSize();
 
     private static (int Width, int Height) ScaleSize()
@@ -40,12 +40,12 @@ public sealed partial class VideoDialog
         }
 
         IDisplayHost host = form.Display.Host;
-        (int desktopWidth, int desktopHeight) = host.DesktopSize;
-        return (Math.Max(1, desktopWidth / host.Scale), Math.Max(1, desktopHeight / host.Scale));
+        (int outputWidth, int outputHeight) = host.Fullscreen ? host.OutputSize : host.DesktopSize;
+        return (Math.Max(1, outputWidth / host.Scale), Math.Max(1, outputHeight / host.Scale));
     }
 
-    /// <summary>The full screen title keeps the wide W by 480 rule that Allow Resolution Switches
-    /// gave when it was on. The retired setting no longer changes it.</summary>
+    /// <summary>The full screen title uses the wide W by 480 rule when Large Title Screen is on,
+    /// and the game's chosen scale when it is off.</summary>
     public (int Width, int Height) FullscreenTitleSize()
     {
         if (GameHost.MainFormOrNull is not { } form)
@@ -53,19 +53,25 @@ public sealed partial class VideoDialog
             return (640, 480);
         }
 
-        (int desktopWidth, int desktopHeight) = form.Display.Host.DesktopSize;
-        return TitleRuleSize(desktopWidth, desktopHeight);
+        if (!LargeTitleScreen)
+        {
+            return ScaleSize();
+        }
+
+        IDisplayHost host = form.Display.Host;
+        (int outputWidth, int outputHeight) = host.Fullscreen ? host.OutputSize : host.DesktopSize;
+        return TitleRuleSize(outputWidth, outputHeight);
     }
 
-    private static (int Width, int Height) TitleRuleSize(int desktopWidth, int desktopHeight)
+    private static (int Width, int Height) TitleRuleSize(int outputWidth, int outputHeight)
     {
-        int scale = Math.Max(1, Math.Min(desktopWidth / WindowManager.FullImageWidth, desktopHeight / WindowManager.FullImageHeight));
-        return (Math.Max(1, desktopWidth / scale), WindowManager.FullImageHeight);
+        int scale = Math.Max(1, Math.Min(outputWidth / WindowManager.FullImageWidth, outputHeight / WindowManager.FullImageHeight));
+        return (Math.Max(1, outputWidth / scale), WindowManager.FullImageHeight);
     }
 
     // Explicit scenes keep their stored size when it fits, and otherwise take the largest old size
     // that fits. This is separate from the player's scale, which rules play and ordinary scenes.
-    private static (int Width, int Height) FitToDesktop(int width, int height)
+    private static (int Width, int Height) FitToOutput(int width, int height)
     {
         if (GameHost.MainFormOrNull is not { } form)
         {
@@ -73,8 +79,8 @@ public sealed partial class VideoDialog
         }
 
         IDisplayHost host = form.Display.Host;
-        (int desktopWidth, int desktopHeight) = host.DesktopSize;
-        if (width > 0 && height > 0 && width <= desktopWidth && height <= desktopHeight)
+        (int outputWidth, int outputHeight) = host.Fullscreen ? host.OutputSize : host.DesktopSize;
+        if (width > 0 && height > 0 && width <= outputWidth && height <= outputHeight)
         {
             return (width, height);
         }
@@ -84,7 +90,7 @@ public sealed partial class VideoDialog
         long bestArea = -1;
         foreach ((int candidateWidth, int candidateHeight) in sizes)
         {
-            if (candidateWidth > 0 && candidateHeight > 0 && candidateWidth <= desktopWidth && candidateHeight <= desktopHeight)
+            if (candidateWidth > 0 && candidateHeight > 0 && candidateWidth <= outputWidth && candidateHeight <= outputHeight)
             {
                 long area = (long)candidateWidth * candidateHeight;
                 if (area >= bestArea)
@@ -95,7 +101,7 @@ public sealed partial class VideoDialog
             }
         }
 
-        return best ?? TitleRuleSize(desktopWidth, desktopHeight);
+        return best ?? TitleRuleSize(outputWidth, outputHeight);
     }
 
     public void ChangeResolution(int width, int height)
@@ -137,16 +143,15 @@ public sealed partial class VideoDialog
         }
 
         UpdateModes();
-        UI.General.ResetLayout();
     }
 
     /// <summary>The size a switch to full screen takes. The title and explicit scenes keep their
-    /// rules. Every other scene is the desktop divided by the applied scale.</summary>
+    /// rules. Every other scene is the real output divided by the applied scale.</summary>
     public (int Width, int Height) FullscreenSize()
         => _isTitleScene
             ? FullscreenTitleSize()
             : _sceneWidth > 0 && _sceneHeight > 0
-                ? FitToDesktop(_sceneWidth, _sceneHeight)
+                ? FitToOutput(_sceneWidth, _sceneHeight)
                 : ScaleSize();
 
     public int CurrentMode()

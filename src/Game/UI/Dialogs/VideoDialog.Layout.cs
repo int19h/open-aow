@@ -1,5 +1,6 @@
 // Layout translated from recovered Delphi forms.
 using Aow.Game.Layout;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Graphics;
@@ -55,7 +56,7 @@ public sealed partial class VideoDialog : ILayoutModule
         Window.MaxHeight = 0;
         Window.UseManagerBorders = true;
         Window.Modal = true;
-        Window.WinHeight = 280;
+        Window.WinHeight = 312;
         Window.Dockable = false;
         session.EndRead(Window);
         Button closeBut = new(this);
@@ -536,6 +537,66 @@ public sealed partial class VideoDialog : ILayoutModule
         translator.TargetsData.Add(new TranslationTarget("", PropertyName: "Text", Options: 0));
         translator.TargetsData.Add(new TranslationTarget("", PropertyName: "ToolTipText", Options: 0));
         session.EndRead(translator);
+        CheckBox largeTitleCheckBox = new(this);
+        LargeTitleCheckBox = largeTitleCheckBox;
+        session.BeginRead(LargeTitleCheckBox);
+        LargeTitleCheckBox.Name = "LargeTitleCB";
+        LargeTitleCheckBox.Priority = 0;
+        LargeTitleCheckBox.WinLeft = 50;
+        LargeTitleCheckBox.WinTop = 232;
+        LargeTitleCheckBox.LayoutToolTipText =
+        [
+            "In full screen, the title screen is as large as it fits. Otherwise it has the same scale as the game."
+        ];
+        LargeTitleCheckBox.CaptureInput = true;
+        LargeTitleCheckBox.Alignment.AlignWidth = AlignWidth.Left;
+        LargeTitleCheckBox.Alignment.AlignHeight = AlignHeight.Bottom;
+        LargeTitleCheckBox.Alignment.HeightPercent = 0;
+        LargeTitleCheckBox.Alignment.WidthPercent = 0;
+        LargeTitleCheckBox.Alignment.LeftOffsetPercent = 0;
+        LargeTitleCheckBox.Alignment.RightOffsetPercent = 0;
+        LargeTitleCheckBox.Alignment.TopOffsetPercent = 0;
+        LargeTitleCheckBox.Alignment.BottomOffsetPercent = 0;
+        LargeTitleCheckBox.Alignment.LeftOffset = 50;
+        LargeTitleCheckBox.Alignment.RightOffset = 0;
+        LargeTitleCheckBox.Alignment.TopOffset = 0;
+        LargeTitleCheckBox.Alignment.BottomOffset = 36;
+        LargeTitleCheckBox.Masked = false;
+        LargeTitleCheckBox.BorderHeight = 0;
+        LargeTitleCheckBox.BorderHeightSelected = 0;
+        LargeTitleCheckBox.ImageLibraryIndexDown = 46;
+        LargeTitleCheckBox.ImageLibraryIndexLit = 45;
+        LargeTitleCheckBox.ImageLibraryIndexUp = 45;
+        LargeTitleCheckBox.TextColor = Color.Black;
+        LargeTitleCheckBox.TextSelectedColor = Color.Black;
+        LargeTitleCheckBox.WinWidth = 12;
+        LargeTitleCheckBox.Checked = true;
+        largeTitleCheckBox.Changed += (_, _) => LargeTitleCBChange(largeTitleCheckBox);
+        LargeTitleCheckBox.RadioIndex = 0;
+        session.EndRead(LargeTitleCheckBox);
+        LargeTitleLabel = new Label(this);
+        session.BeginRead(LargeTitleLabel);
+        LargeTitleLabel.Name = "LargeTitleLbl";
+        LargeTitleLabel.Priority = 0;
+        LargeTitleLabel.WinLeft = 70;
+        LargeTitleLabel.WinTop = 234;
+        LargeTitleLabel.CaptureInput = true;
+        LargeTitleLabel.Alignment.AlignWidth = AlignWidth.Left;
+        LargeTitleLabel.Alignment.AlignHeight = AlignHeight.Bottom;
+        LargeTitleLabel.Alignment.HeightPercent = 0;
+        LargeTitleLabel.Alignment.WidthPercent = 0;
+        LargeTitleLabel.Alignment.LeftOffsetPercent = 0;
+        LargeTitleLabel.Alignment.RightOffsetPercent = 0;
+        LargeTitleLabel.Alignment.TopOffsetPercent = 0;
+        LargeTitleLabel.Alignment.BottomOffsetPercent = 0;
+        LargeTitleLabel.Alignment.LeftOffset = 70;
+        LargeTitleLabel.Alignment.RightOffset = 0;
+        LargeTitleLabel.Alignment.TopOffset = 0;
+        LargeTitleLabel.Alignment.BottomOffset = 34;
+        LargeTitleLabel.Masked = true;
+        LargeTitleLabel.Text = PortText.LargeTitleScreen;
+        LargeTitleLabel.TextColor = Color.White;
+        session.EndRead(LargeTitleLabel);
         session.EndRead(this);
         closeBut.Window = Window;
         bCeltL.Window = Window;
@@ -554,6 +615,8 @@ public sealed partial class VideoDialog : ILayoutModule
         applyBtn.Window = Window;
         ScalesPanel.Window = Window;
         videoSB.Window = ScalesPanel;
+        LargeTitleCheckBox.Window = Window;
+        LargeTitleLabel.Window = Window;
         Loaded();
         Window.Loaded();
         closeBut.Loaded();
@@ -573,6 +636,8 @@ public sealed partial class VideoDialog : ILayoutModule
         ScalesPanel.Loaded();
         videoSB.Loaded();
         translator.Loaded();
+        LargeTitleCheckBox.Loaded();
+        LargeTitleLabel.Loaded();
         session.Resolve(this);
         Window.WindowManager = UI.General.Manager;
         Window.ImageLibraryFrame = UI.Graphics.GenericFrames;
@@ -603,6 +668,9 @@ public sealed partial class VideoDialog : ILayoutModule
         videoSB.ImageLibraryImageDecrement = UI.Graphics.GenericScrollBars;
         videoSB.ImageLibraryTileBack = UI.Graphics.GenericScrollBars;
         videoSB.ThumbStrip = UI.Graphics.GenericScrollBars;
+        LargeTitleCheckBox.ToolTip = UI.General.ToolTip;
+        LargeTitleCheckBox.ImageLibraryIcon = UI.Graphics.GenericIcons;
+        LargeTitleLabel.Font = UI.Fonts.Age10BoldShadow;
         if (session.FireCreateEvents)
         {
             VideoDialogCreate();

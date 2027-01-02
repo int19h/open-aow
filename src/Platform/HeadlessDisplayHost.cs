@@ -11,6 +11,7 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
 {
     private (int Width, int Height)? _desktopSize;
     private (int Width, int Height)? _outputSize;
+    private int _smallestScale;
     private readonly List<PresentedView> _presented = [];
 
     public (int Width, int Height) ClientSize { get; private set; } = (width, height);
@@ -40,8 +41,39 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
 
     public int RequestedScale { get; private set; } = 1;
 
+    public ISystemWindow? SystemWindow
+    {
+        get;
+        set
+        {
+            field = value;
+            _smallestScale = DesiredScale;
+            value?.SetSmallest(MinimumImage.Width * _smallestScale, MinimumImage.Height * _smallestScale);
+            FitWindowToOutput();
+        }
+    }
+
+    public bool FullscreenForDialog => SystemWindow?.FillsScreen ?? Fullscreen;
+
+    private int DesiredScale => SystemWindow is null
+        ? RequestedScale
+        : VideoScale.Fit(RequestedScale, DesktopSize.Width, DesktopSize.Height, MinimumImage.Width, MinimumImage.Height);
+
+    private void SetSystemSmallest()
+    {
+        int desired = DesiredScale;
+        if (desired == _smallestScale)
+        {
+            return;
+        }
+
+        _smallestScale = desired;
+        SystemWindow?.SetSmallest(MinimumImage.Width * desired, MinimumImage.Height * desired);
+    }
+
     private void FitWindowToOutput()
     {
+        SetSystemSmallest();
         if (_outputSize is not { } output)
         {
             AppliedScale = RequestedScale;
@@ -57,16 +89,22 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
 
     public FullscreenCapability FullscreenCapability { get; init; } = FullscreenCapability.Changeable;
 
-    /// <summary>The desktop the full screen letterbox is fitted to. Unset, it follows the client, as the interface default does. A test sets it after construction when the desktop changes.</summary>
+    /// <summary>The desktop available for scale choices and window growth. Unset, it follows the client, as the interface default does. A test sets it after construction when the desktop changes.</summary>
     public (int Width, int Height) DesktopSize
     {
-        get => _desktopSize ?? ClientSize;
-        set => _desktopSize = value;
+        get => SystemWindow?.ScreenPixels ?? _desktopSize ?? ClientSize;
+        set
+        {
+            _desktopSize = value;
+            FitWindowToOutput();
+        }
     }
 
-    /// <summary>Integer-scale sizes of a set desktop. Unset, the video dialog keeps its fixed list.</summary>
+    /// <summary>Integer-scale sizes for explicit scenes, from real output in full screen and the desktop otherwise. Unset, the video dialog keeps its fixed list.</summary>
     public IReadOnlyList<(int Width, int Height)>? FullscreenSizes
-        => _desktopSize is null ? null : PixelFormats.IntegerScaleSizes(_desktopSize.Value.Width, _desktopSize.Value.Height);
+        => _desktopSize is null ? null : Fullscreen
+            ? PixelFormats.IntegerScaleSizes(OutputSize.Width, OutputSize.Height)
+            : PixelFormats.IntegerScaleSizes(_desktopSize.Value.Width, _desktopSize.Value.Height);
 
     /// <summary>Each present, in order, with the scale and letterbox of the SDL host.</summary>
     public IReadOnlyList<PresentedView> Presented => _presented;
@@ -111,7 +149,7 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
         }
 
         // Read the output before the present stores the image size as the client. Full screen fits
-        // the desktop. A window that holds the image uses the fitted scale, centered as SDL does.
+        // the real output. A window that holds the image uses the fitted scale, centered as SDL does.
         (int outputWidth, int outputHeight) = OutputSize;
         bool isScaledToFit = Fullscreen || outputWidth < surface.Width * Scale || outputHeight < surface.Height * Scale;
         DisplayViewport viewport = isScaledToFit

@@ -527,7 +527,7 @@ public abstract class EventWindowGameOver689TestBase(ITestOutputHelper output) :
         HeadlessDisplayHost host = (HeadlessDisplayHost)form.Display.Host;
         host.DesktopSize = (1_280, 960);
         host.Fullscreen = true;
-        ui.Engine.Registry.WriteAllowResolutionSwitches(true);
+        ui.Engine.Registry.WriteLargeTitleScreen(true);
         VideoDialog.SetVideoScale(ui.VideoDialog, scale: 1);
         VideoDialog.SetVideoMode(ui.VideoDialog, fullScreen: VideoDialog.ScreenMode.Windowed);
         VideoDialog.SetVideoMode(ui.VideoDialog, fullScreen: VideoDialog.ScreenMode.Game);

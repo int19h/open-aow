@@ -5,8 +5,9 @@ namespace Aow.Game.Host;
 public interface IDisplayHost
 {
     (int Width, int Height) ClientSize { get; }
-    /// <summary>The current output in physical pixels: the present window, or the desktop in full screen.</summary>
+    /// <summary>The real window output in physical pixels in either mode.</summary>
     (int Width, int Height) OutputSize => Fullscreen ? DesktopSize : (ClientSize.Width * Scale, ClientSize.Height * Scale);
+    /// <summary>The desktop panel, used for migration, window growth and the estimate before a full-screen switch.</summary>
     (int Width, int Height) DesktopSize => ClientSize;
     /// <summary>The whole scale applied to the current output. Setting it keeps the player's request and fits it to the output.</summary>
     int Scale { get => 1; set { } }
@@ -22,6 +23,9 @@ public interface IDisplayHost
     void ResizeImage(int width, int height) { }
 
     bool Fullscreen { get; set; }
+
+    /// <summary>The state the video dialog shows. On iOS this is the system window's FillsScreen, on other hosts it is Fullscreen.</summary>
+    bool FullscreenForDialog => Fullscreen;
 
     /// <summary>Records that the player chose the display mode. A host with nothing to save does nothing.</summary>
     void NoteDisplayModeChosenByPlayer() { }

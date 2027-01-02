@@ -87,10 +87,20 @@ scale counts real pixels. The desktop minimum is 640 by 480, and phones and tabl
 that scale when room returns. `IDisplayHost` (`graphics.md` section 8) is implemented over an
 `SDL_Renderer` with a streaming XRGB8888 texture, expanded from the 555 frame. `Present` uploads
 and draws. `ClientSize` reports the window's size in pixels divided by the fitted scale when
-windowed, and the image size in full screen.
+windowed, and the image size in full screen. Full-screen picture sizes come from the renderer's
+real output, not the desktop panel. A pixel-size event after a mode change fits that output again.
+Each mode or size change logs the desktop, window points and pixels, picture and scale.
 `PointerPosition` maps the pointer through the scale and the margin around the image, a margin point
 to the nearest edge pixel (`graphics.md` 7.4). `HasFocus` is the keyboard focus flag.
 `ShowSystemCursor` toggles `SDL_ShowCursor`.
+
+On iOS `SdlDisplayHost.SystemWindow` holds the one `ISystemWindow`. Its `FillsScreen` supplies the
+read-only state of the dialog through `FullscreenForDialog`, and its `ScreenPixels` supplies the
+live desktop through a turn. `IDisplayHost.Fullscreen` stays false there, so desktop full-screen
+sizing never runs. Assigning the interface calls `SetSmallest` with the preferred minimum capped
+to the screen. A later desired-scale change calls it before output fitting. The system can answer
+with a larger window immediately, later or not at all. The running scale follows the output in each
+case, and an open dialog keeps an unapplied scale row while marking the fitted scale Current.
 
 The application id is `io.github.int19h.OpenAoW`. The macOS bundle identifier, the Linux desktop
 file name, `StartupWMClass` and `SDL_APP_ID` all use that id. The host calls `SDL_SetAppMetadata`
@@ -571,7 +581,7 @@ Saves, maps, campaigns, the scenario set and the user lists pass through the gam
 | section | values |
 |---|---|
 | `General` | `Debug Mode`, `Skip Intro`, `Auto Save`, `Auto Debug Save`, `Fast Movement Enabled`, `Log Token Events`, `Language`, `Language Tag` (of the port, `texts.md` section 5), `Root Directory`, `Startup Directory`, `Serial number`, `D`, and the binary blocks `Classic Window Popup Events`, `Simultaneous Window Popup Events`, `Combat Resolve Mode`, `Movement Speed`; plus the generic indexed stores `General\rectangles`, `booleans`, `strings`, `integers` used by the window layout and the multiplayer names |
-| `Video` | `Scale`, `Display Mode`, legacy `Display Width`, `Display Height`, legacy `Allow Resolution Switches`, `Shadows Enabled`, `Surface In VMem` |
+| `Video` | `Scale`, `Display Mode`, `Large Title Screen`, legacy `Display Width`, `Display Height`, legacy `Allow Resolution Switches`, `Shadows Enabled`, `Surface In VMem` |
 | `Sound` | `Sound Quality`, `Music Volume`, `Sfx Volume`, `Music Enabled`, `Sound Effects Enabled`, `Use DirectSound` |
 | `Workspace` | `Detail Level`, `Main Window State`, `Main Window Position`, `Map Window Position` |
 | `Email` | `SMTP Server`, `POP3 Server`, `POP3 UserName`, `POP3 Password`, `Local Email Address`, `Attachment Directory`, `Check Email Frequency` |
@@ -583,7 +593,9 @@ the original's default, which the transpiled getters supply. `AssociateMapFiles`
 `\Software\Classes`), `RegisterDPlayLobbyServer` and `GetDeveloper`'s GUID key are no-ops.
 `Display Mode` 1 maps to the fullscreen flag, `Use DirectSound` is read and ignored. `Scale` is the
 preferred whole scale of issue 815. Legacy width and height migrate to it as `graphics.md` section
-7.4 says, and the old resolution switch remains readable. A mode forced by `--fullscreen` or
+7.4 says. `Large Title Screen` controls the full-screen title rule. When it is absent, legacy
+`Allow Resolution Switches` supplies the same 0 and 1 meaning. Saving writes only the new key. A
+mode forced by `--fullscreen` or
 `--windowed`, and a scale forced by `--scale` or `--target-device`, apply to that run. A forced value
 that the player does not touch is not written at exit. Alt+Enter writes the mode. Apply in the video
 options writes both mode and scale. A run without those switches writes both at exit. The dialogs
