@@ -1,3 +1,4 @@
+using Aow.Game;
 using Aow.Game.Host;
 using Aow.Rtl;
 using Aow.Rtl.Host;
@@ -42,24 +43,52 @@ public sealed class SdlHost : IRtlHost, IDisposable
         try
         {
             bool startFullscreen = fullscreen ?? (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Mode") is not int mode || mode != 0);
+            bool hasLegacySize = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width") is int || Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Height") is int;
+            int? legacyWidth = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width") is int width ? width : null;
+            int? legacyHeight = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Height") is int height ? height : null;
+            (int normalizedWidth, int normalizedHeight) = hasLegacySize
+                ? VideoScale.NormalizeLegacySize(legacyWidth, legacyHeight, minimumWidth, minimumHeight, fullscreen: startFullscreen)
+                : (minimumWidth, minimumHeight);
+            int storedScale = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Scale") is int storedScaleValue && storedScaleValue > 0 ? storedScaleValue : 0;
+            bool hasStoredScale = storedScale > 0;
+            Display.ScaleChoiceMayBeStored = hasStoredScale || (hasLegacySize && Display.FullscreenCapability == FullscreenCapability.Changeable);
+            Display.DisplayModeChoiceMayBeStored = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Mode") is int;
+            Display.LargeTitleChoiceMayBeStored = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Large Title Screen") is bool
+                || Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Allow Resolution Switches") is bool;
             if (!scaleForced)
             {
-                if (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Scale") is int storedScale && storedScale > 0)
+                if (hasStoredScale)
                 {
                     Display.Scale = storedScale;
                 }
-                else if (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width") is int || Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Height") is int)
+                else if (Display.FullscreenCapability == FullscreenCapability.Changeable && hasLegacySize)
                 {
-                    int? legacyWidth = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width") is int width ? width : null;
-                    int? legacyHeight = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Height") is int height ? height : null;
-                    (int normalizedWidth, int normalizedHeight) = VideoScale.NormalizeLegacySize(legacyWidth, legacyHeight, minimumWidth, minimumHeight, fullscreen: startFullscreen);
                     (int desktopWidth, int desktopHeight) = Display.DesktopSize;
                     Display.Scale = VideoScale.FromLegacySize(normalizedWidth, normalizedHeight, desktopWidth, desktopHeight, minimumWidth, minimumHeight, fullscreen: startFullscreen).Scale;
-                    if (!startFullscreen)
-                    {
-                        Display.SetWindowedOutputSize(normalizedWidth, normalizedHeight);
-                    }
                 }
+            }
+
+            WindowState storedState = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Workspace\Main Window State") is int stateOrdinal ? (WindowState)stateOrdinal : WindowState.Normal;
+            if (!startFullscreen && storedState == WindowState.Normal)
+            {
+                if (ReadStoredWindowSize() is { } storedSize)
+                {
+                    Display.SetWindowedOutputSize(storedSize.Width, storedSize.Height);
+                }
+                else if (hasLegacySize)
+                {
+                    Display.SetWindowedOutputSize(normalizedWidth, normalizedHeight);
+                }
+            }
+
+            if (!startFullscreen)
+            {
+                Display.RestoreWindowState(storedState);
+            }
+
+            if (startFullscreen)
+            {
+                Display.RememberWindowState(storedState);
             }
 
             Display.Fullscreen = startFullscreen;
@@ -72,6 +101,33 @@ public sealed class SdlHost : IRtlHost, IDisposable
             throw;
         }
         Dialogs = dialogs ?? new DisplayDialogs(Display, hasPlayer: hasPlayer);
+    }
+
+    private (int Width, int Height)? ReadStoredWindowSize()
+    {
+        try
+        {
+            if (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Workspace\Main Window Position") is not string text)
+            {
+                return null;
+            }
+
+            if (text.Split(',') is not { Length: 4 })
+            {
+                return null;
+            }
+
+            Rect rectangle = GameSettings.StringToRectangle(text);
+            long width = (long)rectangle.Right - rectangle.Left;
+            long height = (long)rectangle.Bottom - rectangle.Top;
+            return width > 0 && height > 0 && width <= int.MaxValue && height <= int.MaxValue
+                ? ((int)width, (int)height)
+                : null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 
     public static string DefaultUserDirectory()

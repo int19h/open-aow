@@ -69,6 +69,18 @@ public sealed class TitleSceneSizeTests
         });
 
     [InstalledFact]
+    public void UntouchedApplyKeepsRequestedScaleWhenOutputFitsLess()
+        => Boot(fullscreen: false, 3_840, 2_160, outputSize: (2_560, 1_440), storedScale: 4, body: (form, host) =>
+        {
+            VideoDialog video = form.UI.VideoDialog;
+            Assert.Equal(3, host.Scale);
+            video.ShowModes();
+            video.ApplyBtnClick();
+            Assert.Equal(4, host.RequestedScale);
+            Assert.Equal(3, host.Scale);
+        });
+
+    [InstalledFact]
     public void CappedScaleStaysListedAndCurrentFollowsTheFittedScale()
         => Boot(fullscreen: false, 2_402, 1_280, outputSize: (1_201, 640), storedScale: 1,
             minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight), capability: FullscreenCapability.ReadOnly,

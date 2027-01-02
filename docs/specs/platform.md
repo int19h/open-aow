@@ -780,13 +780,27 @@ mode forced by `--fullscreen` or
 `--windowed`, and a scale forced by `--scale` or `--target-device`, apply to that run. A forced value
 that the player does not touch is not written at exit. Alt+Enter writes the mode. Apply in the video
 options writes changed values only, and untouched Apply records nothing. Large Title Screen waits
-for that Apply, while closing the dialog discards its pick. A run without those switches writes both
-at exit. The dialogs write their values when the player confirms them. The volumes, the sound quality, the sound switches,
+for that Apply, while closing the dialog discards its pick. Default scale, mode and title values are
+not written as player choices. Stored choices and migrated old choices persist. Phones and tablets
+ignore legacy width and height during scale migration and keep the app's scale, while a stored
+`Video/Scale` from the player applies on every device. The dialogs write
+their values when the player confirms them. The volumes, the sound quality, the sound switches,
 the window layout, the main window state, the multiplayer name and address, and the mode and scale
 of the display wait for the exit. `MainForm.SaveSettings` writes them all. The exit calls it, and so does the way to
 the background, because a phone ends an application there without an exit (`deviations.md`
 section 324). `Video/VSync`
 is the port's own setting, absent from the original: missing or nonzero means vsync on (section 3).
+
+`Workspace/Main Window Position` stores the ordinary output width and height, without the window
+frame, on exit and when the player enters full screen. A dragged size returns after full screen and
+at the next start. Startup raises it to the minimum and limits it to the usable desktop. Legacy width
+and height are the fallback when no valid stored size exists. Full-screen, maximized, minimized,
+command-line and mobile sizes are not stored. `Main Window State` restores maximized state and
+never stores or restores minimized state. A minimized close stores the state reported after
+restoration, and full screen keeps the state of the window before it. A stored Minimized starts as
+an ordinary window. A damaged position with missing numbers, text outside the integer range or an
+overflowing difference gives no stored size and never stops startup. Only the rectangle's dimensions
+are restored, not its screen position.
 
 A settings file that is there and cannot be read at the start stays as it is for the whole run. The session has none of its
 values, so a write would replace them with defaults. The player gets one message with the path (`HostText.SettingsUnread`). A file
