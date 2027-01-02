@@ -89,6 +89,7 @@ internal static unsafe class Program
             SdlPinch.Remove(host.Display);
             host.Display.MessageBoxOpening = ScreenTurn.Finish;
             RtlHost.InstallHost(host);
+            using TextFieldCursor textFieldCursor = new();
             using MainForm form = MainForm.Create(host.Display, argument: "", mute: false, audioOutput: true);
             using PencilInteraction? pencil = PencilInteraction.Attach(host.Display);
             // Create presents the first frame. A game file that did not read stops here, before the loop.
