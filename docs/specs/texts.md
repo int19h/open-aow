@@ -22,7 +22,7 @@ The user directory is where the game keeps its saves:
 | Linux | `$XDG_DATA_HOME/openaow/Text/xy`, by default `.local/share/openaow/Text/xy` in the home directory |
 | macOS | `Library/Application Support/OpenAoW/Text/xy` in the home directory |
 | iPhone and iPad | `Text/xy` in the folder of the app. Open the Files app, then On My iPhone or On My iPad, then OpenAoW, then Text |
-| Android | `Android/data/io.github.int19h.openaow/files/user/Text/xy` on the shared storage. This is the folder `user` of the app, and a computer reaches it over USB |
+| Android | `Android/data/org.int19h.openaow/files/user/Text/xy` on the shared storage. This is the folder `user` of the app, and a computer reaches it over USB |
 
 On a phone or a tablet the first start makes the empty folder `Text`, so the player sees where a language goes. It
 changes nothing until it holds a language.
@@ -181,7 +181,7 @@ because an iPhone and an iPad do not show the log, and on Android a computer has
 | Linux | `$XDG_DATA_HOME/openaow`, by default `.local/share/openaow` in the home directory |
 | macOS | `Library/Application Support/OpenAoW` in the home directory |
 | iPhone and iPad | `Library/Application Support/OpenAoW` of the app. The Files app does not show this folder |
-| Android | `Android/data/io.github.int19h.openaow/files/user` on the shared storage |
+| Android | `Android/data/org.int19h.openaow/files/user` on the shared storage |
 
 On a desktop `--user-data` and `--single-directory` move the log together with the files of the player, and the
 environment variable `OPENAOW_LOG_DIRECTORY` moves the log alone.

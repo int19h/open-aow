@@ -384,7 +384,7 @@ dotnet publish src/Aow -c Release -r osx-x64
 `OpenAoW.app/Contents/MacOS` holds the published game.
 `OpenAoW.app/Contents/Resources/OpenAoW.icns` is the icon, built from the PNGs.
 `OpenAoW.app/Contents/Info.plist` sets `CFBundleName` to OpenAoW, `CFBundleIdentifier` to
-`io.github.int19h.OpenAoW`, the version, the executable `OpenAoW`, the icon file and
+`org.int19h.OpenAoW`, the version, the executable `OpenAoW`, the icon file and
 `LSMinimumSystemVersion` 15.0. `NSHighResolutionCapable` is true.
 A publish on macOS signs the bundle with an ad-hoc signature as its last step.
 A bundle built on Windows or Linux has no signature. On the Mac, before the first launch, run
@@ -399,7 +399,7 @@ publish directory:
 dotnet publish src/Aow -c Release -r linux-x64
 ```
 
-`io.github.int19h.OpenAoW.desktop` uses that id as `StartupWMClass` and as the icon name. The game
+`org.int19h.OpenAoW.desktop` uses that id as `StartupWMClass` and as the icon name. The game
 sets the same id with `SDL_APP_ID` before it creates the window, so X11 and Wayland match the
 running game to this entry. The PNGs are under `icons/hicolor/<size>/apps/`. `README-linux.txt`
 in the publish directory gives the install commands. From the publish directory, for the current
@@ -411,7 +411,7 @@ data="${XDG_DATA_HOME:-$HOME/.local/share}"
 install -d "$data/applications" "$data/icons"
 exec_path="$(pwd)/OpenAoW"
 escaped=$(printf '%s' "$exec_path" | sed 's/[\\"$`]/\\&/g')
-dest="$data/applications/io.github.int19h.OpenAoW.desktop"
+dest="$data/applications/org.int19h.OpenAoW.desktop"
 : > "$dest"
 while IFS= read -r line
 do
@@ -421,7 +421,7 @@ do
   else
     printf '%s\n' "$line" >> "$dest"
   fi
-done < io.github.int19h.OpenAoW.desktop
+done < org.int19h.OpenAoW.desktop
 cp -a icons/hicolor/. "$data/icons/hicolor/"
 if command -v update-desktop-database >/dev/null 2>&1
 then

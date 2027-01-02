@@ -102,7 +102,7 @@ to the screen. A later desired-scale change calls it before output fitting. The 
 with a larger window immediately, later or not at all. The running scale follows the output in each
 case, and an open dialog keeps an unapplied scale row while marking the fitted scale Current.
 
-The application id is `io.github.int19h.OpenAoW`. The macOS bundle identifier, the Linux desktop
+The application id is `org.int19h.OpenAoW`. The macOS bundle identifier, the Linux desktop
 file name, `StartupWMClass` and `SDL_APP_ID` all use that id. The host calls `SDL_SetAppMetadata`
 and sets `SDL_APP_ID` before `SDL_Init`. The window is created hidden, the host sets the icon
 from the embedded PNG, and then the host shows the window. A driver that declines the icon logs

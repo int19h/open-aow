@@ -4248,7 +4248,7 @@ The message of a system error has the full path in it. A phone shows the kind of
 
 `PlayerFiles` holds this rule, and `FileErrorText` holds it for the sentences of a file that was not read or written. `Aow.Formats` gives the code, the values and the English sentence, and knows neither the phone nor the language. The log gets what a message leaves out. A start that fails before the log is open writes it to the error stream, which is the log of the system.
 
-Android shows full paths. Its folder is `Android/data/io.github.int19h.openaow/files` on the shared storage, and a computer reaches it over USB. A device without shared storage has the closed storage of the application in its place, and then Android follows the rule of the iPhone.
+Android shows full paths. Its folder is `Android/data/org.int19h.openaow/files` on the shared storage, and a computer reaches it over USB. A device without shared storage has the closed storage of the application in its place, and then Android follows the rule of the iPhone.
 
 | layer | handling |
 |---|---|

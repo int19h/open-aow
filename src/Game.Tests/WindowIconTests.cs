@@ -228,7 +228,7 @@ public sealed class AppIconPackagingTests
             string plist = File.ReadAllText(Path.Combine(bundle, "Contents", "Info.plist"));
             Assert.StartsWith("<?xml", plist);
             Assert.Contains("<key>CFBundleName</key>\n<string>OpenAoW</string>", plist);
-            Assert.Contains("<key>CFBundleIdentifier</key>\n<string>io.github.int19h.OpenAoW</string>", plist);
+            Assert.Contains("<key>CFBundleIdentifier</key>\n<string>org.int19h.OpenAoW</string>", plist);
             Assert.Contains("<key>CFBundleShortVersionString</key>\n<string>1.2.3</string>", plist);
             Assert.Contains("<key>CFBundleVersion</key>\n<string>1.2.3</string>", plist);
             Assert.Contains($"<key>CFBundleExecutable</key>\n<string>{ApplicationIdentity.ExecutableName}</string>", plist);

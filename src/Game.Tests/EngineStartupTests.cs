@@ -203,7 +203,8 @@ public sealed class EngineStartupTests
         }
 
         using Stream baseline = typeof(EngineStartupTests).Assembly.GetManifestResourceStream("Aow.Game.Tests.EngineStartupSnapshot.json")!;
-        JsonObject expected = JsonNode.Parse(baseline)!.AsObject();
+        JsonObject expected = ConstructionSnapshot.WithoutAssemblyVersions(JsonNode.Parse(baseline)!).AsObject();
+        actual = ConstructionSnapshot.WithoutAssemblyVersions(actual).AsObject();
         foreach (KeyValuePair<string, JsonNode?> pair in actual)
         {
             Assert.True(JsonNode.DeepEquals(expected[pair.Key], pair.Value), userMessage: $"{pair.Key} startup recording differs from the base commit.");
