@@ -533,15 +533,21 @@ public abstract class EventWindowGameOver689TestBase(ITestOutputHelper output) :
         VideoDialog.SetVideoMode(ui.VideoDialog, fullScreen: VideoDialog.ScreenMode.Game);
         Run(form, count: 5);
         Assert.Equal((1_280, 960), (form.Display.BackSurfaceWidth, form.Display.BackSurfaceHeight));
-        FieldInfo modes = typeof(VideoDialog).GetField("_choices", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!;
-        object? kept = modes.GetValue(ui.VideoDialog);
-        modes.SetValue(ui.VideoDialog, value: null);
-        DuringPlay(map, () => map.PlayerControl.GameOver(human, status: GameOverStatus.Lost));
+        bool directoryFailed = false;
+        IFileSystem previousFiles = RtlHost.Files;
+        try
+        {
+            RtlHost.Files = new FailingDirectoryFiles(previousFiles, onFailure: () => directoryFailed = true);
+            DuringPlay(map, () => map.PlayerControl.GameOver(human, status: GameOverStatus.Lost));
+        }
+        finally
+        {
+            RtlHost.Files = previousFiles;
+        }
         (int Width, int Height) failed = (form.Display.BackSurfaceWidth, form.Display.BackSurfaceHeight);
-        modes.SetValue(ui.VideoDialog, value: kept);
         Run(form, count: 5);
         List<string> failures = [];
-        Note(failures, label: "screen size", isRight: failed == (640, 480) && (form.Display.BackSurfaceWidth, form.Display.BackSurfaceHeight) == (1_280, 960) && !ui.VideoDialog.ModeChanged, text: $"failed={failed} now={form.Display.BackSurfaceWidth}x{form.Display.BackSurfaceHeight} changed={ui.VideoDialog.ModeChanged}");
+        Note(failures, label: "screen size", isRight: directoryFailed && failed == (640, 480) && (form.Display.BackSurfaceWidth, form.Display.BackSurfaceHeight) == (1_280, 960) && !ui.VideoDialog.ModeChanged, text: $"failed={failed} now={form.Display.BackSurfaceWidth}x{form.Display.BackSurfaceHeight} changed={ui.VideoDialog.ModeChanged} fault={directoryFailed}");
         Finish(report, failures: failures);
     }
 
@@ -668,6 +674,16 @@ public abstract class EventWindowGameOver689TestBase(ITestOutputHelper output) :
 
         string[] logged = [.. errors.Entries.Where(static entry => entry.Error is not null).Select(static entry => entry.Error!.Message)];
         return (error, logged);
+    }
+
+    private sealed class FailingDirectoryFiles(IFileSystem inner, Action onFailure) : DelegatingFileSystem(inner)
+    {
+        public override bool SetCurrentDirectory(string path)
+        {
+            _ = path;
+            onFailure();
+            throw new InvalidOperationException("The directory change after the defeat resize failed.");
+        }
     }
 
     private protected static void Note(List<string> failures, string label, bool isRight, string text)
