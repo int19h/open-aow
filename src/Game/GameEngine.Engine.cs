@@ -369,6 +369,23 @@ public partial class GameEngine : OwningNode
     {
         EngineObject? loaded = null;
         UseOwnSpriteOrder(tree, read: () => loaded = (EngineObject?)TreeReader.ReadCreated(tree.Root, className: tree.ClassName, factory: new EnginePersistableFactory(this, progress: progress), dropped: dropped));
+        switch (loaded)
+        {
+            case GameMap map:
+                ResumeGameState.SetIdentity(map, identity: tree.GameIdentity ?? ResumeGameState.IdentityOf(map));
+                ResumeGameState.SetResumeName(map, fileName: tree.ResumeFileName);
+                if (tree.ResumeFileName is not null)
+                {
+                    map.FileName = tree.ResumeFileName;
+                }
+                break;
+            case Campaign campaign:
+                ResumeGameState.SetIdentity(campaign, identity: tree.GameIdentity ?? ResumeGameState.IdentityOf(campaign));
+                ResumeGameState.SetResumeName(campaign, fileName: tree.ResumeFileName);
+                break;
+            default:
+                break;
+        }
         return loaded;
     }
 
@@ -410,7 +427,7 @@ public partial class GameEngine : OwningNode
     // Engine.pas:8985
     // The tree of the object goes to the file boundary, which converts, validates and replaces the
     // file only after the whole document is serialized.
-    public void StoreInFile(string fileName, EngineObject engineObject, ProgressEvent? progress, GameProfile profile) => FileBoundary.Save(fileName, profile: profile, root: engineObject, progress: progress);
+    public void StoreInFile(string fileName, EngineObject engineObject, ProgressEvent? progress, GameProfile profile, string? resumeFileName = null, string? resumeSaveHash = null) => FileBoundary.Save(fileName, profile: profile, root: engineObject, progress: progress, resumeFileName: resumeFileName, resumeSaveHash: resumeSaveHash);
 
     // An engine image in a memory stream at position 0, for the routines that read it.
     public static MemoryStream ImageStream(byte[] image)

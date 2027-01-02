@@ -168,4 +168,8 @@ internal static class PortText
     internal const string CreditsTesters = "Testers";
     internal const string CreditsEnglishVoice = "%0:s (English)";
     internal const string CreditsGermanVoice = "%0:s (German)";
+
+    internal const string ResumeTitle = "Continue the last game?";
+    internal const string ResumeQuestion = "The last session did not end normally. Continue %0:s from day %1:d?";
+    internal const string ResumeFailed = "The saved session cannot be continued. The game returns to the title page.";
 }

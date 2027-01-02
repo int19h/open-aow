@@ -300,7 +300,7 @@ public partial class GameEngine : OwningNode
     // The tree of the map goes to the file boundary, which writes the document, so a failed
     // conversion or write keeps the old file (own-formats.md 4.2). The header's class is the
     // stored class of the map.
-    public virtual void SaveHsm(string fileName, ProgressEvent? progress, GameProfile profile)
+    public virtual void SaveHsm(string fileName, ProgressEvent? progress, GameProfile profile, string? resumeFileName = null, string? resumeSaveHash = null)
     {
         if (_hexSpriteMap is not null)
         {
@@ -308,7 +308,7 @@ public partial class GameEngine : OwningNode
             Status |= HexSpriteEngineStatuses.SavingHsm;
             try
             {
-                FileBoundary.Save(fileName, profile: profile, root: _hexSpriteMap, progress: progress);
+                FileBoundary.Save(fileName, profile: profile, root: _hexSpriteMap, progress: progress, resumeFileName: resumeFileName, resumeSaveHash: resumeSaveHash);
             }
             catch
             {
@@ -320,7 +320,10 @@ public partial class GameEngine : OwningNode
                 Status &= ~HexSpriteEngineStatuses.SavingHsm;
             }
 
-            Hooks.RaiseGameSaved(fileName);
+            if (resumeFileName is null)
+            {
+                Hooks.RaiseGameSaved(fileName);
+            }
         }
     }
 
@@ -674,9 +677,11 @@ public partial class GameEngine : OwningNode
         {
             GameFileTree tree = open();
             result = CreateEngineObject<GameMap>(tree.ClassId, owner: this);
+            ResumeGameState.SetIdentity(result, identity: tree.GameIdentity ?? ResumeGameState.IdentityForFile(result, fileName));
+            ResumeGameState.SetResumeName(result, fileName: tree.ResumeFileName);
             if (fileUse)
             {
-                result.FileName = fileName;
+                result.FileName = tree.ResumeFileName ?? fileName;
             }
 
             Status |= HexSpriteEngineStatuses.LoadingHsm;

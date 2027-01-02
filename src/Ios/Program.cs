@@ -95,7 +95,7 @@ internal static unsafe class Program
             host.Display.MessageBoxOpening = ScreenTurn.Finish;
             RtlHost.InstallHost(host);
             using TextFieldCursor textFieldCursor = new();
-            using MainForm form = MainForm.Create(host.Display, argument: "", mute: false, audioOutput: true);
+            using MainForm form = MainForm.Create(host.Display, argument: "", mute: false, audioOutput: true, allowsResume: true);
             using PencilInteraction? pencil = PencilInteraction.Attach(host.Display);
             using TrackpadZoom? trackpad = TrackpadZoom.Attach(host.Display);
             // Create presents the first frame. A game file that did not read stops here, before the loop.

@@ -57,7 +57,7 @@ the same way and pass it on. The engine objects reach it through their owners or
 | `DisplayMouseDown`, `DisplayMouseMove`, `DisplayMouseUp`, `DisplayDblClick`, `DisplayKeyDown`, `DisplayKeyPress` | forward to `General.Manager` (`CheckMouseDown` and the others) with modal checks | called by the event pump (section 3) |
 | `DisplayResizeBackSurface`, `DisplaySurfaceDataLost`, `DisplayActivateDC`, `DisplaySwapDC` | manager size and layout reset, video mode bookkeeping | transcribed against `SdlDisplayController` |
 | `FormCloseQuery` | asks the map to exit (`ExitGame(egmTerminate)`), refuses while in combat with a confirm dialog | the window close event asks the same question |
-| `FormDestroy` | releases sound, saves the layout and every setting | the same on exit, except a run forced by `--fullscreen` or `--windowed` writes neither the mode nor the size unless the player chose a mode (section 8). The way to the background writes the same settings (section 8) |
+| `FormDestroy` | releases sound, saves the layout and every setting | the same on exit, except a run forced by `--fullscreen` or `--windowed` writes neither the mode nor the size unless the player chose a mode (section 8). The way to the background writes the same settings and the resume file. A normal exit invalidates that file (section 3) |
 
 Both game hosts create their `ILoggerFactory` immediately after the process safety setup, before the
 culture check and every game startup step. `GlobalExceptionHandlers` then logs
@@ -175,7 +175,15 @@ The headless host (section 10) has no renderer and is unaffected.
 | key down | `DisplayKeyDown(Sender, Key, Shift)` with a Windows virtual key code. The game tests `VK_ESCAPE` (23 sites), the arrows, `VK_SPACE`, `VK_RETURN`, `VK_DELETE`, `VK_PRIOR`, `VK_NEXT` and `VK_F1`, `F3` to `F8`, `F11`, `F12`, and compares letter keys against `Ord('A')` style constants, so the mapping covers the full virtual key set: letters and digits from the SDL keycode (upper-cased ASCII), the rest from a table of SDL scancodes to `VK_*` values. Key repeat is delivered as the original received `WM_KEYDOWN` repeats |
 | text input | `DisplayKeyPress(Sender, Key)` with the character converted from UTF-8 to code page 1252; a character outside the code page is dropped. The control characters the VCL delivered through `WM_CHAR` are synthesized from key down: `#13` for Return, `#8` for Backspace, `#27` for Escape, `#9` for Tab |
 | window resize, focus gained or lost, close requested | `CustomDisplay.Resize` (Delphi `TCustomDisplay`), `Application.Active`, `FormCloseQuery` |
-| the application is in the background, the system ends the application | `SdlDisplayHost.Suspending`, which writes the settings (section 8). SDL does not queue these events. It calls an event watch while the system waits, and a phone can stop the process before the next pump |
+| the application is in the background, the system ends the application | `SdlDisplayHost.Suspending`, which writes the settings and the resume file. SDL does not queue these events. It calls an event watch while the system waits, and a phone can stop the process before the next pump |
+
+The resume file. On a phone or tablet, `DID_ENTER_BACKGROUND` and `TERMINATING` save settings and game state in the event watch on the window thread. This also covers the red button of an iPad window. On a desktop, focus loss writes nothing. A system shutdown, restart or logout takes one forced-close path that saves and asks no question. `ISessionEndSource` is the small native boundary, with a test double. SDL at ea7a2da has no `WM_QUERYENDSESSION` or `WM_ENDSESSION` case, and those messages are sent rather than posted. Windows therefore subclasses only its own window procedure and handles both messages synchronously. macOS observes `NSWorkspaceWillPowerOffNotification`, which Apple documents for logout and power-off, and distinguishes the later quit from Cmd+Q. Linux marks SIGTERM through `PosixSignalRegistration` and lets SDL queue its quit event. There is no logind inhibitor. It adds a D-Bus lifetime and policy boundary without helping after SIGKILL or the phone events.
+
+The state test and write happen in one call on the window thread. A save is possible only with a strategic map, no battle, a seated human playing at this device and owning the active token control, no executing or queued token event, no waiting event log, no modal, load or save dialog, and no load, save, film or title in progress. Campaign transfer and a PBEM wait count as events or dialogs. Two backgrounds with no intervening game change write once.
+
+When no write is possible, an existing resume stays only if its `$record.gameIdentity` matches the running game and its last write is not older than the real save. Otherwise it is deleted. A successful PBEM turn end and a normal exit invalidate the file. A normal exit invalidates only the stamp this process offered or wrote, so another process's newer file survives. Atomic replacement is last-writer-wins. A write preserves live file names, campaign stream state, modified mark, random generators and event order.
+
+At the next player start with no game argument, a file left by an abnormal session causes one title question with its real name and day. Yes uses the validated load path and restores the real name, including PBEM password validation. No leaves it in the Load list and suppresses another automatic question in that process. A newer autosave is offered instead. An unreadable file gives a sentence and leaves the title running. Command-line games, seats, tools, `--frames` and `--smoke-test` neither ask nor write. The real save's name, format version and modified mark stay unchanged by a resume write.
 
 `ScrollMap` scrolls when the pointer is at the window edge and `Application.Active`; the host's
 focus flag is that value. Text input is enabled while the window has focus.
@@ -512,7 +520,7 @@ for it.
    and `.ail` item lists, user layer), `EmailIn\` and `EmailOut\` (play by e-mail, user layer),
    `Images\`, `Int\`, `Dict\`, `Sfx\`, `Songs\`, `DEBUG\` (sync logs when enabled, user layer),
    `Postmortem\` (a save written after an ignored input exception, user layer, never a player save
-   and never the autosave).
+   and never the autosave). `Save\Most recent game state.oasg` is the host's resume file of section 3. It appears in the Load list so a player can open it after answering No. The Save list leaves it out.
    The port does not scan the original's `PLUGINS` directory (section 9). `.hsm` maps and `.hss`
    sets are listed by a recursive scan
    (`HSEngine.pas:4968`) that reads each candidate's header, so every `.hsm` under the scenario
@@ -714,7 +722,7 @@ write their values when the player confirms them. The volumes, the sound quality
 the window layout, the main window state, the multiplayer name and address, and the mode and scale
 of the display wait for the exit. `MainForm.SaveSettings` writes them all. The exit calls it, and so does the way to
 the background, because a phone ends an application there without an exit (`deviations.md`
-section 324). `Video/VSync`
+section 324). The same callback writes the resume file of section 3 when the game state allows it. `Video/VSync`
 is the port's own setting, absent from the original: missing or nonzero means vsync on (section 3).
 
 A settings file that is there and cannot be read at the start stays as it is for the whole run. The session has none of its

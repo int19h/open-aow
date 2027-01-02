@@ -133,6 +133,10 @@ public sealed class GameFileResult
 /// </summary>
 public sealed record GameFileTree(ObjectNode Root, string ClassName, int ClassId, bool Own)
 {
+    public string? GameIdentity { get; init; }
+
+    public string? ResumeFileName { get; init; }
+
     // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
     public override int GetHashCode()
         => throw new NotSupportedException("GameFileTree does not support identity hashing on the game thread (issue 417).");
@@ -581,7 +585,7 @@ public static class GameBoundary
     /// the name a scenario set stores in its header. <paramref name="compressed"/> packs the bytes
     /// of the same document.
     /// </summary>
-    public static GameFileResult PrepareSave(ObjectNode root, string className, string? fileName, GameProfile use, IReadOnlyList<IDocumentValidator> validators, string? headerName = null, bool compressed = false)
+    public static GameFileResult PrepareSave(ObjectNode root, string className, string? fileName, GameProfile use, IReadOnlyList<IDocumentValidator> validators, string? headerName = null, bool compressed = false, string? gameIdentity = null, string? resumeFileName = null, string? resumeSaveHash = null)
     {
         GameFileReport report = new()
         {
@@ -600,6 +604,24 @@ public static class GameBoundary
             EncodeContext context = new(schema, profile.Engine, profile: profile.Name, file: null, limits: FormatLimits.Default) { RepairsCopies = true };
             JsonObject rootDocument = profile.WriteRoot(root, schemaClass, context);
             JsonObject document = GameFiles.NewDocument(use.WriteKind, container: profile.SaveContainer(headerName), root: rootDocument);
+            if (gameIdentity is not null || resumeFileName is not null)
+            {
+                JsonObject record = new();
+                if (gameIdentity is not null)
+                {
+                    _ = record.Add("gameIdentity", new JsonString(gameIdentity));
+                }
+                if (resumeFileName is not null)
+                {
+                    JsonObject resume = new JsonObject().Add("fileName", new JsonString(resumeFileName));
+                    if (resumeSaveHash is not null)
+                    {
+                        _ = resume.Add("realSaveHash", new JsonString(resumeSaveHash));
+                    }
+                    _ = record.Add("resume", resume);
+                }
+                document.Members.Insert(index: document.Members.FindIndex(static member => member.Name == "$container"), item: new JsonMember("$record", record));
+            }
             _ = Validate(document, fileName: fileName, validators: validators, report: report);
             byte[] bytes = GameFiles.Write(document);
             if (compressed)

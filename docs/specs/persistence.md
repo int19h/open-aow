@@ -126,6 +126,8 @@ remembers the slot it was read from because owners have unstored children before
 Shipped `.hsm` maps carry properties the 1.36 code reads but never writes, so they round trip only
 after one load and save.
 
+Issue 817 adds no stored game member. The resume file is an ordinary save or campaign document with `$record.gameIdentity` and `$record.resume.fileName` outside `root`. Loading it restores the real name at the map or campaign install boundary. The write preserves the live names, campaign's held map, modified mark and random generators. A later real save carries the lineage and makes an older resume stop counting. `platform.md` section 3 gives the moment and the system events.
+
 ### 1.7 Profiles, the G1 domains and the engine image
 
 The converter reads a file only under a profile (`own-formats.md` 1.1), which fixes the

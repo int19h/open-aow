@@ -224,6 +224,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                 if (saved)
                 {
                     base.EndTurn(Engine.StrategicMap.CurrentPlayer);
+                    ResumeSave.Invalidate(Engine);
                 }
                 else
                 {
@@ -384,6 +385,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                 strategicMap.ShowMessage(message);
                 using HeldLock synchronized = strategicMap.Synchronize();
                 base.EndTurn(strategicMap.CurrentPlayer);
+                ResumeSave.Invalidate(Engine);
             }
         }
         else

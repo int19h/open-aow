@@ -19,7 +19,7 @@ namespace Aow.Game.Session;
 
 // name. map stream. scenarios. completed scenario IDs. race history. scenario started. transfer
 // settings. current ID. next ID. difficulty. play mode
-public class Campaign : EngineObject
+public class Campaign : EngineObject, IResumeGame
 {
     private const int ScenariosPerSpellLevel = 4;
 
@@ -73,6 +73,8 @@ public class Campaign : EngineObject
     }
 
     public string FileName { get; set; } = "";
+    public string GameIdentity { get; set; } = "";
+    public string? ResumeFileName { get; set; }
 
     public CampaignDifficultyLevel DifficultyLevel { get; set; }
     public PlayMode PlayMode { get; set; }

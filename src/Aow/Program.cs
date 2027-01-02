@@ -124,7 +124,7 @@ internal static class Program
             playing = true;
             using SdlHost host = SdlHost.ForPlayer(root, userDirectory: single ?? Value(arguments, name: "--user-data"), scale, fullscreen: fullscreen, vsync: arguments.Contains("--no-vsync") ? false : null, loggerFactory: loggerFactory, displayModeForced: fullscreen is not null, minimumImage: (requestedSize.MinimumWidth, requestedSize.MinimumHeight), scaleForced: requestedSize.Device is not null || Value(arguments, name: "--scale") is not null);
             RtlHost.InstallHost(host);
-            using MainForm form = MainForm.Create(host.Display, argument: arguments.FirstOrDefault(MainForm.IsSaveName) ?? "", mute: arguments.Contains("--mute"), audioOutput: true, playIntro: true);
+            using MainForm form = MainForm.Create(host.Display, argument: arguments.FirstOrDefault(MainForm.IsSaveName) ?? "", mute: arguments.Contains("--mute"), audioOutput: true, playIntro: true, allowsResume: frames == 0 && requestedSeat is null);
             if (requestedSeat is not null)
             {
                 form.WatchSeat(requestedSeat);

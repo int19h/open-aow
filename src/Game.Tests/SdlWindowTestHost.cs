@@ -48,6 +48,12 @@ internal readonly record struct CapturedText(string Text, bool TimedOut);
 /// </summary>
 public static class SdlWindowTestHost
 {
+    [DllImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static extern nint SendMessage(nint window, uint message, nuint wParam, nint lParam);
+
+    internal static nint SendSessionMessage(nint window, uint message, nuint wParam)
+        => OperatingSystem.IsWindows() ? SendMessage(window, message, wParam, lParam: 0) : 0;
+
     // Under the 360 second waits of the tests that start this host from an isolated vstest process.
     // Facts pass a shorter bound to WaitThenStop.
     private const int TimeoutMilliseconds = 300_000;

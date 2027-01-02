@@ -4308,3 +4308,19 @@ The changed form declares the new label, box tooltip and handler. The checked fr
 | product tests | `WheelScrollTests` checks the gesture and the unit of each system. `WheelMapTests` turns the wheel over the world map, a battle, a list, a dialog and the small map. `BookSwipeTests` and `TouchGesturesTests` turn the pages. `ScreenViewTests` and `TrackpadPinchTests` magnify. `DesktopWindowTests` sends the events of SDL |
 | oracle, scenarios, frames | unaffected, they have no wheel |
 | persistence | unaffected |
+
+## 379. The game saves itself when the system ends it (issue 817)
+
+**Original.** The player saves explicitly or through the turn autosave. A phone or a system shutdown loses play since the last save.
+
+**Port.** A background or termination event on iOS and Android writes settings and `Save/Most recent game state.oasg` on the window thread. Windows handles its own window's `WM_QUERYENDSESSION` and `WM_ENDSESSION` through a subclass because SDL does not see the sent messages. macOS uses `NSWorkspaceWillPowerOffNotification` to distinguish shutdown from Cmd+Q. Linux marks SIGTERM and takes SDL's quit event through the forced-close path. Desktop focus loss writes nothing. Forced close asks no unsaved-changes question, while an ordinary close keeps it. There is no logind inhibitor.
+
+The write happens only on a strategic map with no battle, a seated human playing at this device and owning the active token control, and no token event, event log, dialog, load or save running or waiting. The test and write are one call. Two backgrounds without a game change write once. Otherwise the old resume stays only for the same game and only while it is not older than the real save. A completed PBEM turn and a normal exit invalidate it. A normal exit checks the stamp of the file it offered or wrote, so a newer file of another process survives. The temporary and atomic replacement of `FileBoundary` keep the old file whole after a kill, a full disk or a refused write. The file stays open JSON on every system to shorten the write.
+
+`$record.gameIdentity` links saves of one game. `$record.resume.fileName` holds the real scenario or campaign name outside the game tree and restores it at install. The document version does not change. An older build accepts `$record` and reads the file as an ordinary save without restoring the name. Writing restores the modified mark and the campaign's held map, changes no live file name, consumes no game random number and raises no game-saved hook. The Load list shows the file so No leaves a way to open it. The Save list leaves it out. The title asks once after an abnormal session, offers a newer autosave instead, and reports an unreadable file without ending the process. Command-line games, seats, tools, frame runs and smoke tests ask and write nothing.
+
+| layer | handling |
+|---|---|
+| product tests | `ResumeSaveTests` checks scenario and campaign names, live modified and random state, stale files, open metadata and failed writes. `ResumeEligibilityTests` covers battle, computer turn, queued events, dialogs, load, save and title. `ResumeStartupTests` accepts the title question, restores the real name, checks two backgrounds and normal-exit invalidation. `SessionEndTests` covers ordinary quit, forced quit with a test double, and both Windows messages sent only to the test's hidden window. `AtomicReplacementTests` covers the shared replacement boundary |
+| persistence | `$record` is envelope metadata, with no version change and no original-image member |
+| oracle, scenarios, frames | no automatic resume writes in those hosts |

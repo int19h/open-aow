@@ -449,6 +449,10 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         try
         {
             campaign = RetrieveFromTree<WorldMapCampaign>(tree, progress: null, dropped: drops);
+            if (campaign is not null && tree.GameIdentity is null)
+            {
+                ResumeGameState.SetIdentity(campaign, identity: ResumeGameState.IdentityForFile(campaign, fileName));
+            }
         }
         catch (ConversionException error)
         {
@@ -496,7 +500,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     {
         CloseCampaign();
         Campaign = campaign;
-        Campaign.FileName = fileName;
+        Campaign.FileName = ResumeGameState.ResumeNameOf(campaign) ?? fileName;
     }
 
     private static DroppedObject? FirstDropped(ICollection<DroppedObject> dropped)
@@ -534,9 +538,9 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         }
     }
 
-    // A postmortem stores the campaign and leaves its held map and the modified flag as they were, on
+    // A postmortem or resume stores the campaign and leaves its held map and the modified flag as they were, on
     // success and on a throw. With no strategic map, the file gets the map that the campaign holds.
-    internal void WriteCampaignPostmortem(string fileName)
+    internal void WriteCampaignPostmortem(string fileName, string? resumeFileName = null, string? resumeSaveHash = null)
     {
         if (Campaign is null)
         {
@@ -549,7 +553,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         try
         {
             Campaign.Map = map is null ? held : WriteNestedMap(progress: null);
-            StoreInFile(fileName, engineObject: Campaign, progress: null, profile: GameProfile.Campaign);
+            StoreInFile(fileName, engineObject: Campaign, progress: null, profile: GameProfile.Campaign, resumeFileName: resumeFileName, resumeSaveHash: resumeSaveHash);
         }
         finally
         {

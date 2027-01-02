@@ -11,6 +11,7 @@ using Aow.Game.Draw.Animations;
 using Aow.Game.Draw.Images;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Saves;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Movement;
@@ -34,7 +35,7 @@ namespace Aow.Game.World.Map;
 // (rwInteger). FVersion is a guessed name: nothing but ReadWrite touches it. The original's FTimer
 // (the Delphi timer node, child slot 5) is gone (issue 185 PE-3-i): no file stores it, nothing
 // raised a timer event, and the stored children keep their original slots through ChildSlots
-public partial class GameMap : OwningNode, IEngineAttachment
+public partial class GameMap : OwningNode, IEngineAttachment, IResumeGame
 {
     public new const int ClassId = 66_048;
 
@@ -1102,6 +1103,8 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public int Frame { get; private set; }
 
     public string FileName { get; set; } = "";
+    public string GameIdentity { get; set; } = "";
+    public string? ResumeFileName { get; set; }
     public int ViewPixelX { get; protected set; }
     public int ViewPixelY { get; protected set; }
     public int ViewMapLevel { get; protected set; }

@@ -146,11 +146,12 @@ new version of the format:
 |---|---|---|
 | The game on Windows, Linux and macOS | open | open |
 | The game on iOS and Android | Zstandard, level 19, with a checksum | open |
+| The resume file on every system | open | not applicable |
 | `aowconv compress` | Zstandard, level 19, with a checksum | the same |
 | every other command of `aowconv` | open | open |
 
 A postmortem save of a battle without its world is a tactical map. It is no save of a game, so it
-counts as another document and stays open on a phone too.
+counts as another document and stays open on a phone too. The resume file of issue 817 stays open on every system because the system allows only a short time for its write.
 
 The host decides for the game: `IRtlHost.CompressesSaves`, which `SdlHost` answers with the operating
 system. The algorithm and the level are one line of `PackedDocument` (`src/Formats/DocumentPacking.cs`).
@@ -218,6 +219,8 @@ section 1.1. Both writers always emit `$container`. Its profile identifies conta
 and engine context. `compression` is `cfs` or `none`. `level` exists only for CFS
 and is 0, 1, 2 or 3. Raw HSM and CFS level 0 remain distinct. New game HSM images
 use CFS level 2. Unwrapped profiles use `none`.
+
+A game save can carry `$record` beside `$container` and `root`. Its `gameIdentity` is a stable lineage formed from the original file and map seed, shared by saves of one game without changing deterministic save bytes. A resume file also has `resume.fileName`, the real save or campaign name to restore on load, and `resume.realSaveHash` when that file exists. The hash detects a real save within one filesystem timestamp tick. Neither member belongs to the game object tree, and the format version stays 18. Readers before issue 817 accept an object in `$record` and load the document as an ordinary save. They ignore the lineage and the restored name. Strict export keeps `$record` outside the original image, which has no place for it.
 
 Profiles specify further named header fields under `header`, with identical
 presence rules in both writers. Fields read by previews or logic remain visible.
@@ -1278,6 +1281,8 @@ default name of the save dialog and the "save game to" question name the file th
 (`FileBoundary.WriteName`). Original-game files come from explicit export. The files that stay
 original keep their names: the play-by-e-mail game files under `EmailIn` and `EmailOut` (`FileBoundary.IsEmailExchange`)
 and the PFS files of 1.1.
+
+The host's resume file is `Save/Most recent game state.oasg` for both a scenario and a campaign. Its document profile decides the load kind. The Load list shows it so a player who answers No can open it later. The Save list leaves it out because the host owns it. It is never an autosave and never overwrites the real file named in `$record`. Its write uses the same temporary and atomic replacement as a player save, and its mobile form is open like its desktop form.
 
 A read of a name the game derives (the tutorial, the campaign definitions and their maps by
 name, the tactical maps under `TCMaps`, the scenario set a map names and `RELEASE.HSS`, the map

@@ -9,6 +9,8 @@ using Aow.Formats.Json;
 using Aow.Formats.Original;
 using Aow.Formats.Schema;
 using Aow.Formats.Tree;
+using Aow.Game.Session;
+using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 
@@ -68,7 +70,16 @@ public static class FileBoundary
         {
             if (prepared.Result is { } result)
             {
-                return new FileOutcome<GameFileTree>.Worked(GameBoundary.ReadTree(result, use: profile));
+                GameFileTree tree = GameBoundary.ReadTree(result, use: profile);
+                if (result.Document?["$record"] is JsonObject record)
+                {
+                    tree = tree with
+                    {
+                        GameIdentity = (record["gameIdentity"] as JsonString)?.Value,
+                        ResumeFileName = (record["resume"] as JsonObject)?["fileName"] is JsonString name ? name.Value : null,
+                    };
+                }
+                return new FileOutcome<GameFileTree>.Worked(tree);
             }
 
             if (prepared.Image is { } image)
@@ -210,9 +221,9 @@ public static class FileBoundary
     /// Everything before the replacement finishes before anything is written. A failure raises
     /// EGameFileError and keeps the old file. <paramref name="headerName"/> is the name a scenario
     /// set stores in its header. A saved game is compressed where the host asks for it
-    /// (IRtlHost.CompressesSaves).
+    /// (IRtlHost.CompressesSaves). A resume file stays open and records its real name in the envelope.
     /// </summary>
-    public static void Save(string fileName, GameProfile profile, EngineObject root, ProgressEvent? progress = null, string? headerName = null)
+    public static void Save(string fileName, GameProfile profile, EngineObject root, ProgressEvent? progress = null, string? headerName = null, string? resumeFileName = null, string? resumeSaveHash = null)
     {
         int depth = s_saveDepth.Value;
         s_saveDepth.Value = depth + 1;
@@ -227,7 +238,8 @@ public static class FileBoundary
             GameFileResult result;
             try
             {
-                result = GameBoundary.PrepareSave(TreeWriter.Write(root, factory: new EnginePersistableFactory(root.Engine, progress: progress)), className: NameTable.Stored(root.GetType()), fileName: fileName, use: profile, validators: FormatMapping.Validators, headerName: headerName, compressed: RtlHost.CompressesSaves && profile.WritesSave);
+                string? gameIdentity = profile.WritesSave && root is GameMap or Campaign ? ResumeGameState.IdentityOf(root) : null;
+                result = GameBoundary.PrepareSave(TreeWriter.Write(root, factory: new EnginePersistableFactory(root.Engine, progress: progress)), className: NameTable.Stored(root.GetType()), fileName: fileName, use: profile, validators: FormatMapping.Validators, headerName: headerName, compressed: RtlHost.CompressesSaves && profile.WritesSave && resumeFileName is null, gameIdentity: gameIdentity, resumeFileName: resumeFileName, resumeSaveHash: resumeSaveHash);
             }
             catch (ConversionException error)
             {

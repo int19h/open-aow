@@ -67,7 +67,7 @@ internal static class GameStart
             _ = SDL_SetHint("SDL_ANDROID_TRAP_BACK_BUTTON", "1");
             using SdlHost host = SdlHost.ForPlayer(game, userDirectory: user, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, playerSeesFiles: RtlHost.PlayerSeesFiles, minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight));
             RtlHost.InstallHost(host);
-            using MainForm form = MainForm.Create(host.Display, mute: false, audioOutput: true, playIntro: true);
+            using MainForm form = MainForm.Create(host.Display, mute: false, audioOutput: true, playIntro: true, allowsResume: true);
             // Create presents the first frame. A game file that did not read stops here, before the loop.
             if (ImportScreenText.DamagedStart(game) is { } damaged)
             {

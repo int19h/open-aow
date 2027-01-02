@@ -182,9 +182,9 @@ internal static class OrderingRecording
             {
                 foreach (FieldInfo field in current.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).OrderBy(MemberNames.Of, comparer: StringComparer.Ordinal))
                 {
-                    if (MemberNames.Of(field) is "_engineClass" or "EngineClass" or "Holder" or "Creator" or "_slotEngine" or "ConstructionHolder" or "_rememberedEngine" or "GameEngine" or "Aow.Rtl.IAddressed.Address" or "ReadFailed")
+                    if (MemberNames.Of(field) is "_engineClass" or "EngineClass" or "Holder" or "Creator" or "_slotEngine" or "ConstructionHolder" or "_rememberedEngine" or "GameEngine" or "Aow.Rtl.IAddressed.Address" or "ReadFailed" or "GameIdentity" or "ResumeFileName")
                     {
-                        continue; // the descriptor cache and the link to the engine are not constructor state
+                        continue; // descriptor caches, engine links and resume bookkeeping are not constructor state
                     }
 
                     string key = $"{current.Name}.{MemberNames.Of(field)}";

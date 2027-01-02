@@ -6,7 +6,9 @@ using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Host;
 using Aow.Game.Layout;
+using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
@@ -33,16 +35,23 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
     private readonly IDisplayHost _host;
     private readonly bool _playsIntro;
+    private readonly bool _allowsResume;
+    private bool _resumeWritesAllowed;
+    private bool _ownsResume;
+    private (string Identity, int Day, PlayerId? Seat, int Token, int Random, bool Modified)? _lastSuspend;
+    private string? _lastSuspendPath;
+    private DateTime? _resumeWriteTime;
     private bool _created;
     private WindowState _windowState;
 
     /// <summary>The seat that another program plays (deviations.md section 363), or null.</summary>
     internal SeatWatch? SeatWatch { get; private set; }
 
-    private MainForm(IDisplayHost host, LayoutSession layouts, UIContext ui, bool playsIntro)
+    private MainForm(IDisplayHost host, LayoutSession layouts, UIContext ui, bool playsIntro, bool allowsResume)
     {
         _host = host;
         _playsIntro = playsIntro;
+        _allowsResume = allowsResume;
         Layouts = layouts;
         UI = ui;
         GameHost.MainForm = this;
@@ -58,7 +67,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     /// <summary>Starts the game on a host.</summary>
     /// <param name="playIntro">True for the played game. A test or a fixture leaves the film out and starts
     /// on the title scene, whatever the settings say.</param>
-    public static MainForm Create(IDisplayHost host, string argument = "", bool mute = true, bool audioOutput = false, bool playIntro = false, Action<GameEngine>? engineCreated = null)
+    public static MainForm Create(IDisplayHost host, string argument = "", bool mute = true, bool audioOutput = false, bool playIntro = false, Action<GameEngine>? engineCreated = null, bool allowsResume = false)
     {
         Startup.InitializeAll();
         // The engine takes the input before the context exists, and the input reads the context at each choice.
@@ -74,7 +83,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             throw new InvalidDataException("The startup requires 77 data modules.");
         }
 
-        MainForm form = new(host, layouts: layouts, ui: ui, playsIntro: playIntro);
+        MainForm form = new(host, layouts: layouts, ui: ui, playsIntro: playIntro, allowsResume);
         try
         {
             form.Initialize(argument);
@@ -108,16 +117,72 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         if (_host is SdlDisplayHost window)
         {
             // A phone ends the game in the background without Dispose.
-            window.Suspending = SaveSettings;
+            window.Suspending = Suspend;
+            window.SessionEnded = () => IsClosed = true;
         }
 
         _ = Display.ActivateDisplayController(WinDisplayController);
         // The game reads its command line as a path on its own drive, so a host path becomes the file system's public path.
         FormShow(ExpandCommandLine(argument));
+        _resumeWritesAllowed = _allowsResume && argument.Length == 0;
+        OfferResume();
         // SDL drops a present made while the window is hidden. Show the window, then present the
         // cleared title-size frame, so nothing stretches a smaller image across the desktop.
         _host.Reveal();
         Display.PresentInitialFrame();
+    }
+
+    private void OfferResume()
+    {
+        if (!_resumeWritesAllowed)
+        {
+            return;
+        }
+
+        ResumeSaveInfo? resume;
+        try
+        {
+            resume = ResumeSave.Read(UI.Engine);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ConversionException or InvalidDataException)
+        {
+            HostLog.HostError(RtlHost.Logger, error: error, location: "MainForm.OfferResume");
+            LegacyApplication.ShowMessage(PortMessage.Translate(PortText.ResumeFailed));
+            return;
+        }
+        if (resume is null)
+        {
+            return;
+        }
+
+        _ownsResume = true;
+        _resumeWriteTime = RtlHost.Files.LastWriteTime(resume.LogicalPath);
+        ResumeSaveInfo chosen = resume;
+        foreach (DocumentKind kind in new[] { DocumentKind.Save, DocumentKind.CampaignSave })
+        {
+            string autosaveName = $"autosave{FileBoundary.WriteExtension(kind)}";
+            string autosavePath = $"{UI.Engine.StartupDirectory}Save\\{autosaveName}";
+            try
+            {
+                if (ResumeSave.ReadNamed(UI.Engine, logicalPath: autosavePath) is { } autosave
+                    && RtlHost.Files.LastWriteTime(autosave.LogicalPath) > RtlHost.Files.LastWriteTime(chosen.LogicalPath))
+                {
+                    chosen = autosave;
+                }
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ConversionException or InvalidDataException)
+            {
+                HostLog.HostError(RtlHost.Logger, error: error, location: "MainForm.OfferResume.Autosave");
+            }
+        }
+
+        string shownName = Path.GetFileName(chosen.RealFileName.Replace('\\', Path.DirectorySeparatorChar));
+        string question = PortMessage.Format(PortText.ResumeQuestion, arguments: [shownName, chosen.Day]);
+        UI.ConfirmationDialog.Confirm(PortMessage.Translate(PortText.ResumeTitle), text: question, onConfirmed: () =>
+        {
+            UI.FileDialogWindow.LastFileName = chosen.LogicalPath;
+            GameHost.DeferredSetupAction = DeferredSetupAction.OpenSelectedGame;
+        });
     }
 
     private void FormCreate()
@@ -814,6 +879,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         if (_host is SdlDisplayHost window)
         {
             window.Suspending = null;
+            window.SessionEnded = null;
         }
 
         SeatWatch?.Dispose();
@@ -824,10 +890,52 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         {
             SaveSettings();
         }
+        if (_ownsResume)
+        {
+            try
+            {
+                ResumeSave.InvalidateIfUnchanged(UI.Engine, expectedWriteTime: _resumeWriteTime);
+            }
+            catch (Exception error)
+            {
+                HostLog.HostError(RtlHost.Logger, error: error, location: "MainForm.Dispose.Resume");
+            }
+        }
         if (GameHost.MainForm == this)
         {
             GameHost.MainForm = null;
         }
+    }
+
+    private void Suspend()
+    {
+        SaveSettings();
+        if (!_resumeWritesAllowed)
+        {
+            return;
+        }
+
+        bool dialogOpen = General.HasModalWindow(UI.General) || UI.ProgressDialog.Window.Visible || UI.FileDialogWindow.Window.Visible;
+        if (!ResumeSave.CanWrite(UI.Engine, hasOpenDialog: dialogOpen))
+        {
+            ResumeSave.Reconcile(UI.Engine);
+            return;
+        }
+
+        StrategicMap map = UI.Engine.StrategicMap;
+        string identity = UI.Engine.Campaign is { } campaign ? ResumeGameState.IdentityOf(campaign) : ResumeGameState.IdentityOf(map);
+        (string Identity, int Day, PlayerId? Seat, int Token, int Random, bool Modified) fingerprint =
+            (identity, map.Day, map.SeatedPlayer, map.TokenManager.TokenExecutor.TokenCounter, UI.Engine.Random.Seed, Modified: map.Status.Contains(HexSpriteMapStatuses.Modified));
+        if (_lastSuspend == fingerprint && _lastSuspendPath is not null && File.Exists(_lastSuspendPath))
+        {
+            return;
+        }
+
+        ResumeSaveInfo written = ResumeSave.WriteSnapshot(UI.Engine);
+        _lastSuspend = fingerprint;
+        _lastSuspendPath = written.Path;
+        _resumeWriteTime = RtlHost.Files.LastWriteTime(written.LogicalPath);
+        _ownsResume = true;
     }
 
     // The settings that no dialog writes when it closes. The exit and the way to the background both save them here.

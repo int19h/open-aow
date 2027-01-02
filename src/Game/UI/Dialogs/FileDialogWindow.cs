@@ -134,7 +134,19 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // that game. A success closes it and starts the map that was read.
     public void LoadSelectedGame(string name)
     {
-        if (DocumentKind.CampaignSave.HasExtension(ExtractFileExt(name)))
+        bool resumeCampaign = false;
+        if (CompareText(ExtractFileName(name), ResumeSave.FileName) == 0)
+        {
+            try
+            {
+                resumeCampaign = ResumeSave.Read(UI.Engine)?.IsCampaign == true;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ConversionException or InvalidDataException)
+            {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+            }
+        }
+        if (DocumentKind.CampaignSave.HasExtension(ExtractFileExt(name)) || resumeCampaign)
         {
             if (UI.Engine.Demo)
             {
@@ -148,6 +160,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             }
 
             InstallPreparedCampaign(name);
+            ForgetOpenedResume(name);
             return;
         }
 
@@ -158,6 +171,15 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         }
 
         InstallPreparedMap(name);
+        ForgetOpenedResume(name);
+    }
+
+    private void ForgetOpenedResume(string name)
+    {
+        if (UI.Engine.StrategicMapOrNull is not null && CompareText(ExtractFileName(name), ResumeSave.FileName) == 0)
+        {
+            ResumeSave.Invalidate(UI.Engine);
+        }
     }
 
     private void PresentFileError(string text)
@@ -750,7 +772,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 {
                     string extension = LowerCase(ExtractFileExt(entry.Name));
                     bool isListed = ListsFile(Mode, isCampaign: UI.Engine.Campaign is not null, extension);
-                    if (isListed)
+                    if (isListed && (Mode != FileDialogMode.Save || CompareText(entry.Name, ResumeSave.FileName) != 0))
                     {
                         FileTime stamp = new()
                         {

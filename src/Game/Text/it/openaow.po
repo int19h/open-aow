@@ -927,3 +927,18 @@ msgstr "Schermata del titolo grande"
 #: AoW/TVideoDialog/LargeTitleCB
 msgid "In full screen, the title screen is as large as it fits. Otherwise it has the same scale as the game."
 msgstr "A schermo intero, la schermata del titolo è più grande possibile. Altrimenti usa la stessa scala del gioco."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.ResumeTitle
+msgid "Continue the last game?"
+msgstr "Continuare l’ultima partita?"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.ResumeQuestion
+msgid "The last session did not end normally. Continue %0:s from day %1:d?"
+msgstr "L’ultima sessione non si è conclusa normalmente. Continuare %0:s dal giorno %1:d?"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.ResumeFailed
+msgid "The saved session cannot be continued. The game returns to the title page."
+msgstr "La sessione salvata non può continuare. Il gioco torna alla schermata del titolo."
