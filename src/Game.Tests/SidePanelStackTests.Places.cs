@@ -21,18 +21,18 @@ public sealed class SidePanelPlaceTests : SidePanelTestBase
             ResizeWindow(form, displayHost, 734, 372);
             AssertStack(form, panels: [worldMap, events], openPanel: 1, width: WorldWidth);
             SwapFullScreen(form, displayHost);
-            AssertMoved();
+            AssertMoved(1_920, 1_080);
             SwapFullScreen(form, displayHost, windowWidth: 734, windowHeight: 372);
             AssertStack(form, panels: [worldMap, events], openPanel: 1, width: WorldWidth);
 
             // The window gets a larger image without full screen.
             ResizeWindow(form, displayHost, 640, 480);
-            AssertMoved();
+            AssertMoved(640, 480);
         }
 
-        void AssertMoved()
+        void AssertMoved(int expectedWidth, int expectedHeight)
         {
-            Assert.Equal((640, 480), (ui.General.Manager.WinWidth, ui.General.Manager.WinHeight));
+            Assert.Equal((expectedWidth, expectedHeight), (ui.General.Manager.WinWidth, ui.General.Manager.WinHeight));
             Assert.Equal((moved, true, false), (WindowPlace.Of(events), events.Visible, worldMap.Visible));
         }
     });
@@ -94,6 +94,8 @@ public sealed class SidePanelPlaceTests : SidePanelTestBase
             {
                 if (isFullScreen)
                 {
+                    displayHost.DesktopSize = (1_920, 1_440);
+                    displayHost.Scale = 3;
                     SwapFullScreen(form, displayHost);
                 }
                 else
@@ -174,8 +176,8 @@ public abstract partial class SidePanelTestBase
     {
         VideoDialog video = form.UI.VideoDialog;
         video.ShowModes();
-        // The window is the first entry of the list, and the sizes of the full screen follow.
-        video.DisplayModesList.Selected = isFullScreen ? 1 : 0;
+        video.FullscreenCheckBox.Checked = isFullScreen;
+        video.FullscreenCBChange(video.FullscreenCheckBox);
         video.ApplyBtnClick();
         video.Window.Visible = false;
         TitleSceneSizeTests.Step(form);

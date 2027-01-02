@@ -248,10 +248,29 @@ public sealed partial class GameSettings : DelphiRegistry
     // AoWReg.pas:368
     public void WriteDisplayHeight(int height) => Int32("Video", "Display Height", ref height, mode: ReadWriteMode.Write);
 
+    /// <summary>The stored whole scale, or null when an old settings file has only a display size.</summary>
+    public int? ReadDisplayScale()
+    {
+        int? result = null;
+        if (OpenKey(@"\Software\Triumph Studios\Age of Wonders\Video", create: true))
+        {
+            if (ValueExists("Scale"))
+            {
+                result = ReadInteger("Scale");
+            }
+
+            CloseKey();
+        }
+
+        return result;
+    }
+
+    public void WriteDisplayScale(int scale) => Int32("Video", "Scale", ref scale, mode: ReadWriteMode.Write);
+
     // AoWReg.pas:384
     public bool ReadAllowResolutionSwitches()
     {
-        bool result = false;
+        bool result = true;
         Boolean("Video", name: "Allow Resolution Switches", value: ref result, mode: ReadWriteMode.Read);
         return result;
     }

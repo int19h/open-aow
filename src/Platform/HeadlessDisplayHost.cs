@@ -10,9 +10,52 @@ namespace Aow.Platform;
 public sealed class HeadlessDisplayHost(string directory, int width = 640, int height = 480, long captureFrame = 0) : IDisplayHost
 {
     private (int Width, int Height)? _desktopSize;
+    private (int Width, int Height)? _outputSize;
     private readonly List<PresentedView> _presented = [];
 
     public (int Width, int Height) ClientSize { get; private set; } = (width, height);
+
+    private int AppliedScale { get; set; } = 1;
+
+    public (int Width, int Height) OutputSize
+    {
+        get => _outputSize ?? (Fullscreen ? DesktopSize : ClientSize);
+        set
+        {
+            _outputSize = value;
+            FitWindowToOutput();
+        }
+    }
+
+    public int Scale
+    {
+        get => AppliedScale;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, other: 1);
+            RequestedScale = value;
+            FitWindowToOutput();
+        }
+    }
+
+    public int RequestedScale { get; private set; } = 1;
+
+    private void FitWindowToOutput()
+    {
+        if (_outputSize is not { } output)
+        {
+            AppliedScale = RequestedScale;
+            return;
+        }
+
+        AppliedScale = VideoScale.Fit(RequestedScale, output.Width, output.Height, MinimumImage.Width, MinimumImage.Height);
+        if (!Fullscreen)
+        {
+            ClientSize = (Math.Max(MinimumImage.Width, output.Width / AppliedScale), Math.Max(MinimumImage.Height, output.Height / AppliedScale));
+        }
+    }
+
+    public FullscreenCapability FullscreenCapability { get; init; } = FullscreenCapability.Changeable;
 
     /// <summary>The desktop the full screen letterbox is fitted to. Unset, it follows the client, as the interface default does. A test sets it after construction when the desktop changes.</summary>
     public (int Width, int Height) DesktopSize
@@ -68,12 +111,12 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
         }
 
         // Read the output before the present stores the image size as the client. Full screen fits
-        // the desktop. A window that holds the image uses scale 1, centered, the same rule as SDL.
-        (int outputWidth, int outputHeight) = Fullscreen ? DesktopSize : ClientSize;
-        bool isScaledToFit = Fullscreen || outputWidth < surface.Width || outputHeight < surface.Height;
+        // the desktop. A window that holds the image uses the fitted scale, centered as SDL does.
+        (int outputWidth, int outputHeight) = OutputSize;
+        bool isScaledToFit = Fullscreen || outputWidth < surface.Width * Scale || outputHeight < surface.Height * Scale;
         DisplayViewport viewport = isScaledToFit
             ? DisplayViewport.Fit(surface.Width, surface.Height, outputWidth, outputHeight)
-            : new(surface.Width, surface.Height, Scale: 1, Left: (outputWidth - surface.Width) / 2, Top: (outputHeight - surface.Height) / 2, OutputWidth: outputWidth, OutputHeight: outputHeight);
+            : new(surface.Width, surface.Height, Scale: Scale, Left: (outputWidth - (surface.Width * Scale)) / 2, Top: (outputHeight - (surface.Height * Scale)) / 2, OutputWidth: outputWidth, OutputHeight: outputHeight);
         _presented.Add(new PresentedView(surface.Width, SourceHeight: surface.Height, Scale: viewport.Scale, Left: viewport.Left, Top: viewport.Top, OutputWidth: viewport.OutputWidth, OutputHeight: viewport.OutputHeight));
 
         ClientSize = (surface.Width, surface.Height);

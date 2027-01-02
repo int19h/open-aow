@@ -80,13 +80,14 @@ transpiled code, and the setting stays writable for a user who keeps data elsewh
 
 ## 3. Window, presenter and input
 
-The window is created at the minimum image, 640 by 480 game pixels by default, times the scale the
-run took (`graphics.md` 7.4),
-title from `Application.Title`, resizable, with `SDL_WINDOW_HIGH_PIXEL_DENSITY` on so that the scale
-counts real pixels. A resize changes the game's resolution, never the scale. `IDisplayHost`
-(`graphics.md` section 8) is implemented over an `SDL_Renderer` with a streaming
-XRGB8888 texture, expanded from the 555 frame. `Present` uploads and draws. `ClientSize` reports the window's
-size in pixels divided by the scale when windowed, and the image size in full screen.
+The window is created at the minimum image times the fitted scale (`graphics.md` 7.4), with the
+title from `Application.Title`, resizable, and with `SDL_WINDOW_HIGH_PIXEL_DENSITY` on so that the
+scale counts real pixels. The desktop minimum is 640 by 480, and phones and tablets share 640 by
+320. A resize changes the game's resolution and fits the preferred scale to the output, restoring
+that scale when room returns. `IDisplayHost` (`graphics.md` section 8) is implemented over an
+`SDL_Renderer` with a streaming XRGB8888 texture, expanded from the 555 frame. `Present` uploads
+and draws. `ClientSize` reports the window's size in pixels divided by the fitted scale when
+windowed, and the image size in full screen.
 `PointerPosition` maps the pointer through the scale and the margin around the image, a margin point
 to the nearest edge pixel (`graphics.md` 7.4). `HasFocus` is the keyboard focus flag.
 `ShowSystemCursor` toggles `SDL_ShowCursor`.
@@ -137,13 +138,15 @@ and one at each audio output.
 
 `--fullscreen` forces full screen for that run and `--windowed` forces a window. With neither
 flag the saved `Display Mode` decides (section 8). The two flags together are refused. The
-process prints the usage text and exits with code 1.
+process prints the usage text and exits with code 1. `--scale` likewise overrides `Video/Scale`
+for one run. Without a stored scale the desktop starts at 1 and a phone or tablet starts at its
+screen density. Applying the video dialog stores scale and mode. Alt+Enter stores only the mode.
 
 `--min-size WIDTHxHEIGHT` sets the minimum image, and `--target-device NAME` sets the defaults of
 `--min-size`, `--scale` and the display mode from the table in `TargetDevice.All` (issue 663). An
-explicit switch wins over the device. `--min-size` takes 320x200 to 16384x16384. The mode of a device counts as forced for that run, as
-`--windowed` does. An unknown name or a malformed size prints the reason and the usage text, and
-the process exits with code 1.
+explicit switch wins over the device. `--min-size` takes 320x200 to 16384x16384. The scale and
+mode of a device count as forced for that run. An unknown name or a malformed size prints the
+reason and the usage text, and the process exits with code 1.
 
 `Present` waits for the vertical blank (`SDL_SetRenderVSync` with interval 1), so a scrolled frame
 never tears. The game's limiter (`graphics.md` 7.2) keeps its 33 ms target, which is two refreshes
@@ -568,7 +571,7 @@ Saves, maps, campaigns, the scenario set and the user lists pass through the gam
 | section | values |
 |---|---|
 | `General` | `Debug Mode`, `Skip Intro`, `Auto Save`, `Auto Debug Save`, `Fast Movement Enabled`, `Log Token Events`, `Language`, `Language Tag` (of the port, `texts.md` section 5), `Root Directory`, `Startup Directory`, `Serial number`, `D`, and the binary blocks `Classic Window Popup Events`, `Simultaneous Window Popup Events`, `Combat Resolve Mode`, `Movement Speed`; plus the generic indexed stores `General\rectangles`, `booleans`, `strings`, `integers` used by the window layout and the multiplayer names |
-| `Video` | `Display Mode`, `Display Width`, `Display Height`, `Allow Resolution Switches`, `Shadows Enabled`, `Surface In VMem` |
+| `Video` | `Scale`, `Display Mode`, legacy `Display Width`, `Display Height`, legacy `Allow Resolution Switches`, `Shadows Enabled`, `Surface In VMem` |
 | `Sound` | `Sound Quality`, `Music Volume`, `Sfx Volume`, `Music Enabled`, `Sound Effects Enabled`, `Use DirectSound` |
 | `Workspace` | `Detail Level`, `Main Window State`, `Main Window Position`, `Map Window Position` |
 | `Email` | `SMTP Server`, `POP3 Server`, `POP3 UserName`, `POP3 Password`, `Local Email Address`, `Attachment Directory`, `Check Email Frequency` |
@@ -578,14 +581,15 @@ value's kind (integer, boolean, string, rectangle, bytes). A rectangle that is n
 is refused with the other bad settings, so a later write does not throw. A missing value reads as
 the original's default, which the transpiled getters supply. `AssociateMapFiles` (file association under
 `\Software\Classes`), `RegisterDPlayLobbyServer` and `GetDeveloper`'s GUID key are no-ops.
-`Display Mode` 1 maps to the fullscreen flag, `Use DirectSound` is read and ignored. A mode forced
-by `--fullscreen` or `--windowed` applies to that run. A forced run that the player does not touch
-writes neither the mode nor the size at exit. Alt+Enter and Apply in the video options are the player
-choosing a mode, the mode already on screen included, and that run writes the mode and the size.
-A run with neither flag writes the mode and the size at exit. The dialogs write their
-values when the player confirms them. The volumes, the sound quality, the sound switches, the window
-layout, the main window state, the multiplayer name and address, and the mode and size of the display
-wait for the exit. `MainForm.SaveSettings` writes them all. The exit calls it, and so does the way to
+`Display Mode` 1 maps to the fullscreen flag, `Use DirectSound` is read and ignored. `Scale` is the
+preferred whole scale of issue 815. Legacy width and height migrate to it as `graphics.md` section
+7.4 says, and the old resolution switch remains readable. A mode forced by `--fullscreen` or
+`--windowed`, and a scale forced by `--scale` or `--target-device`, apply to that run. A forced value
+that the player does not touch is not written at exit. Alt+Enter writes the mode. Apply in the video
+options writes both mode and scale. A run without those switches writes both at exit. The dialogs
+write their values when the player confirms them. The volumes, the sound quality, the sound switches,
+the window layout, the main window state, the multiplayer name and address, and the mode and scale
+of the display wait for the exit. `MainForm.SaveSettings` writes them all. The exit calls it, and so does the way to
 the background, because a phone ends an application there without an exit (`deviations.md`
 section 324). `Video/VSync`
 is the port's own setting, absent from the original: missing or nonzero means vsync on (section 3).

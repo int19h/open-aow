@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Reflection;
 using Aow.Game.Draw.Images;
+using Aow.Game.Host;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
@@ -126,6 +127,34 @@ public sealed class FormListPicture780Tests(ITestOutputHelper output)
             WindowLayoutCheck.Draw(form, pictureName: $"menu-{menu.Name}-{tag}");
             NoteMenu(menu, clipped);
             menu.Visible = false;
+        }
+    }
+
+    [InstalledFact]
+    public void VideoDialogFitsEveryLanguageAtDesktopAndPhoneSizes()
+    {
+        foreach (GameSettings.Language language in new[]
+        {
+            GameSettings.Language.English,
+            GameSettings.Language.German,
+            GameSettings.Language.French,
+            GameSettings.Language.Italian,
+            GameSettings.Language.Spanish,
+        })
+        {
+            string tag = language.ToString().ToLowerInvariant();
+            TitleSceneSizeTests.Boot(fullscreen: false, 1_920, 1_080, outputSize: (640, 480), language: language, body: (form, _) =>
+            {
+                form.UI.VideoDialog.ShowModes();
+                WindowLayoutCheck.Draw(form, pictureName: $"video-desktop-{tag}");
+            });
+            TitleSceneSizeTests.Boot(fullscreen: false, 2_556, 1_179, outputSize: (2_556, 1_179), storedScale: 3,
+                minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight), capability: FullscreenCapability.Hidden, language: language,
+                body: (form, _) =>
+                {
+                    form.UI.VideoDialog.ShowModes();
+                    WindowLayoutCheck.Draw(form, pictureName: $"video-phone-{tag}");
+                });
         }
     }
 

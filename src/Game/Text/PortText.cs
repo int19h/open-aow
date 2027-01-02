@@ -14,6 +14,10 @@ internal static class PortText
     internal const string PreviousGroundItems = "Shows the previous items on the ground.";
     internal const string NextGroundItems = "Shows the next items on the ground.";
 
+    // VideoDialog, a whole scale and its effective picture, with an optional Current suffix.
+    internal const string VideoScale = "%0:dx (%1:dx%2:d)";
+    internal const string VideoScaleCurrent = "%0:dx (%1:dx%2:d) (%3:s)";
+
     // Its translation is the name of the language in the language itself.
     internal const string LanguageName = "English";
     internal const string Language = "Language";

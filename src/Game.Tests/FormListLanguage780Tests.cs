@@ -385,6 +385,30 @@ public sealed class FormListLanguage780Tests
                 5 => "Muestra los elementos siguientes en el suelo.",
                 _ => source,
             },
+            ("TVideoDialog", "ResSwLbl", "Full Screen") => column switch
+            {
+                2 => "Vollbild",
+                3 => "Plein écran",
+                4 => "Schermo intero",
+                5 => "Pantalla completa",
+                _ => source,
+            },
+            ("TVideoDialog", "VideoLbl", "Scaling") => column switch
+            {
+                2 => "Skalierung",
+                3 => "Mise à l’échelle",
+                4 => "Ridimensionamento",
+                5 => "Escalado",
+                _ => source,
+            },
+            ("TVideoDialog", "ResCB", "Shows the game on the whole desktop instead of in a window.") => column switch
+            {
+                2 => "Zeigt das Spiel auf dem gesamten Desktop statt in einem Fenster.",
+                3 => "Affiche le jeu sur tout le bureau au lieu d’une fenêtre.",
+                4 => "Mostra il gioco sull’intero desktop invece che in una finestra.",
+                5 => "Muestra el juego en todo el escritorio en lugar de en una ventana.",
+                _ => source,
+            },
             _ => null,
         };
 

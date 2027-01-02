@@ -1,3 +1,4 @@
+using Aow.Game.Host;
 using Aow.Platform;
 using Aow.Platform.Import;
 using Aow.Platform.Logging;
@@ -64,7 +65,7 @@ internal static class GameStart
             _ = SDL_SetHint("SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight");
             // Without this, Back ends the activity in the middle of a game.
             _ = SDL_SetHint("SDL_ANDROID_TRAP_BACK_BUTTON", "1");
-            using SdlHost host = SdlHost.ForPlayer(game, userDirectory: user, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, playerSeesFiles: RtlHost.PlayerSeesFiles, minimumImage: (640, 320));
+            using SdlHost host = SdlHost.ForPlayer(game, userDirectory: user, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, playerSeesFiles: RtlHost.PlayerSeesFiles, minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight));
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, mute: false, audioOutput: true, playIntro: true);
             // Create presents the first frame. A game file that did not read stops here, before the loop.
