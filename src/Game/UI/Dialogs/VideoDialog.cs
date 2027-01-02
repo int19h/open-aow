@@ -178,10 +178,15 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
+        if (SelectedScale() is int visibleScale && visibleScale != _shownScale)
+        {
+            _pickedScale = visibleScale;
+        }
+
         IDisplayHost host = form.Display.Host;
         bool pendingFullscreen = PendingFullscreen();
-        bool scaleChanged = selectedScale != host.RequestedScale;
-        bool modeChanged = pendingFullscreen != host.FullscreenForDialog;
+        bool scaleChanged = _pickedScale is int pickedScale && pickedScale == selectedScale && selectedScale != host.RequestedScale;
+        bool modeChanged = _pendingFullscreen is bool pendingMode && pendingMode != host.FullscreenForDialog;
         bool largeTitleChanged = _largeTitlePick is bool largeTitle && largeTitle != LargeTitleScreen;
         if (!scaleChanged && !modeChanged && !largeTitleChanged)
         {
@@ -203,6 +208,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         if (largeTitleChanged)
         {
             LargeTitleScreen = _largeTitlePick!.Value;
+            host.NoteLargeTitleChosenByPlayer();
             if (_isTitleScene && host.Fullscreen)
             {
                 ModeChanged = true;
