@@ -240,11 +240,11 @@ public sealed class SidePanelStackTests : SidePanelTestBase
             TitleSceneSizeTests.Step(form);
             AssertStack(form, panels: [worldMap, events], openPanel: 0, width: WorldWidth);
 
-            // A desktop window that the player drags passes through many sizes. On each full one the game hides the party.
+            // A desktop window that the player drags passes through many sizes. The party stays on each of them (issue 824).
             WindowLayoutCheck.Resize(form, 800, 600);
             SelectArmy(form, army);
             WindowLayoutCheck.Resize(form, 700, 500);
-            Assert.False(party.Visible);
+            Assert.True(party.Visible);
             WindowLayoutCheck.Resize(form, width, height);
             AssertStack(form, panels: [worldMap, party, events], openPanel: 1, width: WorldWidth);
 
@@ -330,7 +330,7 @@ public sealed class SidePanelStackTests : SidePanelTestBase
             TitleSceneSizeTests.Step(form);
             Assert.True(unit.Visible);
             WindowLayoutCheck.Resize(form, 700, 500);
-            Assert.False(unit.Visible);
+            Assert.True(unit.Visible);
             WindowLayoutCheck.Resize(form, width, height);
             AssertStack(form, panels: [battleMap, unit], openPanel: 1, width: BattleWidth);
 
@@ -488,13 +488,11 @@ public sealed class SidePanelStackTests : SidePanelTestBase
             AssertNewest();
         }
 
-        // A full image keeps the first row and not the last one, as the original does.
+        // A full image does so too (issue 824).
         WindowLayoutCheck.Resize(form, 800, 600);
         AssertNewest();
-        int first = list.ListOffset;
         WindowLayoutCheck.Resize(form, 640, 480);
-        Assert.Equal(first, list.ListOffset);
-        Assert.True(first + list.VisibleRows < list.Items.Count);
+        AssertNewest();
 
         void AssertNewest()
         {
@@ -566,6 +564,8 @@ public sealed class SidePanelStackTests : SidePanelTestBase
         Assert.True(ui.TaskBar.PartyButton.Visible);
         Drag(form, panel: events, byX: -60, byY: -40);
         events.WinHeight += 24;
+        // The window tells in this way that the player changed its size.
+        events.RaisePlacedByPlayer();
         TitleSceneSizeTests.Step(form);
         WindowPlace moved = WindowPlace.Of(events);
         Assert.Equal((60, 88), (moved.RightOffset, moved.BottomOffset));

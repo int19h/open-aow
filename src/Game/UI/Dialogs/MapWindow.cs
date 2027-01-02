@@ -9,6 +9,7 @@ using Aow.Game.UI.Grids;
 using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -46,7 +47,14 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
         => (MainWindow.Alignment.AlignWidth, new Rect(MainWindow.Alignment.LeftOffset, MainWindow.Alignment.TopOffset, MainWindow.WinWidth, MainWindow.WinHeight));
 
     // The end of a battle that the closed world ended shows the world again, after the windows let go of it.
-    internal override void ForgetWorld() => MapViewer.HexSpriteMap = null;
+    internal override void ForgetWorld()
+    {
+        MapViewer.HexSpriteMap = null;
+        _drawnImage = null;
+    }
+
+    // The size of the image when the map was drawn last. Without one the next world takes its first view as it is.
+    private (int Width, int Height)? _drawnImage;
 
     // AOWMWindow.pas:61
     public bool InsideMap(int x, int y) => x > MainWindow.WinLeft + MapBorder && x < MainWindow.WinLeft + MainWindow.WinWidth - MapBorder && y > MainWindow.WinTop + MapBorder && y < MainWindow.WinTop + MainWindow.WinHeight - MapBorder;
@@ -163,8 +171,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     {
         if (UI.Engine.StrategicMapOrNull is not null)
         {
-            MapViewer.SceneWidth = MainWindow.WinWidth - (2 * MapBorder);
-            MapViewer.SceneHeight = MainWindow.WinHeight - (2 * MapBorder);
+            FitScene();
             if (MainWindow.DoubleBuffered)
             {
                 // The window makes its back surface before it draws.
@@ -176,6 +183,26 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
                 MapViewer.ShowScene(x + MapBorder, y + MapBorder, surface: surface!);
             }
         }
+    }
+
+    // A window that opens or closes below the map leaves the first pixel of the scene where it is, as in the original.
+    // An image of another size keeps the middle (deviations.md section 380).
+    private void FitScene()
+    {
+        int sceneWidth = MainWindow.WinWidth - (2 * MapBorder);
+        int sceneHeight = MainWindow.WinHeight - (2 * MapBorder);
+        (int Width, int Height) image = (MainWindow.WindowManager.WinWidth, MainWindow.WindowManager.WinHeight);
+        if (!GateSwitches.EmulateOriginalBugs && _drawnImage is { } drawnImage && drawnImage != image)
+        {
+            MapViewer.ResizeScene(sceneWidth, sceneHeight);
+        }
+        else
+        {
+            MapViewer.SceneWidth = sceneWidth;
+            MapViewer.SceneHeight = sceneHeight;
+        }
+
+        _drawnImage = image;
     }
 
     // AOWMWindow.pas:163

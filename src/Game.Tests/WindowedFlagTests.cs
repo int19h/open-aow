@@ -183,7 +183,7 @@ public sealed partial class WindowedFlagRunTests
         LegacyWindow(800, 600, expectedWidth: 800, expectedHeight: 600, damagedScale: true);
     }
 
-    private static void LegacyWindow(int? width, int? height, int expectedWidth, int expectedHeight, bool damagedScale = false)
+    private static unsafe void LegacyWindow(int? width, int? height, int expectedWidth, int expectedHeight, bool damagedScale = false)
     {
         DirectoryInfo user = Directory.CreateTempSubdirectory("openaow-815-window-legacy-");
         try
@@ -197,6 +197,8 @@ public sealed partial class WindowedFlagRunTests
             using SdlHost host = new(InstalledSave.Root, userDirectory: user.FullName, scale: 1, fullscreen: null, hidden: true, dialogs: new QuietDialogs(), vsync: false);
             Assert.False(host.Display.Fullscreen);
             Assert.Equal(1, host.Display.RequestedScale);
+            // X11 answers a new size only after the window system has applied it.
+            _ = SDL_SyncWindow(SdlWindow());
             Assert.Equal((expectedWidth, expectedHeight), host.Display.ClientSize);
         }
         finally
@@ -217,22 +219,28 @@ public sealed partial class WindowedFlagRunTests
 
     [InstalledManifestWindowFact]
     public async Task AForcedScaleStaysUnlessThePlayerApplies()
-        => await Isolate(nameof(AForcedScaleStaysUnlessThePlayerApplies), () =>
+    {
+        int expectedStored = 0;
+        await Isolate(nameof(AForcedScaleStaysUnlessThePlayerApplies), () =>
         {
             RunFold(name: "forced-scale", fullscreen: false, savedMode: 0, width: null, height: null, play: null,
                 check: directory => Assert.Equal(3, Assert.IsType<int>(ReadSetting(directory, key: "Video/Scale"))),
                 displayModeForced: true, scale: 2, scaleForced: true, savedScale: 3);
             RunFold(name: "chosen-scale", fullscreen: false, savedMode: 0, width: null, height: null,
-                play: (form, _) =>
+                play: (form, host) =>
                 {
                     VideoDialog video = form.UI.VideoDialog;
                     video.ShowModes();
+                    bool picked = video.DisplayModesList.Selected != 0;
+                    expectedStored = picked ? 1 : 3;
                     video.DisplayModesList.Selected = 0;
                     video.ApplyBtnClick();
+                    Assert.Equal(picked ? 1 : 2, host.Display.RequestedScale);
                 },
-                check: directory => Assert.Equal(1, Assert.IsType<int>(ReadSetting(directory, key: "Video/Scale"))),
+                check: directory => Assert.Equal(expectedStored, Assert.IsType<int>(ReadSetting(directory, key: "Video/Scale"))),
                 displayModeForced: true, scale: 2, scaleForced: true, savedScale: 3);
         });
+    }
 
     [InstalledManifestWindowFact]
     public async Task AnUnforcedRunWithoutAScaleChoiceStoresNoScale()
@@ -289,7 +297,7 @@ public sealed partial class WindowedFlagRunTests
             savedMode: 0,
             width: 640,
             height: 480,
-            play: (form, host) => applied = ApplyDifferentFullScreenSize(form, host),
+            play: (form, host) => applied = ApplyFullScreenScale(form, host),
             check: directory =>
             {
                 Assert.Equal(0, ReadDisplayMode(directory));
@@ -460,16 +468,19 @@ public sealed partial class WindowedFlagRunTests
         }
     }
 
-    private static int ApplyDifferentFullScreenSize(MainForm form, SdlHost host)
+    private static int ApplyFullScreenScale(MainForm form, SdlHost host)
     {
         VideoDialog video = form.UI.VideoDialog;
         video.ShowModes();
-        int selected = video.DisplayModesList.Items.Count > 1 ? 1 : 0;
+        int current = host.Display.Scale - 1;
+        int selected = video.DisplayModesList.Items.Count > 1 && current == 0 ? 1 : 0;
+        int expectedRequest = selected == current ? host.Display.RequestedScale : selected + 1;
         video.DisplayModesList.Selected = selected;
         video.ApplyBtnClick();
         form.Run((int)form.Display.PresentedFrames + 2);
         Assert.True(host.Display.Fullscreen);
-        Assert.Equal(selected + 1, host.Display.RequestedScale);
+        Assert.Equal(selected + 1, host.Display.Scale);
+        Assert.Equal(expectedRequest, host.Display.RequestedScale);
         return host.Display.RequestedScale;
     }
 

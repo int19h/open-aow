@@ -25,9 +25,7 @@ public sealed class FreeWindow
         _isFixedOnSmallImage = isFixedOnSmallImage;
         _height = height;
 
-        // Only the mouse and the finger of the player raise these two. A window that the game fits into the image does not.
-        window.Changed += (_, _) => NotePlace();
-        window.Resized += (_, _) => NotePlace();
+        window.PlacedByPlayer += (_, _) => NotePlace();
     }
 
     /// <summary>

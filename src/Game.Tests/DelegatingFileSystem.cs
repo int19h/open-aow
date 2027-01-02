@@ -16,7 +16,7 @@ internal class DelegatingFileSystem(IFileSystem inner) : IFileSystem
 
     public string ExtractRelativePath(string baseFile, string destination) => Inner.ExtractRelativePath(baseFile, destination: destination);
 
-    public bool SetCurrentDirectory(string path) => Inner.SetCurrentDirectory(path);
+    public virtual bool SetCurrentDirectory(string path) => Inner.SetCurrentDirectory(path);
 
     public string ExpandPath(string path) => Inner.ExpandPath(path);
 

@@ -542,7 +542,7 @@ public sealed class SmallCampaignPagesTests
         Steps(form, count: 1);
     }
 
-    private static FactionSelectionWindow OpenFactions(MainForm form)
+    internal static FactionSelectionWindow OpenFactions(MainForm form)
     {
         TitleSceneSizeTests.Step(form);
         form.UI.TitleScene.HideScene();

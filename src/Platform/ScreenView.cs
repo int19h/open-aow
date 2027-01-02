@@ -19,6 +19,8 @@ public sealed class ScreenView
     private float _panX, _panY;
     private (float X, float Y, float Span) _applied;
     private bool _pinching;
+    // The viewport that the offsets belong to.
+    private DisplayViewport? _placed;
 
     public float Zoom { get; private set; } = 1;
 
@@ -175,13 +177,42 @@ public sealed class ScreenView
     /// <summary>The glass row of an image row.</summary>
     public float GlassRow(int row, DisplayViewport viewport) => ((viewport.Top + (row * viewport.Scale)) * Zoom) + _offsetY;
 
-    /// <summary>The image's place on the glass.</summary>
+    /// <summary>
+    /// Moves the view to glass or an image of another size. The image point in the middle of the glass stays there. It
+    /// counts from the middle of the image, because the map keeps its middle too.
+    /// </summary>
+    public void Follow(DisplayViewport viewport)
+    {
+        (_offsetX, _offsetY) = OffsetsOn(viewport);
+        _placed = viewport;
+    }
+
+    /// <summary>The image's place on the glass. On another viewport it is the place after <see cref="Follow"/>, and the view stays.</summary>
     public (float X, float Y, float Width, float Height) Place(DisplayViewport viewport)
     {
-        Clamp(viewport);
-        return ((viewport.Left * Zoom) + _offsetX, (viewport.Top * Zoom) + _offsetY - _lift,
+        (float offsetX, float offsetY) = OffsetsOn(viewport);
+        return ((viewport.Left * Zoom) + offsetX, (viewport.Top * Zoom) + offsetY - _lift,
             viewport.Width * viewport.Scale * Zoom, viewport.Height * viewport.Scale * Zoom);
     }
+
+    private (float X, float Y) OffsetsOn(DisplayViewport viewport)
+    {
+        (float x, float y) = (_offsetX, _offsetY);
+        if (_placed is { } placed && placed != viewport && Zoom > 1)
+        {
+            (float oldX, float oldY) = MiddleOffset(placed);
+            (float newX, float newY) = MiddleOffset(viewport);
+            float scale = (float)viewport.Scale / placed.Scale;
+            (x, y) = (newX + ((x - oldX) * scale), newY + ((y - oldY) * scale));
+        }
+
+        return Clamped(x, y, viewport);
+    }
+
+    // The offsets that show the middle of the image in the middle of the glass.
+    private (float X, float Y) MiddleOffset(DisplayViewport viewport)
+        => ((viewport.OutputWidth / 2f) - ((viewport.Left + (viewport.Width * viewport.Scale / 2f)) * Zoom),
+            (viewport.OutputHeight / 2f) - ((viewport.Top + (viewport.Height * viewport.Scale / 2f)) * Zoom));
 
     private (float X, float Y, float Span) Pair()
     {
@@ -191,11 +222,11 @@ public sealed class ScreenView
     }
 
     // The image covers the glass where it is large enough, and is centered where it is not.
-    private void Clamp(DisplayViewport viewport)
-    {
-        _offsetX = ClampAxis(_offsetX, start: viewport.Left, length: viewport.Width * viewport.Scale, glass: viewport.OutputWidth);
-        _offsetY = ClampAxis(_offsetY, start: viewport.Top, length: viewport.Height * viewport.Scale, glass: viewport.OutputHeight);
-    }
+    private void Clamp(DisplayViewport viewport) => (_offsetX, _offsetY) = Clamped(_offsetX, _offsetY, viewport);
+
+    private (float X, float Y) Clamped(float x, float y, DisplayViewport viewport)
+        => (ClampAxis(x, start: viewport.Left, length: viewport.Width * viewport.Scale, glass: viewport.OutputWidth),
+            ClampAxis(y, start: viewport.Top, length: viewport.Height * viewport.Scale, glass: viewport.OutputHeight));
 
     private float ClampAxis(float offset, int start, int length, int glass)
     {

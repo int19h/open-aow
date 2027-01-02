@@ -105,21 +105,6 @@ public sealed class SidePanelStack
         }
     }
 
-    /// <summary>Begins a reset of the layout. The places that the player chose on a full image stay in mind.</summary>
-    public void BeginReset()
-    {
-        FollowImage();
-        if (IsActive)
-        {
-            return;
-        }
-
-        foreach (SidePanel panel in Panels)
-        {
-            panel.BeginReset();
-        }
-    }
-
     /// <summary>
     /// Ends a reset of the layout, which gave every window the first place for this image. On a full image the windows
     /// return to the places that the player chose, and a window that the player closed stays closed.
@@ -140,13 +125,11 @@ public sealed class SidePanelStack
                 continue;
             }
 
-            if (_isReturning)
+            bool isVisible = _isReturning ? panel.HasContent && panel.IsFullVisible : panel.Window.Visible && !panel.IsClosedByPlayer;
+            // A window that gets the same value again goes in front of the others.
+            if (panel.Window.Visible != isVisible)
             {
-                panel.Window.Visible = panel.HasContent && panel.IsFullVisible;
-            }
-            else if (panel.IsClosedByPlayer)
-            {
-                panel.Window.Visible = false;
+                panel.Window.Visible = isVisible;
             }
         }
     }

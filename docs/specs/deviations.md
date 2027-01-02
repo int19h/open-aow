@@ -3731,7 +3731,7 @@ For values and lists, as elsewhere, two nearby taps within 500 ms form a pair. T
 
 The places and the unit window keep this layout down to 320 rows, the lowest image of the Android host. The picture of a place gives these rows too. The ornament in front of the picture of a city ends behind the panel then.
 
-The two new tabs use the translations of the port (section 361). A new size of the image closes the unit window, as in the original (`ResetLayout`). The end of a target selection opens it again without `ShowUnit`, and an item in the hand of the player is still there then.
+The two new tabs use the translations of the port (section 361). A new size of the image leaves the unit window open with its tab (section 380). The end of a target selection opens it again without `ShowUnit`, and an item in the hand of the player is still there then.
 
 | layer | handling |
 |---|---|
@@ -4130,17 +4130,17 @@ There is no emulation switch. English has the same texts and pixels as before, e
 
 **Original.** `TGeneral.SaveLayout` writes the places of the windows to the registry at the end and when a game closes (`AoWWinMan.pas:829`), and `RestoreWindowLayout` reads them at the start (`AoWWinMan.pas:613`). Then the display becomes active, its back surface gets its size, and `DisplayResizeBackSurface` resets the layout for it (`AoWUnit.pas:377`). So the saved places are lost at every start, although the original reads them. The registry also gets the first layout of every panel that the player left alone. The original does not save that a panel is minimized or closed. A new game, a battle and the turn of another seated player show the panels again. The Magic window notes a new place only when its size changes (`MagicWin.txt`).
 
-**Port.** A reset of the layout that the player did not ask for ends with the places of the player. This is true for World Map, Party, Structure, Events, Battle Map, the Unit panel of a battle, and the windows Unit, Realm, Magic and Chat. A place that does not fit the image moves and shrinks until the whole window is on it. The registry keeps the place as the player chose it, so a larger image gives it back whole. When the player moves the window or changes its size on the smaller image, the new place counts, also on a small image and after a restart there. A move that the game makes to fit the image does not count. The small layouts of the side panels and of Unit fix their places, so the player moves only Realm, Magic and Chat there. Magic notes every move.
+**Port.** A reset of the layout that the player did not ask for ends with the places of the player. This is true for World Map, Party, Structure, Events, Battle Map, the Unit panel of a battle, and the windows Unit, Realm, Magic and Chat. A place that does not fit the image moves and shrinks until the whole window is on it. The registry keeps the place as the player chose it, so a larger image gives it back whole. When the player moves the window or changes its size on the smaller image, the new place counts, also on a small image and after a restart there. A move that the game makes to fit the image does not count. Only a drag or a pull with the mouse or a finger that changes the place is a choice (`Window.PlacedByPlayer`, issue 824). A window takes its smallest and its largest size, its alignment and the edge of the image itself, and the Party panel is cut to 400 by 432 pixels on an image with 1347 rows or more. The small layouts of the side panels and of Unit fix their places, so the player moves only Realm, Magic and Chat there. Magic notes every move.
 
 World Map, Events and Battle Map stay closed when the player closed or minimized them, in the next game, the next battle and the next run, until the player opens them. There are two ways: their button in the bottom bar on a full image, and a press on their title bar in the stack on a small one (section 353). A panel that the stack opens by itself stays closed for the next full image. The game opens the other panels at each selection as before. "Reset Layout" in the settings menu forgets the places and the closed state.
 
-The registry holds zeros for a panel without a choice of the player, and the setting `Panel Places Are Chosen` says so. Without this setting the places come from an older version or from the original. When two or more of the six panels have exactly the first layout of one image height, they are no choices, and the panels with another place are. A single match counts as a choice. So an older choice gets lost when two panels lie by hand exactly as in one first layout, and a single panel that the player left alone keeps the first layout of its old image.
+The registry holds zeros for a panel without a choice of the player, and the setting `Panel Places Are Chosen` says so. Without this setting the places come from an older version or from the original. When two or more of the six panels have exactly the first layout of one image height, whole or cut to their largest size, they are no choices, and the panels with another place are. A single match counts as a choice. So an older choice gets lost when two panels lie by hand exactly as in one first layout, and a single panel that the player left alone keeps the first layout of its old image.
 
 The places of the map window in the world and in a battle still get lost at each start, as in the original. There is no emulation switch, because no place of a window reaches the state of the game.
 
 | layer | handling |
 |---|---|
-| product tests | `SidePanelStackTests.Restart.cs` starts the game again with the settings of the first run: each panel on a full and on a small image, a smaller image and the larger one after it, full screen, closed panels, the reset of the player, the values of an older version at four image heights, and the four other windows. It also moves Realm, Magic and Chat on a small image, and opens closed panels by their title bars in the stack |
+| product tests | `SidePanelStackTests.Restart.cs` starts the game again with the settings of the first run: each panel on a full and on a small image, a smaller image and the larger one after it, full screen, closed panels, the reset of the player, the values of an older version at four image heights, and the four other windows. It also moves Realm, Magic and Chat on a small image, and opens closed panels by their title bars in the stack. It opens every window on an image that cuts it, and presses on a title bar without a movement (issue 824) |
 | oracle, scenarios, frames | unaffected. Their runs start without saved places |
 | persistence | unaffected. A save holds no place of a window |
 
@@ -4326,6 +4326,26 @@ The texts of the screen that are new have translations of the port that no nativ
 | product tests | `DesktopGameFilesTests` removes one place after the other, and it has stand-ins for the registry and for Steam. `DesktopImportScreenTests` presses the buttons with stand-ins for the dialogs, and it measures every sentence in five languages. `DesktopImportWindowTests` has the window of SDL. `StartNoticeTests` has the rule for the boxes of a start (`platform.md` section 7.2) and the early ends |
 | oracle, scenarios, frames | unaffected, they name the game folder |
 | persistence | unaffected, `General/Game Folder` is a new value in the settings |
+
+## 380. A new size of the image keeps the map, the windows and the lists (issue 824)
+
+**Original.** The player changes the size of the image only in the video dialog. `TGeneral.ResetLayout` (`AoWWinMan.pas` 231) closes the hero, the realm, the magic, the party and the chat window then. The first pixel of the map stays the first pixel, so the middle moves by half of the change. A list keeps its first row, and a list at its end shows older rows when it gets lower. The small map draws itself again in steps, one in each update of its window, and a window below a dialog gets no update.
+
+**Port.** A tablet turns and a window changes at its corner, so a new size is no new start. `General.FollowImage` gives the windows their places for the image and closes none. Nothing in the closed windows depended on the size, except their place and the rows that the map leaves free for them. Reset Layout in the menu still closes them. `HexSpriteMapViewer.ResizeScene` keeps the middle of the map and the selected army or unit. `ScrollAnchor` keeps the place of each list and each text. The small map draws itself whole at once. `graphics.md` section 7.4 has the rules.
+
+Every rule keeps the choice of the player and computes each size from it. A way back to the first size gives the first picture, and a row of small steps adds no rounding.
+
+The page of a chosen faction has a picture with only the half that changes (`FactionS.ILB` cells 1 and 2). The original draws it over the picture of the choice, which is on the panel before it. A new size of the image leaves nothing of that, and the page kept only its half. The port draws both when it draws the whole panel (`FactionSelectionWindow.DrawWholePicture`).
+
+A tool tip closes, and so does a menu that opened at the pointer, because something else is at that place now. A press of a finger that is still on the glass ends without a click. A tap whose finger lifted just before the change gets its release at once, on the point of the old image where it was pressed. The place of the last touch is forgotten, because it can be at the edge now, where a pointer scrolls the map. A window that the player made smaller than the free place, the map window, gets the free place again, as in the original.
+
+An event that waited in the queue during the change is computed with the window that it came from. Without that, a finger that stood still while an iPad mini turned moved the map of a battle by 287 and 522 pixels, because its place is a fraction of the window and the window had its new size already (`graphics.md` 7.4).
+
+| layer | handling |
+|---|---|
+| product tests | `SizeChange824Tests` checks the map and the battle on the way through seven sizes and back, a pulled corner, and rows of random sizes with fixed seeds. `SizeChangeWindows824Tests` compares each open window with a window that opens at the new size, and the small map with a whole new one. `SizeChangeLists824Tests` has the lists and the texts. `SizeChangePages824Tests` compares each page of a campaign and each window of a game after the change with the same page that opens at the new size, with its picture. `ScreenViewTests` and `PenInputTests` have the magnifier and the finger. `SizeChangeQueue824Tests` gives a hidden window its new size while events of a finger, a pinch, a mouse, a wheel and a pen wait |
+| oracle, scenarios, frames | emulated. The hosts start with `AOW_EMULATE_ORIGINAL_BUGS=1`, and the switch gives the original behavior of this section |
+| persistence | unaffected |
 
 ## 382. macOS and iPadOS show the commands of the game in their menu bar (issue 819)
 

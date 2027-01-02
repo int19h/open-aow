@@ -251,6 +251,93 @@ public sealed class SidePanelRestartTests : SidePanelTestBase
         }
     }
 
+    // Issue 824. The layout of an upright iPad Pro gives the Party panel 409 by 442 pixels, and the window cuts that to its
+    // largest size itself. Found on the way back: the panel kept this size over the map, also after a restart.
+    [InstalledFact]
+    public void ACutOfTheProgramIsNoChoiceOfThePlayer()
+    {
+        foreach ((int cutWidth, int cutHeight) in ((int, int)[])[(1_032, 1_376), (2_400, 2_000)])
+        {
+            MemorySettingsStore settings = new();
+            string[] landscape = [], upright = [];
+            BootWorld(1_376, 1_032, settings: settings, body: (form, displayHost) =>
+            {
+                ShowEveryWindow(form);
+                landscape = Places(form);
+                ResizeWindow(form, displayHost, cutWidth, cutHeight);
+                ShowEveryWindow(form);
+                upright = Places(form);
+                Window party = form.UI.ControlWindow.MainWindow;
+                Assert.Equal((party.MaxWidth, party.MaxHeight), (party.WinWidth, party.WinHeight));
+                ResizeWindow(form, displayHost, 1_376, 1_032);
+                ShowEveryWindow(form);
+                Assert.Equal(landscape, actual: Places(form));
+                ResizeWindow(form, displayHost, cutWidth, cutHeight);
+                ShowEveryWindow(form);
+                Assert.Equal(upright, actual: Places(form));
+            });
+            AssertNothingIsSaved();
+            BootWorld(1_376, 1_032, settings: settings, body: (form, _) =>
+            {
+                ShowEveryWindow(form);
+                Assert.Equal(landscape, actual: Places(form));
+            });
+            AssertNothingIsSaved();
+
+            void AssertNothingIsSaved()
+            {
+                WindowLayoutSlot[] slots = [.. s_panelSlots, WindowLayoutSlot.Unit, WindowLayoutSlot.Realm, WindowLayoutSlot.Magic, WindowLayoutSlot.Chat];
+                Assert.All(slots, action: slot => Assert.Equal(default, Saved(settings, slot)));
+            }
+        }
+    }
+
+    [InstalledFact]
+    public void OnlyAMovementOfThePlayerIsAChoice()
+    {
+        MemorySettingsStore settings = new();
+        WindowPlace moved = default;
+        BootWorld(1_032, 1_376, settings: settings, body: (form, displayHost) =>
+        {
+            SelectArmy(form, army: SeatedArmy(form));
+            Window party = form.UI.ControlWindow.MainWindow;
+            WindowPlace first = WindowPlace.Of(party);
+
+            // A press that stays on its pixel, and a way there and back.
+            Drag(form, panel: party, byX: 0, byY: 0);
+            Assert.Null(form.UI.General.WorldPanels.Find(party)!.PlayerPlace);
+            Drag(form, panel: party, byX: -70, byY: 25);
+            moved = WindowPlace.Of(party);
+            Assert.Equal(first with { RightOffset = 70, TopOffset = first.TopOffset + 25 }, moved);
+            Assert.Equal(moved, form.UI.General.WorldPanels.Find(party)!.PlayerPlace);
+            Drag(form, panel: party, byX: 70, byY: -25);
+            Assert.Null(form.UI.General.WorldPanels.Find(party)!.PlayerPlace);
+
+            // The place of the player is there after every size.
+            Drag(form, panel: party, byX: -70, byY: 25);
+            ResizeWindow(form, displayHost, 1_376, 700);
+            Assert.NotEqual(moved, WindowPlace.Of(party));
+            ResizeWindow(form, displayHost, 1_032, 1_376);
+            Assert.Equal(moved, WindowPlace.Of(party));
+        });
+        Assert.Equal(moved.FromTop, Saved(settings, slot: WindowLayoutSlot.Control));
+    }
+
+    // A version without the mark for choices saved a panel with the cut, when it had been visible.
+    [InstalledFact]
+    public void ACutPanelOfAnOlderVersionIsNoChoiceOfThePlayer()
+    {
+        MemorySettingsStore settings = new();
+        string[] places = ["0,0,409,442", "0,442,400,432", "0,442,409,442", "0,0,409,442", "60,10,230,250", "0,0,0,0"];
+        for (int i = 0; i < places.Length; i++)
+        {
+            settings.Write($@"{SettingsKey}General\rectangles\{(int)s_panelSlots[i]}", value: places[i]);
+        }
+
+        BootWorld(1_376, 1_032, settings: settings, body: static (_, _) => { });
+        Assert.Equal([default, default, default, default, new Rect(60, 10, 230, 250), default], SavedPanels(settings));
+    }
+
     // The other windows of the saved layout had the same fault.
     [InstalledFact]
     public void AStartBringsTheOtherMovedWindowsBack()
@@ -276,6 +363,7 @@ public sealed class SidePanelRestartTests : SidePanelTestBase
 
                 // The window tells in this way that the player moved it.
                 window.RaiseChange();
+                window.RaisePlacedByPlayer();
             }
 
             moved = OtherPlaces(form);
@@ -452,6 +540,27 @@ public sealed class SidePanelRestartTests : SidePanelTestBase
         form.UI.ScannerWindow.MainWindow, form.UI.ControlWindow.MainWindow, form.UI.InfoWindow.MainWindow, form.UI.PlayerInfoWindow.MainWindow,
         form.UI.CombatScanner.CombatScannerWindow, form.UI.CombatUnitInfo.MainWindow,
     ];
+
+    // Only a visible window takes its largest size.
+    private static void ShowEveryWindow(MainForm form)
+    {
+        UIContext ui = form.UI;
+        Window[] windows = [.. Panels(form), ui.UnitWindow.MainWindow, ui.RealmWindow.Window, ui.MagicWindow.Window, ui.ChatWindow.MainWindow];
+        bool[] visible = [.. windows.Select(static window => window.Visible)];
+        foreach (Window window in windows)
+        {
+            window.Visible = true;
+            window.Setup();
+        }
+
+        TitleSceneSizeTests.Step(form);
+        for (int i = 0; i < windows.Length; i++)
+        {
+            windows[i].Visible = visible[i];
+        }
+
+        TitleSceneSizeTests.Step(form);
+    }
 
     private static Rect[] SavedPanels(MemorySettingsStore settings) => [.. s_panelSlots.Select(slot => Saved(settings, slot))];
 

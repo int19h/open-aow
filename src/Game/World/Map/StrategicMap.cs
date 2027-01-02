@@ -57,6 +57,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     private const int PlayerSightRadius = 12;
 
     public SelectedArmy SelectedArmy { get; }
+    public override HexSprite? SelectedSprite => SelectedArmy.ArmyHexSprite;
     public bool IgnoreStreamErrors { get; private set; }
     public TargetSelectionControl TargetSelection { get; }
 

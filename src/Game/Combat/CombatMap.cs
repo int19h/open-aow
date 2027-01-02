@@ -66,6 +66,7 @@ public class CombatMap : GameMap
 
     public CombatMoveControl MoveControl { get; }
     public CombatUnitSelectionControl UnitSelection { get; }
+    public override HexSprite? SelectedSprite => UnitSelection.TacticalBattleUnitHexSprite;
 
     public event EventHandler<TacticalBattleEventArgs>? BattleEnding;
 

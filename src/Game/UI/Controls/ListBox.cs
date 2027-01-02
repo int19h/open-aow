@@ -46,6 +46,8 @@ public partial class ListBox : Control
 
     public int HoverItem { get; set; }
 
+    private readonly ScrollAnchor _scrollAnchor = new();
+
     // AoWListBox.pas:107
     public ListBox(Component? owner) : this(owner, items: [])
     {
@@ -98,7 +100,14 @@ public partial class ListBox : Control
             ItemHeight = DefaultLineHeight;
         }
 
-        bool isAtEnd = KeepsEnd && FirstShownItem + VisibleRows >= Items.Count;
+        bool showsEnd = FirstShownItem + VisibleRows >= Items.Count;
+        ScrollAnchor.Kept? kept = _scrollAnchor.Find(
+            this,
+            present: new Rows(FirstShownItem, VisibleCount: VisibleRows, Count: Items.Count),
+            isAtEnd: showsEnd && (FirstShownItem > 0 || KeepsEnd || EndsWithNewest),
+            firstPlace: new ScrollPlace(FirstShownItem));
+        bool isAtEnd = kept?.IsAtEnd ?? (KeepsEnd && showsEnd);
+        FirstShownItem = kept?.First.Item ?? FirstShownItem;
         switch (_textOnly)
         {
             case 0:
@@ -166,7 +175,7 @@ public partial class ListBox : Control
             _verticalScrollBar.SetMax(count - 1);
             _verticalScrollBar.SetPosition(FirstShownItem);
             _verticalScrollBar.SetNumberVisible(VisibleRows);
-            if (KeepsEnd)
+            if (KeepsEnd || kept is not null)
             {
                 // The number of rows from before the change limited the position.
                 _verticalScrollBar.SetPosition(FirstShownItem);
@@ -187,6 +196,11 @@ public partial class ListBox : Control
             _verticalScrollBar.Sized = false;
             _verticalScrollBar.WinLeft = WinLeft + WinWidth - _verticalScrollBar.WinWidth;
             _verticalScrollBar.WinTop = WinTop;
+        }
+
+        if (kept is { } place)
+        {
+            _scrollAnchor.NoteMade(place, made: new Rows(FirstShownItem, VisibleCount: VisibleRows, Count: Items.Count));
         }
 
         base.SetSize();
@@ -368,6 +382,7 @@ public partial class ListBox : Control
                 }
 
                 lockedSurface.ClipRectangle = oldClip;
+                _scrollAnchor.NoteDrawn(this);
                 RaiseDraw(lockedSurface: lockedSurface);
             }
         }
@@ -602,6 +617,9 @@ public partial class ListBox : Control
 
     /// <summary>A list that shows its last item still shows it with another height. A list that is scrolled back keeps its place.</summary>
     public bool KeepsEnd { get; set; }
+
+    /// <summary>The last item is the newest, so a list that shows all its items is at its end. Another list is at its start then.</summary>
+    public bool EndsWithNewest { get; set; }
 
     [Published]
     public DelphiStringList Items { get; }

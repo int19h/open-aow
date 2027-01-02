@@ -99,6 +99,7 @@ public sealed class SuspendSettingsTests(ITestOutputHelper output)
 
                 // The window tells in this way that the player moved it.
                 realm.RaiseChange();
+                realm.RaisePlacedByPlayer();
 
                 long start = Stopwatch.GetTimestamp();
                 Send(SDL_EventType.SDL_EVENT_DID_ENTER_BACKGROUND);

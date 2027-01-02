@@ -10,7 +10,7 @@ namespace Aow.Game.World.Map;
 // _sceneWidth, _sceneHeight, _sceneX, _sceneY, _sceneL, _staticSurfaceValid, OnSceneChanged
 // (published), FHSMap. SetHSMap points the map's OnCenterView, OnChangeView and OnViewLevel at
 // CenterScene, ChangeScene and SceneL
-public sealed class HexSpriteMapViewer : Component
+public sealed partial class HexSpriteMapViewer : Component
 {
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private int _sceneWidth;
@@ -53,6 +53,7 @@ public sealed class HexSpriteMapViewer : Component
     public void SetHexSpriteMap(GameMap? hexSpriteMap)
     {
         _hexSpriteMap = hexSpriteMap;
+        _sceneAnchor = null;
         if (_hexSpriteMap is not null)
         {
             // { Install viewer callbacks on the assigned map. }

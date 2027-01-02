@@ -24,7 +24,7 @@ internal sealed class TouchInput(MainForm form)
         Down(x, y);
         _touch.Up(1, milliseconds: _time + 60, viewport: s_viewport, sink: form);
         TitleSceneSizeTests.Step(form);
-        _touch.ReleasePendingTap(_time + 90, viewport: s_viewport, sink: form);
+        _touch.ReleasePendingTap(_time + 90, sink: form);
         TitleSceneSizeTests.Step(form);
         _time += 300;
     }
