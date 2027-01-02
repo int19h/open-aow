@@ -4,6 +4,7 @@ using Aow.Formats;
 using Aow.Formats.Tree;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
+using Aow.Game.Saves;
 using Aow.Game.Session;
 using Aow.Rtl;
 using Aow.Rtl.Host;
@@ -31,7 +32,9 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
         _ = base.Execute(executor);
         if (PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer) == executor.ActiveTokenControlIndex)
         {
-            if (executor.ExecuteCount == 0)
+            // The player picks the place of an outgoing save after this, and reads then that the game is saved.
+            bool isOutgoing = OutgoingSave.Is(Engine, path: FileName);
+            if (executor.ExecuteCount == 0 && !isOutgoing)
             {
                 string fileName = ExtractFileName(FileName);
                 string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_savingGameFormat), arguments: [fileName]);
@@ -40,28 +43,38 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
             }
             else
             {
-                string fileName = ExtractFileName(FileName);
-                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.GameSavedFormat), arguments: [fileName]);
-                Engine.StrategicMap.ShowMessage(message);
+                if (!isOutgoing)
+                {
+                    string fileName = ExtractFileName(FileName);
+                    string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.GameSavedFormat), arguments: [fileName]);
+                    Engine.StrategicMap.ShowMessage(message);
+                }
+
                 try
                 {
                     Engine.StrategicMap.DisableTurnTimer();
                     if (Engine.Campaign is not null)
                     {
                         Engine.SaveCampaign(FileName);
-                        // The test above found the campaign.
-                        Engine.Campaign.FileName = FileName;
+                        if (!isOutgoing)
+                        {
+                            // The test above found the campaign.
+                            Engine.Campaign.FileName = FileName;
+                        }
                     }
                     else
                     {
                         Engine.SaveHsm(FileName, progress: null, profile: GameProfile.WorldMap);
-                        Engine.StrategicMap.FileName = FileName;
+                        if (!isOutgoing)
+                        {
+                            Engine.StrategicMap.FileName = FileName;
+                        }
                     }
                 }
                 catch (Exception error)
                 {
                     HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                    string errorMessage = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_errorSavingFormat), arguments: [PlayerFiles.HostName(FileName)]);
+                    string errorMessage = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: ErrorSavingFormat), arguments: [PlayerFiles.HostName(FileName)]);
                     Engine.StrategicMap.ShowMessage(errorMessage);
                 }
                 finally
@@ -80,5 +93,6 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
     }
 
     private static readonly string s_savingGameFormat = "saving: %s";
-    private static readonly string s_errorSavingFormat = "Error saving: %s";
+
+    internal static string ErrorSavingFormat { get; } = "Error saving: %s";
 }

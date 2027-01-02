@@ -15,6 +15,9 @@ public sealed partial class HelpWindow(UIContext ui) : UIModule(ui)
     public Memo HeaderMemo { get; private set; } = null!;
     public Memo HelpMemo { get; private set; } = null!;
 
+    /// <summary>The word for the help in the language of the game.</summary>
+    internal string Caption => ((Label)NamedControl("Title")).Text;
+
     private ExecuteDoneEvent? _done;
     private HelpMessageEventLog? _helpEvent;
 
@@ -78,6 +81,13 @@ public sealed partial class HelpWindow(UIContext ui) : UIModule(ui)
         MainWindow.Alignment.TopOffset = MainWindow.WinTop;
         MainWindow.Alignment.AlignHeight = AlignHeight.Top;
         MainWindow.Alignment.AlignWidth = AlignWidth.Left;
+    }
+
+    internal static string TitleOf(GameEngine engine, int helpId)
+    {
+        DelphiStringList lines = [];
+        engine.GamePack.TextControl.RetrieveText(helpId, text: lines);
+        return lines.Count > 0 ? lines[0] : "";
     }
 
     internal void ShowHelp(int helpId)

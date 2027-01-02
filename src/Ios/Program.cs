@@ -98,6 +98,12 @@ internal static unsafe class Program
             using MainForm form = MainForm.Create(host.Display, argument: "", mute: false, audioOutput: true);
             using PencilInteraction? pencil = PencilInteraction.Attach(host.Display);
             using TrackpadZoom? trackpad = TrackpadZoom.Attach(host.Display);
+            // An iPhone has no menu bar, and an iPad has one since iPadOS 26.
+            if (!isPhone && OperatingSystem.IsIOSVersionAtLeast(26))
+            {
+                SystemMenuBar.Attach(form, host.Display);
+            }
+
             // Create presents the first frame. A game file that did not read stops here, before the loop.
             if (ImportScreenText.DamagedStart(gameRoot) is { } damaged)
             {

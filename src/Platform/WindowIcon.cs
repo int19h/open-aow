@@ -9,14 +9,19 @@ internal static class WindowIcon
 {
     public const string ResourceName = "Aow.Platform.WindowIcon.png";
 
-    public static IconBitmap Load(bool parchment = false)
+    public static byte[] PngBytes(bool parchment)
     {
         string resourceName = parchment ? "Aow.Platform.MacWindowIcon.png" : ResourceName;
         using Stream stream = typeof(WindowIcon).Assembly.GetManifestResourceStream(resourceName)
             ?? throw new InvalidOperationException($"The build did not embed {resourceName}.");
         using MemoryStream copy = new();
         stream.CopyTo(copy);
-        IconBitmap bitmap = PngImage.Decode(copy.GetBuffer().AsSpan(0, length: (int)copy.Length));
+        return copy.ToArray();
+    }
+
+    public static IconBitmap Load(bool parchment = false)
+    {
+        IconBitmap bitmap = PngImage.Decode(PngBytes(parchment));
         return bitmap.Width == ApplicationIdentity.WindowIconEdge && bitmap.Height == ApplicationIdentity.WindowIconEdge
             ? bitmap
             : throw new InvalidOperationException($"The window icon is {bitmap.Width} by {bitmap.Height}, not {ApplicationIdentity.WindowIconEdge}.");

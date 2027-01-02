@@ -87,6 +87,15 @@ public sealed class HeadlessDisplayHost(string directory, int width = 640, int h
         }
     }
 
+    /// <summary>Whether the player picked the scale. The settings keep only such a pick.</summary>
+    public bool ScaleChosenByPlayer { get; private set; }
+
+    public bool DisplayModeChosenByPlayer { get; private set; }
+
+    void IDisplayHost.NoteScaleChosenByPlayer() => ScaleChosenByPlayer = true;
+
+    void IDisplayHost.NoteDisplayModeChosenByPlayer() => DisplayModeChosenByPlayer = true;
+
     public FullscreenCapability FullscreenCapability { get; init; } = FullscreenCapability.Changeable;
 
     /// <summary>The desktop available for scale choices and window growth. Unset, it follows the client, as the interface default does. A test sets it after construction when the desktop changes.</summary>

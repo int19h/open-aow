@@ -339,6 +339,60 @@ box is open. Opening a message box drops pending actions and releases a held squ
 box is open, new actions are dropped except those ends. `SDL_EVENT_DISPLAY_ORIENTATION` calls
 `DisplayChanged`, which releases a squeeze and clears cached points even when the pixel size is unchanged.
 
+### 3.1 The menu bar of macOS and iPadOS
+
+`GameCommands` is a list of what the player can ask of the game from outside of its picture. Each command says its name in the
+language of the game, whether it is possible now, whether it is checked, its key and what it does (`Aow.Game.UI.Commands`). The
+menus show that list and know no rule of the game. `MacMenuBar` and `SystemMenuBar` (iPadOS 26 and later) are the two menus. The
+other systems create no list. The screen that asks for the game files (section 7.1) comes before the list, so the menus are not there yet.
+
+| menu | rows | key | possible |
+|---|---|---|---|
+| File | Open... | Command+O | where the player can open the dragon menu, and at the title |
+| File | Save... | Command+S | where the dragon menu can save: on the world map in the turn of the seated player |
+| Edit | Paste | Command+V | while a text field of the game takes the keys |
+| View | each scale of the video settings with its picture size, the one in use checked | none | as Open, and over the open video settings |
+| View | Full Screen, checked in full screen | Control+Command+F | everywhere but in the film. The row is there where `FullscreenCapability` is Changeable |
+| Help | General Use of the Interface, Main Map Window and the six texts of the panels, in the language of the texts | none | as Open, and over the open help window |
+
+A command runs between two updates of the game. `MainForm.DisplayUpdateFrame` takes what the menu posted and asks again
+whether it is possible, because the game went on since the menu opened. It closes an open dragon menu, as a pick in that menu
+does. The menu gets a new state only when a row changed. While a menu of macOS is open, the system holds the loop of the game.
+
+A command does what its twin in the game does. Open uses the routine of the Load dialog with its checks and with its question
+about a game that is not saved. Save goes through `SaveGameTokenEvent`. A scale is stored as a pick of the player and applies at
+once, without Apply, and an open video dialog shows it. At the full screen title it is stored, and the title keeps its size
+rule. Full Screen is Alt+Enter.
+
+**Files of other folders.** The game writes by itself only inside its own folder. A file outside is read where the player opens
+it and written where the player saves it, each time by a pick in a dialog of the system.
+
+- An opened file outside stays where it is, and the game remembers its path as the name of the game. Autosave goes to
+  `Save\autosave` as always. The exit asks for a name in `Save`, because the name lies outside (section 7). A turn of an e-mail
+  game asks for a name in `EmailIn` in the same way. The list of the dragon menu stays at its folder and does not show the file,
+  and the Save dialog proposes its name without the path.
+- Save... writes a copy for elsewhere. The game writes the save into `Outgoing` in its user folder, and the system takes the
+  finished file to the picked place. The running game keeps its own name, so Save... changes nothing in the list of the dragon
+  menu. The next Save... of the same game proposes the last name. Cancel and an error leave the game as not saved, so the exit
+  asks about it. The system asks before it replaces a file.
+- One dialog of the system is open at a time. The game runs on behind it.
+
+macOS uses the dialogs of SDL. On iPadOS `DocumentDialogs` shows the picker of the Files app. Another thread reads the picked file
+inside its security scope and through a file coordinator, which waits for a file that a cloud service has not loaded yet. The
+game opens a copy in the temporary folder, because the permission ends with the read.
+
+`GameCommands.Open(path)` opens a file without a dialog of the system. It waits until Open is possible, so a file that arrives
+during a film or behind a dialog opens after it. The last one wins.
+
+**The rows of the system.** SDL makes the menu of the program and the Window menu on macOS. About shows the icon, the name and the
+version also for a program that starts from its plain folder. The Settings row of SDL does nothing and is removed. The Full Screen
+row of SDL is replaced by the one of View, and the system adds none of its own. iPadOS loses Format, and its File, Edit and
+View hold only the rows above. Its Help keeps the search field. Hide, Quit, Minimize and the rows of windows stay as they are and
+stay in the language of the system.
+
+**Keys.** On macOS and iPadOS a key with Command never reaches the game, so Command+S is not S. Command+V of the menu pastes once.
+Without a menu, the key still pastes.
+
 ## 4. Clock and pacing
 
 `IClock.ElapsedMilliseconds` is `SDL_GetTicksNS` divided down (the original's
@@ -454,8 +508,8 @@ for it.
    both layers for reading. This covers a command-line save and the Root Directory and Startup
    Directory settings, including relative reads after SetCurrentDirectory. A relative command-line
    save first resolves against the process working directory. Reading beside the named outside
-   folder, dot-dot included, stays read-only. Every mutation of that external path is refused. The
-   attachment folder stays inside the user directory because Check E-mail deletes each source attachment.
+   folder, dot-dot included, stays read-only. Every mutation of that external path is refused.
+   Section 3.1 has the rules for a save that the player opens or saves outside. The attachment folder stays inside the user directory because Check E-mail deletes each source attachment.
 2. Case-insensitive names, both separators. The source spells `Int\`, `INT\`, `Sfx\`, `Sfx\`,
    `IMAGES\SCENES\INTRO.AVI` against an install that has `Images\Scenes\Intro.avi`. The service
    resolves each path component live. Two names that differ only in case have one winner, the

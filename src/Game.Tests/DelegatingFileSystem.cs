@@ -34,7 +34,7 @@ internal class DelegatingFileSystem(IFileSystem inner) : IFileSystem
 
     public virtual bool ReplaceFile(string source, string target) => Inner.ReplaceFile(source, target: target);
 
-    public bool IsExternalPath(string path) => Inner.IsExternalPath(path);
+    public virtual bool IsExternalPath(string path) => Inner.IsExternalPath(path);
     public string Layer(string path) => Inner.Layer(path);
 
     public string? UserDirectory => Inner.UserDirectory;

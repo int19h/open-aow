@@ -9,10 +9,11 @@ namespace Aow.Platform;
 /// </summary>
 internal static class SdlApplication
 {
+    public static Version? Version => Assembly.GetEntryAssembly()?.GetName().Version ?? typeof(SdlApplication).Assembly.GetName().Version;
+
     public static void Apply()
     {
-        Version? version = Assembly.GetEntryAssembly()?.GetName().Version ?? typeof(SdlApplication).Assembly.GetName().Version;
-        _ = SDL_SetAppMetadata(ApplicationIdentity.Name, appversion: ApplicationIdentity.VersionText(version), appidentifier: ApplicationIdentity.Id);
+        _ = SDL_SetAppMetadata(ApplicationIdentity.Name, appversion: ApplicationIdentity.VersionText(Version), appidentifier: ApplicationIdentity.Id);
         _ = SDL_SetHint("SDL_APP_ID", value: ApplicationIdentity.Id);
     }
 }

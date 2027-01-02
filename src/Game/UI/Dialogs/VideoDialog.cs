@@ -88,8 +88,10 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
             UpdateModes();
         }
 
-        if (GameHost.MainFormOrNull is { } currentForm && currentForm.Display.Host.Fullscreen && _fullScreen != ScreenMode.Windowed)
+        if (GameHost.MainFormOrNull is { } currentForm && currentForm.Display.Host.Fullscreen)
         {
+            // macOS changes the mode after the switch returns, so the switch still saw the window.
+            RestoreFullscreenMode();
             (int width, int height) = FullscreenApplySize();
             if (width != currentForm.Display.BackSurfaceWidth || height != currentForm.Display.BackSurfaceHeight)
             {
@@ -127,11 +129,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
 
         IDisplayHost host = form.Display.Host;
         int selectedScale = host.Scale;
-        bool pendingFullscreen = PendingFullscreen();
-        (int desktopWidth, int desktopHeight) = host.DesktopSize;
-        (int outputWidth, int outputHeight) = pendingFullscreen && !host.Fullscreen ? (desktopWidth, desktopHeight) : host.OutputSize;
-        (int minimumWidth, int minimumHeight) = host.MinimumImage;
-        _choices = VideoScale.Choices(outputWidth, outputHeight, desktopWidth, desktopHeight, minimumWidth, minimumHeight, fullscreen: pendingFullscreen);
+        _choices = Choices(host, isFullscreen: PendingFullscreen());
         if (_pickedScale is int pickedScale && _choices.Any(choice => choice.Scale == pickedScale))
         {
             selectedScale = pickedScale;
@@ -144,8 +142,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         DisplayModesList.Items.Clear();
         foreach (VideoScaleChoice choice in _choices)
         {
-            string entry = PortMessage.Format(PortText.VideoScale, arguments: [choice.Scale, choice.Width, choice.Height]);
-            _ = DisplayModesList.Items.AddObject(entry, item: IntToObject(choice.Scale));
+            _ = DisplayModesList.Items.AddObject(ScaleText(choice), item: IntToObject(choice.Scale));
         }
 
         int current = CurrentMode();
@@ -158,6 +155,51 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
 
         _shownScale = selectedScale;
         DisplayModesList.Selected = IndexOfScale(selectedScale);
+    }
+
+    /// <summary>The scales that this output has room for, each with the picture it gives.</summary>
+    internal static IReadOnlyList<VideoScaleChoice> Choices(IDisplayHost host, bool isFullscreen)
+    {
+        (int desktopWidth, int desktopHeight) = host.DesktopSize;
+        (int outputWidth, int outputHeight) = isFullscreen && !host.Fullscreen ? (desktopWidth, desktopHeight) : host.OutputSize;
+        (int minimumWidth, int minimumHeight) = host.MinimumImage;
+        return VideoScale.Choices(outputWidth, outputHeight, desktopWidth, desktopHeight, minimumWidth, minimumHeight, fullscreen: isFullscreen);
+    }
+
+    internal static string ScaleText(VideoScaleChoice choice)
+        => PortMessage.Format(PortText.VideoScale, arguments: [choice.Scale, choice.Width, choice.Height]);
+
+    /// <summary>Applies a scale that the player picked outside of this dialog. An open dialog shows it and drops a pick that waits for Apply.</summary>
+    internal void PickScale(int scale)
+    {
+        if (GameHost.MainFormOrNull is not { } form)
+        {
+            return;
+        }
+
+        IDisplayHost host = form.Display.Host;
+        if (scale == host.RequestedScale)
+        {
+            UpdateModes(preserveSelection: false);
+            return;
+        }
+
+        host.NoteScaleChosenByPlayer();
+        host.Scale = scale;
+        UpdateModes(preserveSelection: false);
+        (int width, int height) = host.Fullscreen ? FullscreenApplySize() : (0, 0);
+        ChangeResolution(width, height);
+    }
+
+    /// <summary>Alt+Enter and the menu of the system: the player chooses the other mode.</summary>
+    public static void SwitchFullscreen()
+    {
+        if (GameHost.MainFormOrNull is { } form)
+        {
+            // The note is set before the switch.
+            form.Display.Host.NoteDisplayModeChosenByPlayer();
+            _ = form.Display.SwapDisplayController();
+        }
     }
 
     public void VideoDialogCreate() { }

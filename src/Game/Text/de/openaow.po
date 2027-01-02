@@ -999,3 +999,33 @@ msgstr "Großer Titelbildschirm"
 #: AoW/TVideoDialog/LargeTitleCB
 msgid "In full screen, the title screen is as large as it fits. Otherwise it has the same scale as the game."
 msgstr "Im Vollbild ist der Titelbildschirm so groß wie möglich. Andernfalls hat er dieselbe Skalierung wie das Spiel."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.MenuFile
+msgid "File"
+msgstr "Ablage"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.MenuEdit
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.MenuView
+msgid "View"
+msgstr "Darstellung"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.MenuOpen
+msgid "Open..."
+msgstr "Öffnen..."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.MenuSave
+msgid "Save..."
+msgstr "Sichern..."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.MenuPaste
+msgid "Paste"
+msgstr "Einsetzen"

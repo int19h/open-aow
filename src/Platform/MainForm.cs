@@ -7,6 +7,7 @@ using Aow.Game.Draw.Images;
 using Aow.Game.Host;
 using Aow.Game.Layout;
 using Aow.Game.Session;
+using Aow.Game.UI.Commands;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
@@ -35,6 +36,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     private readonly bool _playsIntro;
     private bool _created;
     private WindowState _windowState;
+    private GameCommands? _commands;
 
     /// <summary>The seat that another program plays (deviations.md section 363), or null.</summary>
     internal SeatWatch? SeatWatch { get; private set; }
@@ -273,6 +275,12 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     /// <summary>Lets another program play a seat of each map that the player opens.</summary>
     public void WatchSeat(SeatRequest request) => SeatWatch = new SeatWatch(request, ui: UI, layouts: Layouts);
 
+    /// <summary>Shows the commands of the game in the menu bar of the system.</summary>
+    public void ShowMenus(IMenuBar menuBar, ISaveFileDialogs dialogs) => _commands = new GameCommands(UI, menuBar, dialogs);
+
+    /// <summary>Opens a save of the host when the game can, after the question about the game that runs. Any thread can call it.</summary>
+    public void OpenFile(string path) => _commands?.Open(path);
+
     public void Run(int frames = 0)
     {
         if (frames > 0 && Display.PresentedFrames >= frames)
@@ -293,6 +301,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     public void DisplayUpdateFrame(object sender, DisplayController? displayController, int surfaceType)
     {
         RtlHost.Clock.WaitMilliseconds(UI.Engine.Registry.ReadDebugMode() ? 1 : 0);
+        _commands?.RunFrame(_host.CallInputHandler);
         switch (GameHost.DeferredSetupAction)
         {
             // The setup screen asks for this action, and it has its control while it is open.
@@ -730,9 +739,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     {
         if (key == VirtualKey.Enter && shift.Contains(ShiftStates.Alt))
         {
-            // Alt+Enter is the player choosing the other mode. The note is set before the switch.
-            _host.NoteDisplayModeChosenByPlayer();
-            _ = Display.SwapDisplayController();
+            VideoDialog.SwitchFullscreen();
             return;
         }
         key = UI.General.Manager.CheckKeyDown(key, shift);

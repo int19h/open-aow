@@ -1,6 +1,7 @@
 using Aow.Platform;
 using Aow.Platform.Import;
 using Aow.Platform.Logging;
+using Aow.Platform.Menus;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using Microsoft.Extensions.Logging;
@@ -139,6 +140,11 @@ internal static class Program
             using SdlHost host = SdlHost.ForPlayer(root, userDirectory: single ?? Value(arguments, name: "--user-data"), scale, fullscreen: fullscreen, vsync: arguments.Contains("--no-vsync") ? false : null, loggerFactory: loggerFactory, displayModeForced: fullscreen is not null, minimumImage: (requestedSize.MinimumWidth, requestedSize.MinimumHeight), scaleForced: requestedSize.Device is not null || Value(arguments, name: "--scale") is not null, hasPlayer: notice.HasPlayer);
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: arguments.FirstOrDefault(MainForm.IsSaveName) ?? "", mute: arguments.Contains("--mute"), audioOutput: true, playIntro: true);
+            if (OperatingSystem.IsMacOS())
+            {
+                MacMenuBar.Attach(form, host.Display);
+            }
+
             if (requestedSeat is not null)
             {
                 form.WatchSeat(requestedSeat);

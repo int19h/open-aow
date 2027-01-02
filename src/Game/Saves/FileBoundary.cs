@@ -438,6 +438,19 @@ public static class FileBoundary
         return head;
     }
 
+    /// <summary>Whether a file lies outside of the folder of the game. The game writes there only where the player picks the place each time.</summary>
+    public static bool IsExternal(string fileName)
+    {
+        try
+        {
+            return RtlHost.Files.IsExternalPath(fileName);
+        }
+        catch (Exception error) when (error is ArgumentException or UnauthorizedAccessException or NotSupportedException or PathTooLongException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>
     /// The name a game write takes (own-formats.md 4.2). A name with an original extension takes
     /// its kind's own extension, so an original file of that name stays untouched beside the new

@@ -19,6 +19,14 @@ internal static class PortText
     internal const string VideoScaleCurrent = "%0:dx (%1:dx%2:d) (%3:s)";
     internal const string LargeTitleScreen = "Large Title Screen";
 
+    // GameCommands, the menu bar of macOS and iPadOS. The translations are the words that the system uses.
+    internal const string MenuFile = "File";
+    internal const string MenuEdit = "Edit";
+    internal const string MenuView = "View";
+    internal const string MenuOpen = "Open...";
+    internal const string MenuSave = "Save...";
+    internal const string MenuPaste = "Paste";
+
     // Its translation is the name of the language in the language itself.
     internal const string LanguageName = "English";
     internal const string Language = "Language";

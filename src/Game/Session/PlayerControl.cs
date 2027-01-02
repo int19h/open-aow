@@ -38,31 +38,19 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             if (engine.Campaign is { } campaign)
             {
                 string name = campaign.FileName;
-                bool direct = IsDirectCampaignSave(name) && !IsExternal(name);
+                bool direct = IsDirectCampaignSave(name) && !FileBoundary.IsExternal(name);
                 return new(AsksForAName: !direct, StoredName: name, IsCampaign: true);
             }
 
             string mapName = engine.StrategicMap.FileName;
             bool mapDirect = !IsEmpty(mapName)
                 && !DocumentKind.Map.HasExtension(ExtractFileExt(mapName))
-                && !IsExternal(mapName);
+                && !FileBoundary.IsExternal(mapName);
             return new(AsksForAName: !mapDirect, StoredName: mapName, IsCampaign: false);
         }
 
         private static bool IsDirectCampaignSave(string name)
             => !IsEmpty(name) && DocumentKind.CampaignSave.HasExtension(ExtractFileExt(name));
-
-        private static bool IsExternal(string name)
-        {
-            try
-            {
-                return RtlHost.Files.IsExternalPath(name);
-            }
-            catch (Exception error) when (error is ArgumentException or UnauthorizedAccessException or NotSupportedException or PathTooLongException)
-            {
-                return false;
-            }
-        }
     }
 
     // One value, so an exit with no callback still waits. Taking it out clears the mode, the

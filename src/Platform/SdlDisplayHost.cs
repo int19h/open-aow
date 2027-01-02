@@ -3,6 +3,8 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Aow.Game.Draw;
 using Aow.Game.Host;
+using Aow.Game.UI.Commands;
+using Aow.Platform.Menus;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using SDL;
@@ -262,7 +264,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         }
     }
 
-    private static bool RunningInMacBundle()
+    internal static bool RunningInMacBundle()
     {
         string? executableDirectory = Path.GetDirectoryName(Environment.ProcessPath);
         return executableDirectory is not null
@@ -882,6 +884,12 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         _ = SDL_GetMouseState(&x, &y);
         return Map(x, y);
     }
+
+    /// <summary>The menu of the game has Command+V, so the key does not paste a second time.</summary>
+    public bool MenuPastes { get => _input.MenuPastes; set => _input.MenuPastes = value; }
+
+    /// <summary>The file dialogs of the system, in front of this window.</summary>
+    public ISaveFileDialogs SaveDialogs() => new SdlSaveDialogs(_window);
 
     public nint UIKitWindowHandle
     {

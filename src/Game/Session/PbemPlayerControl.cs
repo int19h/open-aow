@@ -135,7 +135,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
         StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Players[strategicMap.CurrentPlayer].PbemSettings.Status.Contains(PbemPlayerStatuses.Playing))
         {
-            if (DocumentKind.Map.HasExtension(ExtractFileExt(strategicMap.FileName)))
+            if (NeedsName(strategicMap.FileName))
             {
                 StoreExitContinuation(mode, done: done);
                 SaveGameEventLog log = new(null, holder: CreationHolder());
@@ -179,13 +179,17 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
         }
     }
 
+    // A map is no save, and the game does not write to a file outside of its folder by itself (deviations.md section 382).
+    private static bool NeedsName(string fileName)
+        => DocumentKind.Map.HasExtension(ExtractFileExt(fileName)) || FileBoundary.IsExternal(fileName);
+
     // PlayerC.PAS:1053
     public override void EndTurn(PlayerId? player)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Players[player].PlayerType == PlayerType.Human && strategicMap.Players[player].Status == PlayerStatus.Playing)
         {
-            if (DocumentKind.Map.HasExtension(ExtractFileExt(strategicMap.FileName)))
+            if (NeedsName(strategicMap.FileName))
             {
                 SaveGameEventLog saveLog = new(null, holder: CreationHolder());
                 StrategicMap engineStrategicMap = Engine.StrategicMap;

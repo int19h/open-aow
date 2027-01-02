@@ -4326,3 +4326,21 @@ The texts of the screen that are new have translations of the port that no nativ
 | product tests | `DesktopGameFilesTests` removes one place after the other, and it has stand-ins for the registry and for Steam. `DesktopImportScreenTests` presses the buttons with stand-ins for the dialogs, and it measures every sentence in five languages. `DesktopImportWindowTests` has the window of SDL. `StartNoticeTests` has the rule for the boxes of a start (`platform.md` section 7.2) and the early ends |
 | oracle, scenarios, frames | unaffected, they name the game folder |
 | persistence | unaffected, `General/Game Folder` is a new value in the settings |
+
+## 382. macOS and iPadOS show the commands of the game in their menu bar (issue 819)
+
+**Original.** It has no menu bar. Its dialogs list the saves of its own folder.
+
+**Port.** The menu bar has File, Edit, View and Help with the commands Open, Save, Paste, the scales of the video settings, Full Screen and the texts of the help. Each one does what its twin in the game does and is possible where the twin is. Open and Save use the dialogs of the system, so a save can lie in any folder. The game writes by itself only in its own folder: the name of an opened file outside counts as no name for the exit and for a turn of an e-mail game, and both ask for one. `platform.md` section 3.1 has the table and the rules. The other systems have no menu.
+
+The Load dialog proposes the last name only when the file lies in the folder that it shows, and the Save dialog proposes the name without the folder. Before, a save from outside on macOS or Linux put its path into the field.
+
+The switch to full screen of macOS ends after the call returns. The picture kept the size of the window then, with Alt+Enter too. It now gets the size of the screen when the switch is done.
+
+The names of File, Edit and View and of the three commands have translations of the port in the words of macOS. Help has the title of the help window, and Full Screen has the text of the video settings. No native speaker checked them.
+
+| layer | handling |
+|---|---|
+| product tests | `GameCommandsTests` reads and picks the commands in the running game without a menu bar: what is possible in each place, the twin of each command, files outside, a save that the player cancels, five languages and the keys. `PbemSaveDialogTests` has the e-mail game |
+| oracle, scenarios, frames | unaffected, they have no menu |
+| persistence | unaffected, `Outgoing` holds a file only while the dialog of the system is open |

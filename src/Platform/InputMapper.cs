@@ -54,6 +54,14 @@ public sealed class InputMapper
     internal static bool IsCommandV(int keycode, int scancode, int modifiers, bool macOS)
         => macOS && VirtualKey(keycode, scancode) == 'V' && (modifiers & 0b1100_0000_0000) != 0;
 
+    /// <summary>The Command key of an Apple keyboard is for the system and its menus. A key with it is not a key of the game.</summary>
+    internal bool HasCommandKey { get; init; } = OperatingSystem.IsMacOS() || OperatingSystem.IsIOS();
+
+    /// <summary>The menu of the game has Command+V, so the key does not paste a second time.</summary>
+    internal bool MenuPastes { get; set; }
+
+    private bool IsCommandHeld => HasCommandKey && (_modifiers & 0b1100_0000_0000) != 0;
+
     private ShiftStates Shift(bool twice = false)
     {
         ShiftStates state = default;
@@ -333,8 +341,13 @@ public sealed class InputMapper
             return;
         }
         ShiftStates shift = Shift();
-        if (IsCommandV(keycode, scancode, _modifiers, macOS: OperatingSystem.IsMacOS()))
+        if (IsCommandHeld)
         {
+            if (MenuPastes || !IsCommandV(keycode, scancode, _modifiers, macOS: HasCommandKey))
+            {
+                return;
+            }
+
             shift |= ShiftStates.Control;
         }
 

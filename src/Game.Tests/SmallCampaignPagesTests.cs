@@ -561,7 +561,7 @@ public sealed class SmallCampaignPagesTests
         return form.UI.CampaignJoinDialog;
     }
 
-    private static WorldMap OpenCampaignMap(MainForm form, int side)
+    internal static WorldMap OpenCampaignMap(MainForm form, int side)
     {
         CampaignJoinDialog dialog = OpenIntro(form, side: side);
         dialog.DefaultBtnClick();
