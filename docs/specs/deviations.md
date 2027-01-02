@@ -4322,3 +4322,17 @@ The texts of the screen that are new have translations of the port that no nativ
 | product tests | `DesktopGameFilesTests` removes one place after the other, and it has stand-ins for the registry and for Steam. `DesktopImportScreenTests` presses the buttons with stand-ins for the dialogs, and it measures every sentence in five languages. `DesktopImportWindowTests` has the window of SDL. `StartNoticeTests` has the rule for the boxes of a start (`platform.md` section 7.2) and the early ends |
 | oracle, scenarios, frames | unaffected, they name the game folder |
 | persistence | unaffected, `General/Game Folder` is a new value in the settings |
+
+## 381. The load window and the save window delete a save (issue 798)
+
+**Original.** The file dialog has Open and Cancel. It has no button that deletes a save.
+
+**Port.** Load and Save show Delete beside Cancel, with the same look as those buttons. The button is off when nothing is selected, when the selected file belongs to the installed game, and when the window shows maps. The text of a button that is off is dark brown, so it can be read on the gold face, and it is weaker than black. The knot between Cancel and Delete is the same ornament as the knot between Open and Cancel. It asks one question that names the save. The dialog keeps that question, and the key handler leaves the message window when the question is answered. No is the default. Enter gives No. Escape dismisses the question and that is No as well. A later question on the same window keeps the keys it already had. Enter and Escape do not answer it. A click beside the question does not delete. `PlayerSaves` is the one rule. It asks `IFileSystem.SaveFolder` for the folder. It deletes the player's file and the companion that ends with `.seat.json`. An installed file of the same name stays in the list and the button turns off for it. A link out of the player's folder is refused. The Delete key asks when the name field does not have the focus. In the name field the key edits the text. A refused delete shows `PlayerFiles.Reason` and changes nothing. A file that is already gone is not an error and the list is read again. The next save is selected and the list stays at its place. The autosave can be deleted and the next autosave is written as usual. The save the game was loaded from can be deleted and the running game goes on. A remembered file name survives a file that is gone.
+
+| layer | handling |
+|---|---|
+| product tests | `FileDialogDeleteTests` checks the button, the question, the keys, a later question on the same window, the companion, the installed file, a refused delete and a missing file. `FileDialogDeleteLayoutTests` draws the window at each size and in the five languages, and draws a selected player save, the question and the list after the delete |
+| forms | changed form declaration for the wider window, the knot between Cancel and Delete, the pinned buttons and Delete |
+| frames | unaffected |
+| oracle, scenarios | unaffected |
+| persistence | a deleted save is gone. The last file name stays the name of that file |

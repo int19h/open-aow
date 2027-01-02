@@ -14,7 +14,7 @@ namespace Aow.Platform;
 /// <param name="chooseJournal">Names the journal file of a play that starts.</param>
 public sealed class FileSeatStore(Func<string> chooseJournal) : ISeatStore
 {
-    public const string CompanionSuffix = ".seat.json";
+    public const string CompanionSuffix = Rtl.Host.PlayerSaves.CompanionSuffix;
 
     // The journal of each play whose lines are not all in its file, and the open one at the end.
     private readonly List<JournalFile> _journals = [];

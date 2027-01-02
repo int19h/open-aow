@@ -507,6 +507,7 @@ for it.
    such a folder are `Unreadable` (issue 800). The save window then writes nothing and says why, in the words of
    `PortText.SaveFolderUnreadable` or `PortText.SaveNameUnreadable`. Check E-mail takes the next name in `EmailIn`. It
    leaves the attachment where it is while `EmailIn` itself cannot be read, and the log has the path.
+   The load window and the save window delete the selected save through `PlayerSaves` (`deviations.md` section 381). The rule is one place. The file is the player's own file in `IFileSystem.SaveFolder`, and the companion beside it ends with `.seat.json`. An installed file of the same name stays. A link out of the player's folder is refused. The window asks with the name of the save, and No is the default.
 5. The directories the game uses: `Release\` (`RELEASE.HSS`, `GENERAL.PFS`), `Scenario\Custom\`,
    `Scenario\Campaign\`, `TCMaps`, `Save\` (saves and autosaves, user layer), `User\` (`.ahl` hero
    and `.ail` item lists, user layer), `EmailIn\` and `EmailOut\` (play by e-mail, user layer),

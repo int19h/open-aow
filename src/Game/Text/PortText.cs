@@ -51,6 +51,11 @@ internal static class PortText
     internal const string SaveFolderUnreadable = "The game is not allowed to read this folder, so nothing was saved there. Pick another folder.";
     internal const string SaveNameUnreadable = "Something here has this name already, and the game is not allowed to read it. Pick another name.";
 
+    // FileDialogWindow, the button that deletes the selected save, and the question that names it.
+    internal const string DeleteSave = "Delete";
+    internal const string DeleteSaveTitle = "Delete a save";
+    internal const string DeleteSaveQuestion = "Delete the save %0:s?";
+
     // The record of the failure makes this sentence from the error of FactionSelectionWindow.
     internal const string NoHumanPlayer = "The program failed to read the file: The first campaign scenario has no human player.";
 

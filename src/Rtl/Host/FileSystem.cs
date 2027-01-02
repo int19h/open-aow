@@ -67,6 +67,32 @@ public interface IFileSystem
     // so a caller that looks for a free name asks here. A file service that never refuses a read keeps this default.
     NamePresence PresenceOf(string path) => FileExists(path) || DirectoryExists(path) ? NamePresence.Taken : NamePresence.Free;
     bool DeleteFile(string path);
+
+    /// <summary>
+    /// Deletes the player's own copy of a file and leaves an installed file of the same name in place.
+    /// A file that is already gone is deleted. A missing folder and a link are refused. A service without
+    /// a separate user layer deletes the file itself.
+    /// </summary>
+    void DeleteOwnCopy(string path)
+    {
+        string host = path.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+        string? parent = Path.GetDirectoryName(host);
+        if (parent is { Length: > 0 } && !DirectoryExists(parent) && !FileExists(path))
+        {
+            _ = Directory.GetFiles(parent);
+        }
+
+        if (!FileExists(path))
+        {
+            return;
+        }
+
+        if (!DeleteFile(path))
+        {
+            throw new IOException(path);
+        }
+    }
+
     bool RenameFile(string source, string target);
     // The replacement primitive of the game's file boundary (own-formats.md 4.2): moves a
     // finished, closed sibling temporary over the target in one step. A file service without it
@@ -80,6 +106,12 @@ public interface IFileSystem
     // The folder that holds the player's own files (saves, EmailIn, EmailOut) as the host names
     // it. A file service without a separate user folder returns null.
     string? UserDirectory => null;
+
+    /// <summary>
+    /// The game path of the folder that holds the player's saves. A later choice of another folder
+    /// stays here. A service without a save folder returns null.
+    /// </summary>
+    string? SaveFolder => null;
 
     // The host path a player finds a name at: the file where it is, else the place a write of it
     // lands. Text shown to the player names this path. The layered service returns the user-layer

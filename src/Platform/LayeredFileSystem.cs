@@ -1201,6 +1201,33 @@ public sealed class LayeredFileSystem : IFileSystem
         DeleteVisible(Relative(path), path: path);
     });
 
+    /// <summary>
+    /// Deletes the user-layer file and plants no marker, so an installed file of the same name is visible again.
+    /// A file that is already gone is deleted. A missing folder raises the host's own error. A link is refused.
+    /// </summary>
+    public void DeleteOwnCopy(string path)
+    {
+        RefuseExternal(path);
+        string relative = Relative(path);
+        string parentRelative = Path.GetDirectoryName(relative) ?? "";
+        string parentLocation = parentRelative.Length == 0 ? UserDirectory : WriteLocation(parentRelative);
+        if (!Directory.Exists(parentLocation))
+        {
+            _ = Directory.GetFiles(parentLocation);
+        }
+
+        string userFile = WriteLocation(relative);
+        if (!File.Exists(userFile))
+        {
+            return;
+        }
+
+        File.Delete(userFile);
+    }
+
+    /// <summary>The game path of the player's Save folder. A missing folder is still that folder.</summary>
+    public string? SaveFolder => UserFolder(Path.Combine(UserDirectory, "Save"));
+
     // A rename onto a name that any layer shows fails and changes nothing. A name that a marker hides is
     // free, and a rename that changes only the case of a name is allowed. The old name is found like
     // a delete finds it. A file of the user folder is moved, with the time of its last change. When an

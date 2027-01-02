@@ -1,0 +1,219 @@
+using System.Diagnostics.CodeAnalysis;
+using Aow.Game.Events;
+using Aow.Game.Text;
+using Aow.Game.UI.Controls;
+using Aow.Graphics;
+using Aow.Rtl;
+using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
+using static Aow.Rtl.DelphiStrings;
+
+namespace Aow.Game.UI.Dialogs;
+
+// The button that deletes the selected save. PlayerSaves is the one rule for a file that goes.
+public sealed partial class FileDialogWindow
+{
+    /// <summary>
+    /// The text of a button that does not take a press. The game draws every button with its text
+    /// color and has no face for one that is off. Dark brown reads on the gold face and is weaker than black.
+    /// </summary>
+    private static readonly Color s_dimmedButtonText = new(72, 48, 24);
+
+    /// <summary>The question this dialog asked. It is null once that question is answered.</summary>
+    private MessageEventLog? _deleteQuestion;
+
+    public void DeleteButClick()
+    {
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        AskToDelete();
+    }
+
+    /// <summary>The button takes a press only for a save the player owns in the load window or the save window.</summary>
+    internal void ShowDeleteButton()
+    {
+        if (DeleteButton is null)
+        {
+            return;
+        }
+
+        bool on = Mode is FileDialogMode.Load or FileDialogMode.Save && PlayerSaves.CanDelete(RtlHost.Files, path: SelectedSavePath());
+        DeleteButton.CaptureInput = on;
+        DeleteButton.TextColor = on ? Color.Black : s_dimmedButtonText;
+        DeleteButton.Text = PortMessage.Translate(PortText.DeleteSave);
+        DeleteButton.Visible = true;
+    }
+
+    /// <summary>Asks once, with the name of the save. No is the answer until the player presses Yes.</summary>
+    internal void AskToDelete()
+    {
+        if (DeleteButton is not { CaptureInput: true } || DeleteQuestionIsOpen())
+        {
+            return;
+        }
+
+        if (UI.Find<MessageDialog>() is not { } message || message.Window is null || message.TitleLabel is null || message.MessageMemo is null || message.YesNoPanel is null)
+        {
+            return;
+        }
+
+        string path = SelectedSavePath();
+        string name = RowName(FileList.Selected);
+        if (!PlayerSaves.CanDelete(RtlHost.Files, path))
+        {
+            ShowDeleteButton();
+            return;
+        }
+
+        MessageEventLog log = new(null, holder: UI.Engine)
+        {
+            Title = PortMessage.Translate(PortText.DeleteSaveTitle),
+            Buttons = MessageEventLogButtons.YesNo,
+            Layout = MessageEventLogLayout.Normal,
+        };
+        log.Message.Text = PortMessage.Format(PortText.DeleteSaveQuestion, arguments: [name]);
+        _deleteQuestion = log;
+        message.Window.KeyPressed -= DeleteQuestionKey;
+        message.Window.KeyPressed += DeleteQuestionKey;
+        MessageDialog.ShowMessageEvent(message, eventLog: log, done: answered =>
+        {
+            DetachDeleteQuestion();
+            if (answered is MessageEventLog { PressedButton: PressedEventLogButton.Yes })
+            {
+                CommitDelete(path);
+            }
+        });
+    }
+
+    /// <summary>Drops the question and the key handler, so a later question on this window keeps its own keys.</summary>
+    private void DetachDeleteQuestion()
+    {
+        _deleteQuestion = null;
+        if (UI.Find<MessageDialog>() is { Window: { } window })
+        {
+            window.KeyPressed -= DeleteQuestionKey;
+        }
+    }
+
+    /// <summary>Enter and Escape both give No, the default of this question.</summary>
+    [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "KeyPressed passes the sender, and this handler reads only the key.")]
+    internal void DeleteQuestionKey(object? sender, KeyEventArgs args)
+    {
+        if (args.Key is VirtualKey.Enter or VirtualKey.Escape)
+        {
+            AnswerDeleteQuestionNo();
+        }
+    }
+
+    private void AnswerDeleteQuestionNo()
+    {
+        if (UI.Find<MessageDialog>() is not { } message || !DeleteQuestionIsOpen() || message.Window is not { Visible: true })
+        {
+            return;
+        }
+
+        message.NoBtnClick();
+    }
+
+    private bool DeleteQuestionIsOpen()
+    {
+        return _deleteQuestion is not null
+            && UI.Find<MessageDialog>() is { Window.Visible: true, YesNoPanel.Visible: true } message
+            && ReferenceEquals(message.ShownEvent, _deleteQuestion);
+    }
+
+    private void CommitDelete(string path)
+    {
+        try
+        {
+            PlayerSaves.Delete(RtlHost.Files, path);
+        }
+        catch (FileNotFoundException)
+        {
+            RereadAfterDelete(BareFileName(path));
+            return;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+            PresentFileError(PlayerFiles.Reason(error));
+            return;
+        }
+
+        RereadAfterDelete(BareFileName(path));
+    }
+
+    // The row of an installed file of the same name stays, and the button turns off for it. Any other
+    // delete selects the next save, or the one before it when the deleted row was the last. The list
+    // stays at its place.
+    private void RereadAfterDelete(string deletedName)
+    {
+        int offset = FileList.ListOffset;
+        string next = NextFileName(deletedName);
+        FindFiles();
+        string keep = FileList.Items.IndexOf(deletedName) >= 0 ? deletedName : next;
+        RestoreSelectedName(keep);
+        int count = FileList.Items.Count;
+        int keptOffset = count == 0 ? 0 : Math.Min(offset, val2: count - 1);
+        FileList.ListOffset = keptOffset;
+        SaveList.ListOffset = keptOffset;
+        DateList.ListOffset = keptOffset;
+        SaveScrollBar?.Position = keptOffset;
+
+        FileLBChange(FileList);
+    }
+
+    private string NextFileName(string name)
+    {
+        int index = -1;
+        for (int i = 0; i < _rows.Count; i++)
+        {
+            if (!_rows[i].IsDirectory && _rows[i].Name == name)
+            {
+                index = i;
+                break;
+            }
+        }
+
+        if (index < 0)
+        {
+            return "";
+        }
+
+        for (int i = index + 1; i < _rows.Count; i++)
+        {
+            if (!_rows[i].IsDirectory)
+            {
+                return _rows[i].Name;
+            }
+        }
+
+        for (int i = index - 1; i >= 0; i--)
+        {
+            if (!_rows[i].IsDirectory)
+            {
+                return _rows[i].Name;
+            }
+        }
+
+        return "";
+    }
+
+    private bool NameFieldEdits()
+        => SaveFileNameEdit is { Editable: true, Redraw: true, Visible: true };
+
+    private string SelectedSavePath()
+    {
+        if (FileList is null || IsEmpty(RowName(FileList.Selected)) || RowIsDirectory(FileList.Selected))
+        {
+            return "";
+        }
+
+        string path = RtlHost.Files.CurrentDirectory;
+        if (path.Length > 0 && path[^1] != '\\')
+        {
+            path += "\\";
+        }
+
+        return path + RowName(FileList.Selected);
+    }
+}
