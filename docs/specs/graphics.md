@@ -577,7 +577,9 @@ the platform cannot answer it at start, the host subtracts an allowance of 64 po
 hidden, takes its size at the scale, and is centered with its frame in the usable area. Only the
 answer that the compositor owns the place is accepted, and every other refusal is an error. The
 playable host sets full screen while the window is still hidden, runs `FormCreate` and `FormShow`,
-shows the window with `Reveal`, and only then presents the first frame. SDL drops a present made
+shows the window with `Reveal`, and only then presents the first frame. Under X11 a black frame goes
+before that first one, because Mesa gives an OpenGL window its new size at a buffer swap, and the
+first picture is cut to the size of the window's creation without it. SDL drops a present made
 while a window is hidden. A message box raised before `Reveal` has no owner window, so Windows gives
 it a taskbar button. On a high-density display the window's pixel size is what is divided, and the
 window's sizes in points follow from the pixel density. A resize reaches the game in the event pump

@@ -167,31 +167,40 @@ public sealed class SizeChangeQueue824Tests
             Assert.Equal("resize|move 900,700", session.Sink.Take());
         });
 
-    // Drawing does not wait for the event. The picture is in the middle of the new window at once.
+    // Drawing does not wait for the event. The picture is in the middle of the new window at once. It is also
+    // the first picture of this window, as at the start of the game with a scale or in full screen.
     [SdlWindowFact]
     public void TheNextPictureIsOnTheRealWindowBeforeTheEventIsRead()
-        => Run(nameof(TheNextPictureIsOnTheRealWindowBeforeTheEventIsRead), play: session =>
-        {
-            (byte Red, byte Green, byte Blue)? corner = null, middle = null, inside = null;
-            session.Host.BeforePresentForTests = () =>
-            {
-                corner = session.Host.ReadRenderPixel(0, 0);
-                inside = session.Host.ReadRenderPixel(180, 160);
-                middle = session.Host.ReadRenderPixel(500, 400);
-            };
-            session.Resize();
-            byte[] white = new byte[640 * 480 * 2];
-            Array.Fill<byte>(white, value: 0xFF);
-            session.Host.Present(new LockedSurface { Width = 640, Height = 480, BitCount = 16, Pitch = 640 * 2, Data = white, DataIndex = 0, PixelFormatId = PixelFormat.Rgb555 });
-            Assert.Equal(((byte)0, (byte)0, (byte)0), corner);
-            Assert.Equal(((byte)255, (byte)255, (byte)255), inside);
-            Assert.Equal(((byte)255, (byte)255, (byte)255), middle);
+        => Run(nameof(TheNextPictureIsOnTheRealWindowBeforeTheEventIsRead), play: CheckTheNextPicture);
 
-            // The picture moved nothing for the input.
-            session.PushMouseBeforeTheSize(pixelX: 160, pixelY: 240);
-            session.Pump();
-            Assert.Equal("move 160,240|resize", session.Sink.Take());
+    [SdlWindowFact]
+    public void ALaterPictureIsOnTheRealWindowBeforeTheEventIsRead()
+        => Run(nameof(ALaterPictureIsOnTheRealWindowBeforeTheEventIsRead), play: session =>
+        {
+            session.PresentWhite();
+            CheckTheNextPicture(session);
         });
+
+    private static void CheckTheNextPicture(Session session)
+    {
+        (byte Red, byte Green, byte Blue)? corner = null, middle = null, inside = null;
+        session.Host.BeforePresentForTests = () =>
+        {
+            corner = session.Host.ReadRenderPixel(0, 0);
+            inside = session.Host.ReadRenderPixel(180, 160);
+            middle = session.Host.ReadRenderPixel(500, 400);
+        };
+        session.Resize();
+        session.PresentWhite();
+        Assert.Equal(((byte)0, (byte)0, (byte)0), corner);
+        Assert.Equal(((byte)255, (byte)255, (byte)255), inside);
+        Assert.Equal(((byte)255, (byte)255, (byte)255), middle);
+
+        // The picture moved nothing for the input.
+        session.PushMouseBeforeTheSize(pixelX: 160, pixelY: 240);
+        session.Pump();
+        Assert.Equal("move 160,240|resize", session.Sink.Take());
+    }
 
     private static void Run(string name, Action<Session> play)
     {
@@ -256,6 +265,13 @@ public sealed class SizeChangeQueue824Tests
         }
 
         public void Pump() => Host.PumpEvents(Sink);
+
+        public void PresentWhite()
+        {
+            byte[] white = new byte[640 * 480 * 2];
+            Array.Fill<byte>(white, value: 0xFF);
+            Host.Present(new LockedSurface { Width = 640, Height = 480, BitCount = 16, Pitch = 640 * 2, Data = white, DataIndex = 0, PixelFormatId = PixelFormat.Rgb555 });
+        }
 
         // The size event comes into the queue behind what waits there. Some systems apply a size later.
         public void Resize()
