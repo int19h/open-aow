@@ -62,7 +62,10 @@ internal static unsafe class Program
             ShowError(HostSentences.FoldersNotCreated(parent, error));
             return 1;
         }
-        _ = SDL_SetHint(SDL_HINT_ORIENTATIONS, value: "LandscapeLeft LandscapeRight");
+        // iPadOS gives the application a window of any shape and turns it with the iPad. SDL swaps the width and
+        // the height of its view when it knows only landscape, and the picture then has another size than the window.
+        bool isPhone = UIDevice.CurrentDevice.UserInterfaceIdiom == UIUserInterfaceIdiom.Phone;
+        _ = SDL_SetHint(SDL_HINT_ORIENTATIONS, value: isPhone ? "LandscapeLeft LandscapeRight" : "LandscapeLeft LandscapeRight Portrait PortraitUpsideDown");
         // The silent switch mutes the game, and the player's own music goes on. SDL's default ignores the switch.
         _ = SDL_SetHint(SDL_HINT_AUDIO_CATEGORY, value: "ambient");
 
@@ -86,7 +89,8 @@ internal static unsafe class Program
 
             // One game pixel for one point: 3 on an iPhone 15 Pro, 2 on an iPad.
             int scale = Math.Max(1, (int)Math.Round(UITraitCollection.CurrentTraitCollection.DisplayScale));
-            using SdlHost host = SdlHost.ForPlayer(gameRoot, userDirectory: playerDirectory, settingsDirectory: settingsDirectory, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, playerSeesFiles: false, minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight), fullscreenCapability: UIDevice.CurrentDevice.UserInterfaceIdiom == UIUserInterfaceIdiom.Phone ? FullscreenCapability.Hidden : FullscreenCapability.ReadOnly);
+            using SdlHost host = SdlHost.ForPlayer(gameRoot, userDirectory: playerDirectory, settingsDirectory: settingsDirectory, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, playerSeesFiles: false, minimumImage: (VideoScale.MobileMinimumWidth, VideoScale.MobileMinimumHeight), fullscreenCapability: isPhone ? FullscreenCapability.Hidden : FullscreenCapability.ReadOnly);
+            host.Display.SystemWindow = isPhone ? null : SystemWindow.Of(host.Display);
             host.Display.MessageBoxOpening = ScreenTurn.Finish;
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: "", mute: false, audioOutput: true);
