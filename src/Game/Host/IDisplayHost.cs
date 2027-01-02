@@ -6,7 +6,7 @@ public interface IDisplayHost
 {
     (int Width, int Height) ClientSize { get; }
     /// <summary>The real window output in physical pixels in either mode.</summary>
-    (int Width, int Height) OutputSize => Fullscreen ? DesktopSize : (ClientSize.Width * Scale, ClientSize.Height * Scale);
+    (int Width, int Height) OutputSize { get; }
     /// <summary>The desktop panel, used for migration, window growth and the estimate before a full-screen switch.</summary>
     (int Width, int Height) DesktopSize => ClientSize;
     /// <summary>The whole scale applied to the current output. Setting it keeps the player's request and fits it to the output.</summary>

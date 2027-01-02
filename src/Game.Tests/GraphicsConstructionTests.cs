@@ -354,6 +354,7 @@ public sealed class GraphicsConstructionTests
     private sealed class NullDisplayHost : Host.IDisplayHost
     {
         public (int Width, int Height) ClientSize => (640, 480);
+        public (int Width, int Height) OutputSize => ClientSize;
         public bool Fullscreen { get; set; }
         public bool HasFocus => true;
 

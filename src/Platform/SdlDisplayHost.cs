@@ -651,6 +651,18 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         _isShown = true;
     }
 
+    internal void SetWindowedOutputSize(int width, int height)
+    {
+        OnThread();
+        if (IsMobile)
+        {
+            return;
+        }
+
+        Check(SDL_SetWindowSize(_window, w: ToPoints(width), h: ToPoints(height)));
+        ApplyScale(growWindow: false);
+    }
+
     public void ResizeImage(int newWidth, int newHeight)
     {
         OnThread();
@@ -714,7 +726,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     /// <summary>True when this run's mode came from --fullscreen or --windowed.</summary>
     internal bool DisplayModeForced { get; init; }
 
-    /// <summary>True after the player chooses a mode with Alt+Enter or Apply in the video options.</summary>
+    /// <summary>True after the player changes the mode with Alt+Enter or Apply in the video options.</summary>
     internal bool DisplayModeChosenByPlayer { get; private set; }
 
     void IDisplayHost.NoteDisplayModeChosenByPlayer() => DisplayModeChosenByPlayer = true;

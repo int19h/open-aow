@@ -104,6 +104,7 @@ internal static class FrameVerification
     private sealed class TestHost : IDisplayHost, IDisplayEvents
     {
         public (int Width, int Height) ClientSize { get; set; } = (640, 480);
+        public (int Width, int Height) OutputSize => ClientSize;
         public bool Fullscreen { get; set; }
         public bool HasFocus { get; set; } = true;
 

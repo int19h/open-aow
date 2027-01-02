@@ -528,7 +528,7 @@ public abstract class EventWindowGameOver689TestBase(ITestOutputHelper output) :
         host.DesktopSize = (1_280, 960);
         host.Fullscreen = true;
         ui.Engine.Registry.WriteLargeTitleScreen(true);
-        VideoDialog.SetVideoScale(ui.VideoDialog, scale: 1);
+        host.Scale = 1;
         VideoDialog.SetVideoMode(ui.VideoDialog, fullScreen: VideoDialog.ScreenMode.Windowed);
         VideoDialog.SetVideoMode(ui.VideoDialog, fullScreen: VideoDialog.ScreenMode.Game);
         Run(form, count: 5);

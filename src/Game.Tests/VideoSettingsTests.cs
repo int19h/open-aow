@@ -1,3 +1,4 @@
+using Aow.Game.Draw;
 using Aow.Game.Host;
 using Aow.Platform;
 
@@ -185,6 +186,33 @@ public sealed class VideoSettingsTests
         Assert.Equal([1, 2, 3], choices.Select(choice => choice.Scale));
         Assert.All(choices, choice => Assert.Equal((640, 320), (choice.Width, choice.Height)));
         Assert.Equal((1_920, 960), (choices[^1].WindowWidth, choices[^1].WindowHeight));
+    }
+
+    [Fact]
+    public void FullScreenOutputComesFromTheHostRatherThanThePanel()
+    {
+        OutputTestHost implementation = new();
+        IDisplayHost host = implementation;
+        Assert.Equal(implementation.RealOutput, host.OutputSize);
+    }
+
+    private sealed class OutputTestHost : IDisplayHost
+    {
+        public (int Width, int Height) RealOutput => (3_420, 2_140);
+        public (int Width, int Height) OutputSize => RealOutput;
+
+        public (int Width, int Height) ClientSize => (640, 480);
+        public (int Width, int Height) DesktopSize => (3_420, 2_214);
+        public bool Fullscreen { get; set; } = true;
+        public bool HasFocus => false;
+
+        public void Present(in LockedSurface backSurface) { }
+
+        public (int X, int Y, bool Inside) PointerPosition() => (-1, -1, false);
+
+        public void PumpEvents(IDisplayEvents sink) { }
+
+        public void ShowSystemCursor(bool show) { }
     }
 
     [Fact]

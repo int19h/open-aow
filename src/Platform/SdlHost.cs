@@ -40,6 +40,7 @@ public sealed class SdlHost : IRtlHost, IDisposable
         };
         try
         {
+            bool startFullscreen = fullscreen ?? (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Mode") is not int mode || mode != 0);
             if (!scaleForced)
             {
                 if (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Scale") is int storedScale && storedScale > 0)
@@ -48,14 +49,19 @@ public sealed class SdlHost : IRtlHost, IDisposable
                 }
                 else if (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width") is int || Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Height") is int)
                 {
-                    int legacyWidth = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width") is int width ? width : 640;
-                    int legacyHeight = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Height") is int height ? height : 480;
+                    int? legacyWidth = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Width") is int width ? width : null;
+                    int? legacyHeight = Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Height") is int height ? height : null;
+                    (int normalizedWidth, int normalizedHeight) = VideoScale.NormalizeLegacySize(legacyWidth, legacyHeight, minimumWidth, minimumHeight, fullscreen: startFullscreen);
                     (int desktopWidth, int desktopHeight) = Display.DesktopSize;
-                    Display.Scale = VideoScale.FromLegacySize(legacyWidth, legacyHeight, desktopWidth, desktopHeight, minimumWidth, minimumHeight, fullscreen: true).Scale;
+                    Display.Scale = VideoScale.FromLegacySize(normalizedWidth, normalizedHeight, desktopWidth, desktopHeight, minimumWidth, minimumHeight, fullscreen: startFullscreen).Scale;
+                    if (!startFullscreen)
+                    {
+                        Display.SetWindowedOutputSize(normalizedWidth, normalizedHeight);
+                    }
                 }
             }
 
-            Display.Fullscreen = fullscreen ?? (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\Display Mode") is not int mode || mode != 0);
+            Display.Fullscreen = startFullscreen;
             // The port's own setting, absent from the original: on unless it reads 0.
             Display.VSync = vsync ?? (Settings.Read(@"\Software\Triumph Studios\Age of Wonders\Video\VSync") is not int interval || interval != 0);
         }
