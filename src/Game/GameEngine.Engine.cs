@@ -131,6 +131,7 @@ public partial class GameEngine : OwningNode
     // The failure path of Create disposes the instance, so that path runs the same body.
     public override void Dispose()
     {
+        _checkedTemplate = null;
         if (_isFullEngine)
         {
             CloseCampaign();
