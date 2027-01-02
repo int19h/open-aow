@@ -46,8 +46,7 @@ public sealed class LayeredFileSystem : IFileSystem
             throw new DirectoryNotFoundException(GameRoot);
         }
 
-        if (!Same(_canonicalGameRoot, _canonicalUserDirectory)
-            && (Within(_canonicalGameRoot, child: _canonicalUserDirectory) || Within(_canonicalUserDirectory, child: _canonicalGameRoot)))
+        if (AreNested(_canonicalGameRoot, _canonicalUserDirectory))
         {
             throw new ArgumentException("The two layers must be separate directories or the same directory.");
         }
@@ -55,6 +54,18 @@ public sealed class LayeredFileSystem : IFileSystem
         Snapshot(GameRoot, relative: "");
         EnsureDirectory(UserDirectory);
     }
+
+    /// <summary>Whether the two folders share no file. A game root that is only read needs that.</summary>
+    internal static bool AreSeparate(string gameRoot, string userDirectory)
+    {
+        string canonicalGameRoot = CanonicalRoot(Path.TrimEndingDirectorySeparator(Path.GetFullPath(gameRoot)));
+        string canonicalUserDirectory = CanonicalRoot(Path.TrimEndingDirectorySeparator(Path.GetFullPath(userDirectory)));
+        return !Same(canonicalGameRoot, canonicalUserDirectory) && !AreNested(canonicalGameRoot, canonicalUserDirectory);
+    }
+
+    private static bool AreNested(string canonicalGameRoot, string canonicalUserDirectory)
+        => !Same(canonicalGameRoot, canonicalUserDirectory)
+            && (Within(canonicalGameRoot, child: canonicalUserDirectory) || Within(canonicalUserDirectory, child: canonicalGameRoot));
 
     private static string CanonicalRoot(string path)
     {

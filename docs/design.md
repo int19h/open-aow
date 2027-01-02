@@ -324,7 +324,8 @@ for Windows) is used for the intro only, and the port decodes it in C# (`specs/p
 DirectPlay with a plain socket transport behind the existing `NetworkE` interfaces.
 
 Settings move from the Windows registry to a configuration file in the platform's user data
-directory. The game root directory is a setting. On mobile, the player supplies the game files as
+directory. A start on a desktop uses an installed copy of the game or asks for
+the game files, and keeps the choice (`specs/platform.md` section 7.1). On mobile, the player supplies the game files as
 an archive, and the port unpacks it into app storage. The port never ships game data.
 
 ### Tactical battles run in step with the frames

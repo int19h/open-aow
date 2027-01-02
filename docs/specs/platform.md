@@ -16,8 +16,8 @@ as read on 2026-10-25. Section 7 gained the replacement primitive and the file l
    thread in a synchronous frame loop (`graphics.md` 7.2), and the host keeps that: SDL events are
    pumped where the original called `Application.ProcessMessages`, audio mixing is the only other
    thread and it never touches game state.
-2. The game root is a directory the user points the port at (the GOG or CD install), or a zip of it
-   on mobile. The port never writes into it: a user data directory overlays it for saves, user
+2. The game root is the directory of an installed game (GOG, Steam or the CD), or an installer or a zip of it
+   that the player picks and the port unpacks. Section 7 says how a start finds it. The port never writes into it: a user data directory overlays it for saves, user
    lists, e-mail folders and logs (section 7). File names are resolved case-insensitively with
    either separator, because the source spells the same directories three ways.
 3. Audio is rewritten behind the original's own abstraction. `Sound.pas` already defines an
@@ -671,6 +671,46 @@ Saves, maps, campaigns, the scenario set and the user lists pass through the gam
   apply, the validation outcome, the error code and diagnostic, and whether a preview came from
   the session cache. Paths appear in the log and in diagnostics, never in a document.
 
+### 7.1 How a start on a desktop finds the game files
+
+`DesktopGameFiles` takes the first place that applies, for a start that plays. The tools (`--verify`, `--fixture`,
+`--smoke-test`) keep their own rule, `--game-root` or `AOW_GAME_ROOT`, and never ask.
+
+1. `--game-root`.
+2. `AOW_GAME_ROOT`.
+3. The folder that the player chose before, `General/Game Folder` in the settings.
+4. The files that the port unpacked before, in `<user directory>-GameData`. This folder is beside the user directory, because
+   the two layers of the file system are apart.
+5. An installed copy. The first that passes the check is used without a question, and a line in the log names it:
+   - Windows, GOG: the value `path` of `SOFTWARE\GOG.com\Games\1207658883`, in the 32-bit view of the computer's registry.
+   - Windows, Steam: `InstallLocation` of the uninstall entry `Steam App 61500`, in both views. Then the libraries that
+     `steamapps/libraryfolders.vdf` lists below the folder of Steam, each with `appmanifest_61500.acf`.
+   - Windows, the original game: `Root Directory` in `HKCU\SOFTWARE\Triumph Studios\Age of Wonders\General`.
+   - Linux: the same libraries of Steam, below `.steam/steam`, `.steam/root`, `.local/share/Steam`,
+     `.steam/debian-installation`, the two places of the Flatpak and the one of the Snap.
+   - macOS: none. GOG and Steam have this game for Windows alone.
+6. The screen.
+
+The place of the first two is taken as it is. When it is wrong, the start ends with its error, and no other copy replaces it.
+Every other place passes the check of a phone's import first (`GameDataImporter`), and it has to be apart from the user
+directory. The registry and the folders of Steam are only read.
+
+The screen (`DesktopImportScreen`) says what the game needs and has a button for a folder and one for a file. Both open the
+dialogs of the system. SDL draws it with its small font, so it needs no file of the game. It follows the scale of the display.
+Tab and the arrow keys move between the buttons, Enter and the space bar press one. The close button ends the program without
+an error. A system without a display gets the error that names `--game-root`, as before.
+
+- **A folder** is used where it is, and the port never writes to it. A folder inside the game and a folder above it serve too,
+  when one game is there. Another folder is refused, and the sentence names what is missing.
+- **An installer of GOG or a zip file** is unpacked as on a phone, with the progress and a button that cancels.
+- **The choice stays** for the next starts. `--choose-game` shows the screen again, and the old place stays valid until the
+  player chooses another one. When the chosen folder is not there, the screen says so and offers to try again. No installed
+  copy takes its place, because a drive that is not connected comes back.
+- **Damaged files** that the port unpacked are offered again at the next start, as on a phone. A folder of the player gets no mark.
+
+Inside a Flatpak the dialog of the system gives a path below `/run/user/<id>/doc`. The portal keeps the right to such a folder
+across sessions, so the path serves at the next start. No run inside a Flatpak has shown this yet.
+
 ## 8. Settings
 
 `GameSettings` (transpiled) reads and writes these values through `rwInteger`, `rwBool`,
@@ -678,7 +718,7 @@ Saves, maps, campaigns, the scenario set and the user lists pass through the gam
 
 | section | values |
 |---|---|
-| `General` | `Debug Mode`, `Skip Intro`, `Auto Save`, `Auto Debug Save`, `Fast Movement Enabled`, `Log Token Events`, `Language`, `Language Tag` (of the port, `texts.md` section 5), `Root Directory`, `Startup Directory`, `Serial number`, `D`, and the binary blocks `Classic Window Popup Events`, `Simultaneous Window Popup Events`, `Combat Resolve Mode`, `Movement Speed`; plus the generic indexed stores `General\rectangles`, `booleans`, `strings`, `integers` used by the window layout and the multiplayer names |
+| `General` | `Debug Mode`, `Skip Intro`, `Auto Save`, `Auto Debug Save`, `Fast Movement Enabled`, `Log Token Events`, `Language`, `Language Tag` (of the port, `texts.md` section 5), `Game Folder` (of the port, section 7.1), `Root Directory`, `Startup Directory`, `Serial number`, `D`, and the binary blocks `Classic Window Popup Events`, `Simultaneous Window Popup Events`, `Combat Resolve Mode`, `Movement Speed`; plus the generic indexed stores `General\rectangles`, `booleans`, `strings`, `integers` used by the window layout and the multiplayer names |
 | `Video` | `Display Mode`, `Display Width`, `Display Height`, `Allow Resolution Switches`, `Shadows Enabled`, `Surface In VMem` |
 | `Sound` | `Sound Quality`, `Music Volume`, `Sfx Volume`, `Music Enabled`, `Sound Effects Enabled`, `Use DirectSound` |
 | `Workspace` | `Detail Level`, `Main Window State`, `Main Window Position`, `Map Window Position` |

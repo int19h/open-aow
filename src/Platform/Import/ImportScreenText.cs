@@ -6,21 +6,51 @@ using Aow.Rtl.Localize;
 
 namespace Aow.Platform.Import;
 
-/// <summary>The words of the screen that asks for the game files, the same on every phone. They are in the language of the device.</summary>
+/// <summary>The words of the screen that asks for the game files, the same on every system. They are in the language of the device.</summary>
 public static class ImportScreenText
 {
     /// <summary>Call it first. A game that is started again has its settings and keeps their language.</summary>
     /// <param name="tag">The language of the device, such as <c>de-DE</c>.</param>
     public static void UseDeviceLanguage(string? tag) => LanguageFiles.UseDeviceLanguage(tag);
 
+    /// <summary>For a desktop, where nothing else of the game ran before. The settings or the system give the language.</summary>
+    internal static void LoadTexts() => LanguageFiles.Install();
+
     public const string Incomplete = ImportText.Incomplete;
 
     public const string DamagedCopy = ImportText.DamagedCopy;
 
-    private static string ExplanationLead
-        => $"{PortMessage.Translate(ImportText.NeedsGameFiles)}\n\n•  {PortMessage.Translate(ImportText.WindowsInstaller)}\n•  {PortMessage.Translate(ImportText.ZipFile)}";
+    private static string ExplanationLead => Lead(ImportText.WindowsInstaller, ImportText.ZipFile);
+
+    private static string Lead(params ReadOnlySpan<string> choices)
+    {
+        string text = PortMessage.Translate(ImportText.NeedsGameFiles) + "\n";
+        foreach (string choice in choices)
+        {
+            text += $"\n•  {PortMessage.Translate(choice)}";
+        }
+
+        return text;
+    }
 
     public static string Choose => PortMessage.Translate(ImportText.Choose);
+
+    internal static string ChooseFolder => PortMessage.Translate(ImportText.ChooseFolder);
+
+    internal static string TryAgain => PortMessage.Translate(ImportText.TryAgain);
+
+    internal static string Cancel => PortMessage.Translate(ImportText.Cancel);
+
+    internal static string NoDialog => PortMessage.Translate(ImportText.NoDialog);
+
+    /// <summary>The explanation on a desktop, which takes a folder too. A refusal stands below it and not in it.</summary>
+    internal static string DesktopExplanation(MobileStart mode)
+    {
+        string body = $"{Lead(ImportText.InstalledFolder, ImportText.WindowsInstaller, ImportText.ZipFile)}\n\n{PortMessage.Translate(ImportText.FolderStays)} {PortMessage.Translate(ImportText.FileCanGo)}";
+        return mode == MobileStart.ImportAfterDamage ? PortMessage.Translate(ImportText.DamagedLead) + "\n\n" + body : body;
+    }
+
+    internal static string FolderIsGone(string folder) => PortMessage.Format(ImportText.FolderIsGone, arguments: [folder]);
 
     public static string TitleFor(MobileStart mode) => PortMessage.Translate(mode == MobileStart.ImportAfterDamage ? ImportText.TitleAgain : ImportText.Title);
 
@@ -43,8 +73,11 @@ public static class ImportScreenText
     public static string DamagedFiles()
         => PortMessage.Format(HostText.GameFilesDamaged, arguments: [string.Join(", ", values: GameReadFailures.NotedNames(playerFolder: false, startOnly: true).Select(PlayerFiles.ShownName))]);
 
-    /// <summary>The desktop message when this start recorded a file, or null when it recorded none.</summary>
-    public static string? DesktopDamagedFiles()
+    /// <summary>
+    /// The desktop message when this start recorded a file, or null when it recorded none. Files that OpenAoW unpacked get the
+    /// offer of the phones, so the next start asks for them again. The files of a folder of the player stay the player's.
+    /// </summary>
+    public static string? DesktopDamagedFiles(DesktopStart.Play? start = null)
     {
         if (!GameReadFailures.StartAny)
         {
@@ -52,12 +85,21 @@ public static class ImportScreenText
         }
 
         string files = GameReadFailures.StartHasGameFile ? DamagedFiles() : "";
+        if (files.Length != 0 && start is { IsImported: true })
+        {
+            OfferAgain(start.Folder, location: "ImportScreenText.DesktopDamagedFiles");
+            files += "\n\n" + PortMessage.Translate(HostText.NextStartOffersFiles);
+        }
+
         string player = LateFiles(GameReadFailures.NotedNames(playerFolder: true, startOnly: true), offerAgain: false);
         return files.Length == 0 ? player : player.Length == 0 ? files : files + "\n\n" + player;
     }
 
-    public static string? DesktopOuterMessage(bool playing, Exception error)
-        => !playing ? null : GameReadFailures.StartAny ? DesktopDamagedFiles() : DidNotStart(error);
+    public static string? DesktopOuterMessage(bool playing, Exception error, DesktopStart.Play? start = null)
+        => !playing ? null
+            : GameReadFailures.StartAny ? DesktopDamagedFiles(start)
+            : start is { IsImported: true } && GameDataImporter.Next(start.Folder, playerFolder: start.UserDirectory, failure: error) == MobileStart.ImportDamaged ? FailedStartMessage(error)
+            : DidNotStart(error);
 
     public static string LateFiles(IReadOnlyList<string> fileNames, bool offerAgain)
     {
@@ -92,14 +134,7 @@ public static class ImportScreenText
             bool gameFile = names.Any(static name => !GameReadFailures.IsPlayerFolder(name));
             if (offerAgain && gameFile)
             {
-                try
-                {
-                    GameDataImporter.OfferAgain(gameFolder);
-                }
-                catch (Exception write) when (write is IOException or UnauthorizedAccessException)
-                {
-                    HostLog.HostError(RtlHost.Logger, error: write, location: "ImportScreenText.WatchLateFiles");
-                }
+                OfferAgain(gameFolder, location: "ImportScreenText.WatchLateFiles");
             }
 
             LegacyApplication.ShowMessage(LateFiles(names, offerAgain: offerAgain && gameFile));
@@ -118,16 +153,20 @@ public static class ImportScreenText
             return LateFiles(GameReadFailures.NotedNames(playerFolder: true, startOnly: true), offerAgain: false);
         }
 
+        OfferAgain(gameFolder, location: "ImportScreenText.DamagedStart");
+        return FailedStartMessage();
+    }
+
+    private static void OfferAgain(string gameFolder, string location)
+    {
         try
         {
             GameDataImporter.OfferAgain(gameFolder);
         }
         catch (Exception write) when (write is IOException or UnauthorizedAccessException)
         {
-            HostLog.HostError(RtlHost.Logger, error: write, location: "ImportScreenText.DamagedStart");
+            HostLog.HostError(RtlHost.Logger, error: write, location: location);
         }
-
-        return FailedStartMessage();
     }
 
     public static string Failure(Exception error) => error is GameImportException refusal ? refusal.PlayerMessage : $"{PortMessage.Translate(ImportText.Failed)}\n\n{FileErrorText.Reason(error)}";
@@ -183,7 +222,7 @@ public static class ImportScreenText
     }
 }
 
-/// <summary>What the phone does after it asks whether the game can start.</summary>
+/// <summary>What a phone, or a desktop with unpacked game files, does after it asks whether the game can start.</summary>
 public enum MobileStart
 {
     Play,

@@ -628,6 +628,61 @@ msgid "The import failed."
 msgstr "L'importation a échoué."
 
 #. not checked by a native speaker
+#: OpenAoW/ImportText.InstalledFolder
+msgid "the folder of an installed game"
+msgstr "le dossier d'un jeu installé"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FolderStays
+msgid "OpenAoW uses a folder where it is and never writes to it."
+msgstr "OpenAoW utilise un dossier là où il est et n'y écrit jamais."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.ChooseFolder
+msgid "Choose Folder…"
+msgstr "Choisir un dossier…"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.TryAgain
+msgid "Try Again"
+msgstr "Réessayer"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.Cancel
+msgid "Cancel"
+msgstr "Annuler"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.NoDialog
+msgid "The system cannot show its window for choosing files. Start OpenAoW with --game-root and the folder of the game."
+msgstr "Le système ne peut pas afficher sa fenêtre de choix de fichiers. Lance OpenAoW avec --game-root et le dossier du jeu."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FolderIsGone
+msgid "The folder with the game files is not there: %0:s. Connect its drive and try again, or choose the game files again."
+msgstr "Le dossier des fichiers du jeu n'est pas là : %0:s. Branche son disque et réessaie, ou choisis de nouveau les fichiers du jeu."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FolderWithoutGame
+msgid "This folder holds no installed Age of Wonders. Choose the whole game folder, the one with the folders Release, Images and Scenario."
+msgstr "Ce dossier ne contient aucun Age of Wonders installé. Choisis tout le dossier du jeu, celui qui contient les dossiers Release, Images et Scenario."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.SeveralGames
+msgid "This folder holds more than one Age of Wonders. Choose the folder of one of them."
+msgstr "Ce dossier contient plus d'un Age of Wonders. Choisis le dossier de l'un d'eux."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.IncompleteFolder
+msgid "This copy of the game is not complete. Missing: %0:s."
+msgstr "Cette copie du jeu n'est pas complète. Il manque : %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FolderOfPlayer
+msgid "The folder of the game and the folder with your saved games have to be separate: %0:s."
+msgstr "Le dossier du jeu et le dossier de tes parties sauvegardées doivent être séparés : %0:s."
+
+#. not checked by a native speaker
 #: OpenAoW/HostText.SettingsUnreadClosed
 msgid "The settings file cannot be read. The game starts with the standard settings, and changes of the settings are not kept this time."
 msgstr "Le fichier des réglages ne peut pas être lu. Le jeu démarre avec les réglages standard, et les changements des réglages ne sont pas gardés cette fois."
