@@ -683,6 +683,60 @@ public sealed class FileDialogDeleteTests : IDisposable
     }
 
     [Fact]
+    public void TheQuestionRestoresTheOverlayItRaised()
+    {
+        UseLayers();
+        _ = WriteUser("keep.oasg");
+        using DialogFixture fixture = new();
+        FileDialogWindow dialog = fixture.Dialog;
+        WindowManager manager = Attach(dialog, message: fixture.Message);
+        manager.RestoreOverlay(WindowManager.ModalOverlayPriority, pending: WindowManager.ModalOverlayPriority);
+        dialog.FindFiles();
+        Select(dialog, name: "keep.oasg");
+
+        dialog.AskToDelete();
+
+        Assert.Equal(expected: fixture.Message.Window.Priority, actual: manager.OverlayPriority);
+        Assert.Equal(expected: fixture.Message.Window.Priority, actual: manager.PendingOverlayPriority);
+        fixture.Message.NoBtnClick();
+        Assert.Equal(expected: WindowManager.ModalOverlayPriority, actual: manager.OverlayPriority);
+        Assert.Equal(expected: WindowManager.ModalOverlayPriority, actual: manager.PendingOverlayPriority);
+        Assert.True(File.Exists(Path.Combine(_directory, "user", "Save", "keep.oasg")));
+    }
+
+    [Fact]
+    public void TheQuestionLeavesACoverThatArrivedWhileItWasUp()
+    {
+        UseLayers();
+        string host = WriteUser("keep.oasg");
+        using DialogFixture fixture = new();
+        FileDialogWindow dialog = fixture.Dialog;
+        WindowManager manager = Attach(dialog, message: fixture.Message);
+        dialog.FindFiles();
+        Select(dialog, name: "keep.oasg");
+        dialog.AskToDelete();
+        int cover = fixture.Message.Window.Priority;
+        Assert.Equal(expected: cover, actual: manager.OverlayPriority);
+        Assert.Equal(expected: cover, actual: manager.PendingOverlayPriority);
+
+        manager.OverlayPriority = WindowManager.LoadOverlayPriority;
+        fixture.Message.NoBtnClick();
+
+        Assert.Equal(expected: WindowManager.LoadOverlayPriority, actual: manager.PendingOverlayPriority);
+        Assert.Equal(expected: cover, actual: manager.OverlayPriority);
+        Assert.True(File.Exists(host));
+
+        // A pending cover at the load value would keep the next question from rising.
+        manager.RestoreOverlay(applied: 0, pending: 0);
+        dialog.AskToDelete();
+        manager.RestoreOverlay(WindowManager.LoadOverlayPriority, pending: WindowManager.LoadOverlayPriority);
+        fixture.Message.NoBtnClick();
+        Assert.Equal(expected: WindowManager.LoadOverlayPriority, actual: manager.OverlayPriority);
+        Assert.Equal(expected: WindowManager.LoadOverlayPriority, actual: manager.PendingOverlayPriority);
+        Assert.True(File.Exists(host));
+    }
+
+    [Fact]
     public void ClosingTheFileWindowAnswersTheShownQuestionNo()
     {
         UseLayers();
@@ -850,6 +904,19 @@ public sealed class FileDialogDeleteTests : IDisposable
     {
         string path = Path.Combine(_directory, "root", "Save", name);
         File.WriteAllBytes(path, bytes: [1]);
+    }
+
+    private static WindowManager Attach(FileDialogWindow dialog, MessageDialog message)
+    {
+        WindowManager manager = new(null);
+        dialog.UI.General.Manager = manager;
+        dialog.Window.SetOwner(manager);
+        message.Window.SetOwner(manager);
+        // The fixture builds the windows without the layout that writes these priorities.
+        dialog.Window.Priority = 300;
+        message.Window.Priority = 600;
+        dialog.Window.Visible = true;
+        return manager;
     }
 
     private static void Place(UIComponent component, int left, int top, int width, int height)

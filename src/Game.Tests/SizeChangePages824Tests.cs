@@ -170,7 +170,7 @@ public sealed class SizeChangePages824Tests : SizeChangeTestBase
             }
         }
 
-        Assert.All((string[])[nameof(HeroJoinDialog), nameof(PartyJoinDialog), nameof(WizardsTowerDialog), nameof(HeroUpgradeDialog), nameof(RealmWindow)], name => Assert.Contains(name, collection: names));
+        Assert.All((string[])[nameof(HeroJoinDialog), nameof(PartyJoinDialog), nameof(WizardsTowerDialog), nameof(HeroUpgradeDialog), nameof(RealmWindow), nameof(FileDialogWindow)], name => Assert.Contains(name, collection: names));
         Assert.True(faults.Count == 0, userMessage: string.Join('\n', values: faults));
     });
 

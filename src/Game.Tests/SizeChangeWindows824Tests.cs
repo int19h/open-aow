@@ -275,4 +275,67 @@ public sealed class SizeChangeWindows824Tests : SizeChangeTestBase
         ui.General.ResetLayout();
         Assert.False(ui.RealmWindow.Window.Visible || ui.ChatWindow.MainWindow.Visible);
     });
+
+    // The file window is a dialog in the middle, so it is not with the windows beside the map.
+    // SizeChangePages824Tests counts it, with Delete, among the windows it opens at each size.
+    // A new size while the question is shown keeps the cover, and both windows keep the place they have when they open here.
+    [InstalledFact]
+    public void TheDeleteQuestionKeepsItsCoverAndTheFileWindowKeepsItsPlace() => BootWorld(1_366, 1_024, body: (form, displayHost) =>
+    {
+        string folder = Path.Combine(((LayeredFileSystem)RtlHost.Files).UserDirectory, "Save");
+        _ = Directory.CreateDirectory(folder);
+        File.WriteAllBytes(Path.Combine(folder, "zz-one.oasg"), bytes: [1]);
+        OpenLoad(form);
+        FileDialogWindow dialog = form.UI.FileDialogWindow;
+        SelectSave(dialog, name: "zz-one.oasg");
+        dialog.AskToDelete();
+        MessageDialog message = form.UI.MessageDialog;
+        WindowManager manager = form.UI.General.Manager;
+        int cover = message.Window.Priority;
+        Assert.Equal(expected: cover, actual: manager.OverlayPriority);
+        Assert.Equal(expected: cover, actual: manager.PendingOverlayPriority);
+
+        (int, int)[] sizes = [(800, 600), (852, 393)];
+        foreach ((int, int) size in sizes)
+        {
+            Turn(form, displayHost, size: size);
+            Assert.True(dialog.Window.Visible && message.Window.Visible && message.YesNoPanel.Visible, userMessage: $"{size}");
+            Assert.Equal(expected: cover, actual: manager.OverlayPriority);
+            Assert.Equal(expected: cover, actual: manager.PendingOverlayPriority);
+        }
+
+        string filePlace = Box(dialog.Window);
+        string questionPlace = Box(message.Window);
+        string buttonPlace = Box(dialog.DeleteButton);
+        message.NoBtnClick();
+        dialog.Window.Visible = false;
+        OpenLoad(form);
+        SelectSave(dialog, name: "zz-one.oasg");
+        dialog.AskToDelete();
+        Assert.Equal(expected: filePlace, actual: Box(dialog.Window));
+        Assert.Equal(expected: questionPlace, actual: Box(message.Window));
+        Assert.Equal(expected: buttonPlace, actual: Box(dialog.DeleteButton));
+        Assert.Equal(expected: cover, actual: manager.OverlayPriority);
+        Assert.Equal(expected: cover, actual: manager.PendingOverlayPriority);
+        Assert.True(File.Exists(Path.Combine(folder, "zz-one.oasg")));
+    });
+
+    private static void OpenLoad(MainForm form)
+    {
+        PopupWindows popups = form.UI.PopupWindows;
+        Menu disk = Enumerable.Range(0, count: popups.ComponentCount).Select(index => popups.Components[index]).OfType<Menu>().Single(menu => menu.Name == "DiskMenu");
+        disk.SelectedItem = 0;
+        popups.DiskMenuSelect(disk);
+        Assert.True(form.UI.FileDialogWindow.Window.Visible);
+    }
+
+    private static void SelectSave(FileDialogWindow dialog, string name)
+    {
+        int index = dialog.FileList.Items.IndexOf(name);
+        Assert.True(index >= 0, userMessage: name);
+        dialog.FileList.Selected = index;
+        dialog.FileLBChange(dialog.FileList);
+    }
+
+    private static string Box(UIComponent control) => $"{control.WinLeft},{control.WinTop} {control.WinWidth}x{control.WinHeight}";
 }

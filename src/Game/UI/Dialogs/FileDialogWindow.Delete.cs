@@ -23,7 +23,7 @@ public sealed partial class FileDialogWindow
     /// <summary>The question this dialog asked. It is null once that question is answered or dropped.</summary>
     private MessageEventLog? _deleteQuestion;
 
-    // The overlay that stood before the question. It comes back when the question ends.
+    // The overlay that stood before the question. It comes back when the pending value is still this cover.
     private int _questionOverlay;
     private bool _questionOverlayRaised;
 
@@ -189,7 +189,9 @@ public sealed partial class FileDialogWindow
     }
 
     // The question covers this window the way the other questions cover what is under them.
-    // The overlay rises to the question, so a click does not reach the file window, and the old overlay comes back.
+    // The overlay rises to the question, so a click does not reach the file window.
+    // When the pending value is still that cover, the question puts the earlier value back.
+    // When it is something else, somebody else has the overlay and the question changes neither value.
     private void RaiseDeleteOverlay(Window question)
     {
         if (_questionOverlayRaised || UI.General?.Manager is not { } manager)
@@ -216,10 +218,17 @@ public sealed partial class FileDialogWindow
         }
 
         _questionOverlayRaised = false;
-        if (UI.General?.Manager is { } manager)
+        if (UI.General?.Manager is not { } manager || UI.Find<MessageDialog>()?.Window is not { } question)
         {
-            manager.RestoreOverlay(_questionOverlay, pending: _questionOverlay);
+            return;
         }
+
+        if (manager.PendingOverlayPriority != question.Priority)
+        {
+            return;
+        }
+
+        manager.RestoreOverlay(_questionOverlay, pending: _questionOverlay);
     }
 
     private bool DeleteQuestionIsOpen()
