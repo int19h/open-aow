@@ -7,6 +7,7 @@ using Aow.Game.Seats;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
+using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
 using Aow.Platform;
 using Xunit.Abstractions;
@@ -252,14 +253,14 @@ public sealed class SeatPlayIceTests(ITestOutputHelper output) : SeatPlayTestBas
         Assert.Single(wet, expected: SeatText.IceLegend);
     });
 
-    /// <summary>Who attacks from ice stands in the place at night. Who cannot attack on the same day waits on the ice, and that needs the word.</summary>
+    /// <summary>Who attacks from ice can end the day there, when nobody wins. That needs the word, and a field of land beside the place makes it sure.</summary>
     [InstalledCreateFact]
-    public Task ATownBehindIceIsTakenInOneDayOrWithTheWord() => RunAlone(static (form, rival) =>
+    public Task AnAttackFromIceNeedsTheWordAndOneFromLandDoesNot() => RunAlone(static (form, rival) =>
     {
         _ = rival.WaitForRequest(form);
         Press(form, button: TakeOverButton);
         StrategicMap map = form.UI.Engine.StrategicMap;
-        (MapCoordinate shore, MapCoordinate[] row, PlayerStructure site) = Strait(map, width: 4);
+        (MapCoordinate shore, MapCoordinate[] row, PlayerStructure site) = Strait(map, width: 3);
         map.SetFogEnabled(false);
         map.Players.SetDiplomaticRelation(s_seat, otherPlayer: s_enemy, relation: DiplomaticRelation.War);
         GiveSite(map, site: site, player: s_enemy);
@@ -276,7 +277,19 @@ public sealed class SeatPlayIceTests(ITestOutputHelper output) : SeatPlayTestBas
         SeatScout scout = Watch(map);
         int number = scout.FindSite(PlaceOf(site))!.Number;
         string[] facts = Facts(scout);
-        Assert.Contains(facts, line => line.StartsWith($"{name}.attack.", comparisonType: StringComparison.Ordinal) && !line.Contains(".risk", comparisonType: StringComparison.Ordinal) && line.Contains(", fights from magic ice of unknown age that can melt tonight", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(facts, line => line.StartsWith($"{name}.attack.", comparisonType: StringComparison.Ordinal) && line.Contains(".risk today, ", comparisonType: StringComparison.Ordinal)
+            && line.EndsWith(" on magic ice of unknown age that can melt tonight. All units drown then.", comparisonType: StringComparison.Ordinal) && line.Contains(". Units that do not get in end day 1 at ", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(facts, line => line.StartsWith($"{name}.take.P{number}.risk: ", comparisonType: StringComparison.Ordinal));
+        Assert.DoesNotContain(facts, line => line.StartsWith($"{name}.take.P{number}: ", comparisonType: StringComparison.Ordinal));
+        SeatAttackOffer attack = Assert.Single(View().Offers.OfType<SeatAttackOffer>(), offer => offer.Subject == name);
+        Assert.Contains("do not get in", new SeatAttackOffer(attack.Handle, subject: name, prey: attack.Prey, units: attack.Units).Refusal(scout, units: attack.Units));
+
+        // From a field of land beside the place they fight without the word, also when another field is nearer.
+        MapCoordinate coast = FieldsAround(site).First(field => SeatScout.Distance(field, second: shore) == FieldsAround(site).Min(other => SeatScout.Distance(other, second: shore)) + 1);
+        map.ClearTerrain(coast.X, coast.Y, mapLevel: 0, radius: 0, terrainType: null);
+        _ = map.ChangeTerrain(null, coast.X, coast.Y, mapLevel: 0, radius: 0, terrainType: TerrainType.Grass);
+        facts = Facts(Watch(map));
+        Assert.Contains(facts, line => line.StartsWith($"{name}.attack.", comparisonType: StringComparison.Ordinal) && !line.Contains(".risk", comparisonType: StringComparison.Ordinal));
         Assert.Contains(facts, line => line.StartsWith($"{name}.take.P{number}: ", comparisonType: StringComparison.Ordinal) && line.EndsWith($" {site.GetName()} ", comparisonType: StringComparison.Ordinal));
 
         // With less movement today the units wait on the shore, and from the ice itself they have no safe night.
@@ -290,9 +303,90 @@ public sealed class SeatPlayIceTests(ITestOutputHelper output) : SeatPlayTestBas
         Assert.Contains(facts, line => line.StartsWith($"{name}.take.P{number}.risk: ", comparisonType: StringComparison.Ordinal));
         Assert.DoesNotContain(facts, line => line.StartsWith($"{name}.take.P{number}: ", comparisonType: StringComparison.Ordinal));
 
-        static IEnumerable<MapCoordinate> FieldsAround(PlayerStructure site) => Enumerable.Range(1, count: HexGeometry.NeighborCount)
-            .Select(number => HexGeometry.CenterHexNumberToHex(site.HexX, site.HexY, hexNumber: number)).Select(static field => new MapCoordinate(field.X, Y: field.Y, MapLevel: 0));
+        SeatView View() => SeatView.Read(scout, play: 1, decision: 1);
     });
+
+    /// <summary>A talk ends beside the talkers when they do not join, so from ice it needs the word as well.</summary>
+    [InstalledCreateFact]
+    public Task ATalkFromIceNeedsTheWord() => RunAlone(static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        Press(form, button: TakeOverButton);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        (MapCoordinate shore, MapCoordinate[] row, PlayerStructure site) = Strait(map, width: 4);
+        map.SetFogEnabled(false);
+        map.Players[s_seat].SetGems(10_000);
+        for (int race = 0; race < map.Races.Count; race++)
+        {
+            map.Races.GetRace(race).SetPlayerRelationValue(s_seat, relationValue: 90);
+        }
+
+        MapCoordinate camp = new(site.HexX, Y: site.HexY - 1, MapLevel: 0);
+        _ = Raise(map, units: [NewUnit(map, player: PlayerId.Independent, isWanted: static unit => unit.GetRace() is not null && unit.MoveTypes == MoveTypes.Walking && !unit.GetAbilityEnabled(AbilityId.GrassConcealment) && !unit.GetAbilityEnabled(AbilityId.Invisibility))], place: camp, player: PlayerId.Independent);
+        string name = SeatGroup.Of(Raise(map, units: [NewWalker(map)], place: shore).Army).Name;
+        Freeze(map, places: row, days: 2, caster: s_enemy);
+        SeatScout scout = Watch(map);
+        SeatTalkOffer talk = Assert.Single(SeatView.Read(scout, play: 1, decision: 1).Offers.OfType<SeatTalkOffer>(), offer => offer.Subject == name);
+        Assert.EndsWith(".risk", talk.Handle);
+        Assert.Contains(Facts(scout), line => line.StartsWith($"{talk.Handle} today, ", comparisonType: StringComparison.Ordinal) && line.Contains(". Units that do not get in end day 1 at ", comparisonType: StringComparison.Ordinal));
+        Assert.Contains("do not get in", new SeatTalkOffer(talk.Handle, subject: name, parley: talk.Parley, units: talk.Units).Refusal(scout, units: talk.Units));
+        Assert.Null(talk.Refusal(scout, units: talk.Units));
+    });
+
+    /// <summary>The line of a town, the line of an army, the order and the goal at the end of the turn take the same way.</summary>
+    [InstalledCreateFact]
+    public Task AWayAroundTheIceIsTheSameForTheTownTheArmyAndTheOrder() => RunAlone(static (form, rival) =>
+    {
+        string request = rival.WaitForRequest(form);
+        Press(form, button: ResumeButton);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        (MapCoordinate shore, MapCoordinate[] row, PlayerStructure site) = Strait(map, width: 14, isTown: true);
+        map.SetFogEnabled(false);
+        map.Players.SetDiplomaticRelation(s_seat, otherPlayer: s_enemy, relation: DiplomaticRelation.War);
+        GiveSite(map, site: site, player: s_enemy);
+        _ = Raise(map, units: [NewUnit(map, player: s_enemy, isConcealed: false)], place: PlaceOf(site), player: s_enemy);
+        Army army = Raise(map, units: [NewWalker(map)], place: shore).Army;
+        string name = SeatGroup.Of(army).Name;
+        Freeze(map, places: row, days: 2, caster: s_enemy);
+        request = Wake(form, rival: rival, request: request);
+        Assert.Equal([".risk"], HandleEnds());
+
+        // A row of land beside the ice, a little longer than the ice.
+        foreach (MapCoordinate place in row.Append(new MapCoordinate(shore.X, Y: shore.Y + 1, MapLevel: 0)).Append(new MapCoordinate(shore.X, Y: shore.Y - 1, MapLevel: 0)).Append(new MapCoordinate(shore.X, Y: site.HexY - 1, MapLevel: 0)))
+        {
+            foreach (int column in (int[])[-2, -1])
+            {
+                if (column == -2 || place.Y == shore.Y + 1 || place.Y == shore.Y - 1 || place.Y == site.HexY - 1)
+                {
+                    map.ClearTerrain(place.X + column, place.Y, mapLevel: 0, radius: 0, terrainType: null);
+                    _ = map.ChangeTerrain(null, place.X + column, place.Y, mapLevel: 0, radius: 0, terrainType: TerrainType.Grass);
+                }
+            }
+        }
+
+        request = Wake(form, rival: rival, request: request);
+        Assert.Equal([""], HandleEnds());
+
+        // The end of the turn walks the same way, and the goal goes on.
+        _ = EndTurn(form, rival: rival, request: request, orders: $$"""{"offer":"{{name}}.take.{{Number()}}"},""");
+        Assert.Equal((2, shore.X - 2, TerrainType.Grass), (map.Day, army.Location.X, TerrainAt(map, place: army.Location)));
+        Assert.True(army.Location.Y > shore.Y + 2);
+        Assert.Contains($"{name}.stop", collection: rival.Status.Offers);
+
+        string Number() => Assert.Single(rival.Status.View, line => line.StartsWith('P') && line.Contains($" {SeatView.PlaceText(PlaceOf(site))}", comparisonType: StringComparison.Ordinal)).Split(' ')[0];
+
+        // The ends of the handles for the goal to take the town, in all lines and offers.
+        string[] HandleEnds()
+        {
+            Regex handle = new(@$"\b{name}\.take\.{Number()}(\.risk)?(?=[ :,]|$)");
+            Assert.Contains(rival.Status.View, line => line.StartsWith($"{Number()} ", comparisonType: StringComparison.Ordinal) && handle.IsMatch(line));
+            Assert.Contains(rival.Status.View, line => !line.StartsWith('P') && handle.IsMatch(line));
+            return [.. rival.Status.View.Concat(rival.Status.Offers).SelectMany(line => handle.Matches(line)).Select(static match => match.Groups[1].Value).Distinct()];
+        }
+    });
+
+    private static IEnumerable<MapCoordinate> FieldsAround(PlayerStructure site) => Enumerable.Range(1, count: HexGeometry.NeighborCount)
+        .Select(number => HexGeometry.CenterHexNumberToHex(site.HexX, site.HexY, hexNumber: number)).Select(static field => new MapCoordinate(field.X, Y: field.Y, MapLevel: 0));
 
     /// <summary>The spell that freezes water says which land it joins and how long the way is sure. The group that waits there goes over it.</summary>
     [InstalledCreateFact]
@@ -368,12 +462,12 @@ public sealed class SeatPlayIceTests(ITestOutputHelper output) : SeatPlayTestBas
         => NewUnit(map, player: s_seat, isWanted: static unit => !unit.ValidTerrain(terrainType: TerrainType.Water.ToOriginal(), overlayType: MovementTables.FirstOverlay) && !unit.GetAbilityEnabled(AbilityId.PathOfFrost) && !unit.IsTransporter());
 
     /// <summary>A lake with a place for the seat on one island, a field of land on the other side, and a row of water between the two.</summary>
-    private static (MapCoordinate Shore, MapCoordinate[] Row, PlayerStructure Site) Strait(StrategicMap map, int width)
+    private static (MapCoordinate Shore, MapCoordinate[] Row, PlayerStructure Site) Strait(StrategicMap map, int width, bool isTown = false)
     {
         map.ExplorationEnabled = false;
         MapCoordinate[] armies = [.. Enumerable.Range(1, count: 12).SelectMany(player => map.Players[PlayerId.FromInt32(player)].Armies).Select(static army => army.Location).Where(static place => place.IsPlaced)];
         PlayerStructure site = Enumerable.Range(0, count: map.StructureControl.Count).Select(index => map.StructureControl[index]).OfType<PlayerStructure>()
-            .Where(site => site is not City && site.HexLevel == 0 && SeatUnits.FindArmy(map, location: PlaceOf(site)) is null && site.HexY > width + 5
+            .Where(site => (site is City) == isTown && site.HexLevel == 0 && (site.Player is null || site.Player == PlayerId.Independent) && (isTown || SeatUnits.FindArmy(map, location: PlaceOf(site)) is null) && site.HexY > width + 5
                 && Enumerable.Range(1, count: width + 3).All(i => map.MapContainer.GetField(site.HexX, site.HexY - i, 0) is var field && field.FindArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null))
             .OrderBy(CountNear).ThenByDescending(site => armies.Min(place => SeatScout.Distance(place, second: PlaceOf(site)))).First();
 

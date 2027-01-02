@@ -23,6 +23,9 @@ internal sealed class SeatDangers
     /// <summary>The sums count the armies that can arrive in this many days.</summary>
     private const int SumDays = 2;
 
+    /// <summary>An army that can be at something of the seat in this many days is near.</summary>
+    private const int NearDays = 3;
+
     /// <summary>Unknown land is near when the seat never saw one field of this many around the place.</summary>
     private const int UnknownShare = 10;
 
@@ -34,6 +37,7 @@ internal sealed class SeatDangers
     private readonly SortedSet<int> _namedContacts = [];
     private readonly Dictionary<MapCoordinate, List<Threat>> _threats = [];
     private readonly Dictionary<int, int> _newerSightings = [];
+    private readonly SortedSet<int> _nearContacts = [];
 
     public SeatDangers(SeatScout scout, SeatLand land)
     {
@@ -42,6 +46,7 @@ internal sealed class SeatDangers
 
         // What the seat sees now comes first, then the newest sightings.
         List<SeatContact> counted = [];
+        List<MapCoordinate> own = [.. scout.Player.Armies.Select(static army => army.Location), .. scout.Sites.Where(site => site.Owner == scout.Seat.Index).SelectMany(static site => site.Fields)];
         HashSet<(int Number, int SeenDay)> matches = [];
         foreach (SeatContact contact in scout.Contacts.Where(contact => scout.IsHostile(contact.Player) && scout.Map.Day - contact.SeenDay <= LongestMemory)
             .OrderByDescending(static contact => contact.IsSeen).ThenByDescending(static contact => contact.SeenDay).ThenBy(static contact => contact.Number))
@@ -50,7 +55,7 @@ internal sealed class SeatDangers
             SeatWalker walker = SeatWalker.Of(contact);
             int range = walker.PointsEachDay * (scout.Map.Day - contact.SeenDay + 1);
             Dictionary<MapCoordinate, int> costs = [];
-            land.Search(contact.Place, walker: walker, maximumCost: range + (walker.PointsEachDay * (SumDays - 1)), ignoresArmies: true, visit: (field, cost) =>
+            land.Search(contact.Place, walker: walker, maximumCost: range + (walker.PointsEachDay * (NearDays - 1)), ignoresArmies: true, visit: (field, cost) =>
             {
                 costs[field] = cost;
                 return true;
@@ -64,7 +69,12 @@ internal sealed class SeatDangers
             }
 
             counted.Add(contact);
-            foreach ((MapCoordinate field, int cost) in costs)
+            if (own.Exists(costs.ContainsKey))
+            {
+                _ = _nearContacts.Add(contact.Number);
+            }
+
+            foreach ((MapCoordinate field, int cost) in costs.Where(entry => entry.Value <= range + (walker.PointsEachDay * (SumDays - 1))))
             {
                 if (!_threats.TryGetValue(field, out List<Threat>? threats))
                 {
@@ -86,6 +96,9 @@ internal sealed class SeatDangers
 
     /// <summary>The number of a newer sighting that is perhaps the same army, or null. The sums count only the newer one.</summary>
     public int? FindNewerSighting(SeatContact contact) => _newerSightings.TryGetValue(contact.Number, out int newer) ? newer : null;
+
+    /// <summary>Whether the army, as the seat saw it in the last days, can be at an army or a place of the seat within three days.</summary>
+    public bool IsNear(SeatContact contact) => _nearContacts.Contains(contact.Number);
 
     /// <summary>The foreign armies that the texts name.</summary>
     public IReadOnlySet<int> NamedContacts => _namedContacts;
@@ -183,6 +196,9 @@ internal sealed class SeatDangers
         > 1 / MuchStrongerRatio => "weaker",
         _ => "much weaker",
     };
+
+    /// <summary>Whether the first strength is not weaker than the other one, in the words of <see cref="WordForOwn"/>.</summary>
+    public static bool IsEqualOrStronger(double strength, double other) => strength * StrongerRatio > other;
 
     /// <summary>One number for the strength of armies together, to compare it with another one.</summary>
     public static double StrengthOf(IReadOnlyList<SeatContact> contacts)

@@ -26,7 +26,7 @@ public sealed class SeatPlayWorkTests(ITestOutputHelper output) : SeatPlayTestBa
 
         // A wall of wood, and then one of stone.
         int cost = town.FortifyCost()!.Value;
-        Assert.Contains($"Walls, in 2 days, for gold: {name}.wall {cost} wood", collection: Facts(Watch(map)));
+        Assert.Contains($"Walls, in 2 days, for gold: {cost} wood {name}.wall", collection: Facts(Watch(map)));
         Assert.Equal(SeatOrderState.Done, actual: Carry(form, scout: Watch(map), offer: Offer(map, handle: $"{name}.wall")).State);
         Assert.Equal((1_000 - cost, true), (map.Players[s_seat].Gems, town.Production.Queue[0].Order is Fortify));
         Assert.Contains(Facts(Watch(map)), line => line.StartsWith($"{name} City ", comparisonType: StringComparison.Ordinal) && line.Contains(" Fortifying, 2 days left, pays ", comparisonType: StringComparison.Ordinal));
@@ -36,13 +36,13 @@ public sealed class SeatPlayWorkTests(ITestOutputHelper output) : SeatPlayTestBa
         Assert.Equal(SeatOrderState.Done, actual: Carry(form, scout: Watch(map), offer: Offer(map, handle: $"{name}.stop")).State);
         Assert.Equal((1_000, 0), (map.Players[s_seat].Gems, town.Production.Queue.Count));
         town.SetWallType((int)WallType.Wood);
-        Assert.Contains(Facts(Watch(map)), line => line.EndsWith($"{name}.wall {town.FortifyCost()} stone", comparisonType: StringComparison.Ordinal));
+        Assert.Contains(Facts(Watch(map)), line => line.EndsWith($"{town.FortifyCost()} stone {name}.wall", comparisonType: StringComparison.Ordinal));
         town.SetWallType((int)WallType.Stone);
         Assert.DoesNotContain(Facts(Watch(map)), static line => line.StartsWith("Walls, ", comparisonType: StringComparison.Ordinal));
 
         // The upgrade, with a price that the seat cannot pay and with one that it can.
         map.Players[s_seat].SetGems(10);
-        Assert.Contains($"Upgrade of a town, in 3 days, for gold. Then it can install the units of that level: Too dear now: {name} 250 to level 2", collection: Facts(Watch(map)));
+        Assert.Contains($"Upgrade of a town, in 3 days, for gold. Then it can install the units of that level: Too dear now: 250 to level 2 {name}", collection: Facts(Watch(map)));
         Assert.DoesNotContain(View(map).Offers, static offer => offer is SeatUpgradeOffer);
         map.Players[s_seat].SetGems(1_000);
         Assert.Equal(SeatOrderState.Done, actual: Carry(form, scout: Watch(map), offer: Offer(map, handle: $"{name}.up")).State);
@@ -98,6 +98,11 @@ public sealed class SeatPlayWorkTests(ITestOutputHelper output) : SeatPlayTestBa
         Assert.Equal((2, true), (map.Day, production.UnitProductions[slot].Researched));
         Assert.Contains(View(map).Offers, offer => offer.Handle == build && offer.Refusal(Watch(map), units: []) is null);
         Assert.DoesNotContain(View(map).Offers, offer => offer.Handle == install);
+
+        // A town without any unit to build has no work either, and the list of what waits names it.
+        production.ExecuteDeleteProductions();
+        production.UnitProductions.Clear();
+        Assert.Contains(Facts(Watch(map)), line => line.Contains($"Places that build units, with no work running: {install.Split('.')[0]}", comparisonType: StringComparison.Ordinal));
     });
 
     [InstalledCreateFact]
@@ -112,7 +117,8 @@ public sealed class SeatPlayWorkTests(ITestOutputHelper output) : SeatPlayTestBa
         map.Players.SetDiplomaticRelation(s_seat, otherPlayer: other.Player!.Value, relation: DiplomaticRelation.Alliance);
         string handle = $"S{Watch(map).FindSite(PlaceOf(town))!.Number}.migrate.{other.Race}";
         string line = Assert.Single(Facts(Watch(map)), static line => line.StartsWith("Bring another race into a town, ", comparisonType: StringComparison.Ordinal));
-        Assert.Contains($"{other.Race} in {town.MigrationTime(other.Race)}", line);
+        Assert.Contains($"{handle} ", line);
+        Assert.Matches($@"{System.Text.RegularExpressions.Regex.Escape(handle)} \w+ {town.MigrationTime(other.Race)}\b", line);
         Assert.Equal(SeatOrderState.Done, actual: Carry(form, scout: Watch(map), offer: Offer(map, handle: handle)).State);
         Assert.Equal(new Migrate(other.Race), actual: town.Production.Queue[0].Order);
     });

@@ -1,7 +1,6 @@
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
-using Aow.Game.World.Movement;
 
 namespace Aow.Game.Seats;
 
@@ -27,7 +26,7 @@ internal sealed class SeatTownReach
     {
         _scout = scout;
         SeatSite[] towns = [.. scout.Sites.Where(site => site.Kind == SeatSiteKind.Town && SeatArmies.IsInteresting(scout, site: site))];
-        Dictionary<MapCoordinate, List<Goal>> goals = FindGoals(towns, land: land);
+        Dictionary<MapCoordinate, List<SeatSite>> goals = FindGoals(towns, land: land);
         if (goals.Count == 0)
         {
             return;
@@ -42,6 +41,14 @@ internal sealed class SeatTownReach
     /// <summary>The count of the nights until the first own army can be in the town, or null when none has a way.</summary>
     public int? FirstNightCount(SeatSite town) => _arrivals.TryGetValue(town.Number, out List<Arrival>? arrivals) ? arrivals.Min(static arrival => arrival.NightCount) : null;
 
+    /// <summary>What the line of the town is good for. A town that an army can win matters most, and one without an army for it least.</summary>
+    public SeatUse UseOf(SeatSite town)
+        => !_arrivals.TryGetValue(town.Number, out List<Arrival>? arrivals)
+            ? SeatUse.FarTown
+            : SeatDangers.IsEqualOrStronger(arrivals.Max(static arrival => arrival.Strength), other: SeatDangers.StrengthOf(GuardsOf(town))) ? SeatUse.OpenTown : SeatUse.StrongTown;
+
+    private SeatContact[] GuardsOf(SeatSite town) => [.. _scout.Contacts.Where(contact => !contact.HasLeft && town.Fields.Contains(contact.Place))];
+
     /// <summary>The armies for the town, the soonest first, with the goal that sends each one.</summary>
     public (string Text, IReadOnlyList<SeatOffer> Offers) Read(SeatSite town)
     {
@@ -50,7 +57,7 @@ internal sealed class SeatTownReach
             return (SeatView.Line($" No army of yours has a way there within {LongestWay} days."), []);
         }
 
-        SeatContact[] guards = [.. _scout.Contacts.Where(contact => !contact.HasLeft && town.Fields.Contains(contact.Place))];
+        SeatContact[] guards = GuardsOf(town);
         double guardStrength = SeatDangers.StrengthOf(guards);
         List<Arrival> chosen = [];
         double strongest = 0;
@@ -65,7 +72,7 @@ internal sealed class SeatTownReach
 
         List<string> texts = [];
         List<SeatOffer> offers = [];
-        SeatTarget target = new(SeatView.Line($"P{town.Number} {town.Name}"), Place: town.Place, Site: town.Number, IsOwnerKnown: town.IsOwnerKnown, Owner: town.Owner);
+        SeatTarget target = TargetOf(town);
         foreach (Arrival arrival in chosen.Index().OrderByDescending(static entry => entry.Item.HasLeader).ThenBy(static entry => entry.Index).Take(LongestArmyList).OrderBy(static entry => entry.Index).Select(static entry => entry.Item))
         {
             string handle = SeatView.Line($"{arrival.Group.Name}.{SeatGoals.WordOf(SeatGoalKind.Take)}.P{town.Number}{(arrival.NeedsRisk ? SeatArmies.RiskEnd : "")}");
@@ -79,30 +86,28 @@ internal sealed class SeatTownReach
         return ($" {string.Join("; ", values: texts)}", offers);
     }
 
-    // The fields where a way to a town ends, with the field of the town that the units enter from there.
-    private static Dictionary<MapCoordinate, List<Goal>> FindGoals(IReadOnlyList<SeatSite> towns, SeatLand land)
+    // The fields where a way to a town can end: the place itself, or a field beside it.
+    private static Dictionary<MapCoordinate, List<SeatSite>> FindGoals(IReadOnlyList<SeatSite> towns, SeatLand land)
     {
-        Dictionary<MapCoordinate, List<Goal>> goals = [];
+        Dictionary<MapCoordinate, List<SeatSite>> goals = [];
         foreach (SeatSite town in towns)
         {
-            foreach (MapCoordinate entry in town.Fields.Where(land.IsOnMap))
+            foreach (MapCoordinate field in town.Fields.Where(land.IsOnMap).SelectMany(land.NeighborsOf).Append(town.Place).Distinct())
             {
-                foreach (MapCoordinate field in land.NeighborsOf(entry).Where(field => !town.Fields.Contains(field)))
+                if (!goals.TryGetValue(field, out List<SeatSite>? values))
                 {
-                    if (!goals.TryGetValue(field, out List<Goal>? values))
-                    {
-                        goals.Add(field, value: values = []);
-                    }
-
-                    values.Add(new Goal(town.Number, Entry: entry));
+                    goals.Add(field, value: values = []);
                 }
+
+                values.Add(town);
             }
         }
 
         return goals;
     }
 
-    private void AddArmy(Army army, SeatLand land, Dictionary<MapCoordinate, List<Goal>> goals, int townCount)
+    // One search finds the cheapest way to each town. The goal to take the town looks for the same way when it runs.
+    private void AddArmy(Army army, SeatLand land, Dictionary<MapCoordinate, List<SeatSite>> goals, int townCount)
     {
         SeatWalker walker = SeatWalker.Of(army, units: TroopSelection.All(army));
         if (walker.PointsEachDay <= 0)
@@ -110,29 +115,30 @@ internal sealed class SeatTownReach
             return;
         }
 
-        Dictionary<int, Way> ways = [];
-        int longestCost = 0;
-        land.Search(army.Location, walker: walker, maximumCost: walker.PointsEachDay * LongestWay, ignoresArmies: false, visit: (field, cost) =>
+        SeatGroup group = SeatGroup.Of(army);
+        Dictionary<int, SeatWayEnd> ends = [];
+        SortedDictionary<int, SeatRoute> routes = [];
+        land.Search(army.Location, walker: walker, maximumCost: walker.PointsEachDay * LongestWay, ignoresArmies: false, visit: (field, _) =>
         {
-            foreach (Goal goal in goals.GetValueOrDefault(field) ?? [])
+            foreach (SeatSite town in goals.GetValueOrDefault(field) ?? [])
             {
-                int entryCost = land.EntryCost(walker, field: goal.Entry);
-                if (entryCost != MovePoints.Impassable && (!ways.TryGetValue(goal.Town, out Way known) || cost + entryCost < known.Cost))
+                if (!ends.TryGetValue(town.Number, out SeatWayEnd? end))
                 {
-                    ways[goal.Town] = new Way(field, Entry: goal.Entry, EntryCost: entryCost, Cost: cost + entryCost);
-                    longestCost = Math.Max(longestCost, val2: cost + entryCost);
+                    ends.Add(town.Number, value: end = SeatWayEnd.At(_scout, land: land, target: TargetOf(town), units: group.Units, walker: walker, isTaken: true));
+                }
+
+                if (!routes.ContainsKey(town.Number) && end.IsEnd(field))
+                {
+                    routes.Add(town.Number, value: land.RouteTo(field));
                 }
             }
 
-            return ways.Count < townCount || cost < longestCost;
+            return routes.Count < townCount;
         });
         double strength = (double)army.Units.Sum(static troop => troop.GetHitPoints()) * army.Units.Sum(static troop => troop.GetAttack());
-        foreach ((int town, Way way) in ways.OrderBy(static entry => entry.Key))
+        foreach ((int town, SeatRoute route) in routes)
         {
-            // The last step is a fight, so the day before it ends beside the town.
-            SeatRoute toField = land.RouteTo(way.Field), route = toField with { Steps = [.. toField.Steps, new SeatRouteStep(way.Entry, Cost: way.EntryCost, IsOccupied: false)] };
-            bool needsRisk = route.FindUnsafeNight(walker) is not null;
-            if (route.Plan(needsRisk ? walker.TakingIceRisk() : walker) is not { } plan)
+            if (land.FindWay(army.Location, walker: walker, end: ends[town], cheapest: route) is not { } way || way.Plan(walker) is not { NightCount: <= LongestWay and var nightCount })
             {
                 continue;
             }
@@ -142,19 +148,16 @@ internal sealed class SeatTownReach
                 _arrivals.Add(town, value: arrivals = []);
             }
 
-            arrivals.Add(new Arrival(SeatGroup.Of(army), nightCount: plan.NightCount, needsRisk: needsRisk, strength: strength, hasLeader: army.Units.Any(troop => troop == _scout.Player.Leader), passesWalls: army.Units.Any(PassesWalls)));
+            arrivals.Add(new Arrival(group, nightCount: nightCount, needsRisk: way.NeedsRisk, strength: strength, hasLeader: army.Units.Any(troop => troop == _scout.Player.Leader), passesWalls: army.Units.Any(PassesWalls)));
         }
     }
+
+    private static SeatTarget TargetOf(SeatSite town) => new(SeatView.Line($"P{town.Number} {town.Name}"), Place: town.Place, Site: town.Number, IsOwnerKnown: town.IsOwnerKnown, Owner: town.Owner);
 
     // What lets a fast battle go on at a wall (FastBattle.ValidateWallBreaching). Nobody knows yet what a hero casts there, so a hero who casts counts.
     private static bool PassesWalls(Troop troop)
         => troop.GetWallCombatFeatures() != Combat.WallCombatFeatures.None || troop.GetAbilityEnabled(AbilityId.SpellCasting)
             || troop.AvailableAbilities.Any(ability => troop.GetAbilityEnabled(ability.AbilityId) && ability.GetCombatMode(troop) is Combat.CombatMode.MediumRange or Combat.CombatMode.LongRange);
-
-    private readonly record struct Goal(int Town, MapCoordinate Entry);
-
-    /// <param name="Cost">The cost of the whole way with the step into the town.</param>
-    private readonly record struct Way(MapCoordinate Field, MapCoordinate Entry, int EntryCost, int Cost);
 
     private sealed class Arrival(SeatGroup group, int nightCount, bool needsRisk, double strength, bool hasLeader, bool passesWalls)
     {

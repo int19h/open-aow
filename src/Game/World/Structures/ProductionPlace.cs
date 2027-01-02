@@ -350,7 +350,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         {
             if (ProducesMerchandise)
             {
-                income += Round(income * 0.25);
+                income = WithTrade(income);
             }
         }
         else if (!GateSwitches.EmulateOriginalBugs)
@@ -447,7 +447,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
 
     private const int WorkingIncome = 10;
 
-    public override int BasePay => MagicSphere == MagicSphere.None ? WorkingIncome : 0;
+    public override int PayWithoutWork(int cropCount) => MagicSphere == MagicSphere.None ? WithTrade(WorkingIncome) : 0;
 
     // PrdPlace.pas:303
     public virtual MagicSphere MagicSphere => MagicSphere.None;

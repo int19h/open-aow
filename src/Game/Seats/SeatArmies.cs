@@ -12,11 +12,7 @@ namespace Aow.Game.Seats;
 /// <param name="ShortensBusyArmies">Whether the armies that work on an order and have no news share one line.</param>
 /// <param name="LongestWayList">How many ways of each kind another army has in the view: to sites, to items and to unknown land. A goal at the nearest site stays.</param>
 /// <param name="HasSteps">Whether another army has the six fields around it in the view.</param>
-/// <param name="HasFactsOfPlayers">Whether the line of another player has more than the relation and the plain offers.</param>
-/// <param name="HasFactsOfPlaces">Whether the line of a place says when the seat saw it and who is inside.</param>
-/// <param name="HasRareWorks">Whether the towns offer the works that they seldom need.</param>
-/// <param name="SharesBuildLists">Whether a town that builds the same units as an earlier one names that one instead of the units.</param>
-internal readonly record struct SeatArmyDetail(bool ShortensBusyArmies, int LongestWayList, bool HasSteps, bool HasFactsOfPlayers, bool HasFactsOfPlaces, bool HasRareWorks, bool SharesBuildLists);
+internal readonly record struct SeatArmyDetail(bool ShortensBusyArmies, int LongestWayList, bool HasSteps);
 
 /// <summary>
 /// The part of a view about the armies of the seat: the search of a ruin, the steps, the places to go to, the attacks,
@@ -58,8 +54,6 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
     private readonly SortedSet<int> _namedBags = [];
     private readonly List<string> _idleArmies = [];
     private (SeatJourney Journey, Army? Army)[] _journeys = [];
-    private readonly bool _hasMagicIce = HasMagicIce(scout);
-    private SeatLand? _otherLand;
     private int _leftOutWayCount;
     private int _leftOutStepCount;
 
@@ -86,21 +80,6 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
         SeatSiteKind.Ruin => !site.IsSearched,
         SeatSiteKind.Other or _ => false,
     };
-
-    private static bool HasMagicIce(SeatScout scout) => Enumerable.Range(0, count: scout.Map.MapContainer.LevelCount).Any(level => HasIce(scout.GroundOf(level)));
-
-    private static bool HasIce(ReadOnlySpan<SeatGround> fields)
-    {
-        foreach (SeatGround ground in fields)
-        {
-            if (ground.IsMagicIce)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     /// <summary>Reads the armies: the one of the leader first, the others in the order of their names.</summary>
     public void Read()
@@ -176,14 +155,13 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
                 continue;
             }
 
-            bool isClosed = SeatLand.IsClosed(site, seat: _scout.Seat.Index);
-            MapCoordinate[] beside = [.. site.Fields.Where(_land.IsOnMap).SelectMany(_land.NeighborsOf).Distinct().Where(field => !site.Fields.Contains(field))];
-            foreach (MapCoordinate goal in isClosed || !_land.IsFree(site.Place) ? beside : [site.Place])
+            // The way ends in the place or beside it, and the units say which of the two.
+            foreach (MapCoordinate goal in site.Fields.Where(_land.IsOnMap).SelectMany(_land.NeighborsOf).Append(site.Place).Distinct())
             {
                 Add(_siteGoals, goal: goal, value: site);
             }
 
-            if (isClosed && _scout.IsHostile(site.Owner) && _scout.SeesEmpty(site))
+            if (SeatLand.IsClosed(site, seat: _scout.Seat.Index) && _scout.IsHostile(site.Owner) && _scout.SeesEmpty(site))
             {
                 foreach (MapCoordinate field in site.Fields.Where(_land.IsOnMap))
                 {
@@ -437,30 +415,39 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
         bool hasBuilder = HasBuilder(army);
         int enoughPlaces = _scout.Player.Armies.Count > ManyArmies ? EnoughPlacesOfMany : EnoughPlaces;
         MapCoordinate source = army.Location;
-        List<(SeatSite Site, MapCoordinate Field)> sites = [];
-        List<MapCoordinate> edges = [];
-        List<SeatBag> bags = [];
+        List<(SeatSite Site, SeatWayEnd End, SeatRoute Route)> sites = [];
+        List<(MapCoordinate Field, SeatRoute Route)> edges = [];
+        List<(SeatBag Bag, SeatRoute Route)> bags = [];
+        Dictionary<int, SeatWayEnd> siteEnds = [];
         SeatBag[] wantedBags = army.Units.OfType<Hero>().Any(static hero => SeatItems.CountFreePlaces(hero) != 0) ? [.. _scout.Bags.Where(bag => bag.Place != source)] : [];
-        List<(SeatPrey Prey, MapCoordinate Field, int Cost)> preys = [];
-        List<(SeatParley Parley, MapCoordinate Field, int Cost)> parleys = [];
+        List<(SeatPrey Prey, SeatRoute Route)> preys = [];
+        List<(SeatParley Parley, SeatRoute Route)> parleys = [];
         _land.Search(source, walker: walker, maximumCost: walker.PointsEachDay * LongestWay, ignoresArmies: false, visit: (field, cost) =>
         {
+            foreach (SeatSite site in _siteGoals.GetValueOrDefault(field) ?? [])
+            {
+                if ((hasBuilder || !site.IsRazed) && !site.Fields.Contains(source) && !sites.Exists(found => found.Site == site) && sites.Count(found => IsSameKind(found.Site, second: site)) < CountOf(site))
+                {
+                    if (!siteEnds.TryGetValue(site.Number, out SeatWayEnd? end))
+                    {
+                        siteEnds.Add(site.Number, value: end = EndAt(TargetOf(site), isTaken: false));
+                    }
+
+                    if (end.IsEnd(field))
+                    {
+                        sites.Add((site, end, _land.RouteTo(field)));
+                    }
+                }
+            }
+
             if (field != source && !_land.IsFree(field))
             {
                 return true;
             }
 
-            foreach (SeatSite site in _siteGoals.GetValueOrDefault(field) ?? [])
-            {
-                if ((hasBuilder || !site.IsRazed) && !site.Fields.Contains(source) && !sites.Exists(found => found.Site == site) && sites.Count(found => IsSameKind(found.Site, second: site)) < CountOf(site))
-                {
-                    sites.Add((site, field));
-                }
-            }
-
             if (bags.Count < BagCount && Array.Find(wantedBags, bag => bag.Place == field) is { } wantedBag)
             {
-                bags.Add(wantedBag);
+                bags.Add((wantedBag, _land.RouteTo(field)));
             }
 
             foreach (SeatPrey prey in _preyGoals.GetValueOrDefault(field) ?? [])
@@ -468,7 +455,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
                 int entryCost = _land.EntryCost(walker, field: prey.Place);
                 if (preys.Count < AttackCount && entryCost != MovePoints.Impassable && cost + entryCost <= walker.PointsToday && !preys.Exists(found => found.Prey.Name == prey.Name))
                 {
-                    preys.Add((prey, field, cost + entryCost));
+                    preys.Add((prey, _land.RouteTo(field)));
                 }
             }
 
@@ -477,13 +464,13 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
                 int entryCost = _land.EntryCost(walker, field: parley.Place);
                 if (parleys.Count < TalkCount && entryCost != MovePoints.Impassable && cost + entryCost <= walker.PointsToday && !parleys.Exists(found => found.Parley.Name == parley.Name))
                 {
-                    parleys.Add((parley, field, cost + entryCost));
+                    parleys.Add((parley, _land.RouteTo(field)));
                 }
             }
 
-            if (edges.Count < EdgeCount && _land.IsEdgeOfKnownLand(field) && edges.TrueForAll(edge => SeatScout.Distance(edge, second: field) >= EdgeDistance))
+            if (edges.Count < EdgeCount && _land.IsEdgeOfKnownLand(field) && edges.TrueForAll(edge => SeatScout.Distance(edge.Field, second: field) >= EdgeDistance))
             {
-                edges.Add(field);
+                edges.Add((field, _land.RouteTo(field)));
             }
 
             return cost <= walker.PointsToday || sites.Count(found => found.Site.Kind != SeatSiteKind.Holding || found.Site.Owner != _scout.Seat.Index) + edges.Count < enoughPlaces || (edges.Count == 0 && cost <= walker.PointsEachDay * LongestWayToEdge);
@@ -491,53 +478,52 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
 
         int takeCount = Math.Clamp(_detail.LongestWayList, min: 1, max: TakeCount), holdCount = Math.Min(takeCount, val2: HoldCount), wayCount = sites.Count + bags.Count + edges.Count;
         bool canExplore = edges.Count != 0;
-        MapCoordinate nearestEdge = edges.FirstOrDefault();
+        MapCoordinate nearestEdge = edges.FirstOrDefault().Field;
         SeatSite[] here = [.. _scout.Sites.Where(site => site.Owner == _scout.Seat.Index && site.Fields.Contains(source) && !JourneysOf(army).Any(journey => journey.Goal?.Kind == SeatGoalKind.Hold && journey.Target.Site == site.Number && journey.Group.Units.Count == army.Units.Count))];
         SeatSite[] places = [.. here, .. sites.Select(static found => found.Site).Where(static site => site is { IsRazed: false, Kind: SeatSiteKind.Town or SeatSiteKind.Holding })];
         sites = [.. sites.Take(_detail.LongestWayList)];
         bags = [.. bags.Take(_detail.LongestWayList)];
         edges = [.. edges.Take(_detail.LongestWayList)];
-        foreach ((SeatPrey prey, MapCoordinate field, int cost) in preys)
+        foreach ((SeatPrey prey, SeatRoute cheapest) in preys)
         {
             _ = prey.Contact is { } contact ? _namedContacts.Add(contact) : _namedSites.Add(prey.Site!.Value);
             string handle = SeatView.Line($"{name}.attack.{(prey.Contact is null ? SeatView.Line($"P{prey.Site}") : prey.Name)}");
-            string carrier = CarrierText(army, fields: [.. _land.RouteTo(field).Steps.Select(static step => step.Place), prey.Place]);
-            string? problem = ProblemBeside(prey.Place);
+            (SeatRoute route, string? problem) = WayBeside(prey.Place, cheapest: cheapest);
             handle = problem is null ? handle : $"{handle}{RiskEnd}";
-            _lines.Add(SeatView.Line($"{handle} today, cost {cost}{PreyText(prey)}{IceText(prey.Place)}{FightText(field)}{_scout.GroundAt(prey.Place).HarmText(army.Units)}{carrier}{(problem is null ? "" : $". {problem}")}"));
+            _lines.Add(SeatView.Line($"{handle} today, cost {route.Cost}{PreyText(prey)}{IceText(prey.Place)}{_scout.GroundAt(prey.Place).HarmText(army.Units)}{CarrierText(army, fields: route.Steps.Select(static step => step.Place))}{(problem is null ? "" : $". {problem}")}"));
             _offers.Add(new SeatAttackOffer(handle, subject: name, prey: prey, units: units, takesIceRisk: problem is not null));
         }
 
-        foreach ((SeatParley parley, MapCoordinate field, int cost) in parleys)
+        foreach ((SeatParley parley, SeatRoute cheapest) in parleys)
         {
             _ = parley.Contact is { } contact ? _namedContacts.Add(contact) : _namedSites.Add(parley.Site!.Value);
             string handle = SeatView.Line($"{name}.talk.{(parley.Contact is null ? SeatView.Line($"P{parley.Site}") : parley.Name)}");
-            string carrier = CarrierText(army, fields: [.. _land.RouteTo(field).Steps.Select(static step => step.Place), parley.Place]);
-            string? problem = ProblemBeside(parley.Place);
+            (SeatRoute route, string? problem) = WayBeside(parley.Place, cheapest: cheapest);
             handle = problem is null ? handle : $"{handle}{RiskEnd}";
-            _lines.Add(SeatView.Line($"{handle} today, cost {cost}, {parley.Gold} gold, {JoinText(parley)}{carrier}{(problem is null ? "" : $". {problem}")}"));
+            _lines.Add(SeatView.Line($"{handle} today, cost {route.Cost}, {parley.Gold} gold, {JoinText(parley)}{CarrierText(army, fields: route.Steps.Select(static step => step.Place))}{(problem is null ? "" : $". {problem}")}"));
             _offers.Add(new SeatTalkOffer(handle, subject: name, parley: parley, units: units, takesIceRisk: problem is not null));
         }
 
-        foreach ((SeatSite site, MapCoordinate field) in sites)
+        foreach ((SeatSite site, SeatWayEnd end, SeatRoute cheapest) in sites)
         {
             _ = _namedSites.Add(site.Number);
-            SeatTarget target = new(SiteName(site), Place: site.Place, Site: site.Number, IsOwnerKnown: site.IsOwnerKnown, Owner: site.Owner);
-            string note = site.IsRazed || site.Kind == SeatSiteKind.Ruin ? "" : site.Owner == _scout.Seat.Index ? " yours" : SeatLand.IsClosed(site, seat: _scout.Seat.Index) ? " beside it, take goes in" : "";
+            string note = site.IsRazed || site.Kind == SeatSiteKind.Ruin ? "" : site.Owner == _scout.Seat.Index ? " yours" : SeatLand.IsClosed(site, seat: _scout.Seat.Index) ? " beside it (take goes in)" : "";
             string next = site.IsRazed ? ", then rebuild" : site.Kind == SeatSiteKind.Ruin ? ", then search" : "";
-            AddGo(SeatView.Line($"{name}.go.P{site.Number}"), target: target, field: field, note: note, next: next);
+            AddGo(SeatView.Line($"{name}.go.P{site.Number}"), target: TargetOf(site), end: end, cheapest: cheapest, note: note, next: next);
         }
 
-        foreach (SeatBag bag in bags)
+        foreach ((SeatBag bag, SeatRoute cheapest) in bags)
         {
             _ = _namedBags.Add(bag.Number);
-            AddGo(SeatView.Line($"{name}.go.I{bag.Number}"), target: new SeatTarget(SeatView.Line($"the items I{bag.Number}"), Place: bag.Place, Bag: bag.Number), field: bag.Place, next: ", then pick");
+            SeatTarget target = new(SeatView.Line($"the items I{bag.Number}"), Place: bag.Place, Bag: bag.Number);
+            AddGo(SeatView.Line($"{name}.go.I{bag.Number}"), target: target, end: EndAt(target, isTaken: false), cheapest: cheapest, next: ", then pick");
         }
 
         for (int i = 0; i < edges.Count; i++)
         {
-            string edge = SeatView.PlaceText(edges[i]);
-            AddGo(SeatView.Line($"{name}.go.U{i + 1}"), target: new SeatTarget($"the unknown land at {edge}", Place: edges[i]), field: edges[i], note: $" {edge}");
+            string edge = SeatView.PlaceText(edges[i].Field);
+            SeatTarget target = new($"the unknown land at {edge}", Place: edges[i].Field);
+            AddGo(SeatView.Line($"{name}.go.U{i + 1}"), target: target, end: EndAt(target, isTaken: false), cheapest: edges[i].Route, note: $" {edge}");
         }
 
         _leftOutWayCount += wayCount - sites.Count - bags.Count - edges.Count;
@@ -545,8 +531,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
         foreach (SeatSite site in places.Where(site => site.Owner != _scout.Seat.Index).Take(takeCount).Concat(places.Where(site => site.Owner == _scout.Seat.Index).Take(holdCount)))
         {
             _ = _namedSites.Add(site.Number);
-            SeatTarget target = new(SiteName(site), Place: site.Place, Site: site.Number, IsOwnerKnown: site.IsOwnerKnown, Owner: site.Owner);
-            AddGoal(site.Owner == _scout.Seat.Index ? SeatGoalKind.Hold : SeatGoalKind.Take, target: target, place: SeatView.Line($".P{site.Number}"));
+            AddGoal(site.Owner == _scout.Seat.Index ? SeatGoalKind.Hold : SeatGoalKind.Take, target: TargetOf(site), place: SeatView.Line($".P{site.Number}"));
         }
 
         if (canExplore)
@@ -559,52 +544,56 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
             _lines.Add($"goals to choose {string.Join(", ", values: goals)}");
         }
 
-        // A battle that nobody wins leaves the units on the field beside the target.
-        string FightText(MapCoordinate field) => !walker.IsSafeOnIce && _scout.GroundAt(field).IsMagicIce ? $", fights from {SeatText.MagicIceWord}{SeatIceRules.MeltText(_scout, place: field)}" : "";
+        SeatWayEnd EndAt(SeatTarget target, bool isTaken) => SeatWayEnd.At(_scout, land: _land, target: target, units: units, walker: walker, isTaken: isTaken);
 
-        string? ProblemBeside(MapCoordinate target) => _hasMagicIce && !walker.IsSafeOnIce ? SeatIceRules.ApproachProblem(_scout, army: army, group: TroopSelection.All(army), target: target) : null;
+        // The way of an attack or a talk, and what can happen to the units in the night after it.
+        (SeatRoute Route, string? Problem) WayBeside(MapCoordinate target, SeatRoute cheapest)
+        {
+            SeatWay way = _land.FindWay(source, walker: walker, end: SeatWayEnd.Beside(_land, source: source, target: target), cheapest: cheapest)!;
+            return (way.Route, SeatIceRules.ProblemOf(_scout, army: army, group: TroopSelection.All(army), way: way));
+        }
 
         void AddGoal(SeatGoalKind kind, SeatTarget target, string place)
         {
             string handle = $"{name}.{SeatGoals.WordOf(kind)}{place}", problem = "";
             bool takesRisk = false;
-            if (_hasMagicIce && !walker.IsSafeOnIce && kind != SeatGoalKind.Explore && SeatIceRules.ProblemOf(_scout, army: army, group: TroopSelection.All(army), units: units, target: target, entersTarget: kind == SeatGoalKind.Take) is { } reason)
+            if (kind != SeatGoalKind.Explore)
             {
-                (handle, problem, takesRisk) = ($"{handle}{RiskEnd}", $" ({reason})", true);
+                // Units that get beside the place and not into it have no such goal.
+                if (_land.FindWay(source, walker: walker, end: EndAt(target, isTaken: kind == SeatGoalKind.Take)) is not { } way)
+                {
+                    return;
+                }
+
+                if (SeatIceRules.ProblemOf(_scout, army: army, group: TroopSelection.All(army), way: way) is { } reason)
+                {
+                    (handle, problem, takesRisk) = ($"{handle}{RiskEnd}", $" ({reason})", true);
+                }
             }
 
             goals.Add($"{handle}{problem}");
             _offers.Add(new SeatGoalOffer(handle, subject: name, goal: kind, target: target, unitCount: SeatGoals.CountInside(_scout, target: target), units: units, takesIceRisk: takesRisk));
         }
 
-        void AddGo(string handle, SeatTarget target, MapCoordinate field, string note = "", string next = "")
+        void AddGo(string handle, SeatTarget target, SeatWayEnd end, SeatRoute cheapest, string note = "", string next = "")
         {
-            SeatRoute route = _land.RouteTo(field);
-            string problem = "";
-            bool takesRisk = false;
-            SeatWalker goer = walker;
-            if (route.FindUnsafeNight(walker) is not null)
-            {
-                // Another search needs land of its own, because this one holds the ways to the next targets.
-                route = (_otherLand ??= new SeatLand(_scout)).FindRoute(source, walker: walker, isGoal: other => other == field) ?? route;
-                if (SeatIceRules.ProblemOf(_scout, army: army, group: TroopSelection.All(army), route: route, walker: walker) is { } reason)
-                {
-                    (problem, takesRisk, goer) = ($". {reason}", true, walker.TakingIceRisk());
-                }
-            }
-
-            if (route.Steps.Count == 0 || route.Plan(goer) is not { } plan)
+            if (_land.FindWay(source, walker: walker, end: end, cheapest: cheapest) is not { IsOver: false } way || way.Plan(walker) is not { } plan)
             {
                 return;
             }
 
+            SeatRoute route = way.Route;
+            string problem = SeatIceRules.ProblemOf(_scout, army: army, group: TroopSelection.All(army), way: way) is { } reason ? $". {reason}" : "";
+
             MapCoordinate tonight = plan.TodayCount == 0 ? source : route.Steps[plan.TodayCount - 1].Place;
             string arrival = plan.NightCount == 0 ? "today" : SeatView.Line($"day {_scout.Map.Day + plan.NightCount}, tonight {SeatView.PlaceText(tonight)}{IceText(tonight)}");
-            string order = takesRisk ? $"{handle}{RiskEnd}" : handle;
+            string order = way.NeedsRisk ? $"{handle}{RiskEnd}" : handle;
             _lines.Add($"{order}{note} {arrival}{next}{CrossingText(army, route: route, walker: walker)}{CarrierText(army, fields: route.Steps.Select(static step => step.Place))}{_dangers.Text(tonight)}{problem}");
-            _offers.Add(new SeatGoOffer(order, subject: name, target: target, units: units, takesIceRisk: takesRisk));
+            _offers.Add(new SeatGoOffer(order, subject: name, target: target, units: units, takesIceRisk: way.NeedsRisk));
         }
     }
+
+    private static SeatTarget TargetOf(SeatSite site) => new(SiteName(site), Place: site.Place, Site: site.Number, IsOwnerKnown: site.IsOwnerKnown, Owner: site.Owner);
 
     // The ice of a field where units stand or end their day.
     private string IceText(MapCoordinate place)
@@ -633,7 +622,7 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
         }
 
         int otherCount = _scout.FindContact(number)!.Units.Count - parley.Joiners.Count;
-        return $"joins: {units}{(otherCount == 0 ? "" : SeatView.Line($", {otherCount} stay"))}";
+        return otherCount == 0 ? "all join" : SeatView.Line($"joins: {units}, {otherCount} stay");
     }
 
     // What a player sees at the target before the click.

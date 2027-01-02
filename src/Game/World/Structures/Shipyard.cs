@@ -12,7 +12,7 @@ public partial class Shipyard(CustomNode? owner) : ProductionPlace(owner)
     // Shipyard.pas:52
     public override int BaseIncome => 0;
 
-    public override int BasePay => 0;
+    public override int PayWithoutWork(int cropCount) => 0;
 
     public new class Resource : ProductionPlaceResource
     {

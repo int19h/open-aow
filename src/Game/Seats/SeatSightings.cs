@@ -113,6 +113,12 @@ public enum SeatSiteKind
     Ruin,
 }
 
+/// <summary>What a place pays the seat each day once it is its own and has no work, and what a rebuild costs, as the seat saw it at its last look.</summary>
+/// <param name="Gold">The gold, with the crop fields that the seat saw.</param>
+/// <param name="Power">The power for the spheres of the leader of the seat.</param>
+/// <param name="CanChange">Whether the number can change while nobody of the seat looks: crop fields come and burn.</param>
+public readonly record struct SeatYield(int Gold, int Power, bool CanChange, int RebuildGold, int RebuildDays);
+
 /// <summary>A site that the seat saw, as it was on the day of the sighting.</summary>
 public sealed record SeatSite
 {
@@ -162,6 +168,12 @@ public sealed record SeatSite
 
     /// <summary>How many crop fields of a town or a farm the seat saw at its last look.</summary>
     public int CropCount { get; init; }
+
+    /// <summary>
+    /// What the site pays and what a rebuild costs, or null when the seat does not know it: nobody looked at the town or
+    /// the farm yet, or the record is from an older build.
+    /// </summary>
+    public SeatYield? Yield { get; init; }
 
     /// <summary>Where the site leads to. The seat uses a link when it knows the ground at both ends.</summary>
     public IReadOnlyList<FieldLink> Links { get; init; } = [];

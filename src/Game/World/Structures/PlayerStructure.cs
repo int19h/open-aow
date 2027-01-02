@@ -16,6 +16,7 @@ using Aow.Game.Session;
 
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
+using static Aow.Rtl.DelphiRounding;
 
 namespace Aow.Game.World.Structures;
 
@@ -448,8 +449,11 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     /// <summary>The power of this place each day for the player, when the player owns it and it works.</summary>
     public virtual int PowerFor(PlayerId player) => 0;
 
-    /// <summary>The gold of this place each day when it works, without its crop fields and without what its production changes.</summary>
-    public virtual int BasePay => 0;
+    /// <summary>The gold of this place each day for anybody who owns it and gives it no work, with so many crop fields.</summary>
+    public virtual int PayWithoutWork(int cropCount) => 0;
+
+    /// <summary>The income of a place that builds nothing: the trade adds a quarter.</summary>
+    protected static int WithTrade(int income) => income + Round(income * 0.25);
 
     // Structur.PAS:2159
     public virtual void UpdateFlagId()

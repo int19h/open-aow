@@ -634,17 +634,21 @@ internal sealed class SeatScout
     private bool NeedsUpdate(SeatSite known, Structure structure, bool isSeen)
         => isSeen
             ? !known.IsSeen || known.SeenDay != Map.Day || known.Owner != OwnerOf(structure) || known.IsRazed != structure.IsRazed || known.HasWalls != HasWalls(structure)
-                || known.IsSearched != IsSearched(structure) || known.Name != structure.GetName() || known.WouldTalk != WouldTalk(structure) || known.CropCount != CountCrops(structure, known: known) || !LinksOf(structure).SequenceEqual(known.Links)
+                || known.IsSearched != IsSearched(structure) || known.Name != structure.GetName() || known.WouldTalk != WouldTalk(structure) || known.CropCount != CountCrops(structure, known: known) || known.Yield != YieldOf(structure, cropCount: CountCrops(structure, known: known)) || !LinksOf(structure).SequenceEqual(known.Links)
             : known.IsSeen;
 
-    /// <summary>The sites of the map at their places, as a base for <see cref="SeatPack"/>. Nothing of it comes into a view.</summary>
+    /// <summary>
+    /// The sites of the map at their places, as a base for <see cref="SeatPack"/>. A record of an older build takes each
+    /// member that it lacks from here, so what a person does not see is left open. The pay of any other place than a town
+    /// or a farm is the one of its kind.
+    /// </summary>
     public IReadOnlyDictionary<MapCoordinate, SeatSite> SitesOfMap()
     {
         Dictionary<MapCoordinate, SeatSite> sites = [];
         for (int i = 0; i < Map.StructureControl.Count; i++)
         {
             Structure structure = Map.StructureControl[i]!;
-            _ = structure.Status.Contains(MapObjectStatuses.PlacedOnMap) && sites.TryAdd(PlaceOf(structure), value: SiteOf(structure, number: 0) with { SeenDay = null, IsSeen = false, WouldTalk = false, CropCount = 0 });
+            _ = structure.Status.Contains(MapObjectStatuses.PlacedOnMap) && sites.TryAdd(PlaceOf(structure), value: SiteOf(structure, number: 0) with { SeenDay = null, IsSeen = false, WouldTalk = false, CropCount = 0, Yield = FixedYieldOf(structure) });
         }
 
         return sites;
@@ -674,7 +678,9 @@ internal sealed class SeatScout
         return ground;
     }
 
-    private SeatSite SiteOf(Structure structure, int number) => new()
+    private SeatSite SiteOf(Structure structure, int number) => SiteOf(structure, number: number, cropCount: CountCrops(structure, known: FindSite(number)));
+
+    private SeatSite SiteOf(Structure structure, int number, int cropCount) => new()
     {
         Number = number,
         Kind = KindOf(structure),
@@ -690,7 +696,8 @@ internal sealed class SeatScout
         IsSearched = IsSearched(structure),
         IsVictorySite = structure is PlayerStructure holding && holding.GetVictoryLocation(Seat),
         WouldTalk = WouldTalk(structure),
-        CropCount = CountCrops(structure, known: FindSite(number)),
+        CropCount = cropCount,
+        Yield = YieldOf(structure, cropCount: cropCount),
         Links = LinksOf(structure),
     };
 
@@ -703,6 +710,7 @@ internal sealed class SeatScout
         Place = PlaceOf(structure),
         Fields = FieldsOf(structure),
         IsGuarded = structure is PlayerStructure,
+        Yield = FixedYieldOf(structure),
         Links = LinksOf(structure),
     };
 
@@ -726,6 +734,14 @@ internal sealed class SeatScout
         => structure is not PlayerCropStructure farm
             ? 0
             : farm.CropFields.Count(IsSeen) is var count && known is not null && count < known.CropCount && !farm.LandForCrops.All(IsSeen) ? known.CropCount : count;
+
+    private SeatYield YieldOf(Structure structure, int cropCount)
+        => structure is PlayerStructure { RebuildInfo: var (gold, days) } place
+            ? new SeatYield(place.PayWithoutWork(cropCount), Power: place.PowerFor(Seat), CanChange: place is PlayerCropStructure, RebuildGold: gold, RebuildDays: days)
+            : default;
+
+    // The same for a place that nobody looked at. Its kind says all of it, or it stays unknown.
+    private SeatYield? FixedYieldOf(Structure structure) => structure is PlayerCropStructure ? null : YieldOf(structure, cropCount: 0);
 
     private static bool IsSearched(Structure structure) => structure is ExplorationSite { Explored: true };
 

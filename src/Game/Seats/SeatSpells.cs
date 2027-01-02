@@ -145,16 +145,15 @@ internal sealed class SeatSpells(SeatScout scout, SeatLand land, SeatDangers dan
         if (caster.CastingSpellId is { } prepared)
         {
             string handle = $"{subject}.{SeatStopCastOffer.Word}", spellName = _scout.Map.Engine.GamePack.SpellControl[prepared].SpellName;
-            string castHandle = casts.Count == 0 ? SeatView.Line($"{subject}.{prepared.Value}") : HandleOf(casts[0]);
             string state = !caster.CastingReady()
-                ? SeatView.Line($"prepares {spellName}, ready in {caster.CastingTurnsLeft()} days. Then it waits for a second order, {castHandle}")
+                ? SeatView.Line($"prepares {spellName}, ready in {caster.CastingTurnsLeft()} days. Then it waits for a second order")
                 : casts.Count == 0
-                ? SeatView.Line($"is ready with {spellName} and waits. No good target now, {castHandle} comes back with one")
-                : SeatView.Line($"is ready with {spellName} and waits for your order {castHandle}");
+                ? SeatView.Line($"is ready with {spellName} and waits. No good target now, and the order for the spell comes back with one")
+                : SeatView.Line($"is ready with {spellName} and waits for your order {HandleOf(casts[0])}");
             _lines.Add($"{name} {state}. {handle} gives the spell up and brings the mana back");
             if (caster.CastingReady())
             {
-                _readyCasts.Add(casts.Count == 0 ? $"{handle} or wait for a target for {spellName}" : $"{castHandle} or {handle}");
+                _readyCasts.Add(casts.Count == 0 ? $"{handle} or wait for a target for {spellName}" : $"{HandleOf(casts[0])} or {handle}");
             }
 
             _offers.Add(new SeatStopCastOffer(handle, subject: subject, caster: caster.UnitId, spell: prepared.Value, spellName: spellName));
@@ -554,7 +553,7 @@ internal sealed class SeatPrepareOffer(string handle, string subject, int caster
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units) => Started(SeatSpells.FindCaster(scout, hero: caster)!.CastSpell(SpellId.FromInt32(spell)).IsAllowed);
 
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units)
-        => SeatSpells.FindCaster(scout, hero: caster) is { } hero && hero.CastingSpellId?.Value == spell ? SeatProgress.Done(Format(SeatText.SpellIsPrepared, hero.CastingTurnsLeft() ?? 0, Handle)) : null;
+        => SeatSpells.FindCaster(scout, hero: caster) is { } hero && hero.CastingSpellId?.Value == spell ? SeatProgress.Done(Format(SeatText.SpellIsPrepared, hero.CastingTurnsLeft() ?? 0)) : null;
 }
 
 /// <summary>Gives up the spell that a hero prepares. Its mana comes back.</summary>

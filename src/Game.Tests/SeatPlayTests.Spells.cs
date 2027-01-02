@@ -42,8 +42,8 @@ public sealed class SeatPlaySpellTests(ITestOutputHelper output) : SeatPlayTestB
         Assert.Equal("92 mana left.", actual: rival.Status.LastOrders[0].Reason);
         Assert.True(player.Leader.GetAbilityEnabled(AbilityId.StoneSkin));
         Assert.Equal((67, SpellId.SummonBoar), (player.MagicControl.Mana, player.Leader.CastingSpellId));
-        Assert.Contains(rival.Status.View, line => line.StartsWith($"C{leader} ", comparisonType: StringComparison.Ordinal) && line.Contains(" prepares Summon Boar, ready in ", comparisonType: StringComparison.Ordinal) && line.Contains($" Then it waits for a second order, {summon}. ", comparisonType: StringComparison.Ordinal));
-        Assert.EndsWith($" Then a second order does, {summon}.", rival.Status.LastOrders[1].Reason);
+        Assert.Contains(rival.Status.View, line => line.StartsWith($"C{leader} ", comparisonType: StringComparison.Ordinal) && line.Contains(" prepares Summon Boar, ready in ", comparisonType: StringComparison.Ordinal) && line.Contains(" Then it waits for a second order. ", comparisonType: StringComparison.Ordinal));
+        Assert.EndsWith(" Then a second order does.", rival.Status.LastOrders[1].Reason);
         Assert.Contains(rival.Status.View, static line => line.Contains("Running, with the upkeep: Stone Skin on ", comparisonType: StringComparison.Ordinal));
         Assert.Equal([$"C{leader}.stop"], rival.Status.Offers.Where(static offer => offer.StartsWith('C')));
 

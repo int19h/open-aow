@@ -1,4 +1,3 @@
-using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 
@@ -17,26 +16,20 @@ internal sealed class SeatPlaces
 
     private readonly SeatScout _scout;
     private readonly SeatTownReach _reach;
-    private readonly Dictionary<MapCoordinate, Structure> _structures = [];
     private readonly Dictionary<int, SeatPay> _pays = [];
 
     public SeatPlaces(SeatScout scout, SeatLand land)
     {
         _scout = scout;
         _reach = new SeatTownReach(scout, land: land);
-        for (int i = 0; i < scout.Map.StructureControl.Count; i++)
-        {
-            Structure structure = scout.Map.StructureControl[i]!;
-            _ = _structures.TryAdd(new MapCoordinate(structure.HexX, Y: structure.HexY, MapLevel: structure.HexLevel), value: structure);
-        }
-
+        Dictionary<MapCoordinate, PlayerStructure> own = scout.Player.Structures.ToDictionary(static structure => new MapCoordinate(structure.HexX, Y: structure.HexY, MapLevel: structure.HexLevel));
         foreach (SeatSite site in scout.Sites)
         {
-            _pays.Add(site.Number, value: SeatPay.Of(site, structure: _structures.GetValueOrDefault(site.Place), seat: scout.Seat));
+            _pays.Add(site.Number, value: SeatPay.Of(site, own: own.GetValueOrDefault(site.Place)));
         }
     }
 
-    /// <summary>Whether the place pays the seat something each day, or would do so after a rebuild.</summary>
+    /// <summary>Whether the place pays the seat something each day, or does so after a rebuild.</summary>
     public bool IsPaying(SeatSite site) => _pays[site.Number].Amount != 0 || site.IsRazed;
 
     /// <summary>What the place pays the seat each day, as text.</summary>
@@ -58,18 +51,21 @@ internal sealed class SeatPlaces
         SeatListLine LineFor(SeatSite town)
         {
             (string text, IReadOnlyList<SeatOffer> offers) = _reach.Read(town);
-            return new SeatListLine($"{(hasFacts ? PlaceLine(town) : ShortLine(town))}.{text}", isNeeded: IsNeeded(town, named: named), offers: offers);
+            return new SeatListLine($"{(hasFacts ? PlaceLine(town) : ShortLine(town))}.{text}", isNeeded: IsNeeded(town, named: named), use: _reach.UseOf(town), offers: offers);
         }
     }
 
     /// <summary>
     /// The other places that are not of the seat. What something names comes first, then the ones that pay most, and of two
-    /// that pay the same the nearer one. So the lowest pay and the longest way fall out first.
+    /// that pay the same the nearer one. A place whose pay nobody knows stands behind all that pay and before the ones that
+    /// pay nothing. So the lowest pay and the longest way fall out first.
     /// </summary>
     public SeatTailList ReadOthers(IReadOnlySet<int> named, bool hasFacts)
     {
         SeatSite[] sites = [.. _scout.Sites.Where(site => !IsTarget(site) && (site.Owner != _scout.Seat.Index || site.IsVictorySite))
             .OrderByDescending(site => IsNeeded(site, named: named))
+            .ThenByDescending(site => _pays[site.Number].Amount is not (null or 0))
+            .ThenByDescending(site => _pays[site.Number].Amount is null)
             .ThenByDescending(site => _pays[site.Number].Amount)
             .ThenByDescending(IsInteresting)
             .ThenBy(site => NearestDistance(_scout, place: site.Place))
@@ -81,13 +77,13 @@ internal sealed class SeatPlaces
         SeatSite[] poor = [.. rest.Where(site => !paying.Contains(site))];
         List<SeatListLine> lines =
         [
-            .. full.Select(site => new SeatListLine(hasFacts ? PlaceLine(site) : ShortLine(site), isNeeded: IsNeeded(site, named: named), offers: [])),
-            .. paying.Take(LongestShortList).Select(site => new SeatListLine(ShortLine(site), isNeeded: false, offers: [])),
+            .. full.Select(site => new SeatListLine(hasFacts ? PlaceLine(site) : ShortLine(site), isNeeded: IsNeeded(site, named: named), use: UseOf(site), offers: [])),
+            .. paying.Take(LongestShortList).Select(site => new SeatListLine(ShortLine(site), isNeeded: false, use: UseOf(site), offers: [])),
         ];
         if (poor.Length != 0)
         {
             string names = string.Join("; ", values: poor.Take(LongestPoorList).Select(static site => SeatView.Line($"P{site.Number} {site.Name} {SeatView.PlaceText(site.Place)}")));
-            lines.Add(new SeatListLine($"Places that pay nothing: {names}{(poor.Length > LongestPoorList ? SeatView.Line($"; and {poor.Length - LongestPoorList} more") : "")}", isNeeded: false, offers: [], count: poor.Length));
+            lines.Add(new SeatListLine($"Places that pay nothing: {names}{(poor.Length > LongestPoorList ? SeatView.Line($"; and {poor.Length - LongestPoorList} more") : "")}", isNeeded: false, use: SeatUse.PoorPlace, offers: [], count: poor.Length));
         }
 
         return new SeatTailList(lines, totalCount: sites.Length, rest: "more places with less pay or a longer way");
@@ -100,6 +96,8 @@ internal sealed class SeatPlaces
             .Select(own => SeatScout.Distance(own, second: place))
             .DefaultIfEmpty(int.MaxValue)
             .Min();
+
+    private SeatUse UseOf(SeatSite site) => _pays[site.Number].Amount == 0 ? SeatUse.PoorPlace : SeatUse.Place;
 
     private bool IsInteresting(SeatSite site) => SeatArmies.IsInteresting(_scout, site: site);
 
@@ -140,51 +138,42 @@ internal sealed class SeatPlaces
 
 /// <summary>
 /// What a place pays the seat each day. An own place has the number of the game for today. Any other one has what it pays
-/// once the seat owns it: what its kind pays, and the crop fields that the seat saw around it.
+/// without any work once the seat owns it, by the newest look at it and by nothing else (<see cref="SeatYield"/>).
 /// </summary>
 internal sealed class SeatPay
 {
-    private SeatPay(int gold, int power, bool isAbout, string start = "pays")
+    private SeatPay(int? amount, string text)
     {
-        string[] parts = [.. gold == 0 ? Array.Empty<string>() : [SeatView.Line($"{gold} gold")], .. power == 0 ? Array.Empty<string>() : [SeatView.Line($"{power} power")]];
-        Amount = gold + power;
-        Text = parts.Length == 0 ? $", {start} nothing" : $", {start} {(isAbout ? "about " : "")}{string.Join(" and ", values: parts)}";
+        Amount = amount;
+        Text = $", {text}";
     }
 
-    private SeatPay(string text) => Text = text;
-
-    /// <summary>Gold and power together. A place whose pay is unknown has none.</summary>
-    public int Amount { get; }
+    /// <summary>Gold and power together, or null when the seat does not know what the place pays.</summary>
+    public int? Amount { get; }
 
     /// <summary>The words for the line of the place.</summary>
     public string Text { get; }
 
-    /// <param name="structure">The place on the map. Only what its kind always has comes from it, when the place is not of the seat.</param>
-    public static SeatPay Of(SeatSite site, Structure? structure, PlayerId seat)
+    /// <param name="own">The place on the map when it is one of the seat, or null.</param>
+    public static SeatPay Of(SeatSite site, PlayerStructure? own)
     {
-        if (structure is not PlayerStructure place)
+        if (own is { IsRazed: false })
         {
-            return new SeatPay(gold: 0, power: 0, isAbout: false);
+            return Of("pays", gold: own.GetIncome(), power: own.GetPower());
         }
 
-        if (site.Owner == seat.Index && !site.IsRazed)
+        if (site.Yield is not { } yield)
         {
-            return new SeatPay(gold: place.GetIncome(), power: place.GetPower(), isAbout: false);
+            return new SeatPay(amount: null, text: $"{(site.IsRazed ? "razed, " : "")}pay unknown");
         }
 
-        bool hasCrops = place is PlayerCropStructure;
-        if (hasCrops && site.SeenDay is null)
-        {
-            return new SeatPay("");
-        }
+        string start = site.IsRazed ? SeatView.Line($"razed, a rebuild for {yield.RebuildGold} gold in {yield.RebuildDays} days pays") : "pays";
+        return Of(yield.CanChange ? $"{start} about" : start, gold: yield.Gold, power: yield.Power);
+    }
 
-        int gold = place.BasePay + (site.CropCount * PlayerCropStructure.CropIncome), power = place.PowerFor(seat);
-        if (!site.IsRazed)
-        {
-            return new SeatPay(gold: gold, power: power, isAbout: hasCrops);
-        }
-
-        (int cost, int days) = place.RebuildInfo;
-        return new SeatPay(gold: gold, power: power, isAbout: hasCrops, start: SeatView.Line($"razed, a rebuild for {cost} gold in {days} days pays"));
+    private static SeatPay Of(string start, int gold, int power)
+    {
+        string[] parts = [.. gold == 0 ? Array.Empty<string>() : [SeatView.Line($"{gold} gold")], .. power == 0 ? Array.Empty<string>() : [SeatView.Line($"{power} power")]];
+        return new SeatPay(gold + power, text: $"{start} {(parts.Length == 0 ? "nothing" : string.Join(" and ", values: parts))}");
     }
 }

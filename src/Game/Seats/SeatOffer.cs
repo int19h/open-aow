@@ -44,6 +44,7 @@ namespace Aow.Game.Seats;
 [JsonDerivedType(typeof(SeatHaltOffer), typeDiscriminator: "halt")]
 [JsonDerivedType(typeof(SeatSurrenderOffer), typeDiscriminator: "surrender")]
 [JsonDerivedType(typeof(SeatEndOffer), typeDiscriminator: "end")]
+[JsonDerivedType(typeof(SeatUnknownOffer), typeDiscriminator: "unknown")]
 public abstract class SeatOffer(string handle)
 {
     public string Handle => handle;
@@ -230,7 +231,7 @@ internal sealed class SeatGoOffer(string handle, string subject, SeatTarget targ
         }
 
         SeatLand land = new(scout);
-        return SeatUnits.CarrierProblem(army, units: selection, hasWay: walker => land.FindRoute(army.Location, walker: walker, isGoal: field => target.IsReached(scout, land: land, field: field, units: units)) is not null)
+        return SeatUnits.CarrierProblem(army, units: selection, hasWay: walker => land.HasRoute(army.Location, walker: walker, isGoal: field => target.IsReached(scout, land: land, field: field, units: units)))
             ?? (takesIceRisk ? null : SeatIceRules.ProblemOf(scout, army: army, group: selection, units: units, target: target, entersTarget: false));
     }
 
@@ -313,6 +314,26 @@ internal sealed class SeatSurrenderOffer() : SeatOffer(SurrenderHandle)
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units) => Started(scout.Player.Surrender());
 
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => Ended(scout.Player.GameOverStatus == GameOverStatus.Lost);
+}
+
+/// <summary>
+/// An order of a reply with a name that the view did not have. It is refused when its place in the reply comes, and the
+/// other orders run without it. Only the end of the turn waits, so the seat reads about it on the same day.
+/// </summary>
+internal sealed class SeatUnknownOffer(string handle) : SeatOffer(handle)
+{
+    /// <summary>The longest part of the name that the receipt repeats.</summary>
+    private const int LongestName = 40;
+
+    public override string Subject => Handle;
+
+    public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.UnknownDescription, Handle.Length <= LongestName ? Handle : $"{Handle[..LongestName]}...");
+
+    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units) => SeatText.NoSuchOffer;
+
+    internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units) => throw new InvalidOperationException($"{Handle} is no offer.");
+
+    internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => null;
 }
 
 /// <summary>Walks the journeys and ends the turn of the seat. It waits for every order before it.</summary>

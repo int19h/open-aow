@@ -1,4 +1,8 @@
+using System.IO.Compression;
+using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
@@ -69,7 +73,7 @@ public sealed class SeatPlayGrowthTests(ITestOutputHelper output) : SeatPlayTest
             troop.Killed();
         }
 
-        bool isStopped = map.Players[s_seat].Leader!.GetWallCombatFeatures() == Combat.WallCombatFeatures.None;
+        bool isStopped = map.Players[s_seat].Leader!.GetWallCombatFeatures() == WallCombatFeatures.None;
         string[] words = [" no unit for its walls"];
         Assert.Equal(!isStopped || CanCast(map.Players[s_seat].Leader!), actual: !LineOf(scout, site: site).Contains(words[0], comparisonType: StringComparison.Ordinal));
         Assert.True(leaders.AddUnit(NewUnit(map, player: s_seat, isWanted: static unit => unit.GetAbilityEnabled(AbilityId.Flying))));
@@ -93,7 +97,7 @@ public sealed class SeatPlayGrowthTests(ITestOutputHelper output) : SeatPlayTest
         {
             string text = PayOf(map, structure: structure);
             GiveSite(map, site: structure, player: s_seat);
-            (int gold, int power) = (structure is PlayerCropStructure farm ? structure.BasePay + (farm.GetCropCount() * PlayerCropStructure.CropIncome) : structure is ProductionPlace { MagicSphere: MagicSphere.None } ? structure.BasePay : structure.GetIncome(), structure.GetPower());
+            (int gold, int power) = (structure is PlayerCropStructure farm ? structure.PayWithoutWork(farm.GetCropCount()) : structure is ProductionPlace { MagicSphere: MagicSphere.None } ? structure is Shipyard ? 0 : 12 : structure.GetIncome(), structure.GetPower());
             Assert.Equal(Words(gold, power: power, isAbout: structure is PlayerCropStructure), actual: text);
 
             // The own line has the number of the game for today.
@@ -122,11 +126,22 @@ public sealed class SeatPlayGrowthTests(ITestOutputHelper output) : SeatPlayTest
         Assert.StartsWith($"P{poor.Number} ", lines[0]);
         int[] pays = [.. lines.Skip(1).Where(static line => line.Contains(", pays ", comparisonType: StringComparison.Ordinal)).Select(PayIn)];
         Assert.Equal(pays.OrderDescending(), actual: pays);
-        while (list.Shorten())
+        while (list.LeastUse is not null)
         {
+            list.Shorten();
         }
 
         Assert.Equal(2, actual: list.Lines.Count());
+
+        // A guild without work and a town without work pay exactly this after the take.
+        foreach (PlayerStructure idle in foreign.Where(static structure => structure is City or (ProductionPlace { MagicSphere: MagicSphere.None } and not Shipyard)))
+        {
+            string text = PayOf(map, structure: idle);
+            GiveSite(map, site: idle, player: s_seat);
+            Assert.Equal(0, actual: SeatWorkOffer.ProductionOf(idle)?.Queue.Count);
+            (idle as City)?.UpdateIncome();
+            Assert.Equal(text.Replace("about ", newValue: "", comparisonType: StringComparison.Ordinal), actual: PayOf(map, structure: idle));
+        }
 
         static int PayIn(string line) => line.Split([", pays about ", ", pays "], options: StringSplitOptions.None)[^1].Split(' ')[0] is var number && number == "nothing" ? 0 : int.Parse(number, provider: System.Globalization.CultureInfo.InvariantCulture);
 
@@ -146,7 +161,7 @@ public sealed class SeatPlayGrowthTests(ITestOutputHelper output) : SeatPlayTest
         int cropCount = town.GetCropCount();
         Assert.NotEqual(0, actual: cropCount);
         string seen = PayOf(scout, structure: town);
-        Assert.Equal($", pays about {town.BasePay + (cropCount * PlayerCropStructure.CropIncome)} gold", actual: seen);
+        Assert.Equal($", pays about {town.PayWithoutWork(cropCount)} gold", actual: seen);
         map.Remove(outpost);
         Put(map, sprite: outpost, place: map.MapContainer[0].Fields.ToArray().Where(field => IsFree(map, field: field, terrain: TerrainType.Grass) && outpost.Army.CanPlace(field.HexX, field.HexY, mapLevel: 0)).Select(static field => field.MapCoordinate).MaxBy(field => SeatScout.Distance(field, second: PlaceOf(town))));
         string[] facts = Facts(scout);
@@ -163,6 +178,99 @@ public sealed class SeatPlayGrowthTests(ITestOutputHelper output) : SeatPlayTest
         Assert.NotEqual(seen, actual: PayOf(scout, structure: town));
         SeatScout loaded = new(map, seat: s_seat, previous: JsonSerializer.Deserialize<SeatSightings>(JsonSerializer.Serialize(scout.Sightings)));
         Assert.Equal(PayOf(scout, structure: town), actual: PayOf(loaded, structure: town));
+    });
+
+    /// <summary>A line of a place out of sight comes from the last look at it, whatever happens there.</summary>
+    [InstalledCreateFact]
+    public Task NothingThatChangesUnderTheFogChangesTheView() => RunAlone(static (form, rival) =>
+    {
+        _ = rival.WaitForRequest(form);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        map.SetFogEnabled(false);
+        map.Players.SetDiplomaticRelation(s_seat, otherPlayer: s_enemy, relation: DiplomaticRelation.War);
+        PlayerStructure[] all = [.. Enumerable.Range(0, count: map.StructureControl.Count).Select(index => map.StructureControl[index]).OfType<PlayerStructure>().Where(structure => structure.Player != s_seat && !structure.IsRazed)];
+        City town = all.OfType<City>().First(city => city.Player == PlayerId.Independent && IsFar(city)), other = CitiesOf(map).First(city => city.Size != town.Size);
+        PlayerStructure[] places = [town, First<Mine>(), First<Farm>(), First<PowerNode>(), all.OfType<ProductionPlace>().First(place => place is { MagicSphere: MagicSphere.None } and not Shipyard && IsFar(place)), all.OfType<ProductionPlace>().First(place => place.MagicSphere != MagicSphere.None && IsFar(place))];
+        SeatScout scout = Watch(map);
+        map.SetFogEnabled(true);
+        SortedSet<int> numbers = [.. places.Select(place => scout.FindSite(PlaceOf(place))!.Number)];
+        string[] facts = Read();
+        Assert.All(places, place => Assert.Contains(facts, line => line.StartsWith($"P{scout.FindSite(PlaceOf(place))!.Number} ", comparisonType: StringComparison.Ordinal) && line.Contains(", pays ", comparisonType: StringComparison.Ordinal)));
+        int size = town.Size;
+        Change(() => town.SetResource(other.Resource), name: "size");
+        Assert.NotEqual(size, actual: town.Size);
+        Change(() => town.SetRace(other.Race == town.Race ? (town.Race + 1) % map.Races.Count : other.Race), name: "race");
+        Change(() => town.SetWallType(town.WallType == (int)WallType.Stone ? (int)WallType.None : (int)WallType.Stone), name: "walls");
+        foreach (PlayerCropStructure farm in places.OfType<PlayerCropStructure>())
+        {
+            Change(() => farm.SetCropCount(farm.GetCropCount() == 0 ? 3 : 0), name: "crops");
+        }
+
+        foreach (PlayerStructure place in places)
+        {
+            string kind = place.GetType().Name;
+            Change(() => GiveSite(map, site: place, player: s_enemy), name: $"owner of {kind}");
+            if (SeatUnits.FindArmy(map, location: PlaceOf(place)) is null)
+            {
+                Change(() => _ = RaiseAt(PlaceOf(place)), name: $"garrison of {kind}");
+            }
+
+            Change(() => place.SetRazed(true), name: $"ruin of {kind}");
+        }
+
+        // A record from before the field knows the kind of a mine and not the size of a town.
+        SeatScout older = new(map, seat: s_seat, previous: SeatPack.Read(WithoutYield(SeatPack.Write(scout)), scout: new SeatScout(map, seat: s_seat)));
+        Assert.Equal(PayOf(scout, structure: places[1]), actual: PayOf(older, structure: places[1]));
+        Assert.Equal(", pay unknown", actual: PayOf(older, structure: town));
+        string[] lines = [.. new SeatPlaces(older, land: new SeatLand(older)).ReadOthers(new SortedSet<int>(), hasFacts: true).Lines];
+        int paying = Array.FindLastIndex(lines, static line => line.Contains(", pays ", comparisonType: StringComparison.Ordinal) && !line.Contains(", pays nothing", comparisonType: StringComparison.Ordinal)), unknown = Array.FindIndex(lines, static line => line.Contains(", pay unknown", comparisonType: StringComparison.Ordinal));
+        Assert.InRange(paying, low: 0, high: unknown - 1);
+        Assert.True(Array.FindLastIndex(lines, static line => line.Contains(", pay unknown", comparisonType: StringComparison.Ordinal)) < Array.FindIndex(lines, static line => line.Contains(", pays nothing", comparisonType: StringComparison.Ordinal)));
+        Assert.DoesNotContain($"P{older.FindSite(PlaceOf(places[2]))!.Number} ", lines.First(static line => line.Contains(" pay nothing: ", comparisonType: StringComparison.Ordinal)));
+
+        // The view and the lines of all places, also of the ones that find no room in it.
+        string[] Read()
+        {
+            string[] view = Facts(scout);
+            SeatPlaces known = new(scout, land: new SeatLand(scout));
+            return [.. view, .. known.ReadTowns(numbers, hasFacts: true).Lines, .. known.ReadOthers(numbers, hasFacts: true).Lines];
+        }
+
+        void Change(Action act, string name)
+        {
+            act();
+            string[] after = Read();
+            Assert.True(facts.SequenceEqual(after), userMessage: $"{name}: {string.Join('\n', values: after.Except(facts))}");
+        }
+
+        static string WithoutYield(string packed)
+        {
+            using BinaryReader reader = new(new DeflateStream(new MemoryStream(Convert.FromBase64String(packed)), mode: CompressionMode.Decompress), encoding: Encoding.UTF8);
+            _ = reader.ReadString();
+            string json = reader.ReadString(), older = Regex.Replace(json, pattern: @",""yield"":\{[^}]*\}", replacement: "");
+            Assert.NotEqual(json, actual: older);
+            using MemoryStream ground = new(), bytes = new();
+            reader.BaseStream.CopyTo(ground);
+            using (BinaryWriter writer = new(new DeflateStream(bytes, compressionLevel: CompressionLevel.Fastest, leaveOpen: true), encoding: Encoding.UTF8))
+            {
+                writer.Write("an older kind");
+                writer.Write(older);
+                writer.Write(ground.ToArray());
+            }
+
+            return Convert.ToBase64String(bytes.ToArray());
+        }
+
+        ArmyHexSprite RaiseAt(MapCoordinate place)
+        {
+            ArmyHexSprite sprite = Raise(map, player: s_enemy, isConcealed: false);
+            Put(map, sprite: sprite, place: place);
+            return sprite;
+        }
+
+        T First<T>() where T : PlayerStructure => all.OfType<T>().First(IsFar);
+
+        bool IsFar(PlayerStructure structure) => map.Players[s_seat].Armies.All(army => army.Location.MapLevel == structure.HexLevel && SeatScout.Distance(army.Location, second: PlaceOf(structure)) > 12);
     });
 
     private static string PayOf(StrategicMap map, PlayerStructure structure) => PayOf(Watch(map), structure: structure);

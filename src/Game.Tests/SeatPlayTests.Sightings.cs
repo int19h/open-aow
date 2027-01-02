@@ -47,7 +47,7 @@ public sealed class SeatPlaySightingTests(ITestOutputHelper output) : SeatPlayTe
                 .SelectMany(link => from source in land.NeighborsOf(link.Source) from goal in land.NeighborsOf(link.Target) select (source, goal))
                 .First(way => IsOpen(way.source) && IsOpen(way.goal));
             Put(map, sprite: sprite, place: source);
-            SeatRoute route = new SeatLand(scout).FindRoute(source, walker: walker, isGoal: field => field == goal)!;
+            SeatRoute route = new SeatLand(scout).FindWay(source, walker: walker, end: new SeatWayEnd(field => field == goal, entries: []))!.Route;
             Assert.InRange(route.Cost, low: 3, high: walker.PointsToday);
             int expectedPoints = sprite.Army.MovePoints(TroopSelection.All(sprite.Army)) - route.Cost;
             SeatProgress progress = Walk(form, scout: scout, errand: new SeatTravel(scout, journey: new SeatJourney { Group = new SeatGroup(UnitsOf(sprite.Army)), Target = new SeatTarget("a field", Place: goal), Place = source, KnownArmies = scout.KnownArmies() }));
@@ -84,7 +84,7 @@ public sealed class SeatPlaySightingTests(ITestOutputHelper output) : SeatPlayTe
                     continue;
                 }
 
-                SeatRoute? route = land.FindRoute(sprite.Army.Location, walker: walker, isGoal: field => field == target);
+                SeatRoute? route = land.FindWay(sprite.Army.Location, walker: walker, end: new SeatWayEnd(field => field == target, entries: []))?.Route;
                 using MoveControlSettings way = ArmyHexSprite.FindPath(sprite, units: all, target.X, target.Y, mapLevel: target.MapLevel);
                 int? cost = way.Path.Count == 0 ? null : way.Path.GetMovePoints();
                 if (route?.Cost != cost)

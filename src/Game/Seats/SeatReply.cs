@@ -110,7 +110,10 @@ internal sealed class SeatReplyDocument
         public IReadOnlyList<int>? Choices { get; init; }
     }
 
-    /// <summary>The orders of the view that the reply names, or why the reply is refused.</summary>
+    /// <summary>
+    /// The orders of the view that the reply names, or why the reply is refused. A name that the view does not have stays
+    /// in the reply as an order that is refused alone.
+    /// </summary>
     public (SeatReply? Reply, string? Refusal) Bind(SeatView view)
     {
         if (Orders.Count == 0)
@@ -121,14 +124,25 @@ internal sealed class SeatReplyDocument
         List<SeatOrder> orders = [];
         for (int i = 0; i < Orders.Count; i++)
         {
-            if (Orders[i] is not { } order || view.FindOffer(order.Offer) is not { } offer)
+            if (Orders[i] is not { } order)
             {
-                return (null, Refusal: Text(SeatText.UnknownOffer, i + 1, Orders[i]?.Offer ?? "null"));
+                return (null, Refusal: Text(SeatText.UnknownOffer, i + 1, "null"));
             }
 
             if (orders.Exists(static earlier => earlier.Offer.EndsTurn))
             {
                 return (null, Refusal: Text(SeatText.OrdersAfterEnd, i + 1));
+            }
+
+            // One wrong name costs this order and not the turn.
+            if (view.FindOffer(order.Offer) is not { } offer)
+            {
+                if (!orders.Exists(earlier => earlier.Offer.Handle == order.Offer))
+                {
+                    orders.Add(new SeatOrder(new SeatUnknownOffer(order.Offer), units: []));
+                }
+
+                continue;
             }
 
             if (offer.IsAlone && Orders.Count != 1)
@@ -178,7 +192,10 @@ internal sealed class SeatReplyDocument
             orders.Add(new SeatOrder(choices.Count == 0 ? offer : offer.Choose(choices), units: units));
         }
 
-        return (new SeatReply(Request, why: Why, orders: orders, usage: Usage, notes: Notes), Refusal: null);
+        // A reply that only ends the turn beside its wrong names has nothing to run, and the program tries again.
+        return orders.FindIndex(static order => order.Offer is SeatUnknownOffer) is >= 0 and var unknown && orders.TrueForAll(static order => order.Offer is SeatUnknownOffer || order.Offer.EndsTurn)
+            ? (null, Refusal: Text(SeatText.UnknownOffer, unknown + 1, orders[unknown].Offer.Handle))
+            : (new SeatReply(Request, why: Why, orders: orders, usage: Usage, notes: Notes), Refusal: null);
 
         bool HasLeft(SeatUnit unit) => orders.Exists(earlier => earlier.Offer.LeavingUnit == unit.Id);
     }

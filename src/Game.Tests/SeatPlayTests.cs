@@ -63,6 +63,9 @@ public sealed class SeatPlayTests(ITestOutputHelper output) : SeatPlayTestBase(o
         Refuse(Reply(request, orders: """{"offer":"END"},{"offer":"S3.1"}"""), reason: "after the end of the turn");
         Assert.Equal(before, actual: Snapshot(map));
 
+        // With a wrong name only the end of the turn would run, so the program tries again.
+        Refuse(Reply(request, orders: """{"offer":"S99.9"},{"offer":"END"}"""), reason: "no offer S99.9");
+
         // The reply that fits waits for the player. A second one changes nothing.
         rival.Send(form, reply: RecordedReply);
         Assert.Equal("paused", rival.Status.State);

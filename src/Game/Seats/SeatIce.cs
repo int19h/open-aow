@@ -80,10 +80,10 @@ internal static class SeatIceRules
         return $" {SeatText.MagicIce}{ice}. {LostText(army, lost: lost)}";
     }
 
-    /// <summary>Why the group does not go this way, or null: a day of it ends on ice that can melt under the units.</summary>
-    public static string? ProblemOf(SeatScout scout, Army army, TroopSelection group, SeatRoute route, SeatWalker walker)
-        => route.FindUnsafeNight(walker) is var (place, nightCount)
-            ? Format(SeatText.WayEndsOnIce, scout.Map.Day + nightCount, SeatView.PlaceText(place), MeltText(scout, place: place), LostText(army, lost: LostUnits(army, group: group)))
+    /// <summary>Why the group does not go this way, or null: a day of it can end on ice that melts under the units.</summary>
+    public static string? ProblemOf(SeatScout scout, Army army, TroopSelection group, SeatWay way)
+        => way.UnsafeNight is var (place, nightCount)
+            ? Format(way.IsBesideTarget ? SeatText.StaysOnIce : SeatText.WayEndsOnIce, scout.Map.Day + nightCount, SeatView.PlaceText(place), MeltText(scout, place: place), LostText(army, lost: LostUnits(army, group: group)))
             : null;
 
     /// <summary>The same for the way of these units to a target, or null also without a way.</summary>
@@ -92,21 +92,15 @@ internal static class SeatIceRules
     {
         SeatLand land = new(scout);
         SeatWalker walker = SeatWalker.Of(army, units: group);
-        MapCoordinate source = army.Location;
-        return land.FindRoute(source, walker: walker, isGoal: field => target.IsReached(scout, land: land, field: field, units: units)) is not { } route
-            ? null
-            : ProblemOf(scout, army: army, group: group, route: entersTarget && scout.FindSite(target.Site) is { } site ? land.WithEntry(route, walker: walker, fields: site.Fields) : route, walker: walker);
+        return land.FindWay(army.Location, walker: walker, end: SeatWayEnd.At(scout, land: land, target: target, units: units, walker: walker, isTaken: entersTarget)) is { } way ? ProblemOf(scout, army: army, group: group, way: way) : null;
     }
 
-    /// <summary>The same for a way to the field beside a target and the last step onto it.</summary>
+    /// <summary>The same for an attack or a talk of this day.</summary>
     public static string? ApproachProblem(SeatScout scout, Army army, TroopSelection group, MapCoordinate target)
     {
         SeatLand land = new(scout);
         SeatWalker walker = SeatWalker.Of(army, units: group);
-        MapCoordinate source = army.Location;
-        return walker.IsSafeOnIce || land.FindRoute(source, walker: walker, isGoal: field => SeatScout.Distance(field, second: target) == 1 && (field == source || land.IsFree(field))) is not { } route
-            ? null
-            : ProblemOf(scout, army: army, group: group, route: land.WithEntry(route, walker: walker, fields: [target]), walker: walker);
+        return land.FindWay(army.Location, walker: walker, end: SeatWayEnd.Beside(land, source: army.Location, target: target)) is { } way ? ProblemOf(scout, army: army, group: group, way: way) : null;
     }
 
     /// <summary>When the magic ice of a field can melt.</summary>

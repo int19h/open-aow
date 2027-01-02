@@ -212,6 +212,8 @@ public class PlayerCropStructure : PlayerStructure
     /// <summary>The gold of one crop field each day.</summary>
     public const int CropIncome = 2;
 
+    public override int PayWithoutWork(int cropCount) => cropCount * CropIncome;
+
     // Crops.pas:326
     public virtual void UpdateIncome()
     {

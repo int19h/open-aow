@@ -33,7 +33,7 @@ public sealed class SeatPlayOrderSaveTests(ITestOutputHelper output) : SeatPlayT
             string request = rival.WaitForRequest(form);
             if (doneCount >= 0)
             {
-                rival.Send(form, reply: RecordedReply.Replace("1-1-d05ed171", newValue: request, comparisonType: StringComparison.Ordinal));
+                rival.Send(form, reply: RecordedReply.Replace("1-1-d85c3587", newValue: request, comparisonType: StringComparison.Ordinal));
             }
 
             for (int i = 0; i < doneCount; i++)
@@ -68,7 +68,7 @@ public sealed class SeatPlayOrderSaveTests(ITestOutputHelper output) : SeatPlayT
                 Assert.Equal((open, "waiting"), actual: (rival.Status.Request, rival.Status.State));
                 if (doneCount == -1)
                 {
-                    rival.Send(form, reply: RecordedReply.Replace("1-1-d05ed171", newValue: open, comparisonType: StringComparison.Ordinal));
+                    rival.Send(form, reply: RecordedReply.Replace("1-1-d85c3587", newValue: open, comparisonType: StringComparison.Ordinal));
                 }
             }
             else
@@ -300,7 +300,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
         {
             Load(form, save: rival.SavePath(TestData.PlayedSaveName));
             string open = rival.WaitForRequest(form);
-            rival.Send(form, reply: RecordedReply.Replace("1-1-d05ed171", newValue: open, comparisonType: StringComparison.Ordinal));
+            rival.Send(form, reply: RecordedReply.Replace("1-1-d85c3587", newValue: open, comparisonType: StringComparison.Ordinal));
             for (int i = 0; i < doneCount; i++)
             {
                 Press(form, button: StepButton);
@@ -324,6 +324,15 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
         string request = rival.WaitForRequest(form);
         StrategicMap map = form.UI.Engine.StrategicMap;
         Press(form, button: ResumeButton);
+
+        // One wrong name costs its order. The others run, and the turn stays open.
+        rival.Send(form, reply: Reply(request, orders: """{"offer":"M.75"},{"offer":"S99.9"},{"offer":"S99.9"},{"offer":"END"}"""));
+        string first = request;
+        RunUntilQuiet(form, () => rival.Status.Request is { } next && next != first);
+        request = rival.Status.Request!;
+        Assert.Equal((1, 75), (map.Day, map.Players[PlayerId.Player1].MagicControl.ResearchPercentage));
+        Assert.Equal([SeatOrderState.Done, SeatOrderState.Refused, SeatOrderState.Stopped], rival.States);
+        Assert.Equal(("S99.9", SeatText.NoSuchOffer), (rival.Status.LastOrders[1].Offer, rival.Status.LastOrders[1].Reason));
 
         // A reply for another request is no try for this one.
         rival.Send(form, reply: Reply("7-00000000", orders: EndReply));
@@ -370,7 +379,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
                 .. File.ReadLines(journal).Where(static line => line.Contains("\"request\":\"1-1-", comparisonType: StringComparison.Ordinal))
                     .Select(static line => line.Replace("\"1-1-", newValue: "\"1-9-", comparisonType: StringComparison.Ordinal).Replace("\"decision\":1,", newValue: "\"decision\":9,", comparisonType: StringComparison.Ordinal)),
             ]);
-            Assert.Contains("The record has a reply for request 1-9-d05ed171 on day 1, and this run never asked for it.", await Replay(Path.Combine(folder.FullName, "other"), source: longer, isComplete: false));
+            Assert.Contains("The record has a reply for request 1-9-d85c3587 on day 1, and this run never asked for it.", await Replay(Path.Combine(folder.FullName, "other"), source: longer, isComplete: false));
         }
         finally
         {

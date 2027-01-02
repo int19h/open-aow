@@ -1,4 +1,6 @@
+using System.Reflection;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
@@ -340,10 +342,17 @@ public sealed class SeatPlayLongViewTests(ITestOutputHelper output) : SeatPlayTe
 
             Assert.Equal(TownCount, actual: view.Lines.Count(static line => line.StartsWith('S') && line.Contains(" City ", comparisonType: StringComparison.Ordinal)));
 
+            // Each offer stands in the text, and each word that reads as an order is one.
+            Assert.All(view.Offers, offer => Assert.Contains(offer.Handle, text));
+            CheckHandles(view);
+
             // A town with the units of an earlier town names that town in the place of its list.
-            Assert.All(view.Offers, offer => Assert.True(text.Contains(offer.Handle, comparisonType: StringComparison.Ordinal)
-                || (offer is SeatBuildOffer && text.Contains($" {offer.Handle[..offer.Handle.IndexOf('.')]}.N builds the same as S", comparisonType: StringComparison.Ordinal)), userMessage: offer.Handle));
-            Assert.Contains(view.Lines, static line => line.StartsWith("And ", comparisonType: StringComparison.Ordinal) && line.EndsWith(" more places with less pay or a longer way.", comparisonType: StringComparison.Ordinal));
+            Assert.Contains(" are the units of S", text);
+
+            // What falls out first is gone before the lists that matter more.
+            Assert.DoesNotContain(" pay nothing: ", text);
+            Assert.Contains(view.Lines, static line => line.StartsWith('P') && line.Contains(".take.P", comparisonType: StringComparison.Ordinal));
+            Assert.Contains(view.Lines, static line => line.StartsWith("And ", comparisonType: StringComparison.Ordinal) && line.Contains(" more places ", comparisonType: StringComparison.Ordinal));
             Assert.Contains(view.Lines, static line => line.StartsWith("And ", comparisonType: StringComparison.Ordinal) && line.EndsWith(" more places with items further away.", comparisonType: StringComparison.Ordinal));
 
             // Each place that the text names for an order has its line.
@@ -383,17 +392,30 @@ public sealed class SeatPlayLongViewTests(ITestOutputHelper output) : SeatPlayTe
     });
 
     [Fact]
+    public void NoFixedTextHoldsAWordThatReadsAsAnOrder()
+    {
+        string[] texts = [.. typeof(SeatText).GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Where(static field => field.IsLiteral && field.FieldType == typeof(string)).Select(static field => (string)field.GetRawConstantValue()!)];
+        Assert.True(texts.Length > 100);
+        Assert.Empty(texts.SelectMany(WordsLikeHandles));
+    }
+
+    [Fact]
     public void AListSaysHowManyLinesItLeavesOut()
     {
         // What something names stays wherever it stands, and a line can hold several entries.
-        SeatTailList list = new([new SeatListLine("a", isNeeded: false, offers: []), new SeatListLine("b", isNeeded: true, offers: []), new SeatListLine("c", isNeeded: false, offers: [], count: 2)], totalCount: 6, rest: "more letters");
-        Assert.Equal(["a", "b", "c", "And 2 more letters."], list.Lines);
-        Assert.True(list.Shorten());
-        Assert.Equal(["a", "b", "And 4 more letters."], list.Lines);
-        Assert.True(list.Shorten());
-        Assert.Equal(["b", "And 5 more letters."], list.Lines);
-        Assert.False(list.Shorten());
-        Assert.Equal(["a"], new SeatTailList([new SeatListLine("a", isNeeded: false, offers: [])], totalCount: 1, rest: "more letters").Lines);
+        SeatTailList list = new([new SeatListLine("a", isNeeded: false, use: SeatUse.OpenTown, offers: []), new SeatListLine("b", isNeeded: true, use: SeatUse.Items, offers: []), new SeatListLine("c", isNeeded: false, use: SeatUse.FarTown, offers: [], count: 2), new SeatListLine("d", isNeeded: false, use: SeatUse.OpenTown, offers: [])], totalCount: 7, rest: "more letters");
+        Assert.Equal(["a", "b", "c", "d", "And 2 more letters."], list.Lines);
+
+        // The least use goes out first, and of the same use the last line.
+        foreach ((SeatUse use, string[] lines) in new (SeatUse, string[])[] { (SeatUse.FarTown, ["a", "b", "d", "And 4 more letters."]), (SeatUse.OpenTown, ["a", "b", "And 5 more letters."]), (SeatUse.OpenTown, ["b", "And 6 more letters."]) })
+        {
+            Assert.Equal(use, actual: list.LeastUse);
+            list.Shorten();
+            Assert.Equal(lines, actual: list.Lines);
+        }
+
+        Assert.Null(list.LeastUse);
+        Assert.Equal(["a"], new SeatTailList([new SeatListLine("a", isNeeded: false, use: SeatUse.Items, offers: [])], totalCount: 1, rest: "more letters").Lines);
     }
 }
 
@@ -503,6 +525,13 @@ public sealed class SeatPlayFileTests(ITestOutputHelper output) : SeatPlayTestBa
 public abstract partial class SeatPlayTestBase
 {
     // The army of the seat stands two fields from the middle of a town without guards and sees it.
+    private protected static void CheckHandles(SeatView view)
+        => Assert.All(view.Lines.SelectMany(static line => WordsLikeHandles(line).Select(word => (Line: line, Handle: word))),
+            word => Assert.True(view.FindOffer(word.Handle) is not null, userMessage: $"{word.Handle} in {word.Line}"));
+
+    // A letter, perhaps a number, and a point before the next word, as each order has it.
+    private protected static IEnumerable<string> WordsLikeHandles(string text) => Regex.Matches(text, pattern: @"\b[A-Z]+[0-9]*(\.[A-Za-z0-9]+)+\b").Select(static match => match.Value);
+
     private protected static City FaceTown(StrategicMap map, ArmyHexSprite? sprite = null)
     {
         Army army = sprite?.Army ?? map.Players[s_seat].Armies[0];

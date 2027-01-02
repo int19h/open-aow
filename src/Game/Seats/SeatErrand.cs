@@ -76,10 +76,8 @@ internal abstract class SeatMarch(SeatScout scout) : SeatErrand(scout)
     /// <summary>Why the units do not go on, or null. Asked before each step.</summary>
     private protected abstract SeatStop? FindStop(SeatLand land);
 
-    private protected abstract bool IsGoal(SeatLand land, MapCoordinate field);
-
-    /// <summary>The fields that the units enter right after the arrival beside them, or none when they stay where they arrive.</summary>
-    private protected virtual IReadOnlyList<MapCoordinate> EntryFields => [];
+    /// <summary>Where the way of these units ends.</summary>
+    private protected abstract SeatWayEnd EndOf(SeatLand land, SeatWalker walker);
 
     private protected abstract SeatProgress Arrive();
 
@@ -104,19 +102,21 @@ internal abstract class SeatMarch(SeatScout scout) : SeatErrand(scout)
         }
 
         SeatLand land = new(Scout);
-        if (IsGoal(land, field: place))
+        (ArmyHexSprite sprite, TroopSelection units) = SeatUnits.Find(Scout.Map, seat: Scout.Seat, units: Journey.Group.Units)!.Value;
+        SeatWalker walker = SeatWalker.Of(sprite.Army, units: units, takesIceRisk: Journey.TakesIceRisk);
+        SeatWayEnd end = EndOf(land, walker: walker);
+        bool isThere = end.IsEnd(place);
+        if (isThere && end.Entries.Count == 0)
         {
             return Arrive();
         }
 
-        if (FindStop(land) is { } stop)
+        if (!isThere && FindStop(land) is { } stop)
         {
             return SeatProgress.Stopped(stop);
         }
 
-        (ArmyHexSprite sprite, TroopSelection units) = SeatUnits.Find(Scout.Map, seat: Scout.Seat, units: Journey.Group.Units)!.Value;
-        SeatWalker walker = SeatWalker.Of(sprite.Army, units: units, takesIceRisk: Journey.TakesIceRisk);
-        if (land.FindRoute(place, walker: walker, isGoal: field => IsGoal(land, field: field)) is not { } route)
+        if (land.FindWay(place, walker: walker, end: end) is not { Route: var route } way)
         {
             // Armies and hazards go away again. Without them the land itself says whether there is a way.
             IReadOnlyList<MapCoordinate> ends = Scout.FindSite(Journey.Target.Site)?.Fields ?? [Journey.Target.Place];
@@ -125,15 +125,20 @@ internal abstract class SeatMarch(SeatScout scout) : SeatErrand(scout)
                 : new SeatStop(SeatStopKind.NoWay, Text: SeatText.NoKnownWay));
         }
 
-        // Units that take a place do not spend the night beside it when the day is long enough for the last step.
-        if (route.FindUnsafeNight(walker) is not null)
-        {
-            route = land.WithEntry(route, walker: walker, fields: EntryFields);
-        }
-
-        if (SeatIceRules.ProblemOf(Scout, army: sprite.Army, group: units, route: route, walker: walker) is { } problem)
+        if (SeatIceRules.ProblemOf(Scout, army: sprite.Army, group: units, way: way) is { } problem)
         {
             return SeatProgress.Stopped(problem, kind: SeatStopKind.Ice);
+        }
+
+        // Units that stand beside their target can still have a better field for the night than the one under them.
+        if (way.IsOver)
+        {
+            return Arrive();
+        }
+
+        if (isThere && FindStop(land) is { } news)
+        {
+            return SeatProgress.Stopped(news);
         }
 
         // An own army stands on each field where a day can end.
@@ -182,8 +187,6 @@ internal sealed class SeatTravel(SeatScout scout, SeatJourney journey) : SeatMar
 
     public override bool CanBreakOff => true;
 
-    private protected override IReadOnlyList<MapCoordinate> EntryFields => Journey.Goal?.Kind == SeatGoalKind.Take && Scout.FindSite(Journey.Target.Site) is { } site ? site.Fields : [];
-
     public override void BreakOff() => Scout.Drop(Journey.Group.Units);
 
     /// <summary>Whether the units reached the target.</summary>
@@ -224,8 +227,8 @@ internal sealed class SeatTravel(SeatScout scout, SeatJourney journey) : SeatMar
             : Journey.Goal is null ? null : SeatGoals.FindStop(Scout, journey: Journey);
     }
 
-    private protected override bool IsGoal(SeatLand land, MapCoordinate field)
-        => Journey.Target.IsReached(Scout, land: land, field: field, units: Journey.Group.Units);
+    private protected override SeatWayEnd EndOf(SeatLand land, SeatWalker walker)
+        => SeatWayEnd.At(Scout, land: land, target: Journey.Target, units: Journey.Group.Units, walker: walker, isTaken: Journey.Goal?.Kind == SeatGoalKind.Take);
 
     private protected override SeatProgress Arrive()
     {
@@ -247,9 +250,7 @@ internal abstract class SeatApproach(SeatScout scout, MapCoordinate target, Seat
     /// <param name="cost">What the last step costs.</param>
     private protected abstract SeatProgress Act(ArmyHexSprite sprite, TroopSelection units, int cost);
 
-    private protected override bool IsGoal(SeatLand land, MapCoordinate field) => SeatScout.Distance(field, second: target) == 1 && (field == Journey.Place || land.IsFree(field));
-
-    private protected override IReadOnlyList<MapCoordinate> EntryFields => [target];
+    private protected override SeatWayEnd EndOf(SeatLand land, SeatWalker walker) => SeatWayEnd.Beside(land, source: Journey.Place, target: target);
 
     private protected override SeatProgress EndDay(int arrivalDay) => SeatProgress.Stopped(SeatText.NotEnoughMovement, kind: SeatStopKind.Movement);
 
@@ -567,7 +568,7 @@ internal static class SeatUnits
         SeatLand land = new(scout);
         MapCoordinate source = army.Location;
         return CarrierProblem(army, units: units, hasWay: walker => land.EntryCost(walker, field: target) != MovePoints.Impassable
-            && land.FindRoute(source, walker: walker, isGoal: field => SeatScout.Distance(field, second: target) == 1 && (field == source || land.IsFree(field))) is not null);
+            && land.HasRoute(source, walker: walker, isGoal: SeatWayEnd.Beside(land, source: source, target: target).IsEnd));
     }
 
     /// <summary>

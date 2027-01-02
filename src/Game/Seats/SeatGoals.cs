@@ -158,7 +158,8 @@ internal static class SeatGoals
             }
 
             SeatWalker walker = SeatWalker.Of(army, units: units);
-            if (land.FindRoute(army.Location, walker: walker, isGoal: field => field != army.Location && land.IsFree(field) && land.IsEdgeOfKnownLand(field)) is not { Steps: [.., var last] })
+            SeatWayEnd edge = new(field => field != army.Location && land.IsFree(field) && land.IsEdgeOfKnownLand(field), entries: []);
+            if (land.FindWay(army.Location, walker: walker, end: edge) is not { Route.Steps: [.., var last] })
             {
                 Stop(scout, journey: journey, stop: land.HasWay(army.Location, walker: walker, isGoal: field => field != army.Location && land.IsEdgeOfKnownLand(field))
                     ? new SeatStop(SeatStopKind.WayBlocked, Text: SeatText.WayIsBlocked)
