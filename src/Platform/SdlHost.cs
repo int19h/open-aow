@@ -8,18 +8,19 @@ namespace Aow.Platform;
 public sealed class SdlHost : IRtlHost, IDisposable
 {
     public SdlHost(string gameRoot, string? userDirectory = null, int scale = 1, bool? fullscreen = null, bool hidden = false, IDialogService? dialogs = null, bool? vsync = null, ILoggerFactory? loggerFactory = null, bool displayModeForced = false, (int Width, int Height)? minimumImage = null, string? settingsDirectory = null)
-        : this(gameRoot, userDirectory: userDirectory, scale: scale, fullscreen: fullscreen, hidden: hidden, dialogs: dialogs, vsync: vsync, loggerFactory: loggerFactory, displayModeForced: displayModeForced, reportInputExceptions: false, minimumImage: minimumImage, settingsDirectory: settingsDirectory, playerSeesFiles: true)
+        : this(gameRoot, userDirectory: userDirectory, scale: scale, fullscreen: fullscreen, hidden: hidden, dialogs: dialogs, vsync: vsync, loggerFactory: loggerFactory, displayModeForced: displayModeForced, reportInputExceptions: false, minimumImage: minimumImage, settingsDirectory: settingsDirectory, playerSeesFiles: true, hasPlayer: true)
     {
     }
 
     /// <summary>
     /// The host a player runs. An input or drawing error is reported and the game continues.
     /// A test host and the headless host use the constructor, and the error leaves the run.
+    /// Without a player (<see cref="StartNotice.HasPlayer"/>) a message goes to the log and gets its default answer.
     /// </summary>
-    public static SdlHost ForPlayer(string gameRoot, string? userDirectory = null, int scale = 1, bool? fullscreen = null, bool hidden = false, IDialogService? dialogs = null, bool? vsync = null, ILoggerFactory? loggerFactory = null, bool displayModeForced = false, (int Width, int Height)? minimumImage = null, string? settingsDirectory = null, bool playerSeesFiles = true)
-        => new(gameRoot, userDirectory: userDirectory, scale: scale, fullscreen: fullscreen, hidden: hidden, dialogs: dialogs, vsync: vsync, loggerFactory: loggerFactory, displayModeForced: displayModeForced, reportInputExceptions: true, minimumImage: minimumImage, settingsDirectory: settingsDirectory, playerSeesFiles: playerSeesFiles);
+    public static SdlHost ForPlayer(string gameRoot, string? userDirectory = null, int scale = 1, bool? fullscreen = null, bool hidden = false, IDialogService? dialogs = null, bool? vsync = null, ILoggerFactory? loggerFactory = null, bool displayModeForced = false, (int Width, int Height)? minimumImage = null, string? settingsDirectory = null, bool playerSeesFiles = true, bool hasPlayer = true)
+        => new(gameRoot, userDirectory: userDirectory, scale: scale, fullscreen: fullscreen, hidden: hidden, dialogs: dialogs, vsync: vsync, loggerFactory: loggerFactory, displayModeForced: displayModeForced, reportInputExceptions: true, minimumImage: minimumImage, settingsDirectory: settingsDirectory, playerSeesFiles: playerSeesFiles, hasPlayer: hasPlayer);
 
-    private SdlHost(string gameRoot, string? userDirectory, int scale, bool? fullscreen, bool hidden, IDialogService? dialogs, bool? vsync, ILoggerFactory? loggerFactory, bool displayModeForced, bool reportInputExceptions, (int Width, int Height)? minimumImage, string? settingsDirectory, bool playerSeesFiles)
+    private SdlHost(string gameRoot, string? userDirectory, int scale, bool? fullscreen, bool hidden, IDialogService? dialogs, bool? vsync, ILoggerFactory? loggerFactory, bool displayModeForced, bool reportInputExceptions, (int Width, int Height)? minimumImage, string? settingsDirectory, bool playerSeesFiles, bool hasPlayer)
     {
         PlayerSeesFiles = playerSeesFiles;
         LoggerFactory = loggerFactory ?? NullLoggerFactory.Instance;
@@ -46,7 +47,7 @@ public sealed class SdlHost : IRtlHost, IDisposable
             Display.Dispose();
             throw;
         }
-        Dialogs = dialogs ?? new DisplayDialogs(Display);
+        Dialogs = dialogs ?? new DisplayDialogs(Display, hasPlayer: hasPlayer);
     }
 
     public static string DefaultUserDirectory()
@@ -103,10 +104,12 @@ public sealed class SdlHost : IRtlHost, IDisposable
         // did), so the host keeps the last one thrown on each thread for the log.
         [ThreadStatic] private static Exception? t_last;
         private readonly SdlDisplayHost _display;
+        private readonly bool _hasPlayer;
 
-        public DisplayDialogs(SdlDisplayHost display)
+        public DisplayDialogs(SdlDisplayHost display, bool hasPlayer)
         {
             _display = display;
+            _hasPlayer = hasPlayer;
             AppDomain.CurrentDomain.FirstChanceException += (_, e) => t_last = e.Exception;
         }
 
@@ -118,7 +121,8 @@ public sealed class SdlHost : IRtlHost, IDisposable
                 HostLog.HostError(RtlHost.LoggerFor("OpenAoW.Dialogs"), error: error, location: "Dialog");
             }
 
-            return _display.ShowMessageBox(request);
+            // Nobody closes a box in a run without a player.
+            return _hasPlayer ? _display.ShowMessageBox(request) : request.DefaultResult;
         }
     }
 }

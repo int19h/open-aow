@@ -16,11 +16,17 @@ public abstract record DesktopStart
     /// <param name="Folder">The game root.</param>
     /// <param name="UserDirectory">The folder with the saves and the settings.</param>
     /// <param name="IsImported">Whether OpenAoW unpacked the files itself. It never writes to another folder.</param>
-    public sealed record Play(string Folder, string UserDirectory, bool IsImported) : DesktopStart;
+    public sealed record Play(string Folder, string UserDirectory, bool IsImported) : DesktopStart
+    {
+        /// <summary>Keeps an import of another process away from unpacked files. It stays until this process ends.</summary>
+        internal FolderLock? Lock { get; init; }
+    }
 
     /// <summary>The screen asks the player.</summary>
     /// <param name="Mode">What the title and the explanation say.</param>
     /// <param name="Message">Why the files of an earlier start do not serve, for the player.</param>
     /// <param name="CanTryAgain">Whether the same place can come back, such as a drive that is not connected.</param>
-    public sealed record Ask(MobileStart Mode, string? Message = null, bool CanTryAgain = false) : DesktopStart;
+    /// <param name="IsWaiting">Whether another process unpacks the game files, and this start goes on when it has finished.</param>
+    /// <param name="Place">The folder or the file that the message is about.</param>
+    public sealed record Ask(MobileStart Mode, string? Message = null, bool CanTryAgain = false, bool IsWaiting = false, string? Place = null) : DesktopStart;
 }

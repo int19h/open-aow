@@ -16,6 +16,9 @@ of them a screen asks for the game files. `--choose-game` shows that screen agai
 `docs/specs/platform.md` section 7.1 has the details. The modes for automated checks below never ask and
 need one of the first two, or `--single-directory PATH`.
 
+On Windows a double click opens no console. A start that ends early gives its reason in a box, or in the output when a console,
+a file or a program reads it (`docs/specs/platform.md` section 7.2).
+
 Files and typed JSON settings go to the user data directory. `--user-data PATH`
 selects that directory. `--single-directory PATH` selects one directory for both
 layers. `--fullscreen` and `--windowed` each override the saved display mode for that

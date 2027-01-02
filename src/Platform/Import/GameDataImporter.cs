@@ -14,7 +14,7 @@ namespace Aow.Platform.Import;
 /// </summary>
 public static class GameDataImporter
 {
-    private const string ReplacedSuffix = ".replaced";
+    internal const string ReplacedSuffix = ".replaced";
     private const string ReimportSuffix = ".reimport";
     private const long MaximumTotalLength = 4L << 30;
 

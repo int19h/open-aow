@@ -12,20 +12,32 @@ internal static class Program
     public static int Main(string[] arguments)
     {
         ProcessSafety.Initialize();
+        StartNotice notice = StartNotice.Take(arguments);
+        try
+        {
+            return Run(arguments, notice);
+        }
+        catch (Exception error)
+        {
+            // An end before the log is open. Run catches every other error.
+            notice.Tell(error.ToString());
+            return 1;
+        }
+    }
+
+    private static int Run(string[] arguments, StartNotice notice)
+    {
         GameReadFailures.Open();
         DisplayModeRequest requestedMode = DisplayModeRequest.Read(arguments);
         if (requestedMode.Conflict)
         {
-            WriteUsage(Console.Error);
-            return 1;
+            return Refuse(notice, text: "Passing --fullscreen and --windowed together is refused.");
         }
 
         DisplaySizeRequest requestedSize = DisplaySizeRequest.Read(arguments);
         if (requestedSize.Error is { } sizeError)
         {
-            Console.Error.WriteLine(sizeError);
-            WriteUsage(Console.Error);
-            return 1;
+            return Refuse(notice, text: sizeError);
         }
 
         SeatRequest? requestedSeat;
@@ -35,22 +47,20 @@ internal static class Program
         }
         catch (ArgumentException error)
         {
-            Console.Error.WriteLine(error.Message);
-            WriteUsage(Console.Error);
-            return 1;
+            return Refuse(notice, text: error.Message);
         }
 
-        using ILoggerFactory loggerFactory = HostLogging.Create(LogDirectory(arguments), honorEnvironmentOverrides: !IsToolRun(arguments));
+        using ILoggerFactory loggerFactory = HostLogging.Create(LogDirectory(arguments), honorEnvironmentOverrides: !StartNotice.IsToolRun(arguments));
         GlobalExceptionHandlers.Install(loggerFactory);
         RtlHost.LoggerFactory = loggerFactory;
         if (GateSwitches.CultureError("OpenAoW") is { } culture)
         {
-            Console.Error.WriteLine(culture);
+            notice.Tell(culture);
             return 1;
         }
         GateSwitches.Enter("Game", arguments);
         StreamWriter? fileLog = null;
-        bool playing = false;
+        bool starting = !StartNotice.IsToolRun(arguments);
         DesktopStart.Play? start = null;
         try
         {
@@ -126,10 +136,7 @@ internal static class Program
 
             // A mode from the command line, the device's included, applies to this run only.
             bool? fullscreen = requestedSize.Fullscreen(requestedMode.Fullscreen);
-            // Set before Create. A file that fails while the engine starts is still told after the host
-            // is gone. A tool run returns above and stays silent.
-            playing = true;
-            using SdlHost host = SdlHost.ForPlayer(root, userDirectory: single ?? Value(arguments, name: "--user-data"), scale, fullscreen: fullscreen, vsync: arguments.Contains("--no-vsync") ? false : null, loggerFactory: loggerFactory, displayModeForced: fullscreen is not null, minimumImage: (requestedSize.MinimumWidth, requestedSize.MinimumHeight));
+            using SdlHost host = SdlHost.ForPlayer(root, userDirectory: single ?? Value(arguments, name: "--user-data"), scale, fullscreen: fullscreen, vsync: arguments.Contains("--no-vsync") ? false : null, loggerFactory: loggerFactory, displayModeForced: fullscreen is not null, minimumImage: (requestedSize.MinimumWidth, requestedSize.MinimumHeight), hasPlayer: notice.HasPlayer);
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: arguments.FirstOrDefault(MainForm.IsSaveName) ?? "", mute: arguments.Contains("--mute"), audioOutput: true, playIntro: true);
             if (requestedSeat is not null)
@@ -144,7 +151,7 @@ internal static class Program
             }
 
             // Create has returned. An error while the program closes is a log line.
-            playing = false;
+            starting = false;
 
             ImportScreenText.WatchLateFiles(root, offerAgain: start.IsImported);
             try
@@ -163,11 +170,11 @@ internal static class Program
         catch (Exception error)
         {
             HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "Program.Main");
-            if (ImportScreenText.DesktopOuterMessage(playing, error: error, start: start) is { } text)
+            if (ImportScreenText.DesktopOuterMessage(starting, error: error, start: start) is { } text)
             {
                 try
                 {
-                    HostErrorBox.Show(text);
+                    notice.Tell(text);
                 }
                 catch (Exception shown)
                 {
@@ -206,14 +213,20 @@ internal static class Program
         return index < 0 ? null : index + 1 < arguments.Length ? arguments[index + 1] : throw new ArgumentException($"Missing value for {name}");
     }
 
-    private static bool IsToolRun(string[] arguments) => arguments.Contains("--fixture") || arguments.Contains("--smoke-test") || arguments.Any(argument => argument.StartsWith("--verify", comparisonType: StringComparison.Ordinal));
+    // Wrong arguments. The output also gets the list of the right ones.
+    private static int Refuse(StartNotice notice, string text)
+    {
+        notice.Tell(text);
+        WriteUsage(Console.Error);
+        return 1;
+    }
 
     private static string LogDirectory(string[] arguments)
     {
         try
         {
             string? output = OptionalValue(arguments, name: "--out");
-            if (arguments.Contains("--fixture") || arguments.Contains("--smoke-test") || IsToolRun(arguments))
+            if (StartNotice.IsToolRun(arguments))
             {
                 return output is null ? Path.Combine(AppContext.BaseDirectory, "logs") : Path.GetFullPath(output);
             }

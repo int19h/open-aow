@@ -75,10 +75,12 @@ public sealed class DesktopImportScreenTests(ITestOutputHelper output) : IDispos
         Finish(model);
         Assert.Null(model.Chosen);
         Assert.Null(model.Message);
-        Assert.Equal([zip], Directory.GetFileSystemEntries(_scene.Root));
+        Assert.Equal([zip], Directory.GetFileSystemEntries(_scene.Root).Where(static name => !name.EndsWith(FolderLock.Suffix, comparisonType: StringComparison.Ordinal)));
 
         Choose(model, action: ImportAction.ChooseFile, path: zip);
-        Assert.Equal(new(_scene.User + "-GameData", UserDirectory: _scene.User, IsImported: true), model.Chosen);
+        using FolderLock? folderLock = model.Chosen?.Lock;
+        Assert.NotNull(folderLock);
+        Assert.Equal(new(_scene.User + "-GameData", UserDirectory: _scene.User, IsImported: true), model.Chosen! with { Lock = null });
     }
 
     [Fact]
@@ -90,7 +92,7 @@ public sealed class DesktopImportScreenTests(ITestOutputHelper output) : IDispos
         _scene.Dialogs.Answer(zip);
         model.Update();
         model.Dispose();
-        Assert.Equal([zip], Directory.GetFileSystemEntries(_scene.Root));
+        Assert.Equal([zip], Directory.GetFileSystemEntries(_scene.Root).Where(static name => !name.EndsWith(FolderLock.Suffix, comparisonType: StringComparison.Ordinal)));
     }
 
     [Fact]
@@ -110,6 +112,63 @@ public sealed class DesktopImportScreenTests(ITestOutputHelper output) : IDispos
         model.Press(ImportAction.TryAgain);
         Finish(model);
         Assert.Equal(game, model.Chosen?.Folder);
+    }
+
+    /// <summary>The start that waits shows why, its buttons rest, and it plays as soon as the other process has finished.</summary>
+    [Fact]
+    public void AStartThatWaitsPlaysWhenTheOtherProcessHasFinished()
+    {
+        string folder = _scene.User + "-GameData";
+        using DesktopImportModel model = _scene.Model(new(MobileStart.Import, IsWaiting: true));
+        using (FolderLock.TryTake(folder, isShared: false))
+        {
+            Assert.Equal(ImportScreenText.WaitsForImport, model.Explanation);
+            model.Press(ImportAction.ChooseFile);
+            Assert.Empty(_scene.Dialogs.Asked);
+            Wait(model, isWaiting: static model => !model.IsEnabled, limit: TimeSpan.FromSeconds(2));
+            _ = _scene.PutGame(Path.GetFileName(folder));
+        }
+
+        Wait(model, isWaiting: static model => model.Chosen is null, limit: TimeSpan.FromSeconds(60));
+        using FolderLock? folderLock = model.Chosen?.Lock;
+        Assert.Equal(folder, model.Chosen?.Folder);
+    }
+
+    /// <summary>The other process gave up. A player who chose a file is at the screen again, and no installed copy takes over.</summary>
+    [Fact]
+    public void AStartThatWaitsAfterAChoiceGoesBackToTheScreen()
+    {
+        string zip = _scene.PutZip();
+        using DesktopImportModel model = _scene.Model(new(MobileStart.ImportAfterDamage, Message: "earlier", CanTryAgain: true));
+        using (FolderLock.TryTake(_scene.User + "-GameData", isShared: false))
+        {
+            model.Press(ImportAction.ChooseFile);
+            _scene.Dialogs.Answer(zip);
+            Wait(model, isWaiting: static model => model.Explanation != ImportScreenText.WaitsForImport, limit: TimeSpan.FromSeconds(60));
+            Assert.Null(model.Progress);
+            Assert.Null(model.Message);
+        }
+
+        Wait(model, isWaiting: static model => !model.IsEnabled, limit: TimeSpan.FromSeconds(60));
+        Assert.Equal(ImportText.TitleAgain, model.Title);
+        Assert.Contains(ImportAction.TryAgain, collection: model.Actions);
+        Assert.Null(model.Message);
+    }
+
+    /// <summary>A path of any player shows with letters that the font has. The title of the window has the path itself.</summary>
+    [Theory]
+    [InlineData("\u0141ukasz/Gry", "Lukasz/Gry")]
+    [InlineData("J\u016Fr\u00EDk/\u010Cesk\u00E9 hry", "Jur\u00EDk/Cesk\u00E9 hry")]
+    [InlineData("\u0130brahim \u015Eahin \u011E\u0131", "Ibrahim Sahin Gi")]
+    [InlineData("Nguy\u1EC5n \u0110\u1EE9c", "Nguyen Duc")]
+    [InlineData("Ge\u0301za \u0150ry", "G\u00E9za Ory")]
+    [InlineData("\u0418\u0433\u0440\u044B/AoW", "????/AoW")]
+    [InlineData("\u30B2\uD83C\uDFAE", "??")]
+    public void ALetterWithoutAPictureLosesItsAccent(string path, string shown)
+    {
+        Assert.Equal(shown, ImportLayout.Shown(path));
+        Assert.False(ImportLayout.IsShown(path));
+        Assert.True(ImportLayout.IsShown(ImportLayout.Shown(path)));
     }
 
     /// <summary>The font inside SDL has the letters of Western Europe. Each sentence shows with real letters and inside the window.</summary>
@@ -187,6 +246,13 @@ public sealed class DesktopImportScreenTests(ITestOutputHelper output) : IDispos
         Finish(model);
     }
 
+    private static void Wait(DesktopImportModel model, Func<DesktopImportModel, bool> isWaiting, TimeSpan limit)
+        => _ = SpinWait.SpinUntil(() =>
+        {
+            model.Update();
+            return !isWaiting(model);
+        }, timeout: limit);
+
     private static void Finish(DesktopImportModel model)
     {
         bool isFinished = SpinWait.SpinUntil(() =>
@@ -204,6 +270,7 @@ public sealed unsafe class DesktopImportWindowTests
 {
     /// <summary>A computer without an installed copy shows the screen. AOW_LAYOUT_PICTURES names a folder for its pictures.</summary>
     [SdlWindowTheory]
+    [InlineData(50)]
     [InlineData(100)]
     [InlineData(200)]
     public void TheScreenFollowsTheScaleOfTheDisplay(int percent)
@@ -225,13 +292,25 @@ public sealed unsafe class DesktopImportWindowTests
             });
             using DesktopImportScreen screen = new(scene.Files, ask: asked!, dialogs: scene.Dialogs, displayScale: percent / 100f);
             int plain = ColorCount(screen, pictureName: $"import-{language}-{percent}");
-            Assert.Equal(2 * percent / 100, screen.Zoom);
+
+            // The display of this computer can be too small for the scale. Then the largest zoom that fits takes its place.
+            int wanted = 2 * percent / 100;
+            (int width, int height) = PixelSize(screen);
+            Assert.Equal(Enumerable.Range(1, count: wanted).Last(zoom => zoom == 1 || new ImportLayout(screen.Model, width: width / zoom).Height * zoom <= height), screen.Zoom);
 
             screen.Model.Press(ImportAction.ChooseFolder);
             scene.Dialogs.Answer(scene.Root);
             Assert.Null(RunUntil(screen, static screen => screen.Model.Message is not null));
             int refused = ColorCount(screen, pictureName: $"import-{language}-{percent}-refused");
             Assert.True(plain >= 4 && refused > plain, userMessage: $"{plain} and {refused} colors");
+
+            // The smallest window has one pixel for a point and cuts nothing off.
+            SDL_Window* window = SDL_GetRenderWindow(screen.Renderer);
+            Assert.True(SDL_SetWindowSize(window, w: 50, h: 50));
+            _ = SDL_SyncWindow(window);
+            _ = screen.Run(frameLimit: 1);
+            (width, height) = PixelSize(screen);
+            Assert.All(screen.Layout.Buttons, button => Assert.True((button.Area.X + button.Area.Width) * screen.Zoom <= width && (button.Area.Y + button.Area.Height) * screen.Zoom <= height));
         }
     }
 
@@ -325,12 +404,65 @@ public sealed unsafe class DesktopImportWindowTests
         }
 
         using ImportScene scene = new();
+        foreach (bool isEscape in new[] { false, true })
+        {
+            using DesktopImportScreen screen = new(scene.Files, ask: new(MobileStart.Import), dialogs: scene.Dialogs, displayScale: 1);
+            SDL_Event close = default;
+            close.type = (uint)(isEscape ? SDL_EventType.SDL_EVENT_KEY_DOWN : SDL_EventType.SDL_EVENT_QUIT);
+            if (isEscape)
+            {
+                close.key.key = SDL_Keycode.SDLK_ESCAPE;
+            }
+
+            Assert.True(SDL_PushEvent(&close));
+            Assert.Null(screen.Run(frameLimit: 0));
+            Assert.False(Directory.Exists(scene.User));
+        }
+    }
+
+    /// <summary>Escape stops an import first, and the screen stays.</summary>
+    [SdlWindowFact]
+    public void EscapeDuringAnImportKeepsTheScreen()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopImportWindowTests), methodName: nameof(EscapeDuringAnImportKeepsTheScreen), output: null))
+        {
+            return;
+        }
+
+        using ImportScene scene = new();
+        string zip = scene.PutZip();
         using DesktopImportScreen screen = new(scene.Files, ask: new(MobileStart.Import), dialogs: scene.Dialogs, displayScale: 1);
-        SDL_Event close = default;
-        close.type = (uint)SDL_EventType.SDL_EVENT_QUIT;
-        Assert.True(SDL_PushEvent(&close));
-        Assert.Null(screen.Run(frameLimit: 0));
-        Assert.False(Directory.Exists(scene.User));
+        screen.Model.Press(ImportAction.ChooseFile);
+        scene.Dialogs.Answer(zip);
+        screen.Model.Update();
+        _ = Assert.NotNull(screen.Model.Progress);
+        Key(screen, key: SDL_Keycode.SDLK_ESCAPE);
+        Assert.Null(RunUntil(screen, isDone: static screen => screen.Model.IsEnabled));
+        Assert.True(screen.Model.IsEnabled && screen.Model.Progress is null);
+    }
+
+    /// <summary>The longest translation with a long path fits into the smallest window, and the title has the path with its own letters.</summary>
+    [SdlWindowFact]
+    public void TheSmallestWindowHoldsALongMessage()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopImportWindowTests), methodName: nameof(TheSmallestWindowHoldsALongMessage), output: null))
+        {
+            return;
+        }
+
+        using SavedLanguage saved = new(GameSettings.Language.French);
+        using ImportScene scene = new();
+        string place = Path.Combine("Gry \u0141ukasza", string.Join("/", values: Enumerable.Repeat("Age of Wonders", count: 12)));
+        using DesktopImportScreen screen = new(scene.Files, ask: new(MobileStart.ImportAfterDamage, Message: ImportScreenText.FolderIsGone(place), CanTryAgain: true, Place: place), dialogs: scene.Dialogs, displayScale: 2);
+        SDL_Window* window = SDL_GetRenderWindow(screen.Renderer);
+        Assert.Equal($"OpenAoW: {place}", SDL_GetWindowTitle(window));
+        Assert.True(SDL_SetWindowSize(window, w: 50, h: 50));
+        _ = SDL_SyncWindow(window);
+        screen.Draw();
+        (int width, int height) = PixelSize(screen);
+        Assert.True(screen.Layout.Height * screen.Zoom <= height, userMessage: $"{screen.Layout.Height} x {screen.Zoom} in {height}");
+        Assert.All(screen.Layout.Rows, row => Assert.True((row.X + (row.Text.Length * ImportLayout.LetterSize * (row.Kind == ImportRowKind.Title ? 2 : 1))) * screen.Zoom <= width));
+        Assert.All(screen.Layout.Buttons, button => Assert.True((button.Area.X + button.Area.Width) * screen.Zoom <= width));
     }
 
     /// <summary>A terminal without a display gets the sentence that names --game-root, as before.</summary>
@@ -378,6 +510,13 @@ public sealed unsafe class DesktopImportWindowTests
             sdlEvent.button.y = (area.Y + (area.Height / 2)) * screen.Zoom / density;
             screen.Take(sdlEvent);
         }
+    }
+
+    private static (int Width, int Height) PixelSize(DesktopImportScreen screen)
+    {
+        int width, height;
+        Assert.True(SDL_GetWindowSizeInPixels(SDL_GetRenderWindow(screen.Renderer), w: &width, h: &height));
+        return (width, height);
     }
 
     private static void Key(DesktopImportScreen screen, SDL_Keycode key)

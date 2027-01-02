@@ -25,6 +25,8 @@ internal sealed unsafe class DesktopImportScreen : IDisposable
     private float _pointerX = -1;
     private float _pointerY = -1;
     private int _fittedHeight;
+    private int _smallestHeight;
+    private string _windowTitle = "OpenAoW";
     private bool _isClosed;
 
     /// <param name="files">Where the choice goes.</param>
@@ -41,12 +43,12 @@ internal sealed unsafe class DesktopImportScreen : IDisposable
         if (!SDL_Init(SDL_InitFlags.SDL_INIT_VIDEO))
         {
             // A terminal without a display gets the answer that names the option.
-            throw new ArgumentException(ConfiguredPaths.MissingGameRootOptionMessage, innerException: Error());
+            throw new ArgumentException(ask.IsWaiting ? ImportScreenText.ImportRuns : ConfiguredPaths.MissingGameRootOptionMessage, innerException: Error());
         }
 
         try
         {
-            _window = SDL_CreateWindow("OpenAoW", w: ImportLayout.PreferredWidth, h: ImportLayout.PreferredWidth / 2, flags: SDL_WindowFlags.SDL_WINDOW_RESIZABLE | SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WindowFlags.SDL_WINDOW_HIDDEN);
+            _window = SDL_CreateWindow(_windowTitle, w: ImportLayout.PreferredWidth, h: ImportLayout.PreferredWidth / 2, flags: SDL_WindowFlags.SDL_WINDOW_RESIZABLE | SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WindowFlags.SDL_WINDOW_HIDDEN);
             if (_window is null)
             {
                 throw Error();
@@ -134,6 +136,7 @@ internal sealed unsafe class DesktopImportScreen : IDisposable
     /// <summary>Draws the whole picture. The caller presents it.</summary>
     internal void Draw()
     {
+        NamePlace();
         FitWindow();
         int width, height;
         _ = SDL_GetWindowSizeInPixels(_window, w: &width, h: &height);
@@ -221,6 +224,8 @@ internal sealed unsafe class DesktopImportScreen : IDisposable
         }
         else if (key.key == SDL_Keycode.SDLK_ESCAPE)
         {
+            // It cancels an import, and without one it closes the screen.
+            _isClosed |= Model.Progress is null;
             Model.Press(ImportAction.Cancel);
         }
     }
@@ -228,6 +233,7 @@ internal sealed unsafe class DesktopImportScreen : IDisposable
     // The window has the height that its text needs, up to the height of the desktop. The player can change the size.
     private void FitWindow()
     {
+        LimitWindow();
         int zoom = PreferredZoom();
         int height = new ImportLayout(Model, width: ImportLayout.PreferredWidth).Height * zoom;
         if (height <= _fittedHeight)
@@ -238,7 +244,7 @@ internal sealed unsafe class DesktopImportScreen : IDisposable
         int width = ImportLayout.PreferredWidth * zoom;
         height += _fittedHeight == 0 ? SpareHeight * zoom : 0;
         _fittedHeight = height;
-        float density = SDL_GetWindowPixelDensity(_window) is > 0 and var reported ? reported : 1;
+        float density = Density();
         int currentWidth, currentHeight;
         _ = SDL_GetWindowSizeInPixels(_window, w: &currentWidth, h: &currentHeight);
         if (Layout.Rows.Count != 0 && (currentHeight >= height || (SDL_GetWindowFlags(_window) & (SDL_WindowFlags.SDL_WINDOW_MAXIMIZED | SDL_WindowFlags.SDL_WINDOW_FULLSCREEN)) != 0))
@@ -253,11 +259,39 @@ internal sealed unsafe class DesktopImportScreen : IDisposable
         _ = SDL_SyncWindow(_window);
     }
 
+    // No size of the window cuts a row or a button off. The smallest picture has one pixel for a point.
+    private void LimitWindow()
+    {
+        int height = new ImportLayout(Model, width: ImportLayout.PreferredWidth).Height;
+        if (height == _smallestHeight)
+        {
+            return;
+        }
+
+        _smallestHeight = height;
+        float density = Density();
+        _ = SDL_SetWindowMinimumSize(_window, min_w: (int)MathF.Ceiling(ImportLayout.PreferredWidth / density), min_h: (int)MathF.Ceiling(height / density));
+        _ = SDL_SyncWindow(_window);
+    }
+
+    // The system draws the title with its own font, so a path has all its letters there.
+    private void NamePlace()
+    {
+        string title = Model is { Message: not null, Place: { } place } && !ImportLayout.IsShown(place) ? $"OpenAoW: {place}" : "OpenAoW";
+        if (title != _windowTitle)
+        {
+            _windowTitle = title;
+            _ = SDL_SetWindowTitle(_window, title: title);
+        }
+    }
+
+    private float Density() => SDL_GetWindowPixelDensity(_window) is > 0 and var density ? density : 1;
+
     private int PreferredZoom() => Math.Max(1, (int)MathF.Round(BaseZoom * (_displayScale ?? (SDL_GetWindowDisplayScale(_window) is > 0 and var scale ? scale : 1))));
 
     private void MovePointer(float x, float y)
     {
-        float density = SDL_GetWindowPixelDensity(_window) is > 0 and var reported ? reported : 1;
+        float density = Density();
         _pointerX = x * density / Zoom;
         _pointerY = y * density / Zoom;
     }

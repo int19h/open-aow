@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using System.Text;
+using Aow.Rtl.Host;
 
 namespace Aow.Platform.Import;
 
@@ -74,9 +76,26 @@ internal sealed class ImportLayout
 
     public int Height { get; }
 
-    /// <summary>The text with the letters that the font has. Another letter shows as a box.</summary>
+    /// <summary>The text with the letters that the font has: a letter without its accent, or a question mark for another script.</summary>
     internal static string Shown(string text)
-        => text.Replace("•  ", Bullet).Replace("…", "...").Replace("œ", "oe").Replace("Œ", "OE").Replace('’', newChar: '\'').Replace('\u202F', newChar: ' ');
+    {
+        StringBuilder shown = new();
+        foreach (Rune letter in PhysicalFileSystem.FormC(text.Replace("•  ", Bullet).Replace("…", "...").Replace('’', newChar: '\'').Replace('\u202F', newChar: ' ')).EnumerateRunes())
+        {
+            string plain = letter.ToString();
+            if (!IsShown(plain))
+            {
+                plain = PlainLetters.Of(plain);
+            }
+
+            _ = shown.Append(IsShown(plain) ? plain : "?");
+        }
+
+        return shown.ToString();
+    }
+
+    /// <summary>Whether the font has every letter of a path as it is.</summary>
+    internal static bool IsShown(string text) => text.All(static letter => letter == '\n' || SmallFont.HasLetter(letter));
 
     /// <summary>The rows of a text. A word that is longer than a row, such as a path, is cut.</summary>
     internal static List<string> Wrap(string text, int columns)

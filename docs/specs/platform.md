@@ -697,8 +697,9 @@ directory. The registry and the folders of Steam are only read.
 
 The screen (`DesktopImportScreen`) says what the game needs and has a button for a folder and one for a file. Both open the
 dialogs of the system. SDL draws it with its small font, so it needs no file of the game. It follows the scale of the display.
-Tab and the arrow keys move between the buttons, Enter and the space bar press one. The close button ends the program without
-an error. A system without a display gets the error that names `--game-root`, as before.
+Tab and the arrow keys move between the buttons, Enter and the space bar press one. Escape cancels an import. Without one it
+ends the program without an error, as the close button does. The window cannot get smaller than its rows and buttons. A letter
+of a path that the font lacks loses its accent, or shows as a question mark, and then the title of the window has the path. A system without a display gets the error that names `--game-root`, as before.
 
 - **A folder** is used where it is, and the port never writes to it. A folder inside the game and a folder above it serve too,
   when one game is there. Another folder is refused, and the sentence names what is missing.
@@ -706,10 +707,35 @@ an error. A system without a display gets the error that names `--game-root`, as
 - **The choice stays** for the next starts. `--choose-game` shows the screen again, and the old place stays valid until the
   player chooses another one. When the chosen folder is not there, the screen says so and offers to try again. No installed
   copy takes its place, because a drive that is not connected comes back.
+- **One import at a time** over all processes. The open file `<user directory>-GameData.lock` is the lock. An import has it
+  alone, and the games that play from the unpacked files share it. A start that meets an import waits at the screen, which says
+  so, and plays when the files are ready. An import that meets a game that plays from the files is refused with that reason.
+  The system ends the lock with its process, so a process that died blocks nobody. The file itself stays.
 - **Damaged files** that the port unpacked are offered again at the next start, as on a phone. A folder of the player gets no mark.
 
 Inside a Flatpak the dialog of the system gives a path below `/run/user/<id>/doc`. The portal keeps the right to such a folder
 across sessions, so the path serves at the next start. No run inside a Flatpak has shown this yet.
+
+### 7.2 How a start tells why it ended
+
+A start that ends before the window of the game gives a sentence. `StartNotice` has the one rule for its place, and every
+message of a start goes through it:
+
+- **A box**, when nobody reads the output and the computer has a display.
+- **The error output**, when somebody reads it: a terminal, a file or another program.
+- **Never a box** in a run without a player: `--frames`, `--smoke-test`, `--fixture`, `--verify*` and `--help`. In a run with
+  `--frames` the boxes of the game do not show either. They go to the log and get their default answer.
+
+The box is the one of SDL. Without SDL it is the one of Windows, `osascript` on macOS, and `zenity`, `kdialog`, `xmessage` or
+`notify-send` on Linux.
+
+**Windows.** The program is a console program, so a start from a console writes to it. Its manifest (`src/Aow/app.manifest`) has
+`consoleAllocationPolicy` = `detached`, and Windows 11 24H2 and later open no console for a double click. On an older Windows
+the program lets go of a console in which it is alone. A file or a pipe has a reader, the null device has none.
+
+**macOS and Linux.** The null device, which Finder gives a program, and the journal of systemd have no reader. A program that
+a desktop entry started has none either when the desktop names it in `GIO_LAUNCHED_DESKTOP_FILE_PID`. Another desktop that
+sends the output to a file counts as a reader, and the sentence is in that file.
 
 ## 8. Settings
 

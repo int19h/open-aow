@@ -40,6 +40,10 @@ internal static class ImportText
     internal const string SeveralGames = "This folder holds more than one Age of Wonders. Choose the folder of one of them.";
     internal const string IncompleteFolder = "This copy of the game is not complete. Missing: %0:s.";
     internal const string FolderOfPlayer = "The folder of the game and the folder with your saved games have to be separate: %0:s.";
+    internal const string ImportRuns = "Another OpenAoW unpacks the game files at this moment.";
+    internal const string StartsAfterImport = "This one starts when they are ready.";
+    internal const string FilesInUse = "Another OpenAoW plays with the game files. Close it and choose the file again.";
+    internal const string NotUnpacked = "OpenAoW cannot unpack the game files.";
     internal const string NotOpened = "%0:s does not open this file.";
     internal const string Failed = "The import failed.";
 }

@@ -50,6 +50,10 @@ public static class ImportScreenText
         return mode == MobileStart.ImportAfterDamage ? PortMessage.Translate(ImportText.DamagedLead) + "\n\n" + body : body;
     }
 
+    internal static string ImportRuns => PortMessage.Translate(ImportText.ImportRuns);
+
+    internal static string WaitsForImport => $"{ImportRuns} {PortMessage.Translate(ImportText.StartsAfterImport)}";
+
     internal static string FolderIsGone(string folder) => PortMessage.Format(ImportText.FolderIsGone, arguments: [folder]);
 
     public static string TitleFor(MobileStart mode) => PortMessage.Translate(mode == MobileStart.ImportAfterDamage ? ImportText.TitleAgain : ImportText.Title);
@@ -95,10 +99,13 @@ public static class ImportScreenText
         return files.Length == 0 ? player : player.Length == 0 ? files : files + "\n\n" + player;
     }
 
-    public static string? DesktopOuterMessage(bool playing, Exception error, DesktopStart.Play? start = null)
-        => !playing ? null
+    /// <summary>Why the start of a desktop ended, or null when the game has started.</summary>
+    public static string? DesktopOuterMessage(bool starting, Exception error, DesktopStart.Play? start = null)
+        => !starting ? null
             : GameReadFailures.StartAny ? DesktopDamagedFiles(start)
             : start is { IsImported: true } && GameDataImporter.Next(start.Folder, playerFolder: start.UserDirectory, failure: error) == MobileStart.ImportDamaged ? FailedStartMessage(error)
+            : StartNotice.IsMissingLibrary(error) ? $"{PortMessage.Translate(HostText.NotStarted)}\n\n{PortMessage.Translate(HostText.LibraryIsMissing)}\n\n{error.GetBaseException().Message}"
+            : error is ArgumentException { InnerException: { } reason } ? $"{DidNotStart(error)}\n\n{reason.Message}"
             : DidNotStart(error);
 
     public static string LateFiles(IReadOnlyList<string> fileNames, bool offerAgain)

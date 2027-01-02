@@ -323,6 +323,11 @@ msgid "The game did not start."
 msgstr "Il gioco non si è avviato."
 
 #. not checked by a native speaker
+#: OpenAoW/HostText.LibraryIsMissing
+msgid "A part of OpenAoW is missing or does not fit this computer. Download OpenAoW again."
+msgstr "Una parte di OpenAoW manca o non è adatta a questo computer. Scaricate di nuovo OpenAoW."
+
+#. not checked by a native speaker
 #: OpenAoW/HostText.FilesCanBeAddedAgain
 msgid "The game files can be added again at the next start if they are the cause."
 msgstr "Se la causa sono i file del gioco, sarà possibile aggiungerli di nuovo al prossimo avvio."
@@ -681,6 +686,26 @@ msgstr "Questa copia del gioco non è completa. Manca: %0:s."
 #: OpenAoW/ImportText.FolderOfPlayer
 msgid "The folder of the game and the folder with your saved games have to be separate: %0:s."
 msgstr "La cartella del gioco e la cartella delle partite salvate devono essere separate: %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.ImportRuns
+msgid "Another OpenAoW unpacks the game files at this moment."
+msgstr "Un altro OpenAoW sta estraendo i file del gioco."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.StartsAfterImport
+msgid "This one starts when they are ready."
+msgstr "Questo si avvia quando sono pronti."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FilesInUse
+msgid "Another OpenAoW plays with the game files. Close it and choose the file again."
+msgstr "Un altro OpenAoW sta usando i file del gioco. Chiudetelo e scegliete di nuovo il file."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.NotUnpacked
+msgid "OpenAoW cannot unpack the game files."
+msgstr "OpenAoW non può estrarre i file del gioco."
 
 #. not checked by a native speaker
 #: OpenAoW/HostText.SettingsUnreadClosed

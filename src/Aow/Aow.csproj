@@ -6,6 +6,7 @@
     <AssemblyName>OpenAoW</AssemblyName>
     <!-- Built from assets/icon/openaow.webp. -->
     <ApplicationIcon>$(MSBuildThisFileDirectory)../../assets/icon/openaow.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Platform/Aow.Platform.csproj" />

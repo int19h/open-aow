@@ -245,7 +245,7 @@ public sealed class DesktopGameFilesTests : IDisposable
         try
         {
             Assert.DoesNotContain(HostText.NextStartOffersFiles, ImportScreenText.DesktopDamagedFiles(Start()));
-            _ = ImportScreenText.DesktopOuterMessage(playing: true, error: new InvalidDataException("probe"), start: Start());
+            _ = ImportScreenText.DesktopOuterMessage(starting: true, error: new InvalidDataException("probe"), start: Start());
         }
         finally
         {
@@ -289,7 +289,7 @@ public sealed class DesktopGameFilesTests : IDisposable
 
         List<DesktopStart.Ask> asked = [];
         Assert.Null(Start(asked: asked));
-        Assert.Equal([new(MobileStart.Import, Message: $"The folder with the game files is not there: {game}. Connect its drive and try again, or choose the game files again.", CanTryAgain: true)], asked);
+        Assert.Equal([new(MobileStart.Import, Message: $"The folder with the game files is not there: {game}. Connect its drive and try again, or choose the game files again.", CanTryAgain: true, Place: game)], asked);
         DesktopStart.Play? again = Start(answer: files =>
         {
             Directory.Move(away, destDirName: game);
@@ -300,7 +300,7 @@ public sealed class DesktopGameFilesTests : IDisposable
         File.Delete(Path.Combine(game, "Dict", "AoW.mld"));
         asked.Clear();
         Assert.Null(Start(asked: asked));
-        Assert.Equal([new(MobileStart.Import, Message: $"This copy of the game is not complete. Missing: Dict/AoW.mld.\n\n{game}", CanTryAgain: true)], asked);
+        Assert.Equal([new(MobileStart.Import, Message: $"This copy of the game is not complete. Missing: Dict/AoW.mld.\n\n{game}", CanTryAgain: true, Place: game)], asked);
         _ = Files().UseFolder(other);
         Assert.Equal(other, Start()?.Folder);
     }
@@ -309,21 +309,150 @@ public sealed class DesktopGameFilesTests : IDisposable
     public void AZipIsUnpackedBesideTheFolderOfThePlayerAndTakesThePlaceOfAChosenFolder()
     {
         _ = Files().UseFolder(PutGame("chosen"));
-        Assert.Equal(new(Imported, UserDirectory: User, IsImported: true), Files().Import(PutZip(), progress: new Progress<GameImportProgress>(), cancellation: default));
+        Assert.Equal(new DesktopStart.Play(Imported, UserDirectory: User, IsImported: true), Import(PutZip()));
         Assert.Equal(new(Imported, UserDirectory: User, IsImported: true), Start());
         Assert.Equal(["settings.json"], Directory.GetFileSystemEntries(User).Select(Path.GetFileName));
 
         string text = Path.Combine(_scene.Root, "text.zip");
         File.WriteAllText(text, contents: "not a zip file");
-        Assert.Equal(ImportText.UnknownFile, Assert.Throws<GameImportException>(() => Files().Import(text, progress: new Progress<GameImportProgress>(), cancellation: default)).Message);
+        Assert.Equal(ImportText.UnknownFile, Assert.Throws<GameImportException>(() => Import(text)).Message);
         Assert.Equal(Imported, Start()?.Folder);
+    }
+
+    /// <summary>Another OpenAoW unpacks the files: this one waits and plays when they are there, and it neither moves nor deletes anything.</summary>
+    [Fact]
+    public void WhileAnotherProcessUnpacksTheFilesAStartWaits()
+    {
+        string zip = PutZip(), unfinished = Imported + ".unfinished";
+        _ = Import(zip);
+        _registry.Gog = PutGame("installed");
+        _ = Directory.CreateDirectory(unfinished);
+        Directory.Move(Imported, destDirName: Imported + ".replaced");
+        using (FolderLock.TryTake(Imported, isShared: false))
+        {
+            List<DesktopStart.Ask> asked = [];
+            Assert.Null(Start(asked: asked));
+            Assert.Equal([new(MobileStart.Import, IsWaiting: true)], asked);
+            Assert.Equal(new DesktopStart.Ask(MobileStart.Import, IsWaiting: true), Import(zip));
+            Assert.True(Directory.Exists(unfinished) && Directory.Exists(Imported + ".replaced") && !Directory.Exists(Imported));
+        }
+
+        // The other process died. Its lock is gone, its file stays, and the earlier game comes back.
+        Assert.True(File.Exists(Imported + ".lock"));
+        Assert.Equal(Imported, Start()?.Folder);
+    }
+
+    /// <summary>Two processes that unpack at the same time. Each has its own lock, and the files of one serve both.</summary>
+    [Fact]
+    public async Task TwoImportsAtOnceEndInOneGame()
+    {
+        string zip = PutZip();
+        using Barrier barrier = new(2);
+        DesktopStart[] ends = await Task.WhenAll(Enumerable.Range(0, count: 2).Select(_ => Task.Run(() =>
+        {
+            DesktopGameFiles files = Files();
+            barrier.SignalAndWait();
+            DesktopStart next = files.Import(zip, progress: new Progress<GameImportProgress>(), cancellation: default);
+            while (next is DesktopStart.Ask { IsWaiting: true })
+            {
+                Thread.Sleep(50);
+                next = files.NextUnpacked(takesInstalled: false);
+            }
+
+            return next;
+        })));
+        Assert.All(ends, static end => Assert.NotNull(((DesktopStart.Play)end).Lock));
+        Assert.All(ends, end => Assert.Equal(new DesktopStart.Play(Imported, UserDirectory: User, IsImported: true), WithoutLock(end)));
+        Assert.Equal(["OpenAoW", "OpenAoW-GameData", "OpenAoW-GameData.lock", "game.zip"], Directory.GetFileSystemEntries(_scene.Root).Select(Path.GetFileName).Where(static name => name != "OpenAoW").Append("OpenAoW").Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>A game that plays from the files keeps them. Another start can play too, and an import says who has them.</summary>
+    [Fact]
+    public void AGameThatPlaysKeepsItsFiles()
+    {
+        string zip = PutZip();
+        DesktopStart.Play first = Assert.IsType<DesktopStart.Play>(Files().Import(zip, progress: new Progress<GameImportProgress>(), cancellation: default));
+        using (first.Lock)
+        {
+            Assert.Equal(Imported, Start()?.Folder);
+            Assert.Equal(ImportText.FilesInUse, Assert.Throws<GameImportException>(() => Import(zip)).Message);
+        }
+
+        Assert.Equal(new DesktopStart.Play(Imported, UserDirectory: User, IsImported: true), Import(zip));
+    }
+
+    /// <summary>A place that cannot be written is no lack of space. The sentence of the phones stays for a full drive alone.</summary>
+    [Fact]
+    public void AnImportThatCannotWriteGivesTheReason()
+    {
+        // A file stands where the folder of the unfinished import has to be.
+        File.WriteAllText(Imported + ".unfinished", contents: "");
+        string message = Assert.Throws<GameImportException>(() => Import(PutZip())).Message;
+        Assert.StartsWith(ImportText.NotUnpacked + "\n\n", message, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("400 MB", message, comparisonType: StringComparison.Ordinal);
+    }
+
+    /// <summary>Setup programs write a folder in several ways.</summary>
+    [Theory]
+    [InlineData("\"{0}\"")]
+    [InlineData("  {0}  ")]
+    [InlineData("  \" {0} \"  ")]
+    [InlineData("\"{0}/\"")]
+    [InlineData("%AOW_TEST_FOLDER%/Age of Wonders")]
+    public void EachRegistryValueIsMadeClean(string form)
+    {
+        string game = PutGame("Age of Wonders"), steam = Path.Combine(_scene.Root, "Steam");
+        string library = PutSteam(steam);
+        Environment.SetEnvironmentVariable("AOW_TEST_FOLDER", value: _scene.Root);
+        try
+        {
+            string value = string.Format(form, arg0: game);
+            foreach (RegistryText place in new RegistryText[]
+            {
+                new(IsMachine: true, Is32Bit: true, Key: @"SOFTWARE\GOG.com\Games\1207658883", Name: "path"),
+                new(IsMachine: true, Is32Bit: true, Key: @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 61500", Name: "InstallLocation"),
+                new(IsMachine: false, Is32Bit: false, Key: @"SOFTWARE\Triumph Studios\Age of Wonders\General", Name: "Root Directory"),
+            })
+            {
+                _registry.Values.Clear();
+                _registry.Values[place] = value;
+                Assert.Equal(game, Start()?.Folder);
+            }
+
+            _registry.Values.Clear();
+            _registry.Values[new(IsMachine: false, Is32Bit: false, Key: @"SOFTWARE\Valve\Steam", Name: "SteamPath")] = form.Contains('{') ? string.Format(form, arg0: steam) : "%AOW_TEST_FOLDER%/Steam";
+            Assert.Equal(library, Start()?.Folder);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("AOW_TEST_FOLDER", value: null);
+        }
+    }
+
+    /// <summary>
+    /// A real computer: Steam has no uninstall entry for the game, its folder has forward slashes and a small letter for the
+    /// drive, and the game is in the second library.
+    /// </summary>
+    [Fact]
+    public void TheGameInTheSecondLibraryOfSteamIsFoundWithoutAnUninstallEntry()
+    {
+        string steam = Path.Combine(_scene.Root, "Steam"), library = Path.Combine(_scene.Root, "SteamLibrary");
+        string game = PutSteam(library);
+        string applications = Directory.CreateDirectory(Path.Combine(steam, "steamapps")).FullName;
+        File.WriteAllText(Path.Combine(applications, "libraryfolders.vdf"), contents: $"\"libraryfolders\"\n{{\n{Library(number: 0, path: steam, application: "228980")}{Library(number: 1, path: library, application: "61500")}}}\n");
+        string value = steam.Replace('\\', newChar: '/');
+        _registry.Values[new(IsMachine: false, Is32Bit: false, Key: @"SOFTWARE\Valve\Steam", Name: "SteamPath")] = OperatingSystem.IsWindows() ? value.ToLowerInvariant() : value;
+        Assert.Equal(game, Start()?.Folder);
+
+        static string Library(int number, string path, string application)
+            => $"\t\"{number}\"\n\t{{\n\t\t\"path\"\t\t\"{path.Replace(@"\", @"\\")}\"\n\t\t\"label\"\t\t\"\"\n\t\t\"apps\"\n\t\t{{\n\t\t\t\"{application}\"\t\t\"452114883\"\n\t\t}}\n\t}}\n";
     }
 
     /// <summary>A start that failed on unpacked files asks for them again, as on a phone, also when a store has a copy.</summary>
     [Fact]
     public void DamagedUnpackedFilesAreOfferedAgain()
     {
-        _ = Files().Import(PutZip(), progress: new Progress<GameImportProgress>(), cancellation: default);
+        _ = Import(PutZip());
         _registry.Gog = PutGame("installed");
         DesktopStart.Play start = Start()!;
         GameReadFailures.Open();
@@ -338,10 +467,10 @@ public sealed class DesktopGameFilesTests : IDisposable
         }
 
         AssertOffer();
-        Assert.Equal(ImportScreenText.FailedStartMessage(new InvalidDataException("probe")), ImportScreenText.DesktopOuterMessage(playing: true, error: new InvalidDataException("probe"), start: start));
+        Assert.Equal(ImportScreenText.FailedStartMessage(new InvalidDataException("probe")), ImportScreenText.DesktopOuterMessage(starting: true, error: new InvalidDataException("probe"), start: start));
         AssertOffer();
         OutOfMemoryException memory = new("probe");
-        Assert.DoesNotContain(HostText.FilesCanBeAddedAgain, ImportScreenText.DesktopOuterMessage(playing: true, error: memory, start: start));
+        Assert.DoesNotContain(HostText.FilesCanBeAddedAgain, ImportScreenText.DesktopOuterMessage(starting: true, error: memory, start: start));
         Assert.Equal(Imported, Start()?.Folder);
 
         void AssertOffer()
@@ -355,7 +484,7 @@ public sealed class DesktopGameFilesTests : IDisposable
     [Fact]
     public void UnpackedFilesThatAreNotCompleteGiveWayToAnInstalledCopy()
     {
-        _ = Files().Import(PutZip(), progress: new Progress<GameImportProgress>(), cancellation: default);
+        _ = Import(PutZip());
         File.Delete(Path.Combine(Imported, "Dict", "AoW.mld"));
         List<DesktopStart.Ask> asked = [];
         Assert.Null(Start(asked: asked));
@@ -404,12 +533,29 @@ public sealed class DesktopGameFilesTests : IDisposable
 
     private DesktopGameFiles Files() => new(User, installedGames: new(_registry, steamFolders: []));
 
+    private DesktopStart Import(string file) => WithoutLock(Files().Import(file, progress: new Progress<GameImportProgress>(), cancellation: default));
+
+    // A process keeps the lock until it ends. These starts end at once.
+    private static DesktopStart WithoutLock(DesktopStart start)
+    {
+        if (start is not DesktopStart.Play play)
+        {
+            return start;
+        }
+
+        play.Lock?.Dispose();
+        return play with { Lock = null };
+    }
+
     private DesktopStart.Play? Start(string? gameRoot = null, string? environmentRoot = null, bool chooses = false, List<DesktopStart.Ask>? asked = null, Func<DesktopGameFiles, DesktopStart.Play?>? answer = null)
-        => DesktopGameFiles.Find(gameRoot, environmentRoot: environmentRoot, chooses: chooses, userDirectory: User, installedGames: () => new(_registry, steamFolders: []), show: (files, ask) =>
+    {
+        DesktopStart.Play? start = DesktopGameFiles.Find(gameRoot, environmentRoot: environmentRoot, chooses: chooses, userDirectory: User, installedGames: () => new(_registry, steamFolders: []), show: (files, ask) =>
         {
             asked?.Add(ask);
             return answer?.Invoke(files);
         });
+        return start is null ? null : (DesktopStart.Play)WithoutLock(start);
+    }
 
     private string PutGame(string name) => _scene.PutGame(name);
 

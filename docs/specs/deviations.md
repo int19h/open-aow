@@ -4282,6 +4282,6 @@ The texts of the screen that are new have translations of the port that no nativ
 
 | layer | handling |
 |---|---|
-| product tests | `DesktopGameFilesTests` removes one place after the other, and it has stand-ins for the registry and for Steam. `DesktopImportScreenTests` presses the buttons with stand-ins for the dialogs, and it measures every sentence in five languages. `DesktopImportWindowTests` has the window of SDL |
+| product tests | `DesktopGameFilesTests` removes one place after the other, and it has stand-ins for the registry and for Steam. `DesktopImportScreenTests` presses the buttons with stand-ins for the dialogs, and it measures every sentence in five languages. `DesktopImportWindowTests` has the window of SDL. `StartNoticeTests` has the rule for the boxes of a start (`platform.md` section 7.2) and the early ends |
 | oracle, scenarios, frames | unaffected, they name the game folder |
 | persistence | unaffected, `General/Game Folder` is a new value in the settings |

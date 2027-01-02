@@ -15,6 +15,11 @@ public sealed class DesktopGameFiles
     // Beside the folder of the player and not in it, because the game keeps the two layers of its files apart.
     private const string ImportSuffix = "-GameData";
 
+    private const int LockAttempts = 5;
+    private const int LockPauseMilliseconds = 100;
+
+    private static readonly DesktopStart.Ask s_wait = new(MobileStart.Import, IsWaiting: true);
+
     private readonly string _userDirectory;
     private readonly InstalledGames _installedGames;
 
@@ -88,19 +93,31 @@ public sealed class DesktopGameFiles
     }
 
     /// <summary>The chosen folder, then the unpacked files, then an installed copy, then the screen.</summary>
-    internal DesktopStart Next()
+    internal DesktopStart Next() => ChosenFolder is { } chosen ? NextChosen(chosen) : NextUnpacked(takesInstalled: true);
+
+    /// <summary>The unpacked files, then an installed copy, then the screen. While another process unpacks files, the screen waits for it.</summary>
+    /// <param name="takesInstalled">Whether an installed copy serves too.</param>
+    internal DesktopStart NextUnpacked(bool takesInstalled)
     {
-        if (ChosenFolder is { } chosen)
+        MobileStart next = MobileStart.Import;
+        if (HasUnpackedFiles())
         {
-            return NextChosen(chosen);
+            // A look can put the files of an import that ended early back, so none runs meanwhile. Games that play from the files
+            // share them, and then there is nothing to put back.
+            using FolderLock? folderLock = TakeAlone().Lock ?? FolderLock.TryTake(ImportFolder, isShared: true);
+            if (folderLock is null)
+            {
+                return s_wait;
+            }
+
+            next = GameDataImporter.Next(ImportFolder, playerFolder: _userDirectory);
         }
 
-        MobileStart next = GameDataImporter.Next(ImportFolder, playerFolder: _userDirectory);
         return next switch
         {
-            MobileStart.Play => Play(ImportFolder, source: "unpacked by OpenAoW", isImported: true),
+            MobileStart.Play => PlayUnpacked(),
             MobileStart.ImportAfterDamage => new DesktopStart.Ask(next),
-            MobileStart.Import or MobileStart.ImportIncomplete or MobileStart.ImportDamaged or _ => FindInstalled() ?? (DesktopStart)new DesktopStart.Ask(next, Message: next == MobileStart.ImportIncomplete ? Refusal(ImportFolder)?.PlayerMessage : null),
+            MobileStart.Import or MobileStart.ImportIncomplete or MobileStart.ImportDamaged or _ => (takesInstalled ? FindInstalled() : null) ?? (DesktopStart)new DesktopStart.Ask(next, Message: next == MobileStart.ImportIncomplete ? Refusal(ImportFolder)?.PlayerMessage : null),
         };
     }
 
@@ -118,30 +135,77 @@ public sealed class DesktopGameFiles
         return Play(root, source: "chosen by the player", isImported: false);
     }
 
-    /// <summary>Unpacks an installer or a zip file and plays from it. A folder that the player chose before is then forgotten.</summary>
+    /// <summary>
+    /// Unpacks an installer or a zip file and plays from it. A folder that the player chose before is then forgotten. While
+    /// another process unpacks files, the start waits for those.
+    /// </summary>
     /// <exception cref="GameImportException">The file does not serve. The message says why.</exception>
-    internal DesktopStart.Play Import(string file, IProgress<GameImportProgress> progress, CancellationToken cancellation)
+    internal DesktopStart Import(string file, IProgress<GameImportProgress> progress, CancellationToken cancellation)
     {
-        using (FileStream source = File.OpenRead(file))
+        (FolderLock? alone, bool isImporting) = TakeAlone();
+        using (alone)
         {
-            GameDataImporter.Import(source, folder: ImportFolder, progress: progress, cancellation: cancellation);
+            if (alone is null)
+            {
+                return isImporting ? s_wait : throw new GameImportException(ImportText.FilesInUse);
+            }
+
+            using FileStream source = File.OpenRead(file);
+            try
+            {
+                GameDataImporter.Import(source, folder: ImportFolder, progress: progress, cancellation: cancellation);
+            }
+            catch (GameImportException error) when (error.Message.StartsWith(ImportText.CannotBeWritten, comparisonType: StringComparison.Ordinal) && error.InnerException is { } cause && SystemFailures.Of(cause) != SystemFailure.NoSpace)
+            {
+                // The sentence of the phones names the free space. Here another cause gets its own reason.
+                throw new GameImportException(ImportText.NotUnpacked, innerException: cause, showsReason: true);
+            }
         }
 
         ChosenFolder = null;
-        return Play(ImportFolder, source: "unpacked by OpenAoW", isImported: true);
+        return PlayUnpacked();
     }
+
+    private bool HasUnpackedFiles()
+        => Directory.Exists(ImportFolder) || File.Exists(ImportFolder + FolderLock.Suffix) || Directory.Exists(ImportFolder + GameDataImporter.ReplacedSuffix);
+
+    // The look of another start lasts a moment, and an import lasts longer. An import that ends meanwhile starts its game, and then
+    // its files serve this process too.
+    private (FolderLock? Lock, bool IsImporting) TakeAlone()
+    {
+        bool isImporting = false;
+        for (int i = 0; i < LockAttempts; i++)
+        {
+            if (FolderLock.TryTake(ImportFolder, isShared: false) is { } alone)
+            {
+                return (alone, isImporting);
+            }
+
+            using (FolderLock? shared = FolderLock.TryTake(ImportFolder, isShared: true))
+            {
+                isImporting |= shared is null;
+            }
+
+            Thread.Sleep(LockPauseMilliseconds);
+        }
+
+        return (null, isImporting);
+    }
+
+    private DesktopStart PlayUnpacked()
+        => FolderLock.TryTake(ImportFolder, isShared: true) is { } shared ? Play(ImportFolder, source: "unpacked by OpenAoW", isImported: true) with { Lock = shared } : s_wait;
 
     // A choice replaces a damaged settings file before the game reads it, so the screen tells the player about the copy of that file.
     private DesktopStart.Ask WithDamagedSettings(DesktopStart.Ask ask)
         => Settings.TakeRefusedFile() is not (var file, var copy) ? ask
-            : ask with { Message = PlayerFiles.Sentence(HostText.SettingsRefused, closed: HostText.SettingsRefusedClosed, paths: [file, copy], isLogged: true) + (ask.Message is null ? "" : $"\n\n{ask.Message}") };
+            : ask with { Place = ask.Place ?? file, Message = PlayerFiles.Sentence(HostText.SettingsRefused, closed: HostText.SettingsRefusedClosed, paths: [file, copy], isLogged: true) + (ask.Message is null ? "" : $"\n\n{ask.Message}") };
 
     private DesktopStart NextChosen(string folder)
     {
         if (!Directory.Exists(folder))
         {
             HostLog.Warning(RtlHost.Logger, text: $"The chosen game folder is not there: {folder}");
-            return new DesktopStart.Ask(MobileStart.Import, Message: ImportScreenText.FolderIsGone(folder), CanTryAgain: true);
+            return new DesktopStart.Ask(MobileStart.Import, Message: ImportScreenText.FolderIsGone(folder), CanTryAgain: true, Place: folder);
         }
 
         if (Refusal(folder) is not { } refusal)
@@ -150,7 +214,7 @@ public sealed class DesktopGameFiles
         }
 
         HostLog.Warning(RtlHost.Logger, text: $"The chosen game folder does not serve: {folder}. {refusal.Message}");
-        return new DesktopStart.Ask(MobileStart.Import, Message: $"{refusal.PlayerMessage}\n\n{folder}", CanTryAgain: true);
+        return new DesktopStart.Ask(MobileStart.Import, Message: $"{refusal.PlayerMessage}\n\n{folder}", CanTryAgain: true, Place: folder);
     }
 
     private DesktopStart.Play? FindInstalled()

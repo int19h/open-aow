@@ -111,5 +111,12 @@ internal sealed class InstalledGames(IRegistryReader? registry, IReadOnlyList<st
     }
 
     private string? Read(bool isMachine, bool is32Bit, string key, string name)
-        => Registry?.Read(new(isMachine, Is32Bit: is32Bit, Key: key, Name: name));
+        => Registry?.Read(new(isMachine, Is32Bit: is32Bit, Key: key, Name: name)) is { } text ? Folder(text) : null;
+
+    // Setup programs write a folder in several ways: in quotes, with a separator at the end, with a variable such as %ProgramFiles%.
+    private static string? Folder(string text)
+    {
+        string folder = Environment.ExpandEnvironmentVariables(text.Trim().Trim('"').Trim());
+        return Path.IsPathFullyQualified(folder) && !folder.Contains('\0') ? Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) : null;
+    }
 }
